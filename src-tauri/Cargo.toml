@@ -1,0 +1,27 @@
+[package]
+name = "nova"
+version = "0.1.0"
+description = "Nova desktop shell"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "nova_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# Deliberately minimal: no shell, fs, process, http or dialog plugin. The
+# engine bridge speaks HTTP/1.1 to 127.0.0.1 over std::net, so no HTTP client
+# crate is pulled in. serde/serde_json are already in tauri's own tree; they
+# are declared here because the commands and the handshake need them directly.
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"
+tokio = { version = "1", features = ["sync", "time"] }
+
+[profile.release]
+strip = true

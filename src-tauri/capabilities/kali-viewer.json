@@ -1,0 +1,24 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "kali-viewer",
+  "description": "Targeted event permissions for dedicated Kali viewer windows to complete secure bootstrap handshake.",
+  "windows": ["kali-view-*"],
+  "webviews": ["kali-view-*"],
+  "remote": {
+    "urls": [
+      "http://127.0.0.1:*",
+      "http://127.0.0.1:*/*",
+      "http://127.0.0.1:*/**",
+      "http://localhost:*",
+      "http://localhost:*/*",
+      "http://localhost:*/**"
+    ]
+  },
+  "permissions": [
+    "core:default",
+    "core:event:default",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:event:allow-emit"
+  ]
+}

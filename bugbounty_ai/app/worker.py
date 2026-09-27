@@ -1,0 +1,334 @@
+"""Background research worker (MVP step 4) -- LAB only, one active session.
+
+Runs the EXISTING engine off the caller's thread:
+
+    ResearchWorker -> Thread -> ResearchLoop.run()
+      -> ExperimentRunner -> the 7 gates -> ToolAdapter
+      -> LabControlledToolExecutor
+
+It builds no second engine, no second state machine and no second emergency
+mechanism. Persistent session state stays authoritative: the worker holds only
+runtime coordination (which session is active, its thread, a lock, and the last
+run's outcome).
+
+Two engine facts shape the design, and neither is worked around:
+
+* `db.connect()` opens sqlite3 with the default `check_same_thread=True`, so a
+  caller's connection MUST NOT be touched from the worker thread. The thread
+  therefore opens its OWN connection through the same public helper (WAL makes
+  concurrent readers/writers safe) and closes it in `finally`. Nothing is
+  monkey-patched and no existing connection is weakened.
+* A ProgramPolicy's scope rules and a ResourceGovernor's metric provider are not
+  persisted anywhere, so both are injected wiring rather than values the worker
+  could read back from the database.
+
+LAB only. A non-LAB backend is refused outright -- there is no fallback, and
+this module imports nothing from the Kali/credential/vmrun path.
+"""
+from __future__ import annotations
+
+import threading
+from dataclasses import dataclass
+
+from ..control.states import SessionState
+from ..core.actors import Actor
+from ..tools.execution_backend import ExecutionBackend
+from .commands import validate_session_id
+
+# Persistent states a finished run can be left in; a new session may start once
+# the active one has reached any of them.
+_TERMINAL_STATES = frozenset({SessionState.STOPPED, SessionState.FAILED,
+                              SessionState.EMERGENCY_STOPPED})
+
+
+class WorkerError(RuntimeError):
+    """Base worker refusal. Carries a category, never a traceback or secret."""
+
+
+class WorkerBusyError(WorkerError):
+    """Another session is already active. Single-active-session policy."""
+
+
+class SessionNotStartableError(WorkerError):
+    """Persistent engine state does not permit starting this session."""
+
+
+class UnsupportedBackendError(WorkerError):
+    """Only ExecutionBackend.LAB runs in this step. No fallback to LAB from a
+    non-LAB request, and no Kali path exists here at all."""
+
+
+@dataclass(frozen=True)
+class WorkerStatus:
+    """Immutable, UI-safe runtime status. No thread, no engine object, no
+    traceback, no secret -- `error_category` is an exception CLASS NAME only."""
+    session_id: str | None
+    running: bool
+    stop_reason: str | None = None
+    substate: str | None = None
+    executed: int = 0
+    finding_count: int = 0
+    error_category: str | None = None
+
+
+_IDLE = WorkerStatus(session_id=None, running=False)
+
+
+class ResearchWorker:
+    """Runs one research session at a time, in the background."""
+
+    def __init__(self, settings, *, policy, resource_governor,
+                 backend: ExecutionBackend = ExecutionBackend.LAB,
+                 loop_config=None, web_discovery: bool = False,
+                 transport=None, ai_brain=None) -> None:
+        if not isinstance(backend, ExecutionBackend):
+            raise WorkerError("backend must be an ExecutionBackend member")
+        # No caller-owned connection is kept. sqlite3 connections are bound to
+        # the thread that created them (check_same_thread), so every operation
+        # -- including lifecycle calls made from arbitrary request threads --
+        # opens its own short-lived connection instead.
+        self._settings = settings
+        self._policy = policy
+        self._resource_governor = resource_governor
+        self._backend = backend
+        self._loop_config = loop_config
+        # Opt-in Step 12 wiring: when True, observe.response runs through the
+        # read-only HTTP observer + web discovery (bounded, gated). Default OFF
+        # keeps the existing deterministic LAB simulation for every action.
+        self._web_discovery = bool(web_discovery)
+        self._transport = transport
+        # Step 17: optional local AI reasoning advisor. Off by default -- the
+        # deterministic core runs alone unless a brain is injected.
+        self._ai_brain = ai_brain
+        # Runtime coordination only.
+        self._lock = threading.Lock()
+        self._active_session_id: str | None = None
+        self._active_thread: threading.Thread | None = None
+        self._last_status: WorkerStatus = _IDLE
+
+    # --- introspection ------------------------------------------------------
+
+    @property
+    def active_session_id(self) -> str | None:
+        with self._lock:
+            self._reap_locked()
+            return self._active_session_id
+
+    @property
+    def active_thread(self) -> threading.Thread | None:
+        """Present for coordination/tests only. The service never returns it."""
+        with self._lock:
+            return self._active_thread
+
+    def is_running(self, session_id: str | None = None) -> bool:
+        with self._lock:
+            self._reap_locked()
+            if self._active_session_id is None:
+                return False
+            if session_id is None:
+                return True
+            return self._active_session_id == validate_session_id(session_id)
+
+    def status(self, session_id: str | None = None) -> WorkerStatus:
+        with self._lock:
+            self._reap_locked()
+            if self._active_session_id is not None:
+                return WorkerStatus(session_id=self._active_session_id, running=True)
+            last = self._last_status
+        if session_id is None:
+            return last
+        sid = validate_session_id(session_id)
+        return last if last.session_id == sid else _IDLE
+
+    def wait(self, timeout: float | None = None) -> WorkerStatus:
+        """Join the active run. Coordination helper -- never force-kills."""
+        thread = self.active_thread
+        if thread is not None:
+            thread.join(timeout)
+        return self.status()
+
+    def _reap_locked(self) -> None:
+        """Clear runtime state for a thread that has already finished. Caller
+        must hold the lock."""
+        if self._active_thread is not None and not self._active_thread.is_alive():
+            self._active_session_id = None
+            self._active_thread = None
+
+    # --- start --------------------------------------------------------------
+
+    def start(self, session_id: str, spec=None) -> WorkerStatus:
+        """Reserve the single active slot and run the loop in the background.
+
+        The whole check-and-reserve sequence happens under one lock, so two
+        concurrent starts cannot both succeed: there is no window between
+        "is anything active?" and "mark this active".
+        """
+        sid = validate_session_id(session_id)
+        if self._backend is not ExecutionBackend.LAB:
+            raise UnsupportedBackendError(
+                f"worker runs only {ExecutionBackend.LAB.value}; refusing "
+                f"{self._backend.value} (no fallback)")
+
+        with self._lock:
+            self._reap_locked()
+            if self._active_session_id is not None:
+                if self._active_session_id == sid:
+                    raise WorkerBusyError(f"session {sid!r} is already running")
+                raise WorkerBusyError(
+                    "another research session is active; only one may run at a time")
+
+            # Persistent engine state is authoritative -- the runtime flag alone
+            # is never trusted. A session already RUNNING in the database (e.g.
+            # after a worker restart) cannot be started again. The connection is
+            # opened and closed inside this call, on the caller's thread.
+            conn = self._open()
+            try:
+                machine = self._load_machine(conn, sid)
+                if machine.kill_switch_engaged():
+                    raise SessionNotStartableError(
+                        f"session {sid!r} is latched by the emergency kill switch")
+                if machine.state is not SessionState.CREATED:
+                    raise SessionNotStartableError(
+                        f"session {sid!r} is {machine.state.value}; "
+                        "only CREATED may start")
+                # Transition through the EXISTING lifecycle API, still under
+                # the lock, so the reservation below cannot race.
+                machine.start(actor=Actor.HUMAN)       # CREATED -> RUNNING
+            finally:
+                conn.close()
+
+            thread = threading.Thread(target=self._run, args=(sid, spec),
+                                      name=f"nova-research-{sid}", daemon=False)
+            self._active_session_id = sid
+            self._active_thread = thread
+            self._last_status = WorkerStatus(session_id=sid, running=True)
+            thread.start()
+            return WorkerStatus(session_id=sid, running=True)
+
+    # --- stop / emergency stop ---------------------------------------------
+
+    def stop(self, session_id: str) -> WorkerStatus:
+        """Ask the engine to stop. The loop notices at its next safe boundary
+        (its own `_halted()` check sees a non-RUNNING state); the thread is
+        never killed."""
+        sid = validate_session_id(session_id)
+        conn = self._open()
+        try:
+            machine = self._load_machine(conn, sid)
+            if machine.state is SessionState.RUNNING:
+                machine.stop(actor=Actor.HUMAN)    # RUNNING -> STOPPING -> STOPPED
+        finally:
+            conn.close()
+        return self.status(sid)
+
+    def emergency_stop(self, session_id: str) -> WorkerStatus:
+        """Engage the EXISTING authoritative emergency stop.
+
+        `SessionMachine.emergency_stop` writes the out-of-band per-session kill
+        flag and records the state transition. No second flag, no second
+        mechanism, and the running loop halts at its next safe boundary.
+        """
+        sid = validate_session_id(session_id)
+        conn = self._open()
+        try:
+            machine = self._load_machine(conn, sid)
+            if machine.state is not SessionState.EMERGENCY_STOPPED:
+                machine.emergency_stop(actor=Actor.HUMAN, reason="ui")
+        finally:
+            conn.close()
+        return self.status(sid)
+
+    # --- background execution ----------------------------------------------
+
+    def _open(self):
+        """A short-lived connection owned by the CALLING thread."""
+        from ..persistence import db
+        return db.connect(self._settings.db_path)
+
+    def _load_machine(self, conn, session_id: str):
+        from ..control.state_machine import SessionMachine
+        try:
+            return SessionMachine.load(conn, self._settings, session_id)
+        except KeyError as exc:
+            raise SessionNotStartableError(f"unknown session {session_id!r}") from exc
+
+    def _run(self, session_id: str, spec) -> None:
+        """Thread body. Opens its own connection; always clears runtime state."""
+        from ..persistence import db
+
+        status = WorkerStatus(session_id=session_id, running=False)
+        thread_conn = None
+        try:
+            thread_conn = db.connect(self._settings.db_path)
+            report = self._run_loop(thread_conn, session_id, spec)
+            status = WorkerStatus(
+                session_id=session_id, running=False,
+                stop_reason=report.stop_reason.value,
+                substate=report.substate.value,
+                executed=report.executed,
+                finding_count=len(report.findings))
+        except BaseException as exc:  # noqa: BLE001 - category only, never a trace
+            status = WorkerStatus(session_id=session_id, running=False,
+                                  error_category=type(exc).__name__)
+            if thread_conn is not None:
+                self._mark_failed(thread_conn, session_id)
+        finally:
+            if thread_conn is not None:
+                try:
+                    thread_conn.close()
+                except Exception:  # noqa: BLE001 - closing must never mask the run
+                    pass
+            with self._lock:
+                self._active_session_id = None
+                self._active_thread = None
+                self._last_status = status
+
+    def _run_loop(self, conn, session_id: str, spec):
+        """Build the existing LAB route and run it. No executor is constructed
+        by hand: `build_executor` maps the typed backend onto the engine's own
+        LAB executor."""
+        from ..research.loop import ResearchLoop
+        from ..research.runner import ExperimentRunner
+        from ..research.session import ResearchSession
+        from ..scope.guard import ScopeGuard
+        from ..budget.store import BudgetStore
+        from ..tools.execution_backend import build_executor
+
+        machine = self._load_machine(conn, session_id)
+        rs = ResearchSession.load(conn, machine)
+        executor = build_executor(self._backend, conn=conn, session_id=session_id,
+                                  web_discovery=self._web_discovery,
+                                  transport=self._transport)
+        runner = ExperimentRunner(
+            conn=conn, session_id=session_id, machine=machine,
+            scope_guard=ScopeGuard(), approval_gate=rs.approval_gate(),
+            budget_store=BudgetStore(self._settings.db_path),
+            resource_governor=self._resource_governor,
+            executor=executor)
+        # With web discovery on, observe.response must resolve to http_observer,
+        # so the loop uses the http-observer registry (one tool per action). The
+        # comparison/probe slots and their risk/approval are unchanged.
+        registry = None
+        if self._web_discovery:
+            from ..tools.http_observer import default_http_observer_registry
+            registry = default_http_observer_registry()
+        loop = ResearchLoop(rs, runner, self._policy, config=self._loop_config,
+                            registry=registry, ai_brain=self._ai_brain)
+        return loop.run(spec)
+
+    def _mark_failed(self, conn, session_id: str) -> None:
+        """Move a crashed run to FAILED through the existing state machine.
+
+        Uses the engine's PUBLIC lifecycle API (`SessionMachine.fail`), never a
+        private transition. The kill switch is checked first: if an emergency
+        stop already latched the session, that decision stands and this does
+        nothing. An illegal source state simply raises inside the machine and is
+        swallowed here -- cleanup must never escape the thread.
+        """
+        try:
+            machine = self._load_machine(conn, session_id)
+            if machine.kill_switch_engaged():
+                return
+            machine.fail(actor=Actor.SYSTEM, reason="loop_error")
+        except Exception:  # noqa: BLE001 - never let cleanup raise out of a thread
+            return

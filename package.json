@@ -1,0 +1,16 @@
+{
+  "name": "nova-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Nova desktop shell (Tauri). The Python engine remains the brain.",
+  "scripts": {
+    "build:ts": "tsc",
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "typescript": "^5.6.0"
+  }
+}

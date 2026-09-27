@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default-deny. The shell renders a static page and calls no Tauri API, so it is granted no permissions at all -- no shell, filesystem, process, http or dialog access exists to grant.",
+  "windows": ["main"],
+  "permissions": []
+}

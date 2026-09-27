@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nova</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="titlebar">
+        <span class="wordmark">NOVA</span>
+        <div class="conn" role="status">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span id="connection">LOCAL / IDLE</span>
+        </div>
+      </header>
+
+      <div class="app-body">
+        <nav class="sidebar" aria-label="Primary">
+          <div class="side-brand">
+            <span class="side-name">NOVA</span>
+            <span class="side-role">Security Research</span>
+          </div>
+          <div id="nav" class="nav"></div>
+        </nav>
+
+        <main id="view" class="content" tabindex="-1" aria-label="Main"></main>
+      </div>
+
+      <footer class="statusbar">
+        <span>LAB &middot; LOCAL ONLY</span>
+        <span class="statusbar-right">Nova v0.1.0</span>
+      </footer>
+    </div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

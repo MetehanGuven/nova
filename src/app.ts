@@ -1,0 +1,649 @@
+/**
+ * Application controller: state, navigation, engine calls and the activity tail.
+ *
+ * It owns one immutable `AppState` and re-renders on change. Every engine call
+ * goes through `ResearchApi`; when a call fails the UI reports the failure and
+ * keeps whatever it last genuinely knew. Nothing here fabricates a session,
+ * a status, an event or a finding, and no screen shows "connected" unless the
+ * engine answered.
+ */
+import { ApiError, ERROR_MESSAGES } from "./api/contract.js";
+import type { CreateResearchInput, ResearchApi } from "./api/contract.js";
+import { EngineResearchApi } from "./api/engine.js";
+import { loadArchive, newConversation, saveArchive } from "./chat_history.js";
+import type { ChatArchive } from "./chat_history.js";
+import { confirmDangerous } from "./ui/dialog.js";
+import { EMPTY_DRAFT, EMPTY_TASK_STATE, mount, renderNav, renderView } from "./ui/views.js";
+import type { AppState, Draft, Notice, ViewActions, ViewId } from "./ui/views.js";
+import type { ActivityEvent, ChatMessage, ResearchSnapshot, TaskProposalView } from "./types.js";
+
+const EMERGENCY_DIALOG = {
+  title: "Emergency Stop",
+  body: [
+    "This will immediately request Nova's emergency-stop state transition.",
+    "The engine latches an out-of-band kill switch and halts at its next safe boundary. Clearing it afterwards is a deliberate, separate action.",
+  ],
+  confirmLabel: "Emergency Stop",
+  cancelLabel: "Cancel",
+} as const;
+
+/** How often the activity tail and the snapshot are refreshed while running. */
+const POLL_INTERVAL_MS = 1500;
+/** Upper bound on one activity page. The engine clamps its own range too. */
+const ACTIVITY_PAGE = 200;
+/** States in which there is still something to watch. */
+const LIVE_STATES = new Set(["RUNNING", "STOPPING", "RECOVERING"]);
+
+export class NovaApp {
+  private state: AppState;
+  private archive: ChatArchive;
+  private pollTimer: number | null = null;
+  /** Exclusive: a slow tick must not overlap the next one. */
+  private polling = false;
+  /** The activity cursor. Sent as `after_seq`; never reset to 0 mid-session. */
+  private lastSeq = 0;
+
+  constructor(
+    private readonly api: ResearchApi,
+    private readonly navHost: HTMLElement,
+    private readonly viewHost: HTMLElement,
+    private readonly connectionLabel: HTMLElement,
+  ) {
+    this.archive = loadArchive(EMPTY_TASK_STATE);
+    const active = this.archive.conversations.find((c) => c.id === this.archive.activeId);
+    this.state = {
+      view: "new",
+      snapshot: null,
+      activity: [],
+      connected: false,
+      engineDetail: null,
+      notice: null,
+      draft: EMPTY_DRAFT,
+      taskState: active?.taskState ?? EMPTY_TASK_STATE,
+      chatArchive: this.archive,
+    };
+  }
+
+  /** Render immediately, then ask the engine what it actually is. */
+  start(): void {
+    this.render();
+    void this.refreshConnection();
+  }
+
+  /** Release the timer. Called when the window goes away. */
+  dispose(): void {
+    this.stopPolling();
+  }
+
+  private get sessionId(): string | null {
+    return this.state.snapshot?.research.session_id ?? null;
+  }
+
+  private update(patch: Partial<AppState>): void {
+    this.state = { ...this.state, ...patch };
+    if (patch.taskState) {
+      const current = this.archive.conversations.find((c) => c.id === this.archive.activeId);
+      if (current) {
+        const changed = {
+          ...current,
+          title: current.title,
+          updatedAt: new Date().toISOString(),
+          taskState: patch.taskState,
+        };
+        this.archive = {
+          ...this.archive,
+          conversations: this.archive.conversations.map((c) => c.id === current.id ? changed : c),
+        };
+        this.state = { ...this.state, chatArchive: this.archive };
+        if (!saveArchive(this.archive)) {
+          this.state = { ...this.state, notice: {
+            kind: "error", title: "Geçmiş kaydedilemedi",
+            detail: "Sohbet bu pencerede açık kalır, ancak yeniden başlatıldığında geri yüklenemeyebilir.",
+          } };
+        }
+      }
+    }
+    this.render();
+  }
+
+  private newChat(projectId: string | null): void {
+    if (this.state.taskState?.isInterpreting || this.state.taskState?.isExecuting) return;
+    const conversation = newConversation(projectId, EMPTY_TASK_STATE);
+    this.archive = {
+      ...this.archive,
+      conversations: [...this.archive.conversations, conversation],
+      activeId: conversation.id,
+    };
+    saveArchive(this.archive);
+    this.update({ view: "new", taskState: conversation.taskState, chatArchive: this.archive, notice: null });
+  }
+
+  private selectChat(id: string): void {
+    if (this.state.taskState?.isInterpreting || this.state.taskState?.isExecuting) return;
+    const conversation = this.archive.conversations.find((c) => c.id === id);
+    if (!conversation) return;
+    this.archive = { ...this.archive, activeId: id };
+    saveArchive(this.archive);
+    this.state = { ...this.state, view: "new", taskState: conversation.taskState,
+      chatArchive: this.archive, notice: null };
+    this.render();
+  }
+
+  private createProject(name: string): void {
+    if (this.state.taskState?.isInterpreting || this.state.taskState?.isExecuting) return;
+    const project = { id: crypto.randomUUID(), name: name.slice(0, 80) };
+    this.archive = { ...this.archive, projects: [...this.archive.projects, project] };
+    this.newChat(project.id);
+  }
+
+  private navigate(view: ViewId): void {
+    // A notice belongs to the action that produced it, not to the next screen.
+    // The draft is NOT cleared: leaving a half-filled form to check another
+    // screen must not throw the operator's typing away.
+    this.update({ view, notice: null });
+  }
+
+  /**
+   * Record a keystroke without re-rendering.
+   *
+   * The DOM already shows the character; re-rendering here would rebuild the
+   * input and move the caret to the end on every key press.
+   */
+  private remember(draft: Draft): void {
+    this.state = { ...this.state, draft };
+  }
+
+  private render(): void {
+    const actions: ViewActions = {
+      onCreate: (input) => void this.create(input),
+      onDraftChange: (draft) => this.remember(draft),
+      onStart: () => void this.startResearch(),
+      onStop: () => void this.stop(),
+      onEmergencyStop: () => void this.emergencyStop(),
+      onRetryConnection: () => void this.refreshConnection(),
+      onOpenKaliView: () => void this.openKaliView(),
+      onTaskTextChange: (text) => this.onTaskTextChange(text),
+      onInterpretTask: (text) => void this.onInterpretTask(text),
+      onExecuteTask: (proposal) => void this.onExecuteTask(proposal),
+      onClearTask: () => this.onClearTask(),
+    };
+    mount(this.navHost, renderNav(
+      this.state.view, (id) => this.navigate(id), this.archive,
+      Boolean(this.state.taskState?.isInterpreting || this.state.taskState?.isExecuting),
+      (id) => this.selectChat(id), (projectId) => this.newChat(projectId),
+      (name) => this.createProject(name),
+    ));
+    mount(this.viewHost, renderView(this.state, actions));
+    this.connectionLabel.textContent = this.state.connected
+      ? "LOCAL / READY"
+      : "LOCAL / DISCONNECTED";
+  }
+
+  private async openKaliView(): Promise<void> {
+    const sessionId = this.state.taskState?.result?.session_id ?? this.sessionId;
+    if (!sessionId) {
+      this.update({
+        notice: {
+          kind: 'error',
+          title: 'VIEWER_BACKEND_START_FAILED',
+          detail: 'No active research session.',
+        },
+      });
+      return;
+    }
+
+    try {
+      if (typeof this.api.openKaliView === 'function') {
+        const reply = await this.api.openKaliView(sessionId);
+        this.update({
+          notice: {
+            kind: 'ok',
+            title: reply.status || 'VIEWER_READY',
+            detail: reply.message || 'Kali viewer opened and authenticated.',
+          },
+        });
+      } else {
+        this.update({
+          notice: {
+            kind: 'error',
+            title: 'VIEWER_WINDOW_CREATE_FAILED',
+            detail: 'Kali viewer requires the native Nova desktop host.',
+          },
+        });
+      }
+    } catch (err: unknown) {
+      const errStr = err instanceof Error ? err.message : String(err);
+      const category = errStr.split(':')[0].trim();
+      const title = category.startsWith('VIEWER_') ? category : 'VIEWER_WINDOW_CREATE_FAILED';
+      const stageMatch = errStr.match(/\[last_stage:\s*([a-zA-Z0-9_.]+)\]/);
+      const stageText = stageMatch ? ` (last_stage: ${stageMatch[1]})` : '';
+
+      this.update({
+        notice: {
+          kind: 'error',
+          title,
+          detail: `Kali viewer could not be opened${stageText}. The temporary viewer session was revoked.`,
+        },
+      });
+    }
+  }
+
+  // --- natural-language terminal task execution ---------------------------
+
+  private onTaskTextChange(text: string): void {
+    const current = this.state.taskState ?? EMPTY_TASK_STATE;
+    this.state = {
+      ...this.state,
+      taskState: {
+        ...current,
+        taskText: text,
+      },
+    };
+  }
+
+  private onClearTask(): void {
+    const current = this.state.taskState ?? EMPTY_TASK_STATE;
+    this.update({ taskState: {
+      ...current, taskText: "", proposal: null, result: null, error: null,
+      isInterpreting: false, isExecuting: false,
+      messages: current.messages?.map((m) => ({ ...m, proposalActionable: false })),
+    } });
+  }
+
+  private async onInterpretTask(text: string): Promise<void> {
+    if (!text.trim() || this.state.taskState?.isInterpreting || this.state.taskState?.isExecuting) {
+      return;
+    }
+    const current = this.state.taskState ?? EMPTY_TASK_STATE;
+    const nowStr = new Date().toLocaleTimeString();
+    const userMsg: ChatMessage = {
+      id: `msg-${Date.now()}-user`,
+      role: "operator",
+      text: text.trim(),
+      timestamp: nowStr,
+    };
+    const assistantMsgId = `msg-${Date.now() + 1}-nova`;
+    const assistantPlaceholder: ChatMessage = {
+      id: assistantMsgId,
+      role: "nova",
+      text: "Göreviniz inceleniyor, yetki ve güvenlik kontrolleri değerlendiriliyor...",
+      timestamp: nowStr,
+      isInterpreting: true,
+    };
+    const baseMessages = current.messages ?? EMPTY_TASK_STATE.messages ?? [];
+    const pendingMessages = [...baseMessages, userMsg, assistantPlaceholder];
+
+    this.update({
+      taskState: {
+        ...current,
+        taskText: text,
+        isInterpreting: true,
+        error: null,
+        proposal: null,
+        result: null,
+        messages: pendingMessages,
+      },
+    });
+
+    try {
+      if (typeof this.api.interpretTask === "function") {
+        const proposal = await this.api.interpretTask(text.trim(), this.sessionId ?? undefined);
+        const resolvedMessages = (this.state.taskState?.messages ?? pendingMessages).map((m) => {
+          if (m.id === assistantMsgId) {
+            return {
+              ...m,
+              text: proposal.status === 'PROPOSED'
+                ? "Görevinizi inceledim. Onay vermeniz durumunda aşağıdaki eylem başlatılacaktır:"
+                : (proposal.explanation || "Göreviniz değerlendirildi."),
+              isInterpreting: false,
+              proposal,
+              proposalActionable: true,
+            };
+          }
+          return m;
+        });
+
+        this.update({
+          taskState: {
+            ...this.state.taskState ?? current,
+            isInterpreting: false,
+            proposal,
+            error: null,
+            messages: resolvedMessages,
+          },
+        });
+      } else {
+        throw new Error("Task interpretation is not supported by the current API.");
+      }
+    } catch (err: unknown) {
+      const errStr = err instanceof Error ? err.message : String(err);
+      const failedMessages = (this.state.taskState?.messages ?? pendingMessages).map((m) => {
+        if (m.id === assistantMsgId) {
+          return {
+            ...m,
+            text: "Görev yorumlanırken bir hata oluştu.",
+            isInterpreting: false,
+            error: `Interpretation failed: ${errStr}`,
+          };
+        }
+        return m;
+      });
+      this.update({
+        taskState: {
+          ...this.state.taskState ?? current,
+          isInterpreting: false,
+          error: `Interpretation failed: ${errStr}`,
+          messages: failedMessages,
+        },
+      });
+    }
+  }
+
+  private async onExecuteTask(proposal: TaskProposalView): Promise<void> {
+    if (this.state.taskState?.isExecuting || this.state.taskState?.isInterpreting) return;
+    if (!proposal.capability) {
+      const current = this.state.taskState ?? EMPTY_TASK_STATE;
+      this.update({
+        taskState: {
+          ...current,
+          error: "No executable capability found in proposal.",
+        },
+      });
+      return;
+    }
+
+    const current = this.state.taskState ?? EMPTY_TASK_STATE;
+    const currentMessages = (current.messages ?? EMPTY_TASK_STATE.messages ?? []).map((m) => {
+      if (m.proposal?.proposal_id === proposal.proposal_id) {
+        return {
+          ...m,
+          isExecuting: true,
+          error: null,
+        };
+      }
+      return m;
+    });
+
+    this.update({
+      taskState: {
+        ...current,
+        isExecuting: true,
+        error: null,
+        result: null,
+        messages: currentMessages,
+      },
+    });
+
+    try {
+      if (typeof this.api.executeTask === "function") {
+        const result = await this.api.executeTask(
+          proposal.task_text,
+          proposal.capability === "system.network_summary" ? undefined : (this.sessionId ?? undefined),
+          proposal.capability,
+          true,
+          120,
+          proposal.proposal_id,
+        );
+        let snapshot = this.state.snapshot;
+        if (result.session_id && result.session_id !== this.sessionId) {
+          try {
+            snapshot = await this.api.getSnapshot(result.session_id);
+          } catch (_) {}
+        }
+        const completedMessages = (this.state.taskState?.messages ?? currentMessages).map((m) => {
+          if (m.proposal?.proposal_id === proposal.proposal_id) {
+            return {
+              ...m,
+              isExecuting: false,
+              proposalActionable: false,
+              result,
+              text: result.summary ? `${result.summary}\n\nDetaylar aşağıda gösterilmektedir.` : m.text,
+              error: result.status === 'COMPLETED' ? null : (result.error ?? result.stderr ?? "Execution failed"),
+            };
+          }
+          return m;
+        });
+
+        this.update({
+          ...(snapshot ? { snapshot } : {}),
+          taskState: {
+            ...this.state.taskState ?? current,
+            isExecuting: false,
+            result,
+            error: result.status === 'COMPLETED' ? null : (result.error ?? result.stderr ?? "Execution failed"),
+            messages: completedMessages,
+          },
+          notice: {
+            kind: result.status === 'COMPLETED' ? "ok" : "error",
+            title: `Task ${result.status}`,
+            detail: `Terminal task ${result.task_id} completed (exit code ${result.exit_code}) in ${result.duration_ms}ms.`,
+          },
+        });
+      } else {
+        throw new Error("Task execution is not supported by the current API.");
+      }
+    } catch (err: unknown) {
+      let code = "EXECUTION_ERROR";
+      let detail = "The task execution request failed.";
+      let corrId: string | null = null;
+      if (err instanceof ApiError) {
+        code = err.code;
+        detail = err.rawMessage || err.message;
+        corrId = err.correlationId;
+      } else if (err instanceof Error) {
+        detail = err.message;
+      }
+      const title = corrId ? `${code} [${corrId}]` : code;
+      const errMessages = (this.state.taskState?.messages ?? currentMessages).map((m) => {
+        if (m.proposal?.proposal_id === proposal.proposal_id) {
+          return {
+            ...m,
+            isExecuting: false,
+            error: `Execution failed: ${detail}`,
+          };
+        }
+        return m;
+      });
+
+      this.update({
+        taskState: {
+          ...this.state.taskState ?? current,
+          isExecuting: false,
+          error: `Execution failed: ${detail}`,
+          messages: errMessages,
+        },
+        notice: {
+          kind: "error",
+          title,
+          detail: corrId ? `${detail} (Correlation ID: ${corrId})` : detail,
+        },
+      });
+    }
+  }
+
+  // --- connection ---------------------------------------------------------
+
+  /** Ask the engine whether it is there. Never assumes; never pretends. */
+  private async refreshConnection(): Promise<void> {
+    if (!(this.api instanceof EngineResearchApi)) {
+      this.update({ connected: false, engineDetail: ERROR_MESSAGES.NOT_CONNECTED });
+      return;
+    }
+    const report = await this.api.report();
+    // The process may be alive while the server is not yet answering, so a
+    // running report is confirmed with the engine's own health route.
+    const healthy = report.running ? await this.api.health() : false;
+    this.update({
+      connected: healthy,
+      engineDetail: healthy ? null : (report.detail ?? ERROR_MESSAGES.NOT_CONNECTED),
+    });
+  }
+
+  /** Turn a failure into an honest notice. Never invents a result. */
+  private noticeFor(error: unknown, action: string): Notice {
+    if (error instanceof ApiError) {
+      return {
+        kind: "error",
+        title: error.code === "NOT_CONNECTED" ? `${action} not sent` : error.code,
+        detail: error.status === null
+          ? error.message
+          : `${error.message} (HTTP ${error.status})`,
+      };
+    }
+    return { kind: "error", title: `${action} failed`, detail: "The request could not be completed." };
+  }
+
+  // --- research lifecycle -------------------------------------------------
+
+  private async create(input: CreateResearchInput): Promise<void> {
+    try {
+      const summary = await this.api.createResearch(input);
+      const snapshot = await this.api.getSnapshot(summary.session_id);
+      this.adoptSession(snapshot, {
+        kind: "ok",
+        title: "Research created",
+        detail: `Session ${summary.session_id} is ${summary.session_state}. Start it when you are ready.`,
+      });
+    } catch (error) {
+      this.update({ notice: this.noticeFor(error, "Create") });
+      if (error instanceof ApiError && error.code === "NOT_CONNECTED") {
+        void this.refreshConnection();
+      }
+    }
+  }
+
+  /** Take on a new session: reset the activity tail and show the dashboard. */
+  private adoptSession(snapshot: ResearchSnapshot, notice: Notice): void {
+    this.stopPolling();
+    this.lastSeq = 0;
+    this.update({
+      view: "research",
+      snapshot,
+      activity: [],
+      notice,
+      draft: EMPTY_DRAFT,
+      taskState: this.state.taskState ?? EMPTY_TASK_STATE,
+    });
+    void this.pollOnce();
+  }
+
+  private async startResearch(): Promise<void> {
+    await this.lifecycle("Start", (sessionId) => this.api.startResearch(sessionId));
+  }
+
+  private async stop(): Promise<void> {
+    await this.lifecycle("Stop", (sessionId) => this.api.stopResearch(sessionId));
+  }
+
+  private async emergencyStop(): Promise<void> {
+    const confirmed = await confirmDangerous(EMERGENCY_DIALOG);
+    if (!confirmed) {
+      return;
+    }
+    await this.lifecycle("Emergency stop",
+      (sessionId) => this.api.emergencyStop(sessionId), "research");
+  }
+
+  /**
+   * Run one lifecycle command, then re-read the engine.
+   *
+   * The new state is whatever the SNAPSHOT says after the call returns. The UI
+   * never marks a session stopped on its own: if the engine refuses, the
+   * refusal is what the operator sees and the status is left untouched.
+   */
+  private async lifecycle(
+    action: string,
+    call: (sessionId: string) => Promise<unknown>,
+    view?: ViewId,
+  ): Promise<void> {
+    const sessionId = this.sessionId;
+    if (sessionId === null) {
+      this.update({
+        view: view ?? this.state.view,
+        notice: { kind: "error", title: "No active research session", detail: "There is nothing to stop." },
+      });
+      return;
+    }
+    try {
+      await call(sessionId);
+      const snapshot = await this.api.getSnapshot(sessionId);
+      this.update({ snapshot, notice: null });
+      this.syncPolling();
+    } catch (error) {
+      this.update({ notice: this.noticeFor(error, action) });
+      if (error instanceof ApiError && error.code === "NOT_CONNECTED") {
+        void this.refreshConnection();
+      }
+    }
+  }
+
+  // --- activity tail ------------------------------------------------------
+
+  /**
+   * Start or stop the timer to match what the session is actually doing.
+   *
+   * A finished run leaves the session RUNNING -- the engine has no COMPLETED
+   * state and reports the outcome in `stop_reason` instead. Polling on the
+   * state alone would therefore never stop, so both are read, exactly as the
+   * DTO contract prescribes.
+   */
+  private syncPolling(): void {
+    const research = this.state.snapshot?.research;
+    const live = research !== undefined
+      && research.stop_reason === null
+      && LIVE_STATES.has(research.session_state);
+    if (live) {
+      this.startPolling();
+    } else {
+      this.stopPolling();
+    }
+  }
+
+  private startPolling(): void {
+    if (this.pollTimer !== null) {
+      return;
+    }
+    this.pollTimer = globalThis.setInterval(() => void this.pollOnce(), POLL_INTERVAL_MS);
+  }
+
+  private stopPolling(): void {
+    if (this.pollTimer !== null) {
+      globalThis.clearInterval(this.pollTimer);
+      this.pollTimer = null;
+    }
+  }
+
+  /**
+   * One refresh: the events after the cursor, then the snapshot.
+   *
+   * Only events with a sequence above the cursor are appended, so a repeated
+   * or overlapping page cannot duplicate a row, and the whole tail is never
+   * re-fetched.
+   */
+  private async pollOnce(): Promise<void> {
+    const sessionId = this.sessionId;
+    if (sessionId === null || this.polling) {
+      return;
+    }
+    this.polling = true;
+    try {
+      const page = await this.api.readActivity(sessionId, this.lastSeq, ACTIVITY_PAGE);
+      const fresh = page.filter((event) => event.seq > this.lastSeq);
+      const snapshot = await this.api.getSnapshot(sessionId);
+      if (fresh.length > 0) {
+        this.lastSeq = fresh.reduce((high, event) => Math.max(high, event.seq), this.lastSeq);
+      }
+      const activity: readonly ActivityEvent[] =
+        fresh.length > 0 ? [...this.state.activity, ...fresh] : this.state.activity;
+      this.update({ snapshot, activity });
+      this.syncPolling();
+    } catch (error) {
+      this.stopPolling();
+      if (error instanceof ApiError && error.code === "NOT_CONNECTED") {
+        void this.refreshConnection();
+      }
+    } finally {
+      this.polling = false;
+    }
+  }
+}

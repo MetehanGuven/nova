@@ -1,0 +1,58 @@
+# Node / Tauri
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+dist/
+build/
+*.app/
+*.dmg
+*.pkg
+*.zip
+
+# Compiled frontend output (generated from src/main.ts by `npm run build:ts`)
+src/main.js
+# every other tsc emit under src/ (rootDir == the served dir)
+src/*.js
+src/api/*.js
+src/ui/*.js
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage*
+htmlcov/
+coverage/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Local runtime, test data and diagnostics
+scratch/
+*.log
+logs/
+*.tmp
+*.bak
+.DS_Store
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+id_rsa*
+id_ed25519*

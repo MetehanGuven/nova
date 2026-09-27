@@ -1,0 +1,2 @@
+# Dev/test only. The durable core (control + persistence) uses stdlib alone.
+pytest>=8,<9
