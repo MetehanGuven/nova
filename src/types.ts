@@ -252,7 +252,19 @@ export interface WorkerStatusView {
 }
 
 /** Natural-language task interpretation proposal (Step 36). */
+export interface TaskPlanView {
+  readonly goal: string; readonly target: string; readonly environment: string;
+  readonly required_capability: string; readonly scope: string;
+  readonly expected_output: string; readonly supported: boolean; readonly source_url?: string;
+}
+export interface OutcomeAssessment {
+  readonly status: string; readonly goal: string; readonly criteria: Readonly<Record<string, boolean>>;
+  readonly limitation: string;
+}
+
 export interface TaskProposalView {
+  readonly task_plan?: TaskPlanView;
+  readonly report_reference?: { readonly task_id: string; readonly session_id: string; readonly status: string; readonly report: string; readonly summary: string };
   readonly status: string;
   readonly provider: string;
   readonly provider_status: string;
@@ -269,7 +281,8 @@ export interface TaskProposalView {
   readonly clarification_prompt: string | null;
   readonly proposal_id?: string;
   readonly session_draft?: string | null;
-  readonly candidate_policy?: { readonly source_url: string; readonly source_content_hash: string;
+  readonly source_acquisition?: { readonly source_url: string; readonly final_url: string; readonly fetched_at: string; readonly status: string };
+  readonly candidate_policy?: { readonly fetch_timestamp?: string; readonly candidate_assets?: readonly { readonly provenance: { readonly source_location: string; readonly bounded_supporting_excerpt: string } }[]; readonly source_url: string; readonly source_content_hash: string;
     readonly in_scope?: readonly string[]; readonly out_of_scope?: readonly string[];
     readonly testing_rules?: readonly { readonly action_or_condition: string; readonly provenance: {readonly source_location: string; readonly bounded_supporting_excerpt: string}; readonly allowed: boolean }[] };
 }
@@ -283,6 +296,10 @@ export interface NetworkInterfaceView {
 
 /** Result of executing a visible terminal task in Kali. */
 export interface TaskExecuteResultView {
+  readonly task_plan?: TaskPlanView;
+  readonly outcome_assessment?: OutcomeAssessment;
+  readonly viewer_ready_at_ms?: number;
+  readonly terminal_requested_at_ms?: number;
   readonly task_id: string;
   readonly session_id: string;
   readonly capability: string;

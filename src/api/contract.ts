@@ -18,7 +18,7 @@
  * than returning invented data.
  */
 import type {
-  ActivityEvent, Backend, ResearchSnapshot, ResearchSummary,
+  AIBrainStatus, ActivityEvent, Backend, ResearchSnapshot, ResearchSummary,
   TaskExecuteResultView, TaskProposalView, WorkerStatusView,
 } from "../types.js";
 import type { ChatArchive } from "../chat_history.js";
@@ -103,7 +103,8 @@ export interface CreateResearchInput {
 }
 
 export interface ResearchApi {
-  aiStatus?(): Promise<import("../types.js").AIBrainStatus>;
+  onTaskProgress?(callback: (event: { proposal_id: string; stage: string }) => void): Promise<() => void>;
+  aiStatus?(): Promise<AIBrainStatus>;
   loadChatArchive?(): Promise<ChatArchive | null>;
   saveChatArchive?(archive: ChatArchive): Promise<void>;
   taskStatus?(taskId: string): Promise<TaskExecuteResultView>;

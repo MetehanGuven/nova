@@ -85,11 +85,33 @@ class TaskService:
         """Interpret a natural language task into a structured proposal without executing or starting sessions."""
         ai_brain = getattr(service, "_ai_brain", None)
         interpreter = IntentInterpreter(ai_brain=ai_brain, rules_client=rules_client)
-        proposal = interpreter.interpret(task_text, context={"session_id": session_id})
+        from ..tools.task_plan import plan_request, resolve_environment_reply
+        resolved_text = task_text
+        if conversation_id:
+            row = service._conn.execute("SELECT proposal_json FROM chat_messages WHERE conversation_id=? AND role='nova' AND proposal_json IS NOT NULL ORDER BY position DESC,rowid DESC LIMIT 1", (conversation_id,)).fetchone()
+            if row:
+                import json
+                resolved_text = resolve_environment_reply(task_text, json.loads(row[0]))
+        task_plan = plan_request(resolved_text)
+        proposal = replace(interpreter.interpret(resolved_text, context={"session_id": session_id}), task_text=task_text.strip(), task_plan=task_plan.to_dict())
+        if task_plan.goal == "bounded_research":
+            task_plan = replace(task_plan, target=proposal.target or "UNRESOLVED")
+            proposal = replace(proposal, task_plan=task_plan.to_dict())
         project_id = None
         if conversation_id:
             row = service._conn.execute("SELECT project_id FROM chat_conversations WHERE conversation_id=?", (conversation_id,)).fetchone()
             project_id = row[0] if row else None
+        if proposal.capability == "report.read" and conversation_id:
+            query = """SELECT t.result_json FROM chat_tasks t JOIN chat_conversations c ON c.conversation_id=t.conversation_id
+                       WHERE t.capability='program.research_campaign' AND t.status!='RUNNING' AND """
+            query += "c.project_id=?" if project_id else "c.conversation_id=?"
+            row = service._conn.execute(query + " ORDER BY json_extract(t.result_json,'$.completed_at') DESC, t.rowid DESC LIMIT 1", (project_id or conversation_id,)).fetchone()
+            if row:
+                import json
+                result = json.loads(row[0])
+                proposal = replace(proposal, status=ProposalStatus.INFORMATION, clarification_prompt=None,
+                    explanation="Mevcut projenin kaydedilmiş kanıtlı raporu. Yeni test yapılmadı.",
+                    report_reference={k: result.get(k) for k in ("task_id", "session_id", "status", "completed_at", "report", "summary", "outcome_assessment")})
         if proposal.capability == "program.research_campaign" and proposal.status is ProposalStatus.PROPOSED:
             problem = None
             if not project_id:
@@ -121,6 +143,7 @@ class TaskService:
                 "created_at_ts": time.time(),
                 "expires_at_ts": time.time() + 900.0,
                 "candidate_policy": getattr(proposal, "candidate_policy", None),
+                "task_plan": task_plan,
                 "command_executed": False,
             }
 
@@ -150,6 +173,9 @@ class TaskService:
         session_id = body.get("session_id")
         capability = body.get("capability", "system.network_summary")
         approval_granted = body.get("approval_granted") is True
+        prepare_only = body.get("prepare_only") is True
+        if prepare_only and capability != "system.network_summary":
+            raise TaskValidationError("Only the fixed network summary supports viewer preparation.")
         keep_visible = int(body.get("keep_visible", 120))
         proposal_id = body.get("proposal_id") or ""
 
@@ -214,6 +240,11 @@ class TaskService:
                         f"Proposal {proposal_id!r} capability mismatch: expected {prop_entry['capability']}, got {capability}.",
                         correlation_id=f"err-{uuid.uuid4().hex[:12]}",
                     )
+                prepared_sid = prop_entry.get("prepared_session_id")
+                if prepared_sid and session_id != prepared_sid:
+                    raise TaskValidationError("Prepared viewer session binding mismatch.")
+                if prepare_only and prepared_sid:
+                    raise TaskConflictError("Viewer session is already prepared; request a new proposal.")
                 candidate_policy = prop_entry.get("candidate_policy")
                 is_verified_server_proposal = True
                 prop_entry["state"] = "EXECUTING"
@@ -272,7 +303,7 @@ class TaskService:
                 "SELECT session_id, state, program FROM sessions ORDER BY created_at DESC LIMIT 5"
             ).fetchall()
 
-            if recent_sessions:
+            if recent_sessions and not prepare_only:
                 latest = recent_sessions[0]
                 latest_sid = latest["session_id"]
                 latest_state = latest["state"]
@@ -445,6 +476,14 @@ class TaskService:
                 _PROPOSAL_REGISTRY[proposal_id]["state"] = "FAILED"
             raise TaskValidationError("A current server-generated task proposal is required. Please re-interpret the task.")
 
+        if prepare_only:
+            with _PROPOSAL_LOCK:
+                entry = _PROPOSAL_REGISTRY[proposal_id]
+                entry["prepared_session_id"] = session_id
+                entry["state"] = "INTERPRETED"
+            # Provision context only: no experiment, approval/clearance, job or executor.
+            return {"status": "VIEWER_PREPARING", "session_id": session_id}
+
         policy_hash = auth.policy_hash or f"pol-{uuid.uuid4().hex[:16]}"
 
         # 4. Create persistent Experiment
@@ -529,6 +568,13 @@ class TaskService:
                     task_id=exp.experiment_id,
                     keep_visible_seconds=keep_visible,
                 )
+                from ..tools.terminal_task_runner import parse_ip_brief_output
+                res = replace(res, interfaces=parse_ip_brief_output(res.stdout))
+                from ..tools.task_plan import assess_network_result
+                assessment = assess_network_result(prop_entry["task_plan"], res)
+                captured_result["assessment"] = assessment
+                if assessment["status"] != "SATISFIED":
+                    res = replace(res, status="FAILED", summary="Komut sonucu kullanıcı amacını doğrulamıyor; görev tamamlanmış sayılmadı.")
                 captured_result["result"] = res
 
                 job_state = "COMPLETED" if res.status == "COMPLETED" else "FAILED"
@@ -617,6 +663,8 @@ class TaskService:
 
         # Correlated response block
         resp = task_res.to_dict()
+        resp["task_plan"] = prop_entry["task_plan"].to_dict()
+        resp["outcome_assessment"] = captured_result["assessment"]
         resp["experiment_id"] = experiment_id
         resp["approval_id"] = approval_rec.approval_id
         resp["clearance_id"] = clearance_id_for(session_id, experiment_id, idempotency_key, policy_hash)

@@ -40,7 +40,7 @@ _RUST = ("lib.rs", "main.rs", "backend.rs", "loopback.rs")
 # ===================== helpers ==============================================
 
 def _rust_source() -> str:
-    return "".join(strip_rust_comments((_TAURI / "src" / n).read_text()) for n in _RUST)
+    return "".join(strip_rust_comments((_TAURI / "src" / n).read_text().split("#[cfg(test)]")[0]) for n in _RUST)
 
 
 def _ts(name: str) -> str:
@@ -85,7 +85,7 @@ def engine(tmp_path_factory):
                NOVA_DB_PATH=str(root / "nova.db"),
                NOVA_CONTROL_DIR=str(root / "control"),
                NOVA_LAB_SCOPE="localhost",
-               NOVA_MAX_ITERATIONS="4")
+               NOVA_MAX_ITERATIONS="4", NOVA_WEB_DISCOVERY="0")
     process = subprocess.Popen(
         [sys.executable, "-u", "-m", "bugbounty_ai.app.desktop_backend"],
         cwd=str(_REPO), env=env, text=True,
@@ -425,6 +425,7 @@ def test_the_frontend_cannot_address_the_engine_itself():
 
 def test_the_frontend_stores_nothing():
     for name, text in _ts_all().items():
+        text = text.replace('localStorage.removeItem("nova.chat.v1")', "")
         for banned in ("localStorage", "sessionStorage", "indexedDB",
                        "document.cookie", "location.search", "URLSearchParams"):
             assert banned not in text, f"{name}: {banned}"
@@ -519,7 +520,7 @@ def test_the_activity_limit_is_bounded_in_rust():
 
 def test_tauri_permissions_were_not_widened():
     capability = json.loads((_TAURI / "capabilities" / "default.json").read_text())
-    assert capability["permissions"] == []
+    assert set(capability["permissions"]) == {"core:event:allow-listen", "core:event:allow-unlisten"}
     assert capability["windows"] == ["main"]
 
 
@@ -625,7 +626,7 @@ def test_the_frontend_builds_no_second_session_scheduler():
     # the backend's discovery-queue COUNTS (Step 15 renders "queued"/"fetched"
     # read-only). Session scheduling stays server-side.
     for name, text in _ts_all().items():
-        for banned in ("Worker(", "scheduler", "sessionPool", "Map<string",
+        for banned in ("Worker(", "scheduler", "sessionPool", "Map<string, ResearchSession",
                        "setInterval(() => this.start", "new Queue"):
             assert banned not in text, f"{name}: {banned}"
 

@@ -729,7 +729,20 @@ _VIEWER_HTML = """<!DOCTYPE html>
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const img = document.getElementById("screen");
-      img.onload = () => URL.revokeObjectURL(url);
+      const sequence = Number((res.headers.get("ETag") || "").replaceAll('"', ''));
+      img.onload = async () => {
+        URL.revokeObjectURL(url);
+        // Authentication alone is insufficient. A blanked/paused/hidden view
+        // must never release a waiting terminal task.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        if (!isBlanked && !paused && document.visibilityState === "visible" && img.naturalWidth > 0
+            && Number.isInteger(sequence) && window.__TAURI__?.event?.emit) {
+          await window.__TAURI__.event.emit("NOVA_VIEWER_FRAME_READY", {
+            label: "kali-view-{{SESSION_ID}}", session_id: "{{SESSION_ID}}", sequence,
+          });
+          reportStage("viewer.live_frame_visible");
+        }
+      };
       img.src = url;
     } catch (err) {}
   }
@@ -845,8 +858,11 @@ _VIEWER_HTML = """<!DOCTYPE html>
           label: "kali-view-{{SESSION_ID}}",
           session_id: "{{SESSION_ID}}"
         }).catch(() => {});
+      } else {
+        // Native owns its window lifetime. Two concurrent close paths can
+        // invalidate the foreground window after the console is destroyed.
+        try { window.close(); } catch (e) {}
       }
-      try { window.close(); } catch (e) {}
     }
   }
 

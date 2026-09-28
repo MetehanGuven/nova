@@ -24,7 +24,7 @@ export interface ChatArchive {
 export function newConversation(projectId: string | null, taskState: TaskUiState): ChatConversation {
   return {
     id: crypto.randomUUID(), projectId,
-    title: `Sohbet ${new Date().toLocaleString("tr-TR")}`,
+    title: "Yeni sohbet",
     updatedAt: new Date().toISOString(), taskState,
   };
 }

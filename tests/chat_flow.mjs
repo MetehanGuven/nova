@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { NovaApp } from '../src/app.js';
 import { EngineResearchApi } from '../src/api/engine.js';
 import { ApiError } from '../src/api/contract.js';
+import { taskStatusText } from '../src/ui/views.js';
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 NovaApp.prototype.render = function () {};
@@ -12,6 +13,22 @@ const proposal = { status: 'PROPOSED', capability: 'system.network_summary',
 const result = { task_id: 'task-test', session_id: 's-kali-test', capability: proposal.capability,
   status: 'COMPLETED', exit_code: 0, duration_ms: 3, interfaces: [], stdout: 'eth0 UP 192.0.2.4/24',
   stderr: '', summary: 'IP addresses', completed_at: '2026-09-28T00:00:00Z' };
+
+test('restored historical success cannot describe a newer unsupported or stale request', () => {
+  const state = { isInterpreting: false, isExecuting: false, result, messages: [
+    { role: 'nova', result },
+    { role: 'nova', proposal: { ...proposal, status: 'UNSUPPORTED' }, proposalActionable: false },
+  ] };
+  assert.equal(taskStatusText(state), 'Bu istek yürütülmedi.');
+  state.messages.at(-1).proposal.status = 'PROPOSED';
+  assert.match(taskStatusText(state), /Önceki öneri yürütülemez/);
+  state.isExecuting = true;
+  state.executionPhase = 'Viewer bekleniyor; terminal başlamadı.';
+  assert.equal(taskStatusText(state), state.executionPhase);
+  state.isExecuting = false;
+  state.messages.pop();
+  assert.equal(taskStatusText(state), result.summary);
+});
 
 test('chat result stays in its project and opens Viewer with the returned task session', async () => {
   const calls = [];
@@ -110,4 +127,37 @@ test('changing chat clears old session controls and rejects its in-flight snapsh
   await poll;
   assert.equal(app.state.snapshot, null);
   assert.equal(app.state.activity.length, 0);
+});
+
+test('concurrent connection refresh loads and initializes SQLite history once', async () => {
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  let loads = 0, saves = 0;
+  const app = new NovaApp({ loadChatArchive: async () => { loads++; return pending; },
+    saveChatArchive: async () => { saves++; } }, {}, {}, {});
+  const first = app.initializeHistory();
+  const second = app.initializeHistory();
+  release(null);
+  await Promise.all([first, second]);
+  assert.equal(loads, 1);
+  assert.equal(saves, 1);
+  assert.equal(app.archive.conversations.length, 1);
+});
+
+test('Viewer wait is labelled as preparation and never as a running terminal', async () => {
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  const app = new NovaApp({ interpretTask: async () => proposal, executeTask: async () => pending,
+    getSnapshot: async session_id => ({ research: { session_id } }) }, {}, {}, {});
+  await app.onInterpretTask(proposal.task_text);
+  const execution = app.onExecuteTask(proposal);
+  assert.match(app.state.taskState.executionPhase, /terminal henüz başlamadı/);
+  app.taskProgress({ proposal_id: 'prop-foreign', stage: 'TERMINAL_STARTING' });
+  assert.match(app.state.taskState.executionPhase, /terminal henüz başlamadı/);
+  app.taskProgress({ proposal_id: proposal.proposal_id, stage: 'VIEWER_READY' });
+  assert.match(app.state.taskState.executionPhase, /Terminal henüz başlatılmadı/);
+  app.taskProgress({ proposal_id: proposal.proposal_id, stage: 'TERMINAL_STARTING' });
+  assert.match(app.state.taskState.executionPhase, /Canlı görüntü hazır/);
+  release(result);
+  await execution;
 });

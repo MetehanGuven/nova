@@ -48,11 +48,11 @@ def execute_local_campaign(entry, body, service):
     command = CreateResearch.from_input(target=target, objective=entry["task_text"][:500], scope="127.0.0.1", backend="lab")
     summary = service.create_research(command)
     result = {"task_id": "task-program-" + uuid.uuid4().hex[:12], "session_id": summary.session_id,
-        "capability": "program.research_campaign", "status": "RUNNING", "executable": "Controlled browser",
+        "capability": "program.research_campaign", "task_plan": entry["task_plan"].to_dict(), "status": "RUNNING", "executable": "Controlled browser",
         "args": ["observe.response"], "exit_code": 0, "stdout": "", "stderr": "", "duration_ms": 0,
         "presentation_pid": None, "completed_at": "", "interfaces": [], "target": target,
         "summary": "Kaynak onaylandı; yalnız bu projede bounded read-only browser araştırması çalışıyor.",
-        "sources": [{"url": candidate.source_url, "content_hash": candidate.source_content_hash}], "tool": "browser"}
+        "sources": [{"url": candidate.source_url, "content_hash": candidate.source_content_hash, "fetched_at": candidate.fetch_timestamp}], "tool": "browser"}
     store = ChatStore(service._conn)
     store.record_result(cid, body.get("message_id"), result)
     try:

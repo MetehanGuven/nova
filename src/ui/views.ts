@@ -15,10 +15,7 @@ import { SESSION_STATE_SEVERITY, SESSION_STATES } from "../types.js";
 import type { CreateResearchInput } from "../api/contract.js";
 import type { ChatArchive } from "../chat_history.js";
 import { badge, clear, el, emptyState, fact, icon, panel, table } from "./dom.js";
-import {
-  MAX_OBJECTIVE_LEN, MAX_SCOPE_LEN, MAX_TARGET_LEN,
-  validateObjective, validateScope, validateTarget,
-} from "../validation.js";
+
 
 export type ViewId = "new" | "research" | "activity" | "findings" | "settings";
 
@@ -38,6 +35,7 @@ export interface Notice {
 }
 
 export interface TaskUiState {
+  readonly executionPhase?: string;
   readonly taskText: string;
   readonly isInterpreting: boolean;
   readonly proposal: TaskProposalView | null;
@@ -58,7 +56,7 @@ export const EMPTY_TASK_STATE: TaskUiState = {
     {
       id: "msg-welcome",
       role: "nova",
-      text: "Merhaba! Kali IP bilgilerini sabit, onaylı terminal göreviyle alabilir veya ayrı yerel program fixture üzerinde kaynaklı read-only araştırma ve rapor yapabilirim. Görev planları deterministiktir; genel AI danışmanı ayrıca bağlanmalıdır.",
+      text: "Birlikte neyi inceleyelim? Kali ağ bilgilerini terminalde gösterebilir veya bir program bağlantısının kapsam ve kurallarını okuyabilirim. Araştırma şu anda yalnız yetkili yerel hedefte yürütülür.",
       timestamp: "00:00:00",
     },
   ],
@@ -123,172 +121,21 @@ function notConnectedDetail(state: AppState): string {
 
 // ===================== New Research =========================================
 
-interface Field {
-  readonly wrap: HTMLElement;
-  readonly input: HTMLInputElement | HTMLTextAreaElement;
-  readonly error: HTMLElement;
-}
-
-function field(
-  id: string, label: string, hint: string, placeholder: string,
-  multiline: boolean, maxLen: number, initial: string,
-): Field {
-  const input = multiline
-    ? el("textarea", { id, className: "input", attrs: { rows: "3" } })
-    : el("input", { id, className: "input", attrs: { type: "text", autocomplete: "off" } });
-  input.setAttribute("placeholder", placeholder);
-  input.setAttribute("maxlength", String(maxLen));
-  input.setAttribute("spellcheck", "false");
-  input.setAttribute("aria-describedby", `${id}-hint ${id}-error`);
-  input.setAttribute("required", "required");
-  input.value = initial;
-
-  const error = el("p", {
-    id: `${id}-error`, className: "field-error",
-    attrs: { role: "alert", hidden: "hidden" },
-  });
-
-  const wrap = el("div", { className: "field" }, [
-    el("label", { className: "field-label", text: label, attrs: { for: id } }),
-    input,
-    el("p", { id: `${id}-hint`, className: "field-hint", text: hint }),
-    error,
-  ]);
-  return { wrap, input, error };
-}
-
-function showFieldError(f: Field, message: string | null): void {
-  if (message === null) {
-    f.error.textContent = "";
-    f.error.setAttribute("hidden", "hidden");
-    f.input.removeAttribute("aria-invalid");
-    return;
-  }
-  f.error.textContent = message;
-  f.error.removeAttribute("hidden");
-  f.input.setAttribute("aria-invalid", "true");
-}
-
-function backendChoice(): { readonly group: HTMLElement } {
-  const lab = el("label", { className: "choice choice-on" }, [
-    el("input", {
-      className: "choice-input",
-      attrs: { type: "radio", name: "backend", value: "lab", checked: "checked" },
-    }),
-    el("span", { className: "choice-body" }, [
-      el("span", { className: "choice-name", text: "LAB" }),
-      el("span", { className: "choice-note", text: "Local controlled lab execution" }),
-    ]),
-  ]);
-
-  const kali = el("label", { className: "choice choice-off" }, [
-    el("input", {
-      className: "choice-input",
-      attrs: { type: "radio", name: "backend", value: "kali", disabled: "disabled" },
-    }),
-    el("span", { className: "choice-body" }, [
-      el("span", { className: "choice-name", text: "KALI" }),
-      el("span", { className: "choice-note", text: "Controlled Kali guest execution" }),
-    ]),
-    badge("Verified", "neutral"),
-  ]);
-
-  const group = el("fieldset", { className: "choices" }, [
-    el("legend", { className: "field-label", text: "Backend" }),
-    lab, kali,
-  ]);
-  return { group };
-}
-
 export function renderNewResearch(state: AppState, actions: ViewActions): HTMLElement {
-  const target = field(
-    "f-target", "Target",
-    `An http/https URL (e.g. target.local:5000) or a host token, up to ${MAX_TARGET_LEN} characters.`,
-    "target.local", false, MAX_TARGET_LEN, state.draft.target);
-  const objective = field(
-    "f-objective", "Objective",
-    `What Nova should investigate, up to ${MAX_OBJECTIVE_LEN} characters. Never interpreted as a command.`,
-    "Investigate authentication and authorization behavior", true, MAX_OBJECTIVE_LEN,
-    state.draft.objective);
-  const scope = field(
-    "f-scope", "Scope",
-    `The authorised scope token. The engine re-validates this independently.`,
-    "target.local", false, MAX_SCOPE_LEN, state.draft.scope);
-
-  const remember = (): void => actions.onDraftChange({
-    target: target.input.value,
-    objective: objective.input.value,
-    scope: scope.input.value,
-  });
-  for (const f of [target, objective, scope]) {
-    f.input.addEventListener("input", remember);
-  }
-
-  const backend = backendChoice();
-  const submit = el("button", {
-    className: "btn btn-primary", text: "Create Research", attrs: { type: "submit" },
-  });
-
-  const details = el("details", {
-    className: "manual-form-details",
-    attrs: { style: "margin-top: 14px; border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px;" },
-  }, [
-    el("summary", {
-      className: "cell-muted",
-      text: "Manual Scope & Target Configuration (Advanced)",
-      attrs: { style: "cursor: pointer; font-size: 13px; font-weight: 500;" },
-    }),
-    el("div", { attrs: { style: "margin-top: 12px;" } }, [
-      target.wrap, objective.wrap, scope.wrap, backend.group,
-      el("div", { className: "form-actions" }, [submit]),
-    ]),
-  ]);
-
-  const form = el("form", { className: "form", attrs: { novalidate: "novalidate" } }, [
-    details,
-  ]);
-
-  form.addEventListener("submit", (event: Event) => {
-    event.preventDefault();
-    const t = validateTarget(target.input.value);
-    const o = validateObjective(objective.input.value);
-    const s = validateScope(scope.input.value);
-    showFieldError(target, t.ok ? null : t.message);
-    showFieldError(objective, o.ok ? null : o.message);
-    showFieldError(scope, s.ok ? null : s.message);
-    if (!t.ok || !o.ok || !s.ok) {
-      const first = !t.ok ? target.input : !o.ok ? objective.input : scope.input;
-      first.focus();
-      return;
-    }
-    // LAB is the only selectable backend in this build; KALI is disabled above.
-    actions.onCreate({ target: t.value, objective: o.value, scope: s.value, backend: "lab" });
-  });
-
-  const body = el("div", { className: "view view-narrow" }, [
-    el("div", { className: "view-head view-head-row" }, [
-      el("div", {}, [
-        el("h2", { className: "view-title", text: "Nova Sohbet" }),
-        el("p", {
-          className: "view-sub",
-          text: "Görevi sohbetten gönderin; Nova yürütmeden önce önerisini ve onay gereksinimini gösterir.",
-        }),
-      ]),
-      controls(state, actions),
+  const conversation = state.chatArchive?.conversations.find(c => c.id === state.chatArchive?.activeId);
+  const project = state.chatArchive?.projects.find(p => p.id === conversation?.projectId);
+  const viewer = el("button", { className: "btn btn-secondary", text: "Kali Viewer", attrs: { type: "button" } });
+  viewer.addEventListener("click", () => actions.onOpenKaliView?.(state.taskState?.result?.session_id));
+  const body = el("section", { className: "view chat-workspace", attrs: { "aria-label": "Nova sohbet çalışma alanı" } }, [
+    el("header", { className: "chat-workspace-head" }, [
+      el("div", {}, [el("p", { className: "workspace-project", text: project?.name || "Kişisel çalışma alanı" }),
+        el("h1", { className: "view-title", text: conversation?.title || "Yeni sohbet" })]), viewer,
     ]),
   ]);
   const banner = connectionBanner(state, actions);
-  if (banner !== null) {
-    body.appendChild(banner);
-  }
-  // The result of the last submit goes ABOVE the form: appended after it, it
-  // can sit below the fold in a short window, so the operator presses the
-  // button and appears to get no response at all.
-  if (state.notice !== null) {
-    body.appendChild(noticeBlock(state.notice));
-  }
+  if (banner) body.appendChild(banner);
+  if (state.notice) body.appendChild(noticeBlock(state.notice));
   body.appendChild(renderNaturalLanguageTaskPanel(state, actions));
-  body.appendChild(form);
   return body;
 }
 
@@ -688,308 +535,153 @@ function attackSurfacePanel(state: AppState): HTMLElement {
   return panel("Attack Surface", String(endpoints.length), wrap);
 }
 
+/** Render source data as text only; external content cannot create controls. */
+function sourceReview(p: TaskProposalView): HTMLElement {
+  const rules = p.candidate_policy;
+  const source = p.source_acquisition;
+  const children: Node[] = [];
+  if (source) children.push(fact("Kaynak adresi", source.final_url || source.source_url),
+    fact("Edinme zamanı", source.fetched_at), fact("Kaynak durumu", source.status));
+  if (rules) {
+    if (!source) children.push(fact("Kaynak adresi", rules.source_url), fact("Edinme zamanı", rules.fetch_timestamp || "Kaydedilmemiş"));
+    children.push(fact("Kapsam içinde", (rules.in_scope ?? []).join("\n") || "Belirlenemedi"),
+      fact("Kapsam dışında", (rules.out_of_scope ?? []).join("\n") || "Kaynakta belirtilmemiş"));
+    for (const asset of rules.candidate_assets ?? []) children.push(el("blockquote", { className: "source-quote", text:
+      `${asset.provenance.bounded_supporting_excerpt} — ${asset.provenance.source_location}` }));
+    for (const rule of rules.testing_rules ?? []) children.push(el("blockquote", { className: "source-quote", text:
+      `${rule.allowed ? "İzin" : "Kısıt"}: ${rule.provenance.bounded_supporting_excerpt} — ${rule.provenance.source_location}` }));
+  }
+  return el("details", { className: "source-review", attrs: { open: "" } }, [
+    el("summary", { text: "Kapsam ve kural kaynağı" }), ...children,
+    el("p", { className: "cell-muted", text: "Sayfa içeriği tek başına yetki değildir. Kaynağın resmî olduğunu ve bu kapsamda araştırma yetkinizi doğrulayın." }),
+  ]);
+}
+
+function readableReport(text: string): HTMLElement {
+  const body = el("div", { className: "readable-report" });
+  for (const line of text.split("\n")) {
+    if (!line.trim() || /^(Session:|Politika:|Kaynak SHA256:|\s*Gözlem SHA256:|\s*- Kanıt |\s*- [a-f0-9-]{36} \/)/.test(line)) continue;
+    if (line.trim().startsWith("{")) {
+      try { const observation = JSON.parse(line); body.appendChild(el("p", { className: "observation-summary", text: `HTTP ${observation.status} · ${observation.url}${observation.title ? ` · ${observation.title}` : ""}` })); } catch { /* Full raw evidence remains under technical details. */ }
+      continue;
+    }
+    body.appendChild(el(line.startsWith("# ") ? "h3" : line.startsWith("## ") ? "h4" : "p",
+      { text: line.replace(/^#{1,2} /, "") }));
+  }
+  return body;
+}
+
+export function taskStatusText(ts: TaskUiState): string {
+  if (ts.isInterpreting) return "Kaynak ve yetki inceleniyor…";
+  if (ts.isExecuting) return ts.executionPhase || "Onaylanan görev hazırlanıyor…";
+  // Historical results remain available for session controls, but do not
+  // describe a newer request, including after restoring SQLite history.
+  const latest = ts.messages?.at(-1);
+  if (latest?.result) return latest.result.summary;
+  if (latest?.proposal) {
+    if (latest.proposal.status === "CLARIFICATION_REQUIRED") return "Yanıtınız bekleniyor; görev yürütülmedi.";
+    if (latest.proposal.status === "INFORMATION") return "Kaynaklı bilgi hazır; yeni hedef testi yapılmadı.";
+    if (latest.proposal.status === "PROPOSED") return latest.proposalActionable
+      ? "Onayınız bekleniyor; görev başlamadı."
+      : "Önceki öneri yürütülemez; yeni bir istek gönderin.";
+    return "Bu istek yürütülmedi.";
+  }
+  return "Görevler yürütülmeden önce onayınız alınır.";
+}
+
 function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): HTMLElement {
   const ts = state.taskState ?? EMPTY_TASK_STATE;
-  const messages = ts.messages ?? EMPTY_TASK_STATE.messages ?? [];
-
-  const threadNodes: Node[] = [];
-
-  for (const msg of messages) {
-    const isUser = msg.role === "operator";
-    const roleBadge = isUser
-      ? badge("HUMAN", "active")
-      : badge("NOVA", "done");
-
-    const header = el("div", { className: "chat-msg-header", attrs: { style: "display: flex; align-items: center; gap: 8px; margin-bottom: 4px;" } }, [
-      roleBadge,
-      el("span", { className: "chat-msg-time cell-mono cell-muted", text: msg.timestamp, attrs: { style: "font-size: 11px;" } }),
-    ]);
-
-    const bubbleContent: Node[] = [
-      el("p", { className: "chat-msg-text", text: msg.text, attrs: { style: "margin: 0; line-height: 1.5; white-space: pre-wrap;" } }),
-    ];
-
-    if (msg.isInterpreting) {
-      bubbleContent.push(el("div", { className: "chat-loading notice notice-neutral", attrs: { style: "margin-top: 8px; font-size: 12px;" } }, [
-        el("span", { text: "Göreviniz inceleniyor, yetki ve güvenlik kontrolleri değerlendiriliyor..." }),
-      ]));
-    }
-
+  const busy = Boolean(ts.isInterpreting || ts.isExecuting);
+  const statusText = taskStatusText(ts);
+  const thread = el("div", { className: "chat-thread", attrs: { role: "log", "aria-label": "Konuşma mesajları", "aria-busy": String(busy), "aria-live": "off", tabindex: "0" } });
+  for (const msg of ts.messages ?? []) {
+    const user = msg.role === "operator";
+    const content: Node[] = msg.result || msg.proposal ? [] : [el("p", { className: "chat-msg-text", text: msg.text })];
+    if (msg.isInterpreting || msg.isExecuting) content.push(el("p", { className: "task-progress", text: msg.isInterpreting ? "Görev inceleniyor…" : "Sonuç aynı mesajda gösterilecek." }));
     if (msg.proposal) {
       const p = msg.proposal;
-      const statusSev: Severity = p.status === 'PROPOSED' ? "active" : p.status === 'CLARIFICATION_REQUIRED' ? "warn" : "danger";
-      const statusBadge = badge(p.status, statusSev);
-      const providerBadge = badge(p.provider, p.provider === 'OLLAMA_LOCAL' ? "done" : "neutral");
-
-      const facts = el("div", { className: "summary-facts", attrs: { style: "margin-top: 8px;" } }, [
-        fact("Capability", p.capability || "—"),
-        fact("Target Host", p.target || "—"),
-        fact("Executable & Args", p.executable ? `${p.executable} ${p.args.join(" ")}` : "—"),
-        fact("Execution Medium", p.execution_medium || "—"),
-        fact("Authorization", `${p.risk} — Operator Approval Required (Gate 3)`),
-      ]);
-
-      const proposalCardChildren: Node[] = [
-        el("div", { attrs: { style: "display: flex; gap: 8px; align-items: center;" } }, [
-          el("strong", { text: "Proposed Action:" }), statusBadge, providerBadge,
-        ]),
-        el("p", { className: "cell-muted", text: p.provider_note, attrs: { style: "font-size: 12px; margin-top: 4px;" } }),
-        facts,
-        el("p", { className: "cell-muted", text: p.explanation, attrs: { style: "margin-top: 8px;" } }),
+      const ready = p.status === "PROPOSED";
+      const card: Node[] = [el("div", { className: "card-heading" }, [el("strong", { text: ready ? msg.result ? "Uygulanan plan" : msg.proposalActionable ? "Onayınızı bekleyen plan" : "Önceki plan" : p.status === "INFORMATION" ? "Kaynaklı bilgi" : p.status === "CLARIFICATION_REQUIRED" ? "Devam etmek için bilgi gerekiyor" : "Bu amaç şu anda desteklenmiyor" }),
+        badge(ready ? msg.result ? "Onaylanmış" : msg.proposalActionable ? "Onay bekliyor" : "Yürütülemez" : p.status === "CLARIFICATION_REQUIRED" ? "Duraklatıldı" : p.status === "INFORMATION" ? "Salt okunur" : "Desteklenmiyor", ready ? "active" : "warn")]),
+        el("p", { text: p.explanation }),
       ];
-
-      if (p.candidate_policy) {
-        const rules = p.candidate_policy;
-        proposalCardChildren.push(el("div", { className: "notice notice-neutral" }, [
-          fact("Program source", rules.source_url), fact("Source SHA256", rules.source_content_hash),
-          fact("In scope", (rules.in_scope ?? []).join("\n")), fact("Out of scope", (rules.out_of_scope ?? []).join("\n")),
-          el("p", { text: (rules.testing_rules ?? []).map(r => `${r.allowed ? "Allowed" : "Denied"}: ${r.action_or_condition} — ${r.provenance.source_location}: ${r.provenance.bounded_supporting_excerpt}`).join("\n") }),
-        ]));
+      if (p.task_plan) {
+        const goals: Record<string, string> = { interface_addresses: "Makinenin kendi arayüz/IP bilgileri", network_devices: "Ağdaki diğer cihazları keşfetme", program_rules: "Program kapsamı ve kurallarını okuma", bounded_research: "Sınırlı yerel gözlem ve kanıtlı rapor", saved_report: "Kayıtlı proje raporunu okuma", active_web_test: "Aktif web güvenlik testi", active_discovery: "Aktif hedef keşfi", terminal_action: "Terminal eylemi", public_address: "Harici IP doğrulama", network_routes: "Ağ geçidi ve yönlendirme", link_addresses: "Donanım adresleri", remote_address: "Uzak hedefin adres bilgileri", address_verification: "Belirtilen IP iddiasını doğrulama", address_attribution: "Adresin sahiplik/DNS/konum bilgileri", unresolved: "Amaç belirlenemedi", compound_unresolved: "Birden fazla amaç; netleştirilmeli" };
+        const capabilities: Record<string, string> = { "system.network_summary": "Kali arayüz/IP özeti", "program.rules_read": "Salt okunur kapsam/kural edinimi", "program.research_campaign": "Sınırlı controlled browser gözlemi", "report.read": "Kaydedilmiş proje raporunu okuma" };
+        card.push(el("div", { className: "plan-contract" }, [fact("Amaç", goals[p.task_plan.goal] || p.task_plan.goal),
+          fact("Hedef", ({ "kali-guest": "Kali sanal makinesi", CURRENT_PROJECT: "Mevcut proje", UNRESOLVED: "Netleştirilmeli" } as Record<string,string>)[p.task_plan.target] || p.task_plan.target),
+          fact("Ortam", p.task_plan.environment === "UNRESOLVED" ? "Netleştirilmeli" : p.task_plan.environment),
+          fact("Gereken yetenek", capabilities[p.task_plan.required_capability] || `${goals[p.task_plan.goal] || "İstenen işlem"} için bağlı araç yok`),
+          fact("Beklenen kanıt", p.task_plan.expected_output), fact("Kapsam", msg.result?.status === "COMPLETED" && p.task_plan.scope === "AWAITING_SOURCE_AND_APPROVAL" ? "Onaylanan kaynak politikasına bağlı" : ({ LOCAL_GUEST_ONLY: "Yalnız Kali’nin kendi arayüzleri", READ_ONLY_SOURCE: "Yalnız kaynak okuma; hedef testi yok", PROJECT_BOUND: "Yalnız bu projedeki kayıtlar", AWAITING_SOURCE_AND_APPROVAL: "Kaynak ve insan onayı bekleniyor", UNAPPROVED: "Yetki verilmedi" } as Record<string,string>)[p.task_plan.scope] || p.task_plan.scope)]));
       }
-      if (p.session_draft) {
-        proposalCardChildren.push(el("div", { className: "notice notice-neutral", attrs: { style: "margin-top: 8px;" } }, [
-          el("strong", { text: "Session Draft: " }),
-          el("span", { text: p.session_draft }),
-        ]));
-      }
-
-      if (p.clarification_prompt) {
-        proposalCardChildren.push(el("div", { className: "notice notice-warn", attrs: { style: "margin-top: 8px;" } }, [
-          el("strong", { text: "Clarification Needed: " }),
-          el("span", { text: p.clarification_prompt }),
-        ]));
-      }
-
-      if (p.status === 'PROPOSED' && msg.proposalActionable) {
-        const approveBtn = el("button", {
-          className: "btn btn-primary",
-          text: ts.isExecuting ? "Executing in Kali..." : (p.capability === "program.research_campaign" ? "Approve & Start Campaign" : "Approve & Run in Kali Terminal"),
-          attrs: { type: "button", style: "margin-right: 8px;" },
-        }) as HTMLButtonElement;
-        if (ts.isExecuting) {
-          approveBtn.disabled = true;
-        }
-        approveBtn.addEventListener("click", () => actions.onExecuteTask?.(p));
-
-        const clearBtn = el("button", {
-          className: "btn btn-secondary",
-          text: "Dismiss",
-          attrs: { type: "button" },
-        });
-        clearBtn.addEventListener("click", () => actions.onClearTask?.());
-
-        proposalCardChildren.push(el("div", { attrs: { style: "margin-top: 10px; display: flex; gap: 8px;" } }, [
-          approveBtn, clearBtn,
-        ]));
-      }
-
-      bubbleContent.push(el("div", { className: "kali-view-card", attrs: { style: "margin-top: 10px; border: 1px solid var(--border-color, #444); padding: 10px; border-radius: 6px;" } }, proposalCardChildren));
-    }
-
-    if (msg.isExecuting) {
-      const openLiveBtn = el("button", {
-        className: "btn btn-secondary",
-        text: "Watch Kali Live",
-        attrs: { type: "button", style: "margin-left: 8px; font-size: 11px; padding: 3px 8px;" },
-      });
-      openLiveBtn.addEventListener("click", () => actions.onOpenKaliView?.());
-
-      bubbleContent.push(el("div", { className: "notice notice-active", attrs: { style: "margin-top: 8px; display: flex; align-items: center; justify-content: space-between;" } }, [
-        el("div", {}, [
-          el("strong", { text: "Execution in Progress: " }),
-          el("span", { text: msg.proposal?.capability === "program.research_campaign" ? "Bounded controlled browser observations on owned Mac fixture..." : "Spawning qterminal on Kali desktop (DISPLAY=:0)..." }),
-        ]),
-        ...(msg.proposal?.capability === "system.network_summary" ? [openLiveBtn] : []),
+      if (p.report_reference) card.push(el("details", { className: "report-review", attrs: { open: "" } }, [
+        el("summary", { text: "Kayıtlı rapor · yeni test yapılmadı" }), el("p", { text: p.report_reference.summary }), readableReport(p.report_reference.report || "Rapor içeriği kaydedilmemiş."),
       ]));
+      if (p.candidate_policy || p.source_acquisition) card.push(sourceReview(p));
+      if (p.clarification_prompt) card.push(el("p", { className: "clarification", text: p.clarification_prompt }));
+      card.push(el("details", { className: "technical-details" }, [el("summary", { text: "Planın teknik ayrıntıları" }),
+        fact("Araç", p.execution_medium || "Henüz seçilmedi"), fact("Hedef", p.target || "Belirlenmedi"),
+        fact("İşlem", p.executable ? `${p.executable} ${p.args.join(" ")}` : "Yürütme kapalı"),
+        el("p", { className: "cell-muted", text: p.provider_note }),
+      ]));
+      if (ready && msg.proposalActionable) {
+        const approve = el("button", { className: "btn btn-primary", text: busy ? "Çalışıyor…" : p.capability === "program.research_campaign" ? "Kapsamı ve yetkimi onayla · Başlat" : "Onayla · Kali terminalinde çalıştır", attrs: { type: "button" } }) as HTMLButtonElement;
+        approve.disabled = busy || !state.connected;
+        approve.addEventListener("click", () => actions.onExecuteTask?.(p));
+        const dismiss = el("button", { className: "btn btn-quiet", text: "Vazgeç", attrs: { type: "button" } }) as HTMLButtonElement;
+        dismiss.disabled = busy;
+        dismiss.addEventListener("click", () => actions.onClearTask?.());
+        card.push(el("div", { className: "card-actions" }, [approve, dismiss]));
+      } else if (ready && !msg.result) card.push(el("p", { className: "cell-muted", text: "Bu eski öneri yürütülemez. Yeni bir öneri için görevi tekrar gönderin." }));
+      content.push(el("section", { className: "approval-card" }, card));
     }
-
     if (msg.result) {
-      const res = msg.result;
-      const resBadge = badge(res.status, res.status === 'COMPLETED' ? "done" : res.status === "RUNNING" ? "active" : "danger");
-      const ifaceNodes: Node[] = [];
-      for (const iface of res.interfaces) {
-        const ifStateBadge = badge(iface.state, iface.state === "UP" ? "done" : "neutral");
-        ifaceNodes.push(el("div", { attrs: { style: "display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; background: rgba(255,255,255,0.06); border-radius: 4px; margin-right: 6px; margin-top: 4px;" } }, [
-          el("strong", { text: iface.name }),
-          ifStateBadge,
-          el("span", { className: "cell-mono", text: iface.addresses.join(", ") || "(no address)" }),
-        ]));
+      const r = msg.result;
+      const card: Node[] = [el("div", { className: "card-heading" }, [el("strong", { text: "Görev sonucu" }), badge(r.status === "COMPLETED" ? r.outcome_assessment ? "Tamamlandı" : "Eski sonuç kaydı" : r.status === "RUNNING" ? "Çalışıyor" : "Tamamlanamadı", r.status === "COMPLETED" ? "done" : r.status === "RUNNING" ? "active" : "danger")]),
+        el("p", { text: r.summary })];
+      for (const iface of r.interfaces) card.push(el("p", { className: "interface-result", text: `${iface.name} · ${iface.state} · ${iface.addresses.join(", ") || "Adres yok"}` }));
+      if (r.capability === "program.research_campaign") card.push(el("details", { className: "report-review", attrs: { open: "" } }, [el("summary", { text: "Gözlemler, doğrulanmış bulgular ve olasılıklar" }), readableReport(r.stdout)]));
+      const details: Node[] = [el("summary", { text: "İşlem kaydı ve ham çıktı" }), fact("Görev", r.task_id), fact("Oturum", r.session_id), fact("Tamamlanma", r.completed_at || "Bekleniyor"),
+        el("pre", { className: "code-block", text: r.stdout || "Çıktı yok" })];
+      if (r.stderr) details.push(el("pre", { className: "code-block", text: r.stderr }));
+      if (!r.outcome_assessment) card.push(el("p", { className: "cell-muted", text: "Bu eski kayıtta kullanıcı amacı için ayrı kanıt değerlendirmesi yapılmamış." }));
+      if (r.outcome_assessment) card.push(el("p", { className: r.outcome_assessment.status === "SATISFIED" ? "assessment-ok" : "clarification", text:
+        r.outcome_assessment.status === "SATISFIED" ? "Planın beklenen kanıtı elde edildi. Sonuç, bu planın sınırları içinde doğrulandı." : "Komut sonucu planın başarı ölçütünü doğrulamadı; kullanıcı görevi tamamlanmış sayılmadı." }));
+      if (r.viewer_ready_at_ms && r.terminal_requested_at_ms) details.push(fact("Canlı görüntü hazır", new Date(r.viewer_ready_at_ms).toISOString()), fact("Terminal yürütme isteği", new Date(r.terminal_requested_at_ms).toISOString()));
+      card.push(el("details", { className: "technical-details" }, details));
+      if (r.capability === "system.network_summary") {
+        const viewer = el("button", { className: "btn btn-secondary", text: "Terminali Kali Viewer’da göster", attrs: { type: "button" } });
+        viewer.addEventListener("click", () => actions.onOpenKaliView?.(r.session_id));
+        card.push(viewer);
       }
-
-      const openKaliBtn = el("button", {
-        className: "btn btn-primary",
-        text: "Watch Kali Live",
-        attrs: { type: "button", title: "View open terminal in live Kali desktop" },
-      });
-      openKaliBtn.addEventListener("click", () => actions.onOpenKaliView?.(res.session_id));
-
-      const clearResBtn = el("button", {
-        className: "btn btn-secondary",
-        text: "Run Another Task",
-        attrs: { type: "button" },
-      });
-      clearResBtn.addEventListener("click", () => actions.onClearTask?.());
-
-      const resultCardChildren: Node[] = [
-        el("div", { attrs: { style: "display: flex; gap: 8px; align-items: center;" } }, [
-          el("strong", { text: "Execution Result:" }), resBadge,
-          el("span", { className: "cell-muted", text: `Task ID: ${res.task_id} | Completed: ${res.completed_at}` }),
-        ]),
-        el("div", { className: "summary-facts", attrs: { style: "margin-top: 6px;" } }, [
-          ...(res.capability === "program.research_campaign" ? [
-            fact("Tool", res.tool || "Controlled browser"),
-            fact("Local report", res.report_path || "Pending"),
-          ] : [
-            fact("Exit Code", res.status === "RUNNING" ? "Pending" : String(res.exit_code)),
-            fact("Duration", res.status === "RUNNING" ? "In progress" : `${res.duration_ms} ms`),
-            fact("Presentation PID", res.presentation_pid ? `${res.presentation_pid} (retained for 120s review)` : "—"),
-          ]),
-        ]),
-        el("p", { attrs: { style: "margin-top: 6px; font-weight: 500;" }, text: res.summary }),
-      ];
-
-      if (ifaceNodes.length > 0) {
-        resultCardChildren.push(el("div", { attrs: { style: "margin-top: 6px;" } }, ifaceNodes));
-      }
-
-      resultCardChildren.push(
-        el("details", { attrs: { style: "margin-top: 8px;" } }, [
-          el("summary", { className: "cell-muted", text: res.capability === "program.research_campaign" ? "Evidence-backed local report" : "Raw Command Output (stdout/stderr)" }),
-          el("pre", { className: "code-block", text: res.stdout || "(empty stdout)", attrs: { style: "margin-top: 4px; font-size: 11px; max-height: 280px; overflow-y: auto;" } }),
-          res.stderr ? el("pre", { className: "code-block", text: res.stderr, attrs: { style: "color: #e74c3c; margin-top: 4px; font-size: 11px;" } }) : el("div", {}),
-        ]),
-        el("div", { attrs: { style: "margin-top: 10px; display: flex; gap: 8px;" } }, [
-          ...(res.capability === "system.network_summary" ? [openKaliBtn] : []), clearResBtn,
-        ]),
-      );
-
-      bubbleContent.push(el("div", { className: "kali-view-card", attrs: { style: "margin-top: 10px; border: 1px solid var(--accent-done, #2ecc71); padding: 10px; border-radius: 6px;" } }, resultCardChildren));
+      content.push(el("section", { className: "result-card" }, card));
     }
-
-    if (msg.error) {
-      bubbleContent.push(el("div", { className: "notice notice-error", attrs: { style: "margin-top: 8px;" } }, [
-        el("strong", { text: "Error: " }),
-        el("span", { text: msg.error }),
-      ]));
-    }
-
-    const bubble = el("div", {
-      className: `chat-bubble ${isUser ? "chat-bubble-operator" : "chat-bubble-nova"}`,
-      attrs: {
-        style: isUser
-          ? "background: rgba(111,156,235,0.08); border: 1px solid rgba(111,156,235,0.25); border-radius: 8px; padding: 10px 14px;"
-          : "background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px;",
-      },
-    }, bubbleContent);
-
-    threadNodes.push(el("div", {
-      className: `chat-message-row ${isUser ? "chat-row-operator" : "chat-row-nova"}`,
-      attrs: { style: "margin-bottom: 14px;" },
-    }, [header, bubble]));
+    if (msg.error) content.push(el("div", { className: "notice notice-error", attrs: { role: "alert" }, text: msg.error }));
+    thread.appendChild(el("article", { className: `chat-message-row ${user ? "chat-row-operator" : "chat-row-nova"}`, attrs: { "data-message-id": msg.id } }, [
+      el("div", { className: "chat-msg-header" }, [el("strong", { text: user ? "Siz" : "Nova" }), ...(msg.id === "msg-welcome" ? [] : [el("time", { className: "chat-msg-time", text: msg.timestamp })])]),
+      el("div", { className: `chat-bubble ${user ? "chat-bubble-operator" : "chat-bubble-nova"}` }, content),
+    ]));
   }
-
-  const thread = el("div", {
-    className: "chat-thread",
-    attrs: {
-      style: "max-height: 480px; overflow-y: auto; padding: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 12px;",
-    },
-  }, threadNodes);
-
-  // Auto-scroll to bottom of thread
-  setTimeout(() => {
-    thread.scrollTop = thread.scrollHeight;
-  }, 10);
-
-  // Input composer
-  const input = el("input", {
-    id: "task-text-input",
-    className: "input",
-    attrs: {
-      type: "text",
-      placeholder: "e.g. Kali’nin IP adreslerini öğren ve terminalde göster veya hedef URL girin...",
-      autocomplete: "off",
-      spellcheck: "false",
-      style: "flex: 1;",
-    },
-  }) as HTMLInputElement;
+  const input = el("textarea", { id: "task-text-input", className: "input chat-input", attrs: { rows: "2", placeholder: "Görevinizi yazın veya resmî program bağlantısını paylaşın…", "aria-label": "Nova’ya mesaj", maxlength: "4096" } }) as HTMLTextAreaElement;
   input.value = ts.taskText;
-  input.addEventListener("input", () => actions.onTaskTextChange?.(input.value));
-  input.addEventListener("keydown", (e: KeyboardEvent) => {
-    if (e.key === "Enter" && state.connected && !ts.isInterpreting && input.value.trim()) {
-      e.preventDefault();
-      actions.onInterpretTask?.(input.value.trim());
-    }
-  });
-
-  const interpretBtn = el("button", {
-    className: "btn btn-primary",
-    text: ts.isInterpreting ? "Interpreting..." : "Send",
-    attrs: { type: "button" },
-  }) as HTMLButtonElement;
-  if (!state.connected || ts.isInterpreting || ts.isExecuting || !ts.taskText.trim()) {
-    interpretBtn.disabled = true;
+  const send = el("button", { className: "btn btn-primary", text: "Gönder", attrs: { type: "button" } }) as HTMLButtonElement;
+  const submit = () => { if (state.connected && !busy && input.value.trim()) actions.onInterpretTask?.(input.value.trim()); };
+  send.disabled = !state.connected || busy || !input.value.trim();
+  input.addEventListener("input", () => { actions.onTaskTextChange?.(input.value); send.disabled = !state.connected || busy || !input.value.trim(); });
+  input.addEventListener("keydown", (event: KeyboardEvent) => { if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); submit(); } });
+  send.addEventListener("click", submit);
+  const shortcuts = el("div", { className: "chat-shortcuts" });
+  for (const [label, action] of [["Kali IP adresleri", () => actions.onInterpretTask?.("Kali’nin IP adreslerini öğren ve terminalde göster")], ["Yerel program araştırması", () => actions.onLocalLab?.()]] as const) {
+    const button = el("button", { className: "btn btn-quiet", text: label, attrs: { type: "button" } }) as HTMLButtonElement;
+    button.disabled = !state.connected || busy;
+    button.addEventListener("click", action); shortcuts.appendChild(button);
   }
-  interpretBtn.addEventListener("click", () => {
-    if (input.value.trim()) {
-      actions.onInterpretTask?.(input.value.trim());
-    }
-  });
-
-  const chipTr = el("button", {
-    className: "btn btn-secondary",
-    text: "🖥️ Kali IP (TR)",
-    attrs: { type: "button", style: "font-size: 11px; padding: 4px 8px; margin-right: 6px;" },
-  });
-  chipTr.addEventListener("click", () => {
-    const txt = "Kali’nin IP adreslerini öğren ve terminalde göster.";
-    input.value = txt;
-    actions.onTaskTextChange?.(txt);
-    actions.onInterpretTask?.(txt);
-  });
-
-  const chipEn = el("button", {
-    className: "btn btn-secondary",
-    text: "Show Kali IPs (EN)",
-    attrs: { type: "button", style: "font-size: 11px; padding: 4px 8px; margin-right: 6px;" },
-  });
-  chipEn.addEventListener("click", () => {
-    const txt = "Show Kali IP addresses in terminal.";
-    input.value = txt;
-    actions.onTaskTextChange?.(txt);
-    actions.onInterpretTask?.(txt);
-  });
-
-  const chipBounty = el("button", {
-    className: "btn btn-secondary",
-    text: "Yerel program araştırması",
-    attrs: { type: "button", style: "font-size: 11px; padding: 4px 8px; margin-right: 6px;" },
-  });
-  chipBounty.addEventListener("click", () => actions.onLocalLab?.());
-
-  const chipKali = el("button", {
-    className: "btn btn-secondary",
-    text: "👁️ Kali Ekranını İzle",
-    attrs: { type: "button", style: "font-size: 11px; padding: 4px 8px;" },
-  });
-  chipKali.addEventListener("click", () => {
-    actions.onOpenKaliView?.();
-  });
-
-  const inputRow = el("div", { className: "form-row", attrs: { style: "display: flex; gap: 8px; align-items: center;" } }, [
-    input, interpretBtn,
+  return el("div", { className: "chat-session" }, [thread,
+    el("div", { className: "chat-composer" }, [el("p", { className: "composer-status", text: statusText, attrs: { role: "status", "aria-live": "polite", "aria-atomic": "true" } }),
+      el("div", { className: "composer-row" }, [input, send]), shortcuts,
+      el("p", { className: "composer-hint", text: "Enter: gönder · Shift+Enter: yeni satır · Planlar deterministik; genel AI ayrıca bağlanmalıdır." }),
+    ]),
   ]);
-  const presetsRow = el("div", { attrs: { style: "margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px;" } }, [
-    el("span", { className: "cell-muted", text: "Önerilen Komutlar: ", attrs: { style: "font-size: 11px; margin-right: 4px;" } }),
-    chipTr, chipEn, chipBounty, chipKali,
-  ]);
-
-  const container = el("div", { className: "task-panel-content" }, [
-    thread,
-    inputRow,
-    presetsRow,
-  ]);
-
-  return panel("Nova Security Copilot", "VISIBLE KALI TERMINAL", container);
 }
 
 function liveKaliDesktopPanel(state: AppState, actions: ViewActions): HTMLElement {
@@ -1214,7 +906,7 @@ export function renderNav(
     button.addEventListener("click", () => onNavigate(item.id));
     list.appendChild(el("li", {}, [button]));
   }
-  const side = el("div", { className: "chat-sidebar" }, [list]);
+  const side = el("div", { className: "chat-sidebar" });
   const newChat = el("button", { className: "btn btn-primary", text: "+ Yeni sohbet", attrs: { type: "button" } });
   newChat.addEventListener("click", () => onNewConversation(null));
   (newChat as HTMLButtonElement).disabled = busy;
@@ -1224,7 +916,7 @@ export function renderNav(
     const button = el("button", {
       className: conversation.id === archive.activeId ? "chat-history-item active" : "chat-history-item",
       text: conversation.title,
-      attrs: { type: "button", title: conversation.title },
+      attrs: { type: "button", title: conversation.title, "aria-current": conversation.id === archive.activeId ? "page" : "false" },
     });
     button.addEventListener("click", () => onSelectConversation(conversation.id));
     (button as HTMLButtonElement).disabled = busy;
@@ -1248,7 +940,7 @@ export function renderNav(
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).forEach(addConversation);
   }
   const name = el("input", {
-    className: "input project-input", attrs: { type: "text", maxlength: "80", placeholder: "Proje adı" },
+    className: "input project-input", attrs: { type: "text", maxlength: "80", placeholder: "Proje adı", "aria-label": "Yeni proje adı" },
   }) as HTMLInputElement;
   const add = el("button", { className: "btn btn-secondary", text: "+ Proje", attrs: { type: "submit" } });
   (add as HTMLButtonElement).disabled = busy;
@@ -1258,6 +950,7 @@ export function renderNav(
     if (name.value.trim()) onCreateProject(name.value.trim());
   });
   side.appendChild(form);
+  side.appendChild(el("details", { className: "sidebar-tools", attrs: current === "new" ? {} : { open: "" } }, [el("summary", { text: "Araçlar ve ayarlar" }), list]));
   return side;
 }
 

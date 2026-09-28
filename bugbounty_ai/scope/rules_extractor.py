@@ -380,10 +380,11 @@ class DeterministicRulesExtractor:
                 continue
             if self.PROHIBITED_HEADERS.match(line) or self.IN_SCOPE_HEADERS.match(line) or self.OUT_OF_SCOPE_HEADERS.match(line):
                 allowed_section = False
-            if allowed_section and line == "observe.response":
-                testing_rules.append(CandidateTestingRule(category="read_only_observation", action_or_condition=line,
+            if allowed_section and line in ("observe.response", "Read-only HTTP observation is permitted.", "Salt okunur HTTP gözlemine izin verilir."):
+                action = "observe.response"
+                testing_rules.append(CandidateTestingRule(category="read_only_observation", action_or_condition=action,
                     allowed=True, status=CandidateStatus.EXPLICIT,
-                    provenance=RuleProvenance(field="allowed_actions", normalized_value=line, source_id=source_id,
+                    provenance=RuleProvenance(field="allowed_actions", normalized_value=action, source_id=source_id,
                         source_location=f"line:{idx}", bounded_supporting_excerpt=line)))
         for idx, line in prohibited_lines:
             line_lower = line.lower()

@@ -128,3 +128,30 @@ def test_real_browser_production_http_report_and_history(server):
     msg = loaded["conversations"][0]["taskState"]["messages"][0]
     assert msg["result"]["status"] == "COMPLETED" and msg["result"]["report"]
     assert not msg["proposalActionable"]
+
+
+def test_natural_permission_and_acquisition_trace(server):
+    srv, _, _ = server
+    lab = srv._local_lab
+    lab.document_override = lab.document().replace("observe.response", "Read-only HTTP observation is permitted.")
+    p = interpret(srv)[1]
+    assert p["status"] == "PROPOSED"
+    assert p["source_acquisition"]["status"] == "SUCCESS"
+    assert p["source_acquisition"]["fetched_at"] == p["candidate_policy"]["fetch_timestamp"]
+    permission = next(r for r in p["candidate_policy"]["testing_rules"] if r["allowed"])
+    assert permission["action_or_condition"] == "observe.response"
+    assert permission["provenance"]["bounded_supporting_excerpt"] == "Read-only HTTP observation is permitted."
+    assert lab.hits == []
+
+
+def test_unreadable_source_trace_without_url_scope_inference(server):
+    srv, _, _ = server
+    status, p = _http_call(srv, "POST", "/api/task/interpret", {
+        "task_text": "https://127.0.0.1:8080/program?ip=yes&scope=all", "conversation_id": "c-local"})
+    assert status == 200
+    assert p["status"] == "CLARIFICATION_REQUIRED"
+    assert p["source_acquisition"]["status"] == "SSRF_BLOCKED"
+    assert p["source_acquisition"]["fetched_at"]
+    assert "candidate_policy" not in p
+    assert p["target"] is None
+    assert srv._local_lab.hits == []

@@ -253,6 +253,21 @@ pub async fn open_kali_view_impl(
         }
     });
 
+    let (frame_tx, frame_rx) = tokio::sync::oneshot::channel::<()>();
+    let frame_cell = std::sync::Arc::new(Mutex::new(Some(frame_tx)));
+    let frame_label = expected_label.clone();
+    let frame_sid = expected_sid.clone();
+    let frame_listener_id = app.listen("NOVA_VIEWER_FRAME_READY", move |event| {
+        if let Ok(value) = serde_json::from_str::<serde_json::Value>(event.payload()) {
+            if value.get("label").and_then(|v| v.as_str()) == Some(&frame_label)
+                && value.get("session_id").and_then(|v| v.as_str()) == Some(&frame_sid)
+                && value.get("sequence").and_then(|v| v.as_u64()).is_some()
+            {
+                if let Ok(mut cell) = frame_cell.lock() { if let Some(tx) = cell.take() { let _ = tx.send(()); } }
+            }
+        }
+    });
+
     let a_label = expected_label.clone();
     let a_sid = expected_sid.clone();
     let ack_tx_cell = std::sync::Arc::new(Mutex::new(Some(ack_tx)));
@@ -294,6 +309,7 @@ pub async fn open_kali_view_impl(
         Err(e) => {
             app.unlisten(ready_listener_id);
             app.unlisten(ack_listener_id);
+        app.unlisten(frame_listener_id);
             revoke_viewer_session(backend_port, backend_token, session_id);
             set_session_state(session_id, ViewerState::Failed, "viewer.window_create_failed", Some(e.to_string()));
             return Err(format!("VIEWER_WINDOW_CREATE_FAILED: {e} [last_stage: viewer.window_create_failed]"));
@@ -316,17 +332,29 @@ pub async fn open_kali_view_impl(
             let l = val.get("label").and_then(|v| v.as_str()).unwrap_or("");
             let s = val.get("session_id").and_then(|v| v.as_str()).unwrap_or("");
             if l == c_label && s == c_sid {
-                revoke_viewer_session(backend_port, &c_token, &c_sid);
-                let _ = c_window.destroy();
+                // Event dispatch owns the listener lock. Destroying the window
+                // here re-enters dispatch/unlisten and can freeze the UI.
+                let window = c_window.clone();
+                let token = c_token.clone();
+                let sid = c_sid.clone();
+                tauri::async_runtime::spawn_blocking(move || {
+                    revoke_viewer_session(backend_port, &token, &sid);
+                    let _ = window.destroy();
+                });
             }
         }
     });
 
     window.on_window_event(move |event| {
         if let tauri::WindowEvent::Destroyed = event {
-            app_handle.unlisten(close_req_listener_id);
-            revoke_viewer_session(backend_port, &close_token, &close_sid);
-            set_session_state(&close_sid, ViewerState::Closed, "viewer.window_destroyed", None);
+            let handle = app_handle.clone();
+            let token = close_token.clone();
+            let sid = close_sid.clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                handle.unlisten(close_req_listener_id);
+                revoke_viewer_session(backend_port, &token, &sid);
+                set_session_state(&sid, ViewerState::Closed, "viewer.window_destroyed", None);
+            });
         }
     });
 
@@ -339,6 +367,7 @@ pub async fn open_kali_view_impl(
     if ready_res.is_err() {
         app.unlisten(ready_listener_id);
         app.unlisten(ack_listener_id);
+        app.unlisten(frame_listener_id);
         let (last_stage, last_error) = query_backend_stage(viewer_port);
         let _ = window.destroy();
         revoke_viewer_session(backend_port, backend_token, session_id);
@@ -359,6 +388,7 @@ pub async fn open_kali_view_impl(
     if let Err(e) = app.emit_to(&window_label, "NOVA_VIEWER_BOOTSTRAP", bootstrap_payload) {
         app.unlisten(ready_listener_id);
         app.unlisten(ack_listener_id);
+        app.unlisten(frame_listener_id);
         let _ = window.destroy();
         revoke_viewer_session(backend_port, backend_token, session_id);
         set_session_state(session_id, ViewerState::Failed, "viewer.bootstrap_emit_failed", Some(e.to_string()));
@@ -375,6 +405,7 @@ pub async fn open_kali_view_impl(
     app.unlisten(ack_listener_id);
 
     if ack_res.is_err() {
+        app.unlisten(frame_listener_id);
         let (last_stage, last_error) = query_backend_stage(viewer_port);
         let _ = window.destroy();
         revoke_viewer_session(backend_port, backend_token, session_id);
@@ -383,11 +414,22 @@ pub async fn open_kali_view_impl(
         return Err(format!("VIEWER_BOOTSTRAP_TIMEOUT: viewer did not acknowledge bootstrap [last_stage: {last_stage}]{err_suffix}"));
     }
 
+    if !matches!(tokio::time::timeout(Duration::from_secs(20), frame_rx).await, Ok(Ok(()))) {
+        app.unlisten(frame_listener_id);
+        let _ = window.destroy();
+        revoke_viewer_session(backend_port, backend_token, session_id);
+        set_session_state(session_id, ViewerState::Failed, "viewer.live_frame_timeout", None);
+        return Err("VIEWER_LIVE_FRAME_TIMEOUT: no visible live frame; terminal was not started".into());
+    }
+    app.unlisten(frame_listener_id);
+    if !window.is_visible().unwrap_or(false) {
+        return Err("VIEWER_NOT_VISIBLE: terminal was not started".into());
+    }
     set_session_ready(session_id, viewer_port);
 
     Ok(ViewerReply {
         status: "VIEWER_READY".into(),
-        message: "Kali viewer opened and authenticated.".into(),
+        message: "Kali viewer authenticated; live desktop frame is visible.".into(),
     })
 }
 

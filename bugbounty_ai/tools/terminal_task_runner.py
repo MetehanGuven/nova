@@ -366,7 +366,7 @@ exec {GUEST_TERMINAL_EXEC} --task-id "{task_id}" --session-id "{session_id}" --a
             else:
                 ip_summaries.append(f"{iface.name} [no address]")
         summary = (
-            f"Kali network discovery completed. Found interfaces: {'; '.join(ip_summaries)}."
+            f"Kali arayüz/IP bilgileri doğrulandı: {'; '.join(ip_summaries)}."
             if ip_summaries
             else "Kali network command completed with no interfaces found."
         )

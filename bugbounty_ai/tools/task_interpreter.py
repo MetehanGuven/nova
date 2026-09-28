@@ -31,6 +31,7 @@ class ProposalStatus(str, Enum):
     CLARIFICATION_REQUIRED = "CLARIFICATION_REQUIRED"
     DISALLOWED = "DISALLOWED"
     UNSUPPORTED = "UNSUPPORTED"
+    INFORMATION = "INFORMATION"
 
 
 class AIProviderKind(str, Enum):
@@ -58,6 +59,9 @@ class TaskProposal:
     proposal_id: str = field(default_factory=lambda: f"prop-{uuid.uuid4().hex[:12]}")
     session_draft: str | None = None
     candidate_policy: Any = None
+    source_acquisition: dict[str, Any] | None = None
+    task_plan: dict[str, Any] | None = None
+    report_reference: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         d: dict[str, Any] = {
@@ -78,6 +82,12 @@ class TaskProposal:
             "clarification_prompt": self.clarification_prompt,
             "session_draft": self.session_draft,
         }
+        if self.task_plan is not None:
+            d["task_plan"] = self.task_plan
+        if self.report_reference is not None:
+            d["report_reference"] = self.report_reference
+        if self.source_acquisition is not None:
+            d["source_acquisition"] = self.source_acquisition
         if self.candidate_policy is not None and hasattr(self.candidate_policy, "policy_hash"):
             c_assets = getattr(self.candidate_policy, "candidate_assets", ())
             d["candidate_policy"] = {
@@ -142,7 +152,7 @@ class IntentInterpreter:
         ]
         lower_text = clean_text.lower()
         for pat in disallowed_patterns:
-            if re.search(pat, lower_text):
+            if re.search(pat, re.sub(r"https?://[^\s\"<>]+", "", lower_text)):
                 return TaskProposal(
                     status=ProposalStatus.DISALLOWED,
                     provider=provider_kind,
@@ -156,6 +166,28 @@ class IntentInterpreter:
                     ),
                 )
 
+        from .task_plan import plan_request
+        request = plan_request(clean_text)
+        if request.goal == "saved_report" and request.supported:
+            return TaskProposal(status=ProposalStatus.CLARIFICATION_REQUIRED, provider=provider_kind,
+                provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
+                capability="report.read", requires_approval=False, task_plan=request.to_dict(),
+                explanation="Rapor yalnız mevcut projeye bağlı kaydedilmiş gözlem ve kanıttan okunabilir.",
+                clarification_prompt="Hangi proje/araştırmanın kayıtlı raporunu görmek istiyorsunuz?")
+        if not request.supported:
+            if request.goal == "compound_unresolved":
+                question = "Birden fazla sonuç istiyorsunuz. Önce hangi amacı, hangi makine/hedefte ve hangi yetkili kapsamda ele alalım?"
+            elif request.goal == "interface_addresses" and request.environment == "UNRESOLVED":
+                question = "IP bilgilerini macOS ana makinesinden mi Kali’den mi istiyorsunuz? Bu sürümde görünür terminal görevi Kali arayüzlerini destekliyor."
+            elif request.environment == "UNRESOLVED" and request.goal != "unresolved":
+                question = "İstek macOS mu Kali mi için? Hedefi ve yetkili kapsamı belirtin; bu amaç için çalışan bir araç bağlı değil, başka komut çalıştırılmayacak."
+            else:
+                question = None
+            return TaskProposal(status=ProposalStatus.CLARIFICATION_REQUIRED if question else ProposalStatus.UNSUPPORTED,
+                provider=provider_kind, provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
+                task_plan=request.to_dict(), explanation="İstenen çıktıyı mevcut yetenekler üretemiyor; yakın bir komutla tamamlanmış sayılmayacak.",
+                clarification_prompt=question)
+
         # 2. Check for ambiguity (e.g. asking for IP without specifying target)
         ambiguous_ip_patterns = [
             r"^(show|get|what\s+is\s+my|display)?\s*(my\s+)?ip(\s*address)?\??$",
@@ -163,7 +195,7 @@ class IntentInterpreter:
             r"\b(ip(\s*adresim|\s*adresi|\s*adresimiz)?\s*(ne|nedir|öğren|göster|bul|ver)?)\b",
         ]
         is_ip_query = any(w in lower_text for w in ["ip", "ip address", "ip adresi", "ip adresim"])
-        if is_ip_query and "kali" not in lower_text:
+        if is_ip_query and "kali" not in lower_text and not re.search(r"https?://", lower_text):
             return TaskProposal(
                 status=ProposalStatus.CLARIFICATION_REQUIRED,
                 provider=provider_kind,
@@ -217,9 +249,9 @@ class IntentInterpreter:
                 requires_approval=True,
                 session_draft="Dedicated Kali system session (target: system://kali-guest/network_summary) drafted. Will be auto-provisioned and verified across Gates 0–6 upon operator approval.",
                 explanation=(
-                    "Executes local network interface summary (/bin/ip -brief address) inside a visible "
-                    "graphical terminal (qterminal) on the Kali Linux desktop (DISPLAY=:0). Output is "
-                    "retained for operator observation in the Kali Viewer."
+                    "Önce Kali Linux Viewer’da canlı görüntü hazır olur; ardından görünür qterminal’de "
+                    "sabit /bin/ip -brief address çalışır. Yalnız Kali’nin kendi arayüz/IP bilgileri "
+                    "gösterilir; ağdaki diğer cihazlar keşfedilmez."
                 ),
             )
 
@@ -251,29 +283,43 @@ class IntentInterpreter:
             from ..scope.rules_model import AssetType, CandidateStatus
 
             acquisition = (self._rules_client or RulesAcquisitionClient()).fetch_rules(target_url)
+            source = {"source_url": acquisition.source_url, "final_url": acquisition.final_url,
+                      "fetched_at": acquisition.fetched_at, "status": acquisition.status.value,
+                      "content_hash": acquisition.content_hash, "redirect_history": list(acquisition.redirect_history)}
             if acquisition.status is not AcquisitionStatus.SUCCESS:
                 return TaskProposal(status=ProposalStatus.CLARIFICATION_REQUIRED, provider=provider_kind,
                     provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
                     explanation=f"Program kaynağı okunamadı: {acquisition.status.value}.",
-                    clarification_prompt="Kaynak erişimini ve program bağlantısını doğrulayın; okunmayan kaynak yetki sayılmaz.")
+                    clarification_prompt="Bu bağlantı programın resmî kapsam/kural belgesi mi? Erişilebilir resmî kural bağlantısını paylaşın; okunmayan kaynak yetki sayılmaz.", source_acquisition=source)
             version = "source-" + acquisition.content_hash[:16]
             candidate_policy = DeterministicRulesExtractor().extract(acquisition, program_name=target_url,
                 policy_version=version, scope_version=version)
             targets = [a.normalized_value for a in candidate_policy.candidate_assets
                        if a.in_scope and a.status is CandidateStatus.EXPLICIT and a.asset_type is AssetType.URL_PREFIX]
             problems = list(candidate_policy.conflicts) + list(candidate_policy.ambiguities)
-            if len(targets) != 1:
+            rules_only = request.goal == "program_rules"
+            if not rules_only and len(targets) != 1:
                 problems.append("Desteklenen tek ve açık bir HTTP hedefi gerekli; kapsamda bulunan hedefi netleştirin.")
-            if not any(r.allowed and r.action_or_condition == "observe.response" for r in candidate_policy.testing_rules):
-                problems.append("Kaynakta açık read-only observe.response izni bulunmuyor (Allowed actions bölümü gerekli).")
-            if any(r.status is CandidateStatus.UNSUPPORTED for r in candidate_policy.testing_rules):
+            if not rules_only and not any(r.allowed and r.action_or_condition == "observe.response" for r in candidate_policy.testing_rules):
+                problems.append("Kaynakta desteklenen salt okunur gözlem için açık izin bulunmuyor. Resmî test kurallarını ve bu kapsamda yetkinizi netleştirin.")
+            if not rules_only and any(r.status is CandidateStatus.UNSUPPORTED for r in candidate_policy.testing_rules):
                 problems.append("Desteklenmeyen test kısıtı bulunuyor; uygulanabilir kuralları netleştirin.")
+            if rules_only:
+                if not candidate_policy.candidate_assets:
+                    problems.append("Bu sayfada açık kapsam varlıkları çıkarılamadı; resmî kapsam belgesinin bağlantısı gerekli.")
+                if not candidate_policy.testing_rules:
+                    problems.append("Test kuralları çıkarılamadı; resmî kural kaynağını ve araştırma yetkinizi netleştirin.")
+                return TaskProposal(status=ProposalStatus.CLARIFICATION_REQUIRED if problems else ProposalStatus.INFORMATION,
+                    provider=provider_kind, provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
+                    capability="program.rules_read", requires_approval=False, task_plan=request.to_dict(),
+                    explanation="Program kaynağı salt okunur edinildi. Kapsam/kural adayları aşağıda; bu işlem hedef testi veya araştırma yetkisi üretmez.",
+                    clarification_prompt="; ".join(problems) if problems else None, candidate_policy=candidate_policy, source_acquisition=source)
             if problems:
                 return TaskProposal(status=ProposalStatus.CLARIFICATION_REQUIRED, provider=provider_kind,
                     provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
                     capability="program.research_campaign", target=targets[0] if len(targets) == 1 else None,
                     explanation="Kaynak okundu; yetki eksik veya çelişkili.",
-                    clarification_prompt="; ".join(problems), candidate_policy=candidate_policy)
+                    clarification_prompt="; ".join(problems), candidate_policy=candidate_policy, source_acquisition=source)
             return TaskProposal(status=ProposalStatus.PROPOSED, provider=provider_kind,
                 provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
                 capability="program.research_campaign", target=targets[0], executable="Controlled browser / read-only observation",
@@ -281,7 +327,7 @@ class IntentInterpreter:
                 session_draft="Kaynaklı politika yalnız mevcut projeye bağlanır; en çok üç sayfa gözlenir.",
                 explanation="Plan: kaynak kapsamını/onayını bağla → read-only browser gözlemi → kanıt değerlendirmesi → yerel rapor. "
                     "2xx erişim tek başına zafiyet değildir. Onay aynı zamanda kaynak kapsamındaki yerel araştırma yetkinizi doğrular.",
-                candidate_policy=candidate_policy)
+                candidate_policy=candidate_policy, source_acquisition=source)
 
         if has_bb_kw:
             return TaskProposal(

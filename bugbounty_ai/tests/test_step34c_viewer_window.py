@@ -153,7 +153,7 @@ def test_01_button_click_invokes_native_tauri_command_with_session_id():
     assert 'text: "Open Kali View"' in views_ts
 
     # 2. app.ts implements openKaliView and calls api.openKaliView(sessionId)
-    assert "private async openKaliView():" in app_ts
+    assert "private async openKaliView(requestedSessionId?: string):" in app_ts
     assert "await this.api.openKaliView(sessionId)" in app_ts
 
     # 3. engine.ts forwards to openKaliView
@@ -374,7 +374,7 @@ def test_14_closing_viewer_window_revokes_token_and_closes_backend(http_server):
     viewer_rs = (_SRC_TAURI / "src" / "viewer.rs").read_text()
     assert "window.on_window_event" in viewer_rs
     assert "tauri::WindowEvent::Destroyed" in viewer_rs
-    assert "revoke_viewer_session(backend_port, &close_token, &close_sid);" in viewer_rs
+    assert "revoke_viewer_session(backend_port, &token, &sid);" in viewer_rs
 
 
 # ------------------------------------------------------------------------------
@@ -479,7 +479,7 @@ def test_19_tauri_capability_permits_event_only_to_intended_window():
     def_path = _SRC_TAURI / "capabilities" / "default.json"
     def_data = json.loads(def_path.read_text())
     assert def_data["windows"] == ["main"]
-    assert len(def_data["permissions"]) == 0
+    assert set(def_data["permissions"]) == {"core:event:allow-listen", "core:event:allow-unlisten"}
 
 
 # ------------------------------------------------------------------------------

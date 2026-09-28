@@ -38,8 +38,11 @@ export class NovaApp {
   private state: AppState;
   private archive: ChatArchive;
   private historyReady = false;
+  private historyLoading: Promise<void> | null = null;
   private historyQueue: Promise<void> = Promise.resolve();
   private historyError: string | null = null;
+  private unlistenTaskProgress: (() => void) | null = null;
+  private disposed = false;
   private pollTimer: number | null = null;
   /** Exclusive: a slow tick must not overlap the next one. */
   private polling = false;
@@ -71,11 +74,16 @@ export class NovaApp {
   /** Render immediately, then ask the engine what it actually is. */
   start(): void {
     this.render();
+    if (this.api.onTaskProgress) void this.api.onTaskProgress(event => this.taskProgress(event)).then(unlisten => {
+      if (this.disposed) unlisten(); else this.unlistenTaskProgress = unlisten;
+    });
     void this.refreshConnection();
   }
 
   /** Release the timer. Called when the window goes away. */
   dispose(): void {
+    this.disposed = true;
+    this.unlistenTaskProgress?.();
     this.stopPolling();
   }
 
@@ -90,7 +98,7 @@ export class NovaApp {
       if (current) {
         const changed = {
           ...current,
-          title: current.title,
+          title: patch.taskState.messages?.find(m => m.role === "operator")?.text.slice(0, 64) || current.title,
           updatedAt: new Date().toISOString(),
           taskState: patch.taskState,
         };
@@ -168,6 +176,16 @@ export class NovaApp {
   }
 
   private render(): void {
+    const focused = document.activeElement;
+    const composerFocused = focused?.id === "task-text-input";
+    const selection = composerFocused && focused instanceof HTMLTextAreaElement ? [focused.selectionStart, focused.selectionEnd] : null;
+    const oldThread = this.viewHost.querySelector<HTMLElement>(".chat-thread");
+    const oldCid = this.viewHost.dataset.conversationId;
+    const sameChat = oldCid === this.archive.activeId;
+    const pinned = !oldThread || oldThread.scrollHeight - oldThread.scrollTop - oldThread.clientHeight < 60;
+    const position = oldThread?.scrollTop ?? 0;
+    const expanded = new Map<string, boolean>();
+    this.viewHost.querySelectorAll<HTMLElement>("[data-message-id]").forEach(row => row.querySelectorAll<HTMLDetailsElement>("details").forEach((detail, index) => expanded.set(`${row.dataset.messageId}:${index}`, detail.open)));
     const actions: ViewActions = {
       onCreate: (input) => void this.create(input),
       onDraftChange: (draft) => this.remember(draft),
@@ -189,6 +207,18 @@ export class NovaApp {
       (name) => this.createProject(name),
     ));
     mount(this.viewHost, renderView(this.state, actions));
+    this.viewHost.dataset.conversationId = this.archive.activeId;
+    if (sameChat) this.viewHost.querySelectorAll<HTMLElement>("[data-message-id]").forEach(row => row.querySelectorAll<HTMLDetailsElement>("details").forEach((detail, index) => {
+      const open = expanded.get(`${row.dataset.messageId}:${index}`); if (open !== undefined) detail.open = open;
+    }));
+    const newThread = this.viewHost.querySelector<HTMLElement>(".chat-thread");
+    if (newThread) newThread.scrollTop = !sameChat || pinned ? newThread.scrollHeight : position;
+    if (composerFocused) {
+      const input = this.viewHost.querySelector<HTMLTextAreaElement>("#task-text-input");
+      input?.focus({ preventScroll: true });
+      if (selection) input?.setSelectionRange(selection[0], selection[1]);
+    }
+    this.connectionLabel.dataset.state = this.state.connected ? "ready" : "disconnected";
     this.connectionLabel.textContent = this.state.connected
       ? "LOCAL / READY"
       : "LOCAL / DISCONNECTED";
@@ -315,7 +345,7 @@ export class NovaApp {
                 : (proposal.explanation || "Göreviniz değerlendirildi."),
               isInterpreting: false,
               proposal,
-              proposalActionable: true,
+              proposalActionable: proposal.status === "PROPOSED",
             };
           }
           return m;
@@ -358,6 +388,21 @@ export class NovaApp {
     }
   }
 
+  private taskProgress(event: { proposal_id: string; stage: string }): void {
+    if (!this.state.taskState?.isExecuting) return;
+    const labels: Record<string, string> = {
+      VIEWER_STARTING: "Kali Viewer açılıyor; canlı görüntü hazır olmadan terminal başlamayacak.",
+      VIEWER_READY: "Kali Viewer’da canlı görüntü hazır. Terminal henüz başlatılmadı.",
+      TERMINAL_STARTING: "Canlı görüntü hazır. Görünür terminal başlatılıyor; komut doğrudan çalıştırılacak.",
+    };
+    const text = labels[event.stage];
+    if (!text) return;
+    const current = this.state.taskState;
+    if (!current.messages?.some(m => m.proposal?.proposal_id === event.proposal_id && m.isExecuting)) return;
+    this.update({ taskState: { ...current, executionPhase: text, messages: current.messages.map(m =>
+      m.proposal?.proposal_id === event.proposal_id ? { ...m, text } : m) } });
+  }
+
   private async onExecuteTask(proposal: TaskProposalView): Promise<void> {
     if (!this.historyReady || this.state.taskState?.isExecuting || this.state.taskState?.isInterpreting) return;
     if (!proposal.proposal_id || !this.state.taskState?.messages?.some(
@@ -379,6 +424,7 @@ export class NovaApp {
         return {
           ...m,
           isExecuting: true,
+          text: proposal.capability === "system.network_summary" ? "Kali Viewer açılıyor; terminal henüz başlamadı." : "Onaylanan yerel araştırma hazırlanıyor.",
           proposalActionable: false,
           error: null,
         };
@@ -390,6 +436,7 @@ export class NovaApp {
       taskState: {
         ...current,
         isExecuting: true,
+        executionPhase: proposal.capability === "system.network_summary" ? "Canlı görüntü bekleniyor; terminal henüz başlamadı." : "Yerel araştırma hazırlanıyor.",
         error: null,
         result: null,
         messages: currentMessages,
@@ -457,7 +504,7 @@ export class NovaApp {
           },
         });
         await this.flushHistory();
-        if (result.status === "COMPLETED" && result.capability === "system.network_summary"
+        if (!(this.api instanceof EngineResearchApi) && result.status === "COMPLETED" && result.capability === "system.network_summary"
             && result.session_id && typeof this.api.openKaliView === "function") {
           // Open the returned task's session while its qterminal is retained.
           void this.openKaliView(result.session_id);
@@ -535,6 +582,12 @@ export class NovaApp {
 
   private async initializeHistory(): Promise<void> {
     if (this.historyReady) return;
+    if (this.historyLoading) return this.historyLoading;
+    this.historyLoading = this.loadHistoryOnce();
+    try { await this.historyLoading; } finally { this.historyLoading = null; }
+  }
+
+  private async loadHistoryOnce(): Promise<void> {
     const restored = await this.api.loadChatArchive!();
     if (restored) this.archive = restored;
     const active = this.archive.conversations.find(c => c.id === this.archive.activeId);

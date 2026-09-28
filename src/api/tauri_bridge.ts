@@ -44,6 +44,7 @@ type Invoke = (command: string, args?: Record<string, unknown>) => Promise<unkno
 
 interface TauriGlobal {
   readonly core?: { readonly invoke?: Invoke };
+  readonly event?: { listen: (name: string, callback: (event: { payload: TaskProgress }) => void) => Promise<() => void> };
 }
 
 /** Thrown when the desktop host is absent or a command itself failed. */
@@ -175,4 +176,10 @@ export async function taskExecute(
   } catch (error) {
     throw new BridgeError(typeof error === "string" ? error : error instanceof Error ? error.message : "The task execution request failed.");
   }
+}
+
+export interface TaskProgress { readonly proposal_id: string; readonly stage: string }
+export async function listenTaskProgress(callback: (progress: TaskProgress) => void): Promise<() => void> {
+  const host = (globalThis as { __TAURI__?: TauriGlobal }).__TAURI__;
+  return host?.event ? host.event.listen("NOVA_TASK_PROGRESS", event => callback(event.payload)) : () => {};
 }

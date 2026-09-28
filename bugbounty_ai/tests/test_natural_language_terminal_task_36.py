@@ -1369,3 +1369,34 @@ class TestStep39ProposalSecurityAndProgramRules:
             conn.close()
         finally:
             srv.stop()
+
+
+def test_viewer_preparation_never_starts_terminal_and_binds_fresh_session(tmp_path):
+    srv, path, settings, _ = _make_test_server(tmp_path)
+    try:
+        text = "Kali IP adreslerini terminalde göster"
+        _, proposal = _http_call(srv, "POST", "/api/task/interpret", {"task_text": text})
+        body = {"task_text": text, "capability": "system.network_summary", "proposal_id": proposal["proposal_id"], "approval_granted": False, "prepare_only": True}
+        assert _http_call(srv, "POST", "/api/task/execute", body)[0] == 400
+        body["approval_granted"] = True
+        code, prepared = _http_call(srv, "POST", "/api/task/execute", body)
+        assert code == 200 and prepared["status"] == "VIEWER_PREPARING"
+        sid = prepared["session_id"]
+        conn = db.connect(path)
+        for table in ("experiments", "approvals", "gate_clearances", "remote_execution_jobs", "observations"):
+            assert conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == 0
+        assert conn.execute("SELECT session_id FROM sessions").fetchone()[0] == sid
+        conn.close()
+        # The phase cannot be converted into execution on a different/stale session.
+        code, rejected = _http_call(srv, "POST", "/api/task/execute", {**body, "prepare_only": False, "session_id": "s-other"})
+        assert code == 400 and "binding" in rejected["error"]["message"]
+        flag = Path(settings.control_dir) / "EMERGENCY_GLOBAL"
+        flag.parent.mkdir(exist_ok=True)
+        flag.write_text("isolated test")
+        code, rejected = _http_call(srv, "POST", "/api/task/execute", {**body, "prepare_only": False, "session_id": sid})
+        assert code == 400 and rejected["error"]["code"] == "OPERATIONAL_ERROR"
+        conn = db.connect(path)
+        assert conn.execute("SELECT count(*) FROM remote_execution_jobs").fetchone()[0] == 0
+        conn.close()
+    finally:
+        srv.stop()

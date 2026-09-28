@@ -7,7 +7,7 @@
  * because the bridge does not expose any of those.
  */
 import type {
-  ActivityEvent, ResearchSnapshot, ResearchSummary,
+  AIBrainStatus, ActivityEvent, ResearchSnapshot, ResearchSummary,
   TaskExecuteResultView, TaskProposalView, WorkerStatusView,
 } from "../types.js";
 import {
@@ -16,7 +16,7 @@ import {
 import type { CreateResearchInput, ResearchApi } from "./contract.js";
 import type { ChatArchive } from "../chat_history.js";
 import {
-  BridgeError, callRoute, engineReport, hasDesktopHost,
+  BridgeError, callRoute, engineReport, hasDesktopHost, listenTaskProgress,
   openKaliView as bridgeOpenKaliView,
   taskExecute as bridgeTaskExecute,
   taskInterpret as bridgeTaskInterpret,
@@ -89,6 +89,8 @@ export class EngineResearchApi implements ResearchApi {
     const body = requireObject(await route("nova_chat_load"), "chat archive");
     return body.archive === null ? null : decode<ChatArchive>(body.archive, "conversations", "chat archive");
   }
+
+  onTaskProgress(callback: (event: { proposal_id: string; stage: string }) => void): Promise<() => void> { return listenTaskProgress(callback); }
 
   async saveChatArchive(archive: ChatArchive): Promise<void> {
     await route("nova_chat_save", { archive });
@@ -199,7 +201,7 @@ export class EngineResearchApi implements ResearchApi {
     return decode<TaskExecuteResultView>(reply.body, "status", "task execute result");
   }
 
-  async aiStatus(): Promise<import("../types.js").AIBrainStatus> {
+  async aiStatus(): Promise<AIBrainStatus> {
     return decode(await route("nova_ai_status"), "status", "AI advisor status");
   }
 

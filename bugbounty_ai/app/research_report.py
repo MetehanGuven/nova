@@ -18,12 +18,13 @@ def finish_campaign(conn, settings, session_id, status):
     observations = conn.execute("SELECT * FROM observations WHERE session_id=? ORDER BY created_at", (session_id,)).fetchall()
     evidence = conn.execute("SELECT evidence_id,quality,integrity_hash FROM evidence WHERE session_id=? ORDER BY created_at", (session_id,)).fetchall()
     findings = conn.execute("SELECT finding_id,status,title FROM findings WHERE session_id=?", (session_id,)).fetchall()
+    hypotheses = conn.execute("SELECT statement,status FROM hypotheses WHERE session_id=?", (session_id,)).fetchall()
     verified = [f for f in findings if f["status"] in ("VERIFIED", "CONFIRMED")]
     lines = ["# Nova yerel araştırma raporu", f"Session: {session_id}", f"Hedef: {session['target']}",
         "Seçilen araç: controlled browser; yalnız kaydedilen gözlemler gerçekleşmiş işlem sayılır. Mac host loopback. Kali loopback ve Burp 8080 hedef değildir.",
         f"Tamamlanma: {getattr(status, 'stop_reason', None) or getattr(status, 'error_category', None) or 'INTERRUPTED'}",
         "", "## Yetki ve kaynak", f"Kaynak: {policy.metadata.get('source_url')}",
-        f"Kaynak SHA256: {policy.metadata.get('source_content_hash')}", f"Politika: {policy.policy_version}"]
+        f"Edinme zamanı: {policy.metadata.get('source_fetched_at')}", f"Kaynak SHA256: {policy.metadata.get('source_content_hash')}", f"Politika: {policy.policy_version}"]
     for rule in policy.rules:
         lines.append(f"- {'In scope' if rule.in_scope else 'Out of scope'}: {rule.value}")
     lines.extend(["", "## Plan ve gözlemler", "En çok üç sayfa; yalnız observe.response. Form, credential, tarama veya veri değişikliği yok."])
@@ -35,6 +36,12 @@ def finish_campaign(conn, settings, session_id, status):
     lines.extend(["", "## Değerlendirme", "Anonim 2xx erişimi tek başına yetki aşımı/zafiyet kanıtı değildir. Public içeriğin public olması beklenen davranıştır.",
         f"Doğrulanmış bulgu: {len(verified)}. Diğer hipotezler adaydır; bağımsız doğrulama yapılmadan bulgu sayılmaz.",
         "Bu bounded yerel gözlem kapsamlı güvenlik garantisi vermez."])
+    lines.extend(["", "## Doğrulanmamış olasılıklar"])
+    if hypotheses:
+        for hypothesis in hypotheses:
+            lines.append(f"- Hipotez ({hypothesis['status']}): {hypothesis['statement']}. Bu kayıt tek başına doğrulanmış bulgu değildir.")
+    else:
+        lines.append("Kaydedilmiş aday hipotez yok. Olasılık veya bulgu uydurulmadı.")
     if not observations:
         lines.append("Gözlem üretilemedi; başarılı araştırma veya bulgusuz tarama iddiası yok.")
     report = clean("\n".join(lines))
@@ -44,9 +51,19 @@ def finish_campaign(conn, settings, session_id, status):
     fd = os.open(report_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as stream:
         stream.write(report)
-    completed = bool(observations) and not getattr(status, "error_category", None)
+    stop_reason = getattr(status, "stop_reason", None)
+    interrupted = str(getattr(stop_reason, "value", stop_reason)) in ("EMERGENCY_STOP", "OPERATIONAL_STATE", "INTERRUPTED", "None")
+    completed = bool(observations) and not interrupted and not getattr(status, "error_category", None)
     for row in rows:
         result = json.loads(row["result_json"])
+        criteria = {"source_bound_policy": bool(policy.metadata.get("source_content_hash")),
+            "scoped_observations": bool(observations), "local_report_written": report_path.is_file(),
+            "worker_finished": completed}
+        result["outcome_assessment"] = {"status": "SATISFIED" if all(criteria.values()) else "UNVERIFIED",
+            "goal": "bounded_research", "criteria": criteria, "observation_count": len(observations),
+            "verified_finding_count": len(verified), "candidate_hypothesis_count": len(hypotheses),
+            "limitation": "Bounded read-only local observations; comprehensive vulnerability assessment was not performed."}
+        completed = all(criteria.values())
         result.update(status="COMPLETED" if completed else "FAILED", exit_code=0 if completed else 1,
             stdout=report, report=report, report_path=str(report_path), completed_at=utc_now_iso(),
             summary=f"Yerel araştırma tamamlandı: {len(observations)} gözlem, {len(verified)} doğrulanmış bulgu." if completed else "Yerel araştırma tamamlanamadı; raporda engel ve mevcut kanıtlar var.",

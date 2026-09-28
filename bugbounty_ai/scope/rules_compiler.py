@@ -188,6 +188,7 @@ def compile_active_policy(
     now = utc_now_iso()
     metadata: dict[str, Any] = {
         "source_url": candidate.source_url,
+        "source_fetched_at": candidate.fetch_timestamp,
         "source_content_hash": candidate.source_content_hash,
         "candidate_hash": candidate.policy_hash,
         "policy_hash": candidate.policy_hash,

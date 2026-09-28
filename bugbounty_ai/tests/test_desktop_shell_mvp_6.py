@@ -92,7 +92,7 @@ def test_macos_minimum_version_is_declared(conf):
 
 def test_capabilities_are_default_deny():
     cap = json.loads((_TAURI / "capabilities" / "default.json").read_text())
-    assert cap["permissions"] == [], "the shell must hold no permissions"
+    assert set(cap["permissions"]) == {"core:event:allow-listen", "core:event:allow-unlisten"}, "no shell/filesystem/process/HTTP or event emit"
     assert cap["windows"] == ["main"]
 
 
@@ -154,7 +154,7 @@ def test_rust_shell_runs_no_shell_and_serves_nothing():
     exactly once in the whole crate -- starting the engine -- and its program
     is a resolved interpreter, never a string from the web view.
     """
-    rust = "".join(strip_rust_comments((_TAURI / "src" / name).read_text())
+    rust = "".join(strip_rust_comments((_TAURI / "src" / name).read_text().split("#[cfg(test)]")[0])
                    for name in ("lib.rs", "main.rs", "backend.rs", "loopback.rs"))
     for banned in ("sh -c", "/bin/sh", "/bin/bash", "reqwest", "hyper::",
                    "TcpListener", "std::fs::write", "std::fs::remove"):

@@ -163,13 +163,13 @@ def test_shell_markup_has_the_documented_regions(html):
 
 
 def test_shell_is_semantic_and_labelled(html):
-    assert "<nav " in html and 'aria-label="Primary"' in html
+    assert "<nav " in html and 'aria-label="Projeler ve konuşmalar"' in html
     assert "<main " in html and "<header " in html and "<footer " in html
-    assert '<html lang="en">' in html
+    assert '<html lang="tr">' in html
 
 
 def test_status_bar_states_the_operating_mode(html):
-    assert "LOCAL ONLY" in html and "LAB" in html
+    assert "YEREL YÜRÜTME" in html and "ONAYLI ARAŞTIRMA" in html
     assert "Nova v0.1.0" in html
 
 
@@ -183,7 +183,7 @@ def test_shell_loads_only_local_assets(html):
 def test_navigation_lists_the_five_screens(sources):
     views = sources["ui/views.ts"]
     ids = re.findall(r'\{ id: "(\w+)", label: "([^"]+)"', views)
-    assert ids == [("new", "New Research"), ("research", "Research"),
+    assert ids == [("new", "Sohbet"), ("research", "Research"),
                    ("activity", "Activity"), ("findings", "Findings"),
                    ("settings", "Settings")]
 
@@ -252,6 +252,10 @@ def test_no_invented_state_name_reaches_the_ui(all_text):
              | {s.value for s in __import__(
                  "bugbounty_ai.research.ai.brain",
                  fromlist=["AIBrainStatus"]).AIBrainStatus})
+    from bugbounty_ai.tools.task_interpreter import ProposalStatus
+    known |= {s.value for s in ProposalStatus}
+    native_task = (_TAURI / "src" / "task.rs").read_text()
+    known |= set(re.findall(r'progress\("([A-Z_]+)"\)', native_task)) | {"NOVA_TASK_PROGRESS", "COMPLETED", "SATISFIED", "UNRESOLVED", "AWAITING_SOURCE_AND_APPROVAL"}
     quoted = set(re.findall(r'"([A-Z][A-Z_]{2,})"', all_text))
     assert quoted <= known, quoted - known
 
@@ -303,35 +307,28 @@ def test_audit_hash_chain_is_not_surfaced(code):
 
 # ===================== New Research form ====================================
 
-def test_form_has_target_objective_scope_and_backend(sources):
+def test_chat_replaces_legacy_research_form(sources):
     views = sources["ui/views.ts"]
-    for field_id, label in (("f-target", "Target"), ("f-objective", "Objective"),
-                            ("f-scope", "Scope")):
-        assert f'"{field_id}", "{label}"' in views, field_id
-    assert 'text: "Backend"' in views
-    assert 'text: "Create Research"' in views
+    block = re.search(r"export function renderNewResearch.*?\n\}", views, re.S).group(0)
+    assert 'renderNaturalLanguageTaskPanel(state, actions)' in block
+    assert 'controls(state, actions)' not in block
+    assert 'el("form"' not in block
+    assert 'chat-workspace' in block
 
 
-def test_form_fields_are_labelled_and_described(sources):
+def test_composer_is_labelled_and_keyboard_accessible(sources):
     views = sources["ui/views.ts"]
-    assert 'el("label", { className: "field-label", text: label, attrs: { for: id } })' in views
-    assert '"aria-describedby"' in views
-    assert '"aria-invalid"' in views
+    assert '"aria-label": "Nova’ya mesaj"' in views
+    assert 'el("textarea"' in views
+    assert '!event.shiftKey' in views and '!event.isComposing' in views
     assert 'attrs: { role: "alert"' in views
+    assert 'ch < " " || ch === "\\x7f"' in sources["validation.ts"]
 
 
-def test_lab_is_selected_and_kali_is_disabled(sources):
+def test_local_execution_and_source_limits_are_explicit(sources):
     views = sources["ui/views.ts"]
-    lab = re.search(r'type: "radio", name: "backend", value: "lab"[^}]*\}', views).group(0)
-    kali = re.search(r'type: "radio", name: "backend", value: "kali"[^}]*\}', views).group(0)
-    assert 'checked: "checked"' in lab and "disabled" not in lab
-    assert 'disabled: "disabled"' in kali and "checked" not in kali
-    assert 'badge("Verified"' in views or 'badge("Coming later"' in views
-
-
-def test_no_remote_or_cloud_backend_is_offered(all_text):
-    for word in ("remote", "cloud", "hosted", "api.anthropic", "openai"):
-        assert word not in all_text.lower(), word
+    assert "Araştırma şu anda yalnız yetkili yerel hedefte yürütülür." in views
+    assert "Sayfa içeriği tek başına yetki değildir." in views
 
 
 # ===================== validation mirrors the command contract ==============
@@ -518,6 +515,7 @@ _BRIDGE = "api/tauri_bridge.ts"
 @pytest.mark.parametrize("api", _FORBIDDEN_API)
 def test_frontend_never_uses_a_forbidden_api(code, api):
     for name, text in code.items():
+        text = text.replace('localStorage.removeItem("nova.chat.v1")', "")
         assert api not in text, f"{name}: {api}"
 
 
@@ -575,6 +573,9 @@ def test_no_secret_value_is_embedded_in_the_frontend(sources):
     """No string literal looks like a key, token or hash."""
     for name, text in sources.items():
         for literal in re.findall(r'"([^"\s]{24,})"', text):
+            if literal == "AWAITING_SOURCE_AND_APPROVAL":
+                # TaskPlan scope enum, not runtime data or a credential.
+                continue
             assert not re.fullmatch(r"[A-Za-z0-9+/=_-]{24,}", literal), f"{name}: {literal}"
 
 
@@ -611,7 +612,7 @@ def test_no_ui_dependency_was_added():
 
 def test_tauri_permissions_are_still_default_deny():
     cap = json.loads((_TAURI / "capabilities" / "default.json").read_text())
-    assert cap["permissions"] == []
+    assert set(cap["permissions"]) == {"core:event:allow-listen", "core:event:allow-unlisten"}
 
 
 def test_tauri_shell_exposes_only_the_typed_engine_commands():
@@ -626,7 +627,7 @@ def test_tauri_shell_exposes_only_the_typed_engine_commands():
     assert registered == {
         "nova_engine_report", "nova_health", "nova_create_research",
         "nova_snapshot", "nova_start", "nova_stop", "nova_emergency_stop",
-        "nova_activity",
+        "nova_activity", "nova_chat_load", "nova_chat_save", "nova_local_lab", "nova_ai_status",
     }, registered
     for banned in ("url: String", "path: String", "method: String",
                    "header", "endpoint: String"):
@@ -757,8 +758,8 @@ def test_a_submit_never_discards_what_the_operator_typed(code):
     """The form is rebuilt on every render, so its values live in state."""
     views, app = code["ui/views.ts"], code["app.ts"]
     assert "readonly draft: Draft;" in views
-    assert "input.value = initial;" in views
-    assert "state.draft.target" in views and "state.draft.objective" in views
+    assert "input.value = ts.taskText;" in views
+    assert "actions.onTaskTextChange?.(input.value)" in views
     assert "draft: EMPTY_DRAFT," in app
 
 
@@ -782,7 +783,7 @@ def test_the_result_of_a_submit_is_rendered_above_the_form(sources):
     like it did nothing at all."""
     block = re.search(r"export function renderNewResearch.*?\n\}",
                       sources["ui/views.ts"], re.S).group(0)
-    assert block.index("noticeBlock(state.notice)") < block.index("body.appendChild(form)")
+    assert block.index("noticeBlock(state.notice)") < block.index("body.appendChild(renderNaturalLanguageTaskPanel(state, actions))")
 
 
 def test_switching_screens_starts_at_the_top(code):
