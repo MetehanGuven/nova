@@ -178,9 +178,6 @@ class CapabilityProvider:
             kali_burp_checker = KaliBurpReadinessChecker(kali_checker=self._readiness_checker)
             k_res = kali_burp_checker.check()
 
-        burp_avail = AvailabilityStatus.READY if k_res.is_ready else AvailabilityStatus.UNAVAILABLE
-        burp_detail = k_res.detail
-
         # 5 separated Kali Burp capabilities (Step 35A-R)
         burp_install_item = CapabilityItem(
             name="Kali Burp Installation",
@@ -208,9 +205,9 @@ class CapabilityProvider:
         )
         burp_data_plane_item = CapabilityItem(
             name="Kali Burp Real Data Plane",
-            verification=VerificationStatus.VERIFIED if k_res.live_verified else VerificationStatus.NOT_VERIFIED,
-            availability=AvailabilityStatus.READY if k_res.live_verified else AvailabilityStatus.UNAVAILABLE,
-            detail="Real in-guest proxy data plane verified" if k_res.live_verified else "Awaiting operator manual Burp launch in Kali",
+            verification=VerificationStatus.NOT_VERIFIED,
+            availability=AvailabilityStatus.UNAVAILABLE,
+            detail="Guest dispatch blocked: live per-request host authority channel is unavailable",
         )
 
         return SystemCapabilities(
@@ -246,9 +243,9 @@ class CapabilityProvider:
             ),
             burp_real_integration=CapabilityItem(
                 name="Burp Real Integration",
-                verification=VerificationStatus.VERIFIED if k_res.live_verified else VerificationStatus.NOT_VERIFIED,
-                availability=burp_avail,
-                detail=burp_detail,
+                verification=VerificationStatus.NOT_VERIFIED,
+                availability=AvailabilityStatus.UNAVAILABLE,
+                detail="Guest dispatch blocked: live per-request host authority channel is unavailable",
             ),
             burp_kali_installation=burp_install_item,
             burp_kali_contract=burp_contract_item,

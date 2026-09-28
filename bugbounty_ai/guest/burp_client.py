@@ -62,6 +62,7 @@ def execute_request_via_proxy(
     envelope: BurpRequestEnvelope,
     proxy_host: str = "127.0.0.1",
     proxy_port: int = 8080,
+    authorize=None,
 ) -> dict[str, Any]:
     """Execute request strictly through the verified Burp proxy listener.
 
@@ -118,6 +119,13 @@ def execute_request_via_proxy(
     # 5. Open deterministic connection ONLY to proxy host and port
     start_time = time.monotonic()
     conn: http.client.HTTPConnection | None = None
+    if authorize is None:
+        return {"status": "FAILED", "outcome": "INTERRUPTED", "status_code": 0,
+                "headers": {}, "body": "", "duration_ms": 0, "request_id": envelope.request_id,
+                "error_detail": "Live request authority unavailable; no request sent"}
+    # Re-evaluate host authority immediately before opening the proxy socket.
+    # The callback is available only for local, controlled execution.
+    authorize()
     try:
         conn = http.client.HTTPConnection(proxy_host, proxy_port, timeout=envelope.timeout_s)
         # Send absolute-form URL to proxy

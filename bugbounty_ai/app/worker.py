@@ -342,12 +342,14 @@ class ResearchWorker:
         if not chrome:
             raise WorkerError("Controlled browser requires an installed Chrome; no simulated fallback")
         guard = ScopeGuard()
+        from ..tools.network_request_guard import NetworkRequestGuard
+        wire_guard = NetworkRequestGuard(self._settings, sid)
         bridge = ControlledBrowserBridge(port=0, chrome_binary=chrome,
-            interceptor=BrowserRequestInterceptor(scope_guard=guard, policy=policy, session_id=sid))
+            interceptor=BrowserRequestInterceptor(scope_guard=guard, policy=policy, session_id=sid, request_guard=wire_guard))
         try:
             bridge.start()
             connection = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-            executor = build_executor(ExecutionBackend.BROWSER, conn=conn, session_id=sid,
+            executor = build_executor(ExecutionBackend.BROWSER, conn=conn, session_id=sid, machine=machine,
                 browser_config=BrowserExecutionConfig(spec=connection, session_id=sid, enabled=True,
                     transport=RealBrowserTransport(spec=connection), scope_guard=guard, policy=policy, timeout_s=10))
             runner = ExperimentRunner(conn=conn, session_id=sid, machine=machine, scope_guard=guard,

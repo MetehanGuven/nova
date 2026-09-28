@@ -1,0 +1,164 @@
+"""Fresh, durable authority at the wire boundary, in addition to Gates 0–6.
+
+An allowance permits one send; it cannot retract packets already sent. Each
+attempt consumes a separate finite wire budget, even if the socket later fails.
+"""
+from pathlib import Path
+import threading
+from urllib.parse import urlsplit, urlunsplit
+
+from ..persistence import db
+from ..scope.program import ProgramStore
+from ..scope.guard import ScopeGuard, ScopeVerdict, Target
+from ..scope.rules_compiler import verify_policy_toctou
+from ..research.experiment import ExperimentStore, clearance_id_for
+from ..budget.store import BudgetStore
+from ..budget.limits import BudgetScope, LimitSet
+from ..persistence.audit import AuditLog
+from ..core.actors import Actor
+
+
+class NetworkRequestDenied(RuntimeError):
+    pass
+
+
+class NetworkRequestGuard:
+    def __init__(self, settings, session_id, *, max_requests=30):
+        if not isinstance(max_requests, int) or not 1 <= max_requests <= 100:
+            raise ValueError("A finite wire request budget is required")
+        self.settings = settings
+        self.session_id = session_id
+        self.experiment_id = None
+        self.decisions = []
+        self._lock = threading.RLock()
+        self._budget = BudgetStore(settings.db_path)
+        self._key = "network:" + session_id
+        self._budget.set_limit(BudgetScope.CALL, self._key, LimitSet(call_limit=max_requests))
+
+    def bind(self, experiment_id):
+        with self._lock:
+            self.experiment_id = experiment_id
+
+    def _record(self, decision):
+        # Credentials, query values and fragments are not audit identifiers.
+        decision = dict(decision)
+        try:
+            parsed = urlsplit(decision["url"])
+            host = parsed.hostname or ""
+            if ":" in host: host = "[" + host + "]"
+            decision["url"] = urlunsplit((parsed.scheme, host + (":" + str(parsed.port) if parsed.port else ""), parsed.path, "", ""))
+        except Exception:
+            decision["url"] = "invalid destination"
+        self.decisions.append(decision)
+        conn = db.connect(self.settings.db_path)
+        try:
+            AuditLog(conn).record(Actor.SYSTEM, "network.send_decision", self.session_id, decision)
+        finally:
+            conn.close()
+
+    def authorize(self, url, method, *, experiment_id=None):
+        with self._lock:
+            eid = experiment_id or self.experiment_id
+            reason = "verification_error"
+            try:
+                reason = "destination"
+                parsed = urlsplit(url)
+                if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
+                    raise NetworkRequestDenied(reason)
+                control = Path(self.settings.control_dir)
+                reason = "emergency"
+                if any((control / name).exists() for name in
+                       ("EMERGENCY_GLOBAL", "EMERGENCY", "EMERGENCY_ALL", "EMERGENCY_" + self.session_id)):
+                    raise NetworkRequestDenied(reason)
+                conn = db.connect(self.settings.db_path)
+                try:
+                    reason = "operational_state"
+                    state = conn.execute("SELECT state FROM sessions WHERE session_id=?", (self.session_id,)).fetchone()
+                    if not state or state[0] != "RUNNING":
+                        raise NetworkRequestDenied(reason)
+                    reason = "gate_clearance"
+                    experiment = ExperimentStore(conn, self.session_id).get(eid) if eid else None
+                    if not experiment or experiment.status.value != "EXECUTING":
+                        raise NetworkRequestDenied(reason)
+                    cid = clearance_id_for(self.session_id, eid, experiment.idempotency_key, experiment.policy_hash)
+                    clearance = conn.execute("SELECT consumed_at FROM gate_clearances WHERE clearance_id=? AND session_id=? AND experiment_id=?", (cid, self.session_id, eid)).fetchone()
+                    if not clearance or not clearance[0]:
+                        raise NetworkRequestDenied(reason)
+                    reason = "approval"
+                    if experiment.requires_approval:
+                        approval = conn.execute("SELECT status FROM approvals WHERE session_id=? AND experiment_id=?", (self.session_id, eid)).fetchone()
+                        if not approval or approval[0] not in ("GRANTED", "CONSUMED"):
+                            raise NetworkRequestDenied(reason)
+                    reason = "policy"
+                    session = conn.execute("SELECT program,policy_version FROM research_sessions WHERE session_id=?", (self.session_id,)).fetchone()
+                    policy = ProgramStore(conn).load(session[0], session[1]) if session else None
+                    if not policy or not verify_policy_toctou(policy, experiment.policy_version, experiment.policy_hash):
+                        raise NetworkRequestDenied(reason)
+                    project = conn.execute("""SELECT p.program,p.policy_version FROM chat_tasks t
+                        JOIN chat_conversations c ON c.conversation_id=t.conversation_id
+                        JOIN chat_projects p ON p.project_id=c.project_id WHERE t.session_id=? LIMIT 1""", (self.session_id,)).fetchone()
+                    if project and (project[0] != policy.program or project[1] != policy.policy_version):
+                        raise NetworkRequestDenied("project_policy_changed")
+                    auth = policy.authorization()
+                    if (auth.scope_version != experiment.scope_version or auth.authorization_source != experiment.authorization_source
+                            or not auth.has_explicit_user_authorization() or not auth.action_permitted(experiment.action_type)):
+                        raise NetworkRequestDenied(reason)
+                    reason = "http_method"
+                    # Current supported web contracts are read-only. Mutating
+                    # methods need a separately implemented capability contract.
+                    if method not in ("GET", "HEAD"):
+                        raise NetworkRequestDenied(reason)
+                    reason = "scope"
+                    if ScopeGuard().check(Target.from_url(url), policy).verdict is not ScopeVerdict.ALLOWED:
+                        raise NetworkRequestDenied(reason)
+                finally:
+                    conn.close()
+                reason = "budget"
+                if not self._budget.reserve([(BudgetScope.PROGRAM, policy.program),
+                                             (BudgetScope.SESSION, self.session_id),
+                                             (BudgetScope.CALL, self._key)]).granted:
+                    raise NetworkRequestDenied(reason)
+                # Re-read the stop latch after budget I/O, immediately before
+                # returning to the socket/CDP send. Already sent traffic remains sent.
+                reason = "operational_state"
+                conn = db.connect(self.settings.db_path)
+                try:
+                    state = conn.execute("SELECT state FROM sessions WHERE session_id=?", (self.session_id,)).fetchone()
+                    if not state or state[0] != "RUNNING":
+                        raise NetworkRequestDenied(reason)
+                    current = ProgramStore(conn).load(session[0], session[1])
+                    if not current or current != policy:
+                        raise NetworkRequestDenied("policy_changed_during_reservation")
+                    binding = conn.execute("SELECT program,policy_version FROM research_sessions WHERE session_id=?", (self.session_id,)).fetchone()
+                    if not binding or tuple(binding) != tuple(session):
+                        raise NetworkRequestDenied("policy_changed_during_reservation")
+                    project = conn.execute("""SELECT p.program,p.policy_version FROM chat_tasks t
+                        JOIN chat_conversations c ON c.conversation_id=t.conversation_id
+                        JOIN chat_projects p ON p.project_id=c.project_id WHERE t.session_id=? LIMIT 1""", (self.session_id,)).fetchone()
+                    if project and (project[0] != policy.program or project[1] != policy.policy_version):
+                        raise NetworkRequestDenied("project_policy_changed")
+                    latest = ExperimentStore(conn, self.session_id).get(eid)
+                    if not latest or latest.status.value != "EXECUTING" or latest.policy_hash != experiment.policy_hash:
+                        raise NetworkRequestDenied("gate_clearance")
+                    if experiment.requires_approval:
+                        approval = conn.execute("SELECT status FROM approvals WHERE session_id=? AND experiment_id=?", (self.session_id, eid)).fetchone()
+                        if not approval or approval[0] not in ("GRANTED", "CONSUMED"):
+                            raise NetworkRequestDenied("approval")
+                    if any((control / name).exists() for name in
+                           ("EMERGENCY_GLOBAL", "EMERGENCY", "EMERGENCY_ALL", "EMERGENCY_" + self.session_id)):
+                        raise NetworkRequestDenied("emergency")
+                finally:
+                    conn.close()
+            except Exception as exc:
+                reason = str(exc) if isinstance(exc, NetworkRequestDenied) else "verification_error"
+                decision = {"url": url, "method": method, "experiment_id": eid, "allowed": False, "control": reason}
+                try:
+                    self._record(decision)
+                except Exception:
+                    pass  # Cannot authorize; original verification failure stays a denial.
+                raise NetworkRequestDenied(reason) from None
+            try:
+                self._record({"url": url, "method": method, "experiment_id": eid, "allowed": True, "control": "send_permitted_not_delivery_confirmation"})
+            except Exception:
+                raise NetworkRequestDenied("audit_unavailable") from None
+            return True

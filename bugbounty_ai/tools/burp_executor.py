@@ -26,6 +26,8 @@ import types
 from typing import Any, Mapping
 import urllib.error
 import urllib.request
+import http.client
+from contextlib import contextmanager
 
 from ..control.states import SessionState
 from ..core.redaction import REDACTED, redact
@@ -348,6 +350,19 @@ class RealBurpTransport(BurpTransport):
         from .burp_readiness import BurpReadinessChecker
         return BurpReadinessChecker(spec=spec).check(spec=spec)
 
+    @contextmanager
+    def _proxy_response(self, target, headers, timeout, guard, experiment_id):
+        if urllib.parse.urlsplit(target).scheme != "http":
+            raise BurpExecutionError("HTTPS proxy tunnel lacks per-request authority; execution disabled")
+        connection = http.client.HTTPConnection(self._spec.proxy_host, self._spec.proxy_port, timeout=timeout)
+        try:
+            guard.authorize(target, "GET", experiment_id=experiment_id)
+            # Explicit proxy connection: NO_PROXY cannot bypass this boundary.
+            connection.request("GET", target, headers=headers)
+            yield connection.getresponse()
+        finally:
+            connection.close()
+
     def _execute_proxy(
         self,
         action: str,
@@ -356,6 +371,9 @@ class RealBurpTransport(BurpTransport):
         limits: Mapping[str, Any],
     ) -> BurpResponse:
         from urllib.parse import urlsplit
+        guard = getattr(self, "_request_guard", None)
+        if guard is None:
+            raise BurpExecutionError("Live request authority unavailable")
         parsed = urlsplit(target_ref)
         if parsed.scheme not in ("http", "https"):
             raise BurpExecutionError(f"unsupported scheme {parsed.scheme!r} for Burp target")
@@ -366,28 +384,24 @@ class RealBurpTransport(BurpTransport):
         if len(target_ref) > 2048:
             raise BurpExecutionError("target URL length exceeds maximum limit of 2048 characters")
 
-        proxy_url = f"http://{self._spec.proxy_host}:{self._spec.proxy_port}"
-        proxy_handler = urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url})
-        opener = urllib.request.build_opener(proxy_handler, NoRedirectHandler())
-
         headers = {
             "Accept": "*/*",
             "User-Agent": "Nova-Burp-Controlled/1.0",
         }
+        from .burp_envelope import ALLOWED_OUTBOUND_HEADERS
         for k, v in parameters.items():
             if isinstance(k, str) and k.startswith("header:"):
                 hdr_name = k[len("header:"):].strip()
-                if hdr_name.lower() not in SENSITIVE_HTTP_HEADERS:
+                if hdr_name.lower() in ALLOWED_OUTBOUND_HEADERS:
                     headers[hdr_name] = str(v)
 
-        req = urllib.request.Request(target_ref, headers=headers)
         timeout_s = limits.get("timeout_s", 5.0)
         max_bytes = limits.get("max_response_bytes", MAX_OUTPUT_BYTES)
 
         import time
         start_time = time.monotonic()
         try:
-            with opener.open(req, timeout=timeout_s) as resp:
+            with self._proxy_response(target_ref, headers, timeout_s, guard, parameters.get("experiment_id")) as resp:
                 raw_headers = dict(resp.headers.items())
                 redacted_headers = redact_http_headers(raw_headers)
                 body = resp.read(max_bytes + 1)
@@ -426,51 +440,8 @@ class RealBurpTransport(BurpTransport):
         parameters: Mapping[str, Any],
         limits: Mapping[str, Any],
     ) -> BurpResponse:
-        url = f"{self._base_url()}/v0.1/scan"
-        payload = {
-            "action": action,
-            "target": target_ref,
-            "parameters": dict(parameters),
-        }
-        encoded = json.dumps(payload).encode("utf-8")
-        headers = {"Content-Type": "application/json"}
-        api_key = os.environ.get(self._spec.api_key_env_var)
-        if api_key:
-            headers["X-API-Key"] = api_key
-
-        req = urllib.request.Request(url, data=encoded, headers=headers)
-        timeout_s = limits.get("timeout_s", 5.0)
-        max_bytes = limits.get("max_response_bytes", MAX_OUTPUT_BYTES)
-
-        try:
-            with urllib.request.urlopen(req, timeout=timeout_s) as resp:
-                raw_headers = dict(resp.headers.items())
-                redacted_headers = redact_http_headers(raw_headers)
-                body = resp.read(max_bytes + 1)
-                truncated = len(body) > max_bytes
-                safe_body = body[:max_bytes]
-                status_code = resp.status
-
-                if 200 <= status_code < 300:
-                    outcome = "access_differs"
-                elif status_code in (401, 403):
-                    outcome = "no_difference"
-                else:
-                    outcome = "unknown"
-
-                return BurpResponse(
-                    status_code=status_code,
-                    headers=types.MappingProxyType(redacted_headers),
-                    body_bytes=safe_body,
-                    truncated=truncated,
-                    duration_ms=50.0,
-                    outcome=outcome,
-                    detail="Burp execution completed",
-                )
-        except TimeoutError as exc:
-            raise BurpExecutionError("Burp execution timed out") from exc
-        except urllib.error.URLError as exc:
-            raise BurpExecutionError(f"Burp communication error: {exc.reason}") from exc
+        # A scan API may emit additional requests without our wire boundary.
+        raise BurpExecutionError("Burp scan API lacks per-request authority; execution disabled")
 
     def _request(self, action: str, target_ref: str, parameters: Mapping[str, Any], limits: Mapping[str, Any]) -> BurpResponse:
         if self._spec.access_method == BurpAccessMethod.LOCAL_PROXY:
@@ -563,6 +534,9 @@ class KaliGuestBurpTransport(BurpTransport):
         )
 
     def _dispatch_leg(self, envelope: BurpRequestEnvelope) -> dict[str, Any]:
+        guard = getattr(self, "_request_guard", None)
+        if guard is None:
+            raise BurpExecutionError("Live request authority unavailable")
         local_sup = getattr(self._supervisor_client, "_local_supervisor", None)
         if local_sup is not None or self._supervisor_client is None:
             from ..guest.burp_client import execute_request_via_proxy
@@ -570,9 +544,12 @@ class KaliGuestBurpTransport(BurpTransport):
                 envelope,
                 proxy_host="127.0.0.1",
                 proxy_port=self._proxy_port,
+                authorize=lambda: guard.authorize(envelope.target_url, envelope.method, experiment_id=envelope.experiment_id),
             )
         else:
-            return self._execute_via_vmware(envelope)
+            # A host approval is not a fresh guest-side permission at socket
+            # dispatch. Until a live authority channel exists, refuse this path.
+            raise BurpExecutionError("Remote guest lacks live request authority channel")
 
     def _release_budget_if_needed(self, session_id: str, count: int = 1) -> None:
         if self._budget_store is not None:
@@ -668,7 +645,7 @@ class KaliGuestBurpTransport(BurpTransport):
             except Exception as exc:
                 if isinstance(exc, BurpExecutionError):
                     raise
-                pass
+                raise BurpExecutionError("Approval verification failed") from None
 
         # ----------------------------------------------------
         # Leg 1 Dispatch
@@ -727,7 +704,10 @@ class KaliGuestBurpTransport(BurpTransport):
                     if st_sess in ("PAUSED", "STOPPED", "STOPPING", "EMERGENCY_STOPPED", "FAILED"):
                         interrupted = True
             except Exception:
-                pass
+                return BurpResponse(status_code=status_code1, headers=resp1_dict.get("headers", {}),
+                    body_bytes=resp1_dict.get("body", "").encode("utf-8")[:max_bytes],
+                    duration_ms=float(resp1_dict.get("duration_ms", 0.0)), outcome="comparison_aborted",
+                    detail="Leg 1 already dispatched; session verification failed; leg 2 not sent")
 
         if not interrupted and hasattr(self, "_emergency_engaged") and self._emergency_engaged():
             interrupted = True
@@ -740,14 +720,20 @@ class KaliGuestBurpTransport(BurpTransport):
                 body_bytes=resp1_dict.get("body", "").encode("utf-8")[:max_bytes],
                 duration_ms=float(resp1_dict.get("duration_ms", 0.0)),
                 outcome="comparison_aborted",
-                detail="Execution halted between legs due to session interruption (Barrier 1)",
+                detail="Leg 1 already dispatched; leg 2 not sent due to session interruption (Barrier 1)",
             )
 
         # ----------------------------------------------------
         # Leg 2 Dispatch
         # ----------------------------------------------------
         self._last_bound_envelope = env2
-        resp2_dict = self._dispatch_leg(env2)
+        try:
+            resp2_dict = self._dispatch_leg(env2)
+        except Exception:
+            return BurpResponse(status_code=status_code1, headers=resp1_dict.get("headers", {}),
+                body_bytes=resp1_dict.get("body", "").encode("utf-8")[:max_bytes],
+                duration_ms=float(resp1_dict.get("duration_ms", 0.0)), outcome="comparison_aborted",
+                detail="Leg 1 was already dispatched; leg 2 not sent because live authority verification failed")
 
         status2 = resp2_dict.get("status")
         outcome2 = resp2_dict.get("outcome")
@@ -822,92 +808,8 @@ class KaliGuestBurpTransport(BurpTransport):
         )
 
     def _execute_via_vmware(self, envelope: Any) -> dict[str, Any]:
-        # Enforce canonical policy identity and clearance for production in-guest wire dispatch
-        pol_hash = envelope.policy_hash
-        if not pol_hash or pol_hash in ("default_policy", "policy-hash", "test_policy_hash", "dummy", "placeholder"):
-            raise BurpExecutionError(
-                f"production wire dispatch refused: placeholder or missing policy_hash {pol_hash!r} "
-                "cannot authorize real execution"
-            )
-        if len(pol_hash) != 64 or not all(c in "0123456789abcdef" for c in pol_hash):
-            raise BurpExecutionError(
-                f"production wire dispatch refused: policy_hash must be a canonical 64-character lowercase hex SHA-256 hash, got {pol_hash!r}"
-            )
-        if not envelope.clearance_id or envelope.clearance_id in ("clearance_default", "dummy", "placeholder"):
-            raise BurpExecutionError(
-                f"production wire dispatch refused: missing or invalid single-use clearance {envelope.clearance_id!r}"
-            )
-
-        import json
-        import os
-        import tempfile
-
-        with tempfile.NamedTemporaryFile(mode="w", delete=False, encoding="utf-8") as tmp_req:
-            json.dump(envelope.canonical_dict(include_hash=True), tmp_req, indent=2)
-            tmp_req_path = tmp_req.name
-
-        with tempfile.NamedTemporaryFile(delete=False) as tmp_resp:
-            tmp_resp_path = tmp_resp.name
-
-        guest_req = f"/home/metehan/.local/state/nova/{envelope.request_id}.req.json"
-        guest_resp = f"/home/metehan/.local/state/nova/{envelope.request_id}.resp.json"
-
-        try:
-            rc_cp, _, err_cp = self._supervisor_client._exec_vmrun(
-                "CopyFileFromHostToGuest",
-                [tmp_req_path, guest_req],
-            )
-            if rc_cp != 0:
-                raise BurpExecutionError(f"Failed to copy envelope to Kali guest: {err_cp}")
-            self._supervisor_client._exec_vmrun("runProgramInGuest", ["/bin/chmod", "0600", guest_req])
-
-            client_bin = "/home/metehan/.local/libexec/nova/nova-burp-client"
-            client_args = ["--request", guest_req, "--proxy-port", str(self._proxy_port), "--out", guest_resp]
-
-            if self._conn is not None and hasattr(self._supervisor_client, "start_job"):
-                import time
-                from .guest_supervisor_models import RemoteJobState
-                job_id = f"job-{envelope.action_group_id}-leg{envelope.leg_number}" if envelope.action_group_id else None
-                job_rec = self._supervisor_client.start_job(
-                    conn=self._conn,
-                    session_id=envelope.session_id,
-                    experiment_id=envelope.experiment_id,
-                    tool_id=envelope.tool_id,
-                    action_type=envelope.action_type,
-                    policy_hash=envelope.policy_hash,
-                    program="nova-burp-client",
-                    args=client_args,
-                    job_id=job_id,
-                    audit=self._audit,
-                )
-                deadline = time.time() + envelope.timeout_s + 15.0
-                while time.time() < deadline:
-                    st = self._supervisor_client.get_job_status(job_rec.job_id, conn=self._conn, audit=self._audit)
-                    if st.state in (RemoteJobState.COMPLETED, RemoteJobState.FAILED, RemoteJobState.TERMINATED):
-                        break
-                    time.sleep(0.3)
-            else:
-                rc_run, _, err_run = self._supervisor_client._exec_vmrun(
-                    "runProgramInGuest",
-                    [client_bin, *client_args],
-                )
-
-            rc_back, _, err_back = self._supervisor_client._exec_vmrun(
-                "CopyFileFromGuestToHost",
-                [guest_resp, tmp_resp_path],
-            )
-            if rc_back != 0:
-                raise BurpExecutionError(f"Failed to retrieve response from Kali guest: {err_back}")
-
-            with open(tmp_resp_path, "r", encoding="utf-8") as f:
-                return json.load(f)
-        finally:
-            if os.path.exists(tmp_req_path):
-                os.unlink(tmp_req_path)
-            if os.path.exists(tmp_resp_path):
-                os.unlink(tmp_resp_path)
-            if self._supervisor_client is not None:
-                self._supervisor_client._exec_vmrun("runProgramInGuest", ["/bin/rm", "-f", guest_req, guest_resp])
+        """Refuse dispatch until the guest can consult current host authority."""
+        raise BurpExecutionError("Remote guest lacks live request authority channel; no guest dispatch")
 
     def _process_response(self, resp_dict: dict[str, Any], max_bytes: int) -> BurpResponse:
         from .burp_envelope import BurpExecutionOutcome
@@ -987,6 +889,11 @@ class BurpControlledExecutor(ExperimentExecutor):
                     self._transport._audit = getattr(machine, "audit", None)
         else:
             self._transport = MockBurpTransport()
+        if isinstance(self._transport, (RealBurpTransport, KaliGuestBurpTransport)):
+            settings = getattr(machine, "settings", None)
+            if settings is not None:
+                from .network_request_guard import NetworkRequestGuard
+                self._transport._request_guard = NetworkRequestGuard(settings, config.session_id)
 
     @property
     def real_execution_enabled(self) -> bool:

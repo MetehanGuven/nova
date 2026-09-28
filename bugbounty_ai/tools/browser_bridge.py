@@ -524,11 +524,13 @@ class ControlledBrowserBridge:
                 "flatten": True,
             })
         except Exception:
-            pass
+            self._stop_chrome()
+            raise BrowserSecurityError("Auxiliary target interception unavailable") from None
         try:
             self._cdp_client.send_command("Target.setDiscoverTargets", {"discover": True})
         except Exception:
-            pass
+            self._stop_chrome()
+            raise BrowserSecurityError("Target discovery unavailable") from None
 
         # Connect page-level CDP
         self._page_cdp = SimpleCDPClient(page_ws, on_close=on_cdp_drop)
@@ -546,7 +548,7 @@ class ControlledBrowserBridge:
             req = params.get("request", {})
             req_url = req.get("url", "")
             resource_type = params.get("resourceType", "other").lower()
-            method = req.get("method", "GET")
+            method = req.get("method", "")  # Missing method cannot imply read-only permission.
 
             self.total_intercepted_requests += 1
             self.intercepted_urls.append(req_url)
@@ -555,7 +557,7 @@ class ControlledBrowserBridge:
             allowed = False
             error_reason = "AccessDenied"
             try:
-                self.interceptor.intercept_request(req_url, resource_type=resource_type, action_type="subresource")
+                self.interceptor.intercept_request(req_url, resource_type=resource_type, action_type="subresource", method=method, wire=True)
                 allowed = True
             except BrowserSecurityError:
                 allowed = False
@@ -720,7 +722,8 @@ class ControlledBrowserBridge:
                 "flatten": True,
             })
         except Exception:
-            pass
+            self._stop_chrome()
+            raise BrowserSecurityError("Worker interception unavailable") from None
 
     def _stop_chrome(self) -> None:
         proc = self._chrome_proc
@@ -812,6 +815,9 @@ class ControlledBrowserBridge:
     def _dispatch_action(self, action: str, target: str, parameters: Mapping[str, Any]) -> dict[str, Any]:
         """Dispatch browser action to Chrome via CDP under fail-closed scope rules."""
         normalized = normalize_and_validate_browser_url(target)
+        if self.interceptor.request_guard is None:
+            raise BrowserSecurityError("Live request authority unavailable")
+        self.interceptor.request_guard.bind(parameters.get("_nova_experiment_id"))
         # Pre-execution check (fails closed with 403 on scope violation)
         self.interceptor.intercept_request(normalized, resource_type="document", action_type="navigation")
 

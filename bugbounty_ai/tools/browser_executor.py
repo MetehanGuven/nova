@@ -194,11 +194,13 @@ class BrowserRequestInterceptor:
         scope_guard: Any | None = None,
         policy: Any | None = None,
         session_id: str | None = None,
+        request_guard: Any | None = None,
     ) -> None:
         from ..scope.guard import ScopeGuard
         self._scope_guard = scope_guard or ScopeGuard()
         self._policy = policy
         self._session_id = session_id
+        self.request_guard = request_guard
         self.authorized_request_count: int = 0
         self.unauthorized_request_count: int = 0
         self.intercepted_requests: list[dict[str, Any]] = []
@@ -214,12 +216,22 @@ class BrowserRequestInterceptor:
         resource_type: str = "document",
         action_type: str = "navigation",
         method: str = "GET",
+        wire: bool = False,
     ) -> bool:
         """Evaluate a browser destination before wire transmission.
 
         Returns True if allowed.
         Raises a typed BrowserSecurityError subclass if unauthorized or malformed.
         """
+        if wire:
+            if self.request_guard is None:
+                raise BrowserSecurityError("Live request authority unavailable")
+            try:
+                self.request_guard.authorize(url, method)
+            except Exception:
+                self.unauthorized_request_count += 1
+                self.blocked_requests.append({"url": url, "method": method, "reason": "live_authority_denied"})
+                raise BrowserSecurityError("Live request authority denied") from None
         # 1. Early check for websocket schemes: always fail closed with subresource blocked
         parsed_raw = urllib.parse.urlsplit(url.strip()) if isinstance(url, str) else None
         if parsed_raw and parsed_raw.scheme.lower() in ("ws", "wss"):
@@ -963,6 +975,8 @@ class BrowserControlledExecutor(ExperimentExecutor):
             "follow_redirects": getattr(self._config, "follow_redirects", False),
         }
 
+        # Reserved bridge context is supplied from the stored gated experiment.
+        params["_nova_experiment_id"] = experiment.experiment_id
         # Capability-specific dispatch (NO generic evaluate / execute_script)
         if action in ("observe.response", "browser.observe"):
             resp = self._transport.execute_observe(

@@ -309,7 +309,7 @@ def build_executor(backend: ExecutionBackend, *, conn: sqlite3.Connection,
             raise ExecutionBackendError(
                 "Burp config session does not match the target session")
         from .burp_executor import BurpControlledExecutor
-        return BurpControlledExecutor(config=burp_config)
+        return BurpControlledExecutor(config=burp_config, machine=machine)
 
     if backend is ExecutionBackend.BROWSER:
         if not isinstance(browser_config, BrowserExecutionConfig):
@@ -318,7 +318,7 @@ def build_executor(backend: ExecutionBackend, *, conn: sqlite3.Connection,
             raise ExecutionBackendError(
                 "Browser config session does not match the target session")
         from .browser_executor import BrowserControlledExecutor
-        return BrowserControlledExecutor(config=browser_config, conn=conn)
+        return BrowserControlledExecutor(config=browser_config, conn=conn, machine=machine)
 
     if backend is ExecutionBackend.COORDINATED:
         from .registry import default_coordinated_registry
@@ -334,14 +334,14 @@ def build_executor(backend: ExecutionBackend, *, conn: sqlite3.Connection,
         if browser_config is not None:
             from .browser_executor import BrowserControlledExecutor
             coordinated_executors[ExecutionBackend.BROWSER] = BrowserControlledExecutor(
-                config=browser_config, conn=conn
+                config=browser_config, conn=conn, machine=machine
             )
 
         # 3. Burp executor (if burp_config provided)
         if burp_config is not None:
             from .burp_executor import BurpControlledExecutor
             coordinated_executors[ExecutionBackend.BURP] = BurpControlledExecutor(
-                config=burp_config
+                config=burp_config, machine=machine
             )
 
         # 4. Kali executor (if kali_config provided)
