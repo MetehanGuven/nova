@@ -33,6 +33,9 @@ class HttpTransport(abc.ABC):
     ) -> HttpResponse:
         ...
 
+    def get_json(self, url, headers=None, timeout_s=5.0) -> HttpResponse:
+        raise ProviderUnavailable("transport does not support GET")
+
 
 class UrllibTransport(HttpTransport):
     """Real transport built on stdlib urllib. Not exercised by the test suite."""
@@ -57,6 +60,23 @@ class UrllibTransport(HttpTransport):
             # Connection refused / DNS / not running -> unavailable.
             raise ProviderUnavailable("transport error") from exc
 
+    def get_json(self, url, headers=None, timeout_s=5.0) -> HttpResponse:
+        req = urllib.request.Request(url, headers=dict(headers or {}), method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+                raw = resp.read(1048577)
+                if len(raw) > 1048576:
+                    raise MalformedResponse("health response exceeds size limit")
+                try:
+                    body = json.loads(raw)
+                except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+                    raise MalformedResponse("non-JSON health response") from exc
+                return HttpResponse(status=resp.status, body=body)
+        except TimeoutError as exc:
+            raise ProviderTimeout("request timed out") from exc
+        except urllib.error.URLError as exc:
+            raise ProviderUnavailable("transport error") from exc
+
 
 class FakeTransport(HttpTransport):
     """Deterministic transport for tests. Returns canned responses or raises.
@@ -73,3 +93,7 @@ class FakeTransport(HttpTransport):
         # Record what was sent so tests can assert on egress (redaction etc.).
         self.calls.append({"url": url, "payload": dict(payload), "headers": dict(headers or {})})
         return self._handler(url, payload, headers or {})
+
+    def get_json(self, url, headers=None, timeout_s=5.0) -> HttpResponse:
+        self.calls.append({"url": url, "method": "GET", "payload": {}, "headers": dict(headers or {})})
+        return self._handler(url, {}, headers or {})

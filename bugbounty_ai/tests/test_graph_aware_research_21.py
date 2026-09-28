@@ -154,7 +154,7 @@ def _make_transport(proposals=None):
     ai_json = json.dumps({"proposals": proposals})
     def _h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen2.5:7b"}]})
         return HttpResponse(status=200, body={"response": ai_json})
     return FakeTransport(_h)
 
@@ -896,7 +896,7 @@ def test_40_next_consultation_sees_updated_context(tmp_path):
         nonlocal call_count
         call_count += 1
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen2.5:7b"}]})
         if call_count <= 2:
             return HttpResponse(status=200, body={"response": json.dumps({
                 "proposals": [{"vuln_class": "IDOR", "target_ref": "http://127.0.0.1/api/user/1",

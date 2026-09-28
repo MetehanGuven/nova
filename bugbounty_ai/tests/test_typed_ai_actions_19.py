@@ -677,7 +677,7 @@ def test_19_adaptive_consultation_proposes_typed_action(tmp_path):
     def h(url, payload, headers):
         nonlocal call_count
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         call_count += 1
         prop = {
             "vuln_class": "IDOR" if call_count > 1 else "PUBLIC_RESOURCE",
@@ -721,7 +721,7 @@ def test_21_adaptive_proposal_reaches_execution_pipeline(tmp_path):
     def h(url, payload, headers):
         nonlocal call_count
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         call_count += 1
         action = "compare.resource_access" if call_count > 1 else "observe.response"
         vclass = "IDOR" if call_count > 1 else "PUBLIC_RESOURCE"
@@ -770,7 +770,7 @@ def test_23_ai_timeout_deterministic_research_continues(tmp_path):
     """When the AI times out, the failure is caught, audited, and research continues."""
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         raise ProviderTimeout("timeout exceeded")
 
     brain = LocalAIBrain(AIBrainConfig(model="qwen-local"), transport=FakeTransport(h))
@@ -786,7 +786,7 @@ def test_24_ai_malformed_response_deterministic_research_continues(tmp_path):
     """Malformed JSON response returns INVALID_RESPONSE and seeds nothing."""
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         return HttpResponse(status=200, body={"response": "not-json {["})
 
     brain = LocalAIBrain(AIBrainConfig(model="qwen-local"), transport=FakeTransport(h))
@@ -799,7 +799,7 @@ def test_25_unsupported_action_deterministic_research_continues(tmp_path):
     """Proposal with an unsupported action is rejected without halting the research loop."""
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         return HttpResponse(status=200, body={"response": json.dumps({"proposals": [
             {
                 "vuln_class": "PUBLIC_RESOURCE",
@@ -826,7 +826,7 @@ def test_26_duplicate_action_deterministic_research_continues(tmp_path):
     """Duplicate proposals are discarded while research continues smoothly."""
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         return HttpResponse(status=200, body={"response": json.dumps({"proposals": [
             {
                 "vuln_class": "PUBLIC_RESOURCE",

@@ -543,7 +543,7 @@ export class NovaApp {
     // running report is confirmed with the engine's own health route.
     const healthy = report.running ? await this.api.health() : false;
     if (healthy) {
-      try { await this.initializeHistory(); }
+      try { await this.initializeHistory(); if (this.api.aiStatus) this.state = { ...this.state, aiStatus: await this.api.aiStatus() }; }
       catch (error) {
         this.update({ connected: false, engineDetail: error instanceof Error ? error.message : "SQLite history could not be loaded." });
         return;

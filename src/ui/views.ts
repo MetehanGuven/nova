@@ -58,13 +58,14 @@ export const EMPTY_TASK_STATE: TaskUiState = {
     {
       id: "msg-welcome",
       role: "nova",
-      text: "Merhaba! Ben Nova, yapay zeka destekli güvenlik ve bug bounty araştırma asistanınızım. Kali Linux üzerinde terminal komutları çalıştırabilir, yerel ağ/IP bilgisi alabilir, ya da verdiğiniz bir bug bounty programı/hedef URL'sinin kapsamını (scope) analiz ederek yetkili araştırma başlatabilirim. Ne yapmak istersiniz?",
+      text: "Merhaba! Kali IP bilgilerini sabit, onaylı terminal göreviyle alabilir veya ayrı yerel program fixture üzerinde kaynaklı read-only araştırma ve rapor yapabilirim. Görev planları deterministiktir; genel AI danışmanı ayrıca bağlanmalıdır.",
       timestamp: "00:00:00",
     },
   ],
 };
 
 export interface AppState {
+  readonly aiStatus?: AIBrainStatus | null;
   readonly view: ViewId;
   /** Null until a real engine snapshot arrives. Never a fabricated stand-in. */
   readonly snapshot: ResearchSnapshot | null;
@@ -1135,8 +1136,8 @@ export function renderSettings(state: AppState): HTMLElement {
     el("li", { text: "The engine's launch token stays in the desktop host process and is never held by this window." }),
   ]);
   const aiFacts = el("div", { className: "summary-facts" }, [
-    fact("Service Endpoint", "127.0.0.1:11434 (Loopback)"),
-    fact("Model Spec", "qwen2.5:7b (via NOVA_OLLAMA_MODEL)"),
+    fact("Advisor Status", state.aiStatus?.status || "Not checked"),
+    fact("Configured Model", state.aiStatus?.model || "(unset)"),
     fact("Local Fallback", "Deterministic Security Rule Engine (Always Active)"),
     fact("Network Isolation", "Strict Fail-Closed (No External Egress)"),
   ]);
@@ -1149,11 +1150,7 @@ export function renderSettings(state: AppState): HTMLElement {
       className: "notice notice-neutral",
       attrs: { style: "margin-top: 6px;" },
     }, [
-      el("strong", { text: "Model Kurulumu: " }),
-      el("code", { className: "cell-mono", text: "ollama pull qwen2.5:7b" }),
-      el("span", { text: " komutunu çalıştırın ve " }),
-      el("code", { className: "cell-mono", text: "NOVA_OLLAMA_MODEL=qwen2.5:7b" }),
-      el("span", { text: " ortam değişkenini tanımlayın." }),
+      el("span", { text: "Desteklenen sohbet akışları: sabit Kali IP görevi ve kaynaklı yerel program araştırması. Bunlar genel AI yeteneği değildir. Mevcut yerel model seçimi ayrıca gerekir; uygulama kendiliğinden model indirmez." }),
     ]),
   ]);
   const aiContainer = el("div", {}, [aiFacts, aiNotes]);

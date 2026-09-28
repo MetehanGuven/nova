@@ -31,6 +31,7 @@ export type BridgeCommand =
   | "nova_chat_load"
   | "nova_chat_save"
   | "nova_local_lab"
+  | "nova_ai_status"
   | "task_status"
   | "nova_create_research"
   | "nova_snapshot"

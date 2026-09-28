@@ -175,8 +175,10 @@ class LocalAIBrain:
     def status(self) -> AIBrainStatus:
         if not self._cfg.enabled:
             return AIBrainStatus.DISABLED
-        return (AIBrainStatus.AVAILABLE if self._provider.health().available
-                else AIBrainStatus.UNAVAILABLE)
+        health = self._provider.health()
+        if health.available:
+            return AIBrainStatus.AVAILABLE
+        return AIBrainStatus.MODEL_NOT_FOUND if health.detail == "MODEL_NOT_FOUND" else AIBrainStatus.UNAVAILABLE
 
     def propose(self, rs, policy=None, decision=None, *,
                 last_iteration=None, rejected_proposals=()) -> AIResult:

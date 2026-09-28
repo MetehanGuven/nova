@@ -95,7 +95,7 @@ def _make_transport(proposals=None):
 
     def _h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen2.5:7b"}, {"name": "nonexistent:latest"}]})
         return HttpResponse(status=200, body={"response": ai_json})
 
     return FakeTransport(_h)
@@ -885,7 +885,7 @@ def test_53_local_ai_brain_timeout_status(tmp_path):
     conn, _, rs, sid, pol, _ = _unit(tmp_path)
     def _timeout_handler(u, p, h):
         if u.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen2.5:7b"}, {"name": "nonexistent:latest"}]})
         raise ProviderTimeout("timeout")
 
     transport = FakeTransport(_timeout_handler)
@@ -899,7 +899,7 @@ def test_54_local_ai_brain_invalid_response_status(tmp_path):
     conn, _, rs, sid, pol, _ = _unit(tmp_path)
     def _bad(u, p, h):
         if u.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen2.5:7b"}, {"name": "nonexistent:latest"}]})
         return HttpResponse(status=200, body={"response": "not json at all"})
     transport = FakeTransport(_bad)
     brain = LocalAIBrain(AIBrainConfig(model="qwen2.5:7b"), transport=transport)
@@ -913,7 +913,7 @@ def test_55_local_ai_brain_model_not_found_status(tmp_path):
     from bugbounty_ai.providers.errors import ModelNotFound
     def _missing(u, p, h):
         if u.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen2.5:7b"}, {"name": "nonexistent:latest"}]})
         raise ModelNotFound("missing")
     transport = FakeTransport(_missing)
     brain = LocalAIBrain(AIBrainConfig(model="nonexistent"), transport=transport)

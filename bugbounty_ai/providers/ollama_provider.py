@@ -79,8 +79,13 @@ class OllamaLocalProvider(ModelProvider):
 
     def health(self) -> ProviderHealth:
         try:
-            resp = self._transport.post_json(f"{self._base}/api/tags", {}, timeout_s=5.0)
-            return ProviderHealth(available=resp.status == 200, detail="ollama")
+            resp = self._transport.get_json(f"{self._base}/api/tags", timeout_s=3.0)
+            if resp.status != 200 or not isinstance(resp.body, dict) or not isinstance(resp.body.get("models"), list):
+                return ProviderHealth(available=False, detail="invalid model inventory")
+            names = {m.get("name") or m.get("model") for m in resp.body["models"] if isinstance(m, dict)}
+            expected = self._model_name if ":" in self._model_name else self._model_name + ":latest"
+            present = self._model_name in names or expected in names
+            return ProviderHealth(available=present, detail="ollama" if present else "MODEL_NOT_FOUND")
         except ProviderUnavailable:
             return ProviderHealth(available=False, detail="ollama unavailable")
         except ProviderError:

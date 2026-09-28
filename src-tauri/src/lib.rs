@@ -135,6 +135,11 @@ fn nova_chat_load(state: tauri::State<'_, EngineState>) -> Result<ApiReply, Stri
 }
 
 #[tauri::command]
+fn nova_ai_status(state: tauri::State<'_, EngineState>) -> Result<ApiReply, String> {
+    call(&state, "GET", "/api/ai/status", None)
+}
+
+#[tauri::command]
 fn nova_local_lab(state: tauri::State<'_, EngineState>) -> Result<ApiReply, String> {
     call(&state, "POST", "/api/lab/local", None)
 }
@@ -224,6 +229,7 @@ pub fn run() {
             nova_health,
             nova_chat_load,
             nova_local_lab,
+            nova_ai_status,
             nova_chat_save,
             nova_create_research,
             nova_snapshot,

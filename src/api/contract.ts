@@ -103,6 +103,7 @@ export interface CreateResearchInput {
 }
 
 export interface ResearchApi {
+  aiStatus?(): Promise<import("../types.js").AIBrainStatus>;
   loadChatArchive?(): Promise<ChatArchive | null>;
   saveChatArchive?(archive: ChatArchive): Promise<void>;
   taskStatus?(taskId: string): Promise<TaskExecuteResultView>;

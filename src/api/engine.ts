@@ -199,6 +199,10 @@ export class EngineResearchApi implements ResearchApi {
     return decode<TaskExecuteResultView>(reply.body, "status", "task execute result");
   }
 
+  async aiStatus(): Promise<import("../types.js").AIBrainStatus> {
+    return decode(await route("nova_ai_status"), "status", "AI advisor status");
+  }
+
   async taskStatus(taskId: string): Promise<TaskExecuteResultView> {
     return decode<TaskExecuteResultView>(await route("task_status", { taskId }), "status", "task result");
   }

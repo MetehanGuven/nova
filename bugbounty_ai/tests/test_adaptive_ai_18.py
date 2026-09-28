@@ -92,7 +92,7 @@ def _ok(proposals):
 
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         return HttpResponse(status=200, body={"response": body,
                                               "prompt_eval_count": 12, "eval_count": 8})
     return h
@@ -152,7 +152,7 @@ def test_1_initial_scoping_consultation_runs(tmp_path):
 
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         calls.append(payload)
         return HttpResponse(status=200, body={"response": json.dumps({"proposals": [
             _proposal("http://127.0.0.1/initial")
@@ -173,7 +173,7 @@ def test_2_3_after_observation_and_critic_consultation_runs(tmp_path):
 
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         return HttpResponse(status=200, body={"response": json.dumps({"proposals": [
             _proposal(f"http://127.0.0.1/next-{len(triggers_seen)}")
         ]})})
@@ -194,7 +194,7 @@ def test_4_5_consultation_budget_enforced_and_stops_calls(tmp_path):
     def h(url, payload, headers):
         nonlocal call_count
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         call_count += 1
         return HttpResponse(status=200, body={"response": json.dumps({"proposals": [
             _proposal(f"http://127.0.0.1/item-{call_count}")
@@ -364,7 +364,7 @@ def test_18_invalid_proposals_do_not_stop_research(tmp_path):
 def test_19_provider_unavailable_does_not_halt_loop(tmp_path):
     def down(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         raise ProviderUnavailable("Ollama offline")
 
     brain = _brain(down)
@@ -377,7 +377,7 @@ def test_19_provider_unavailable_does_not_halt_loop(tmp_path):
 def test_20_model_not_found_does_not_halt_loop(tmp_path):
     def missing(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         raise ModelNotFound("model missing")
 
     brain = _brain(missing)
@@ -390,7 +390,7 @@ def test_20_model_not_found_does_not_halt_loop(tmp_path):
 def test_21_provider_timeout_does_not_halt_loop(tmp_path):
     def slow(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         raise ProviderTimeout("timeout")
 
     brain = _brain(slow)
@@ -403,7 +403,7 @@ def test_21_provider_timeout_does_not_halt_loop(tmp_path):
 def test_22_malformed_response_does_not_halt_loop(tmp_path):
     def garbage(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         return HttpResponse(status=200, body={"response": "THIS IS NOT JSON"})
 
     brain = _brain(garbage)
@@ -573,7 +573,7 @@ def test_35_36_multi_consultation_feedback_loop(tmp_path):
     def h(url, payload, headers):
         nonlocal consultation_idx
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         consultation_idx += 1
         consultations_seen.append(payload)
         target = f"http://127.0.0.1/page{consultation_idx}"
@@ -622,7 +622,7 @@ def test_35_36_multi_consultation_feedback_loop(tmp_path):
 def test_37_ai_unavailable_allows_deterministic_core_to_finish(tmp_path):
     def down(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         raise ProviderUnavailable("Ollama is down")
 
     brain = _brain(down, max_consultations=3)

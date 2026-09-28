@@ -576,7 +576,7 @@ def test_22_one_experiment_per_iteration(tmp_path):
     })
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "mock-brain:latest"}, {"name": "m:latest"}]})
         return HttpResponse(status=200, body={"response": ai_payload})
 
     cfg = AIBrainConfig(model="mock-brain", max_proposals_per_consultation=3)
@@ -606,7 +606,7 @@ def test_23_initial_scoping_consultation_generates_multiple_proposals(tmp_path):
     })
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "mock-brain:latest"}, {"name": "m:latest"}]})
         return HttpResponse(status=200, body={"response": ai_payload})
 
     cfg = AIBrainConfig(model="mock-brain", max_proposals_per_consultation=3)
@@ -722,7 +722,7 @@ def test_28_new_proposals_after_observation(tmp_path):
     def h(url, payload, headers):
         nonlocal call_count
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "mock-brain:latest"}, {"name": "m:latest"}]})
         call_count += 1
         resp_body = initial_payload if call_count == 1 else adaptive_payload
         return HttpResponse(status=200, body={"response": resp_body})
@@ -783,7 +783,7 @@ def test_31_consultation_budget_enforced(tmp_path):
     ai_payload = json.dumps({"proposals": []})
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "mock-brain:latest"}, {"name": "m:latest"}]})
         return HttpResponse(status=200, body={"response": ai_payload})
 
     cfg = AIBrainConfig(model="mock-brain", max_consultations=2)
@@ -825,7 +825,7 @@ def test_34_ai_unavailable_does_not_halt_loop(tmp_path):
     """When AI provider raises ProviderUnavailable, loop logs error and continues deterministically."""
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "mock-brain:latest"}, {"name": "m:latest"}]})
         raise ProviderUnavailable("Ollama connection refused")
 
     cfg = AIBrainConfig(model="mock-brain")

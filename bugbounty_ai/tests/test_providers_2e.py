@@ -31,7 +31,7 @@ from bugbounty_ai.resource.load_lock import LocalModelLoadLock
 def ollama_ok(with_counts=True):
     def handler(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(200, {"models": []})
+            return HttpResponse(200, {"models": [{"name": "qwen:latest"}, {"name": "llama:latest"}]})
         body = {"response": "hello from ollama"}
         if with_counts:
             body["prompt_eval_count"] = 12

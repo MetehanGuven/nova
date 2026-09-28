@@ -66,7 +66,7 @@ def _ok(proposals):
 
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         return HttpResponse(status=200, body={"response": body,
                                               "prompt_eval_count": 12, "eval_count": 8})
     return h
@@ -81,7 +81,7 @@ def _down():
 def _model_missing():
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         return HttpResponse(status=200, body={"error": "model 'x' not found"})
     return h
 
@@ -89,7 +89,7 @@ def _model_missing():
 def _timeout():
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         raise ProviderTimeout("slow")
     return h
 
@@ -97,7 +97,7 @@ def _timeout():
 def _resp(text):
     def h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen-local:latest"}]})
         return HttpResponse(status=200, body={"response": text})
     return h
 

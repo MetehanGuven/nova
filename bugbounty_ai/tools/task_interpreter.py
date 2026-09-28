@@ -98,38 +98,20 @@ class IntentInterpreter:
         self._rules_client = rules_client
 
     def _check_ai_provider(self) -> tuple[AIProviderKind, str, str]:
-        """Check if local Ollama is active or unconfigured/offline."""
-        # Check environment or injected ai_brain
-        from bugbounty_ai.research.ai.config import AIBrainConfig
+        """Task interpretation is deterministic; advisor readiness is a separate fact."""
+        from ..research.ai.brain import LocalAIBrain, AIBrainStatus
+        from ..research.ai.config import AIBrainConfig
         try:
-            cfg = AIBrainConfig.from_environment()
+            brain = self._ai_brain or LocalAIBrain(AIBrainConfig.from_environment())
+            status = brain.status()
         except Exception:
-            cfg = None
-
-        model_name = cfg.model if cfg else os.environ.get("NOVA_OLLAMA_MODEL", "")
-        if not model_name:
-            return (
-                AIProviderKind.DETERMINISTIC_FALLBACK,
-                "UNCONFIGURED",
-                "Local AI brain (Ollama) is unconfigured. Used deterministic rule engine. "
-                "To configure local AI: set NOVA_OLLAMA_MODEL=qwen2.5:7b and ensure ollama is running.",
-            )
-
-        # Probe Ollama readiness
-        from bugbounty_ai.providers.ollama_provider import OllamaLocalProvider
-        provider = OllamaLocalProvider(base_url=cfg.base_url if cfg else "http://127.0.0.1:11434")
-        if provider.check_health():
-            return (
-                AIProviderKind.OLLAMA_LOCAL,
-                "AVAILABLE",
-                f"Local AI model active: {model_name}.",
-            )
-
-        return (
-            AIProviderKind.DETERMINISTIC_FALLBACK,
-            "OFFLINE_FALLBACK",
-            f"Ollama server at {provider.base_url} is unreachable. Used deterministic rule engine.",
-        )
+            status = AIBrainStatus.UNAVAILABLE
+        note = "Bu görev önerisi deterministik izin listesi/kaynak kurallarıyla oluşturuldu; genel AI yanıtı değildir. "
+        if status is AIBrainStatus.AVAILABLE:
+            note += "Ollama araştırma danışmanı hazır; görev yorumlamasını model üretmedi. Model önerileri bağımsız scope/onay/gate kontrollerinden geçer."
+        else:
+            note += f"Ollama danışmanı: {status.value}. Mevcut bir modeli NOVA_OLLAMA_MODEL ile seçmeden genel AI bağlı sayılmaz. Yeni model indirilmedi."
+        return AIProviderKind.DETERMINISTIC_FALLBACK, status.value, note
 
     def interpret(self, task_text: str, context: dict | None = None) -> TaskProposal:
         """Interpret natural-language task text into a structured proposal."""

@@ -395,6 +395,10 @@ class _Handler(BaseHTTPRequestHandler):
 
         app = self._nova.build_app()
         try:
+            if method == "GET" and segments == ["api", "ai", "status"]:
+                status = app.service._ai_brain_from(None)
+                self._send_json(200, _asdict(status) if status else {"provider": "none", "model": "", "status": "DISABLED", "enabled": False})
+                return
             if method == "POST" and segments == ["api", "lab", "local"]:
                 lab = self._nova.local_lab()
                 self._send_json(200, {"program_url": lab.program_url, "target_url": lab.target_url,

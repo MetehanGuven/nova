@@ -21,7 +21,8 @@ Kaynak: [MetehanGuven/nova](https://github.com/MetehanGuven/nova), PRIVATE. Çal
 - Aşama 3: sohbet “Yerel program araştırması” ayrı proje + program dokümanı/hedef fixture açar. Gerçek kaynak SHA256/provenance ile kapsam/izin çıkarılır; eksik/çelişkili yetki, kaynak değişikliği, yanlış proje, global emergency fail closed. Politika yalnız projeye bağlı; worker session politikasını SQLite’dan yükler.
 - Gerçek owned Chrome/CDP → ExperimentRunner/gates → üç bounded observe.response → canonical görev sonucu/yerel rapor. Out-of-scope fixture yoluna istek yok; 200/403 gerçek yanıtlar, 0 doğrulanmış bulgu. UI RUNNING durumunu tamamlanmış gibi göstermez; aynı mesajdan durable status takip edilir. Interrupt/restart eski görevi yürütmez.
 - Aşama 3 testleri: 5 gerçek fixture HTTP testi (1 gerçek owned Chrome dahil), 227 ilgili task/program/worker/browser regresyonu passed + 1 historical helper skip; 4 mock frontend testi; TS build/cargo check. Paketli görsel kabul hâlâ açık.
-- Gerçek AI bağlantısı ve deterministic fallback dürüstçe doğrulanmalı; mevcut ayar metni genel AI başarısı değildir.
+- Aşama 4: gerçek host kontrolünde NOVA_OLLAMA_MODEL unset ve loopback Ollama ulaşılamıyor. Genel AI bağlı değil; task planı her zaman deterministic etiketlidir, araştırma advisor readiness ayrı gösterilir. Model indirilmedi. GET /api/tags ve seçili model envanteri doğrulanır; ayar ekranı sabit model varsaymaz. Yapılandırılmış model proposal/scope/gate yolları mock testlerle doğrulandı, canlı model üretimi doğrulanmadı.
+- AI testleri: 9 yeni readiness/context testi; provider/brain 51 passed, 1 canlı model skip; adaptive/typed 62 passed; diğer 4 ilgili AI paketi 235 passed. Resmî Ollama sözleşmesi: https://docs.ollama.com/api/tags.
 - Paket hâlâ build makinesindeki repository/Python yoluna bağlı; taşınabilir runtime paketlenmiyor.
 
 ## GitGuardian incelemesi

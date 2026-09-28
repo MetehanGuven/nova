@@ -162,7 +162,7 @@ def _make_transport(proposals=None):
     ai_json = json.dumps({"proposals": proposals})
     def _h(url, payload, headers):
         if url.endswith("/api/tags"):
-            return HttpResponse(status=200, body={})
+            return HttpResponse(status=200, body={"models": [{"name": "qwen2.5:7b"}]})
         return HttpResponse(status=200, body={"response": ai_json})
     return FakeTransport(_h)
 
