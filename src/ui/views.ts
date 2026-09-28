@@ -88,7 +88,7 @@ export interface ViewActions {
   readonly onRetryConnection: () => void;
   readonly onStop: () => void;
   readonly onEmergencyStop: () => void;
-  readonly onOpenKaliView?: () => void;
+  readonly onOpenKaliView?: (sessionId?: string) => void;
   readonly onTaskTextChange?: (text: string) => void;
   readonly onInterpretTask?: (text: string) => void;
   readonly onExecuteTask?: (proposal: TaskProposalView) => void;
@@ -811,7 +811,7 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
         text: "Watch Kali Live",
         attrs: { type: "button", title: "View open terminal in live Kali desktop" },
       });
-      openKaliBtn.addEventListener("click", () => actions.onOpenKaliView?.());
+      openKaliBtn.addEventListener("click", () => actions.onOpenKaliView?.(res.session_id));
 
       const clearResBtn = el("button", {
         className: "btn btn-secondary",

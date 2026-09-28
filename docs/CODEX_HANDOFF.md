@@ -17,6 +17,8 @@ Kaynak deposu: [MetehanGuven/nova](https://github.com/MetehanGuven/nova) (PRIVAT
 
 ## Testler ve açık engel
 
+- Bütünleşik teslim aşaması 1: sohbet yorumuna eski dashboard oturumu taşınmaz; başarılı IP sonucunun oturumu için Viewer otomatik açılır. Eski sonuç düğmeleri kendi oturumunu açar; Viewer hatası korunur. `npm run build:ts` ve `node --test tests/chat_flow.mjs` (2 mock frontend/bridge testi) geçti. Önceki HTTP/Kali denemesi tekrarlanmadı; yeni paketli görsel kabul henüz yapılmadı.
+
 - Önceki tur: 4 seçilmiş HTTP testi ve gerçek Kali API denemesi geçti. Bu tur: öneri güvenliği için toplam 8 hedefli HTTP testi, TypeScript build, `cargo check`, sohbet arşivi yeniden yükleme kontrolü ve `Nova.app` release derlemesi geçti. HTTP başarı testleri guest runner'ı mock'lar.
 - Bu tur: kaynak ağacı için `.gitignore` ve güvenli ilk commit hazırlığı yapıldı; `test_16_redaction_applied_to_graph_context` ve `npm run build:ts` geçti. Canlı Kali testi ve Tauri derlemesi tekrarlanmadı.
 - Sonraki gerçek engel: son pakette sohbet → onay → Viewer görüntüsünde gerçek qterminal zinciri görsel olarak doğrulanmalı. Dağıtılabilir paket ayrıca derleme makinesindeki repository/Python yoluna bağlı (`src-tauri/src/backend.rs`); başka makinede çalışacak runtime henüz paketlenmiyor. Sohbet geçmişi Nova DB'sinde değildir; mevcut localStorage arşivi yalnızca güvenli meta veri tutar.

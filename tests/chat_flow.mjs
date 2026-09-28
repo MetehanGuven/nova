@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { NovaApp } from '../src/app.js';
+import { EngineResearchApi } from '../src/api/engine.js';
+import { ApiError } from '../src/api/contract.js';
+
+globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+NovaApp.prototype.render = function () {};
+
+const proposal = { status: 'PROPOSED', capability: 'system.network_summary',
+  proposal_id: 'prop-test', task_text: 'Kali IP adreslerini göster', explanation: 'fixed IP command' };
+const result = { task_id: 'task-test', session_id: 's-kali-test', capability: proposal.capability,
+  status: 'COMPLETED', exit_code: 0, duration_ms: 3, interfaces: [], stdout: 'eth0 UP 192.0.2.4/24',
+  stderr: '', summary: 'IP addresses', completed_at: '2026-09-28T00:00:00Z' };
+
+test('chat result stays in its project and opens Viewer with the returned task session', async () => {
+  const calls = [];
+  const api = {
+    interpretTask: async (...args) => { calls.push(['interpret', ...args]); return proposal; },
+    executeTask: async (...args) => { calls.push(['execute', ...args]); return result; },
+    getSnapshot: async (session_id) => ({ research: { session_id } }),
+    openKaliView: async (sid) => { calls.push(['viewer', sid]); return { status: 'VIEWER_READY', message: 'ready' }; },
+  };
+  const app = new NovaApp(api, {}, {}, {});
+  app.createProject('Local lab');
+  const chatId = app.archive.activeId;
+  const projectId = app.archive.conversations.find(c => c.id === chatId).projectId;
+  app.state.snapshot = { research: { session_id: 's-old-lab' } };
+  await app.onInterpretTask(proposal.task_text);
+  await app.onExecuteTask(proposal);
+  await Promise.resolve();
+  assert.deepEqual(calls[0], ['interpret', proposal.task_text]);
+  assert.equal(calls[1][2], undefined);
+  assert.deepEqual(calls[2], ['viewer', result.session_id]);
+  const chat = app.archive.conversations.find(c => c.id === chatId);
+  assert.equal(chat.projectId, projectId);
+  assert.equal(chat.taskState.messages.at(-1).result.stdout, result.stdout);
+  assert.equal(chat.taskState.messages.at(-1).proposalActionable, false);
+});
+
+test('bridge preserves named command arguments and engine errors', async () => {
+  const calls = [];
+  globalThis.__TAURI__ = { core: { invoke: async (command, args) => {
+    calls.push({ command, args });
+    return { status: 409, body: { error: { code: 'CONFLICT', message: 'Proposal already executed.', correlation_id: 'err-test' } } };
+  } } };
+  const api = new EngineResearchApi();
+  await assert.rejects(api.executeTask(proposal.task_text, undefined, proposal.capability, true, 120, proposal.proposal_id),
+    error => error instanceof ApiError && error.code === 'CONFLICT'
+      && error.message === 'Proposal already executed.' && error.correlationId === 'err-test');
+  assert.deepEqual(calls[0], { command: 'task_execute', args: {
+    taskText: proposal.task_text, sessionId: null, capability: proposal.capability,
+    approvalGranted: true, proposalId: proposal.proposal_id, keepVisible: 120,
+  } });
+  delete globalThis.__TAURI__;
+});

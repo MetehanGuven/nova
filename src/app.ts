@@ -161,7 +161,7 @@ export class NovaApp {
       onStop: () => void this.stop(),
       onEmergencyStop: () => void this.emergencyStop(),
       onRetryConnection: () => void this.refreshConnection(),
-      onOpenKaliView: () => void this.openKaliView(),
+      onOpenKaliView: (sessionId) => void this.openKaliView(sessionId),
       onTaskTextChange: (text) => this.onTaskTextChange(text),
       onInterpretTask: (text) => void this.onInterpretTask(text),
       onExecuteTask: (proposal) => void this.onExecuteTask(proposal),
@@ -179,8 +179,8 @@ export class NovaApp {
       : "LOCAL / DISCONNECTED";
   }
 
-  private async openKaliView(): Promise<void> {
-    const sessionId = this.state.taskState?.result?.session_id ?? this.sessionId;
+  private async openKaliView(requestedSessionId?: string): Promise<void> {
+    const sessionId = requestedSessionId ?? this.state.taskState?.result?.session_id ?? this.sessionId;
     if (!sessionId) {
       this.update({
         notice: {
@@ -222,7 +222,7 @@ export class NovaApp {
         notice: {
           kind: 'error',
           title,
-          detail: `Kali viewer could not be opened${stageText}. The temporary viewer session was revoked.`,
+          detail: `${errStr}${stageText}`,
         },
       });
     }
@@ -287,7 +287,9 @@ export class NovaApp {
 
     try {
       if (typeof this.api.interpretTask === "function") {
-        const proposal = await this.api.interpretTask(text.trim(), this.sessionId ?? undefined);
+        // A chat task is not bound to the dashboard's last research session.
+        // The server binds the approved proposal to the session it provisions.
+        const proposal = await this.api.interpretTask(text.trim());
         const resolvedMessages = (this.state.taskState?.messages ?? pendingMessages).map((m) => {
           if (m.id === assistantMsgId) {
             return {
@@ -419,6 +421,11 @@ export class NovaApp {
             detail: `Terminal task ${result.task_id} completed (exit code ${result.exit_code}) in ${result.duration_ms}ms.`,
           },
         });
+        if (result.status === "COMPLETED" && result.capability === "system.network_summary"
+            && result.session_id && typeof this.api.openKaliView === "function") {
+          // Open the returned task's session while its qterminal is retained.
+          void this.openKaliView();
+        }
       } else {
         throw new Error("Task execution is not supported by the current API.");
       }
