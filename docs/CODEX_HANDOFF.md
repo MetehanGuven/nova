@@ -21,3 +21,8 @@ Kaynak: [MetehanGuven/nova](https://github.com/MetehanGuven/nova), PRIVATE. Çal
 - Yerel program dokümanı ve hedef fixture; kaynaklı politika çıkarımı, proje bazında onay, gözlem/değerlendirme/kanıtlı rapor akışı tamamlanmalı.
 - Gerçek AI bağlantısı ve deterministic fallback dürüstçe doğrulanmalı; mevcut ayar metni genel AI başarısı değildir.
 - Paket hâlâ build makinesindeki repository/Python yoluna bağlı; taşınabilir runtime paketlenmiyor.
+
+## GitGuardian incelemesi
+
+- `0ffe322`, `bugbounty_ai/tests/test_chat_history_40.py:21`: yerel/GitHub blob eşleşir; aday yalnız disposable redaksiyon/migration test verisidir, hizmet kimlik doğrulamasında kullanılmaz. Sabit girdi runtime üretilen sentetik girdiye çevrildi; değer/fingerprint kaydedilmedi.
+- Resmî GitGuardian panosu mevcut oturumla erişilemiyor; yeni GitHub OAuth yetkisi istiyor. Olay metadata eşleşmesi ve kapatma doğrulanmadı; olay kapatıldı denemez. Geçmiş yeniden yazılmadı.

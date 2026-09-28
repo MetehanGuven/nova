@@ -6,6 +6,7 @@ import os
 import sqlite3
 import subprocess
 import sys
+import uuid
 
 import pytest
 
@@ -14,15 +15,18 @@ from bugbounty_ai.persistence.chat import ChatStore
 from bugbounty_ai.persistence.chat_migration import restore_pre_v16
 
 
+# Ephemeral redaction input, never provisioned as a service credential.
+_SYNTHETIC_CREDENTIAL = uuid.uuid4().hex
+
 def archive():
     return {"projects": [{"id": "p-test", "name": "Local research"}], "activeId": "c-test",
             "conversations": [{"id": "c-test", "projectId": "p-test", "title": "Network task", "updatedAt": "2026-09-28T00:00:00Z",
                 "taskState": {"messages": [
-                    {"id": "m-user", "role": "operator", "text": "Kali IP göster password=do-not-store", "timestamp": "12:00:00"},
+                    {"id": "m-user", "role": "operator", "text": ('Kali IP göster password=' + _SYNTHETIC_CREDENTIAL), "timestamp": "12:00:00"},
                     {"id": "m-nova", "role": "nova", "text": "Completed", "timestamp": "12:00:01",
-                     "proposalActionable": True, "proposal": {"status": "PROPOSED", "proposal_id": "do-not-store-proposal", "capability": "system.network_summary", "args": ["-brief", "address"]},
+                     "proposalActionable": True, "proposal": {"status": "PROPOSED", "proposal_id": (_SYNTHETIC_CREDENTIAL + '-proposal'), "capability": "system.network_summary", "args": ["-brief", "address"]},
                      "result": {"task_id": "t-test", "session_id": "s-test", "capability": "system.network_summary", "status": "COMPLETED",
-                        "stdout": "eth0 UP 192.0.2.8/24", "summary": "IP summary", "interfaces": [], "approval_id": "do-not-store-approval", "viewer_token": "do-not-store-viewer"}}
+                        "stdout": "eth0 UP 192.0.2.8/24", "summary": "IP summary", "interfaces": [], "approval_id": (_SYNTHETIC_CREDENTIAL + '-approval'), "viewer_token": (_SYNTHETIC_CREDENTIAL + '-viewer')}}
                 ]}}]}
 
 
@@ -52,7 +56,7 @@ def test_v15_upgrade_backup_and_relationships(tmp_path):
     assert message["result"]["stdout"] == "eth0 UP 192.0.2.8/24"
     assert not message["proposalActionable"]
     assert "proposal_id" not in message["proposal"]
-    assert "do-not-store" not in json.dumps(loaded)
+    assert _SYNTHETIC_CREDENTIAL not in json.dumps(loaded)
     assert conn.execute("SELECT session_id FROM chat_tasks").fetchone()[0] == "s-test"
     moved = copy.deepcopy(archive())
     moved["projects"].append({"id": "p-other", "name": "Other"})
@@ -140,7 +144,7 @@ def test_backend_process_restart_restores_sqlite_and_refuses_old_proposal(tmp_pa
         assert not state["messages"][-1]["proposalActionable"]
         status, body = request(handshake, "POST", "/api/task/execute", {
             "task_text": "Kali IP göster", "capability": "system.network_summary", "approval_granted": True,
-            "proposal_id": "do-not-store-proposal"})
+            "proposal_id": (_SYNTHETIC_CREDENTIAL + '-proposal')})
         assert status in (400, 409)
         assert body["error"]["code"] in ("VALIDATION_ERROR", "OPERATIONAL_ERROR")
     finally:
