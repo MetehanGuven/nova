@@ -10,7 +10,7 @@
 import { ApiError, ERROR_MESSAGES } from "./api/contract.js";
 import type { CreateResearchInput, ResearchApi } from "./api/contract.js";
 import { EngineResearchApi } from "./api/engine.js";
-import { loadArchive, newConversation, saveArchive } from "./chat_history.js";
+import { emptyArchive, newConversation } from "./chat_history.js";
 import type { ChatArchive } from "./chat_history.js";
 import { confirmDangerous } from "./ui/dialog.js";
 import { EMPTY_DRAFT, EMPTY_TASK_STATE, mount, renderNav, renderView } from "./ui/views.js";
@@ -37,6 +37,9 @@ const LIVE_STATES = new Set(["RUNNING", "STOPPING", "RECOVERING"]);
 export class NovaApp {
   private state: AppState;
   private archive: ChatArchive;
+  private historyReady = false;
+  private historyQueue: Promise<void> = Promise.resolve();
+  private historyError: string | null = null;
   private pollTimer: number | null = null;
   /** Exclusive: a slow tick must not overlap the next one. */
   private polling = false;
@@ -49,7 +52,8 @@ export class NovaApp {
     private readonly viewHost: HTMLElement,
     private readonly connectionLabel: HTMLElement,
   ) {
-    this.archive = loadArchive(EMPTY_TASK_STATE);
+    this.archive = emptyArchive(EMPTY_TASK_STATE);
+    this.historyReady = typeof api.loadChatArchive !== "function";
     const active = this.archive.conversations.find((c) => c.id === this.archive.activeId);
     this.state = {
       view: "new",
@@ -95,18 +99,14 @@ export class NovaApp {
           conversations: this.archive.conversations.map((c) => c.id === current.id ? changed : c),
         };
         this.state = { ...this.state, chatArchive: this.archive };
-        if (!saveArchive(this.archive)) {
-          this.state = { ...this.state, notice: {
-            kind: "error", title: "Geçmiş kaydedilemedi",
-            detail: "Sohbet bu pencerede açık kalır, ancak yeniden başlatıldığında geri yüklenemeyebilir.",
-          } };
-        }
+        this.persistHistory();
       }
     }
     this.render();
   }
 
   private newChat(projectId: string | null): void {
+    if (!this.historyReady) return;
     if (this.state.taskState?.isInterpreting || this.state.taskState?.isExecuting) return;
     const conversation = newConversation(projectId, EMPTY_TASK_STATE);
     this.archive = {
@@ -114,22 +114,23 @@ export class NovaApp {
       conversations: [...this.archive.conversations, conversation],
       activeId: conversation.id,
     };
-    saveArchive(this.archive);
     this.update({ view: "new", taskState: conversation.taskState, chatArchive: this.archive, notice: null });
   }
 
   private selectChat(id: string): void {
+    if (!this.historyReady) return;
     if (this.state.taskState?.isInterpreting || this.state.taskState?.isExecuting) return;
     const conversation = this.archive.conversations.find((c) => c.id === id);
     if (!conversation) return;
     this.archive = { ...this.archive, activeId: id };
-    saveArchive(this.archive);
+    this.persistHistory();
     this.state = { ...this.state, view: "new", taskState: conversation.taskState,
       chatArchive: this.archive, notice: null };
     this.render();
   }
 
   private createProject(name: string): void {
+    if (!this.historyReady) return;
     if (this.state.taskState?.isInterpreting || this.state.taskState?.isExecuting) return;
     const project = { id: crypto.randomUUID(), name: name.slice(0, 80) };
     this.archive = { ...this.archive, projects: [...this.archive.projects, project] };
@@ -251,7 +252,7 @@ export class NovaApp {
   }
 
   private async onInterpretTask(text: string): Promise<void> {
-    if (!text.trim() || this.state.taskState?.isInterpreting || this.state.taskState?.isExecuting) {
+    if (!this.historyReady || !text.trim() || this.state.taskState?.isInterpreting || this.state.taskState?.isExecuting) {
       return;
     }
     const current = this.state.taskState ?? EMPTY_TASK_STATE;
@@ -286,6 +287,7 @@ export class NovaApp {
     });
 
     try {
+      await this.flushHistory();
       if (typeof this.api.interpretTask === "function") {
         // A chat task is not bound to the dashboard's last research session.
         // The server binds the approved proposal to the session it provisions.
@@ -314,6 +316,7 @@ export class NovaApp {
             messages: resolvedMessages,
           },
         });
+        await this.flushHistory();
       } else {
         throw new Error("Task interpretation is not supported by the current API.");
       }
@@ -342,7 +345,9 @@ export class NovaApp {
   }
 
   private async onExecuteTask(proposal: TaskProposalView): Promise<void> {
-    if (this.state.taskState?.isExecuting || this.state.taskState?.isInterpreting) return;
+    if (!this.historyReady || this.state.taskState?.isExecuting || this.state.taskState?.isInterpreting) return;
+    if (!proposal.proposal_id || !this.state.taskState?.messages?.some(
+      m => m.proposalActionable && m.proposal?.proposal_id === proposal.proposal_id)) return;
     if (!proposal.capability) {
       const current = this.state.taskState ?? EMPTY_TASK_STATE;
       this.update({
@@ -377,6 +382,7 @@ export class NovaApp {
     });
 
     try {
+      await this.flushHistory();
       if (typeof this.api.executeTask === "function") {
         const result = await this.api.executeTask(
           proposal.task_text,
@@ -421,6 +427,7 @@ export class NovaApp {
             detail: `Terminal task ${result.task_id} completed (exit code ${result.exit_code}) in ${result.duration_ms}ms.`,
           },
         });
+        await this.flushHistory();
         if (result.status === "COMPLETED" && result.capability === "system.network_summary"
             && result.session_id && typeof this.api.openKaliView === "function") {
           // Open the returned task's session while its qterminal is retained.
@@ -470,6 +477,36 @@ export class NovaApp {
 
   // --- connection ---------------------------------------------------------
 
+  private persistHistory(): void {
+    if (!this.historyReady || !this.api.saveChatArchive) return;
+    const archive = this.archive;
+    this.historyQueue = this.historyQueue.then(async () => {
+      await this.api.saveChatArchive!(archive);
+      this.historyError = null;
+    }).catch(error => {
+      this.historyError = error instanceof Error ? error.message : "SQLite history save failed.";
+      this.state = { ...this.state, notice: { kind: "error", title: "Geçmiş kaydedilemedi", detail: this.historyError } };
+      this.render();
+    });
+  }
+
+  async flushHistory(): Promise<void> {
+    await this.historyQueue;
+    if (this.historyError) throw new Error(this.historyError);
+  }
+
+  private async initializeHistory(): Promise<void> {
+    if (this.historyReady) return;
+    const restored = await this.api.loadChatArchive!();
+    if (restored) this.archive = restored;
+    const active = this.archive.conversations.find(c => c.id === this.archive.activeId);
+    this.state = { ...this.state, chatArchive: this.archive, taskState: active?.taskState ?? EMPTY_TASK_STATE };
+    this.historyReady = true;
+    // Remove the obsolete placeholder cache; it is never treated as history.
+    try { localStorage.removeItem("nova.chat.v1"); } catch { /* Storage may be unavailable. */ }
+    if (!restored) { this.persistHistory(); await this.flushHistory(); }
+  }
+
   /** Ask the engine whether it is there. Never assumes; never pretends. */
   private async refreshConnection(): Promise<void> {
     if (!(this.api instanceof EngineResearchApi)) {
@@ -480,6 +517,13 @@ export class NovaApp {
     // The process may be alive while the server is not yet answering, so a
     // running report is confirmed with the engine's own health route.
     const healthy = report.running ? await this.api.health() : false;
+    if (healthy) {
+      try { await this.initializeHistory(); }
+      catch (error) {
+        this.update({ connected: false, engineDetail: error instanceof Error ? error.message : "SQLite history could not be loaded." });
+        return;
+      }
+    }
     this.update({
       connected: healthy,
       engineDetail: healthy ? null : (report.detail ?? ERROR_MESSAGES.NOT_CONNECTED),

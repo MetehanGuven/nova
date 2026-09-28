@@ -969,7 +969,7 @@ class TestSectionECredentialAndAuditTrail:
 
         cursor = conn.cursor()
         tables = [row[0] for row in cursor.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
-        assert len(tables) == 25
+        assert len(tables) == 30
 
         for table in tables:
             rows = cursor.execute(f"SELECT * FROM {table}").fetchall()

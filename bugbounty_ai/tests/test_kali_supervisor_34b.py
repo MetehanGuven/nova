@@ -672,15 +672,15 @@ class TestSectionCOperationalControls:
 class TestSectionDPersistenceAndAudit:
     """Database schema v15, 25 tables, reopen durability, audit hash chains."""
 
-    def test_schema_has_25_tables_and_version_15(self, tmp_path):
+    def test_schema_has_30_tables_and_version_16(self, tmp_path):
         conn = db.connect(str(tmp_path / "schema_check.db"))
         tables = [row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall()]
-        assert len(tables) == 25
+        assert len(tables) == 30
         assert "remote_execution_jobs" in tables
 
         ver = conn.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()[0]
-        assert ver == "15"
-        assert db.SCHEMA_VERSION == 15
+        assert ver == str(db.SCHEMA_VERSION)
+        assert db.SCHEMA_VERSION == 16
         conn.close()
 
     def test_database_persistence_and_reopen(self, tmp_path):

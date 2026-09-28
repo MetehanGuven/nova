@@ -28,6 +28,8 @@ export interface EngineReport {
 export type BridgeCommand =
   | "nova_engine_report"
   | "nova_health"
+  | "nova_chat_load"
+  | "nova_chat_save"
   | "nova_create_research"
   | "nova_snapshot"
   | "nova_start"

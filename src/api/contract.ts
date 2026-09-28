@@ -21,6 +21,7 @@ import type {
   ActivityEvent, Backend, ResearchSnapshot, ResearchSummary,
   TaskExecuteResultView, TaskProposalView, WorkerStatusView,
 } from "../types.js";
+import type { ChatArchive } from "../chat_history.js";
 
 /**
  * Every code the engine returns, copied from `_ERROR_STATUS` in
@@ -102,6 +103,8 @@ export interface CreateResearchInput {
 }
 
 export interface ResearchApi {
+  loadChatArchive?(): Promise<ChatArchive | null>;
+  saveChatArchive?(archive: ChatArchive): Promise<void>;
   createResearch(input: CreateResearchInput): Promise<ResearchSummary>;
   getSnapshot(sessionId: string): Promise<ResearchSnapshot>;
   readActivity(sessionId: string, afterSeq: number, limit: number): Promise<readonly ActivityEvent[]>;

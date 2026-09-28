@@ -721,7 +721,7 @@ def test_audit_hash_chain_and_secret_absence(tmp_path):
 
     # Verify secret absence in all tables
     tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()]
-    assert len(tables) == 24
+    assert len(tables) == 29
     for t in tables:
         rows = conn.execute(f"SELECT * FROM {t}").fetchall()
         for r in rows:

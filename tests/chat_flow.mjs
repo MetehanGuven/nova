@@ -54,3 +54,20 @@ test('bridge preserves named command arguments and engine errors', async () => {
   } });
   delete globalThis.__TAURI__;
 });
+
+test('reopened controller loads authoritative archive and cannot execute historical proposals', async () => {
+  let executed = false;
+  const restored = { projects: [{ id: 'p-restored', name: 'Saved project' }], activeId: 'c-restored', conversations: [{
+    id: 'c-restored', projectId: 'p-restored', title: 'Saved chat', updatedAt: '2026-09-28T00:00:00Z',
+    taskState: { taskText: '', isInterpreting: false, isExecuting: false, proposal: null, result,
+      messages: [{ id: 'm-restored', role: 'nova', text: 'Real previous result', timestamp: '12:00:00',
+        result, proposal: { ...proposal, proposal_id: undefined }, proposalActionable: false }] },
+  }] };
+  const app = new NovaApp({ loadChatArchive: async () => restored,
+    executeTask: async () => { executed = true; return result; } }, {}, {}, {});
+  await app.initializeHistory();
+  assert.equal(app.state.taskState.messages[0].text, 'Real previous result');
+  assert.equal(app.archive.projects[0].name, 'Saved project');
+  await app.onExecuteTask(proposal);
+  assert.equal(executed, false);
+});

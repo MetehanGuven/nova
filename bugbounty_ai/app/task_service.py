@@ -127,7 +127,7 @@ class TaskService:
         task_text = body.get("task_text", "")
         session_id = body.get("session_id")
         capability = body.get("capability", "system.network_summary")
-        approval_granted = bool(body.get("approval_granted", False))
+        approval_granted = body.get("approval_granted") is True
         keep_visible = int(body.get("keep_visible", 120))
         proposal_id = body.get("proposal_id") or ""
 
@@ -138,7 +138,7 @@ class TaskService:
             )
 
         # 1. Unapproved session-less requests fail closed with ZERO sessions created (Condition 2 & 6)
-        if not session_id and not approval_granted:
+        if not approval_granted:
             raise TaskApprovalRequiredError(
                 "Gate 3 approval is required: approval_granted must be true to execute.",
                 correlation_id=f"err-{uuid.uuid4().hex[:12]}",
@@ -194,16 +194,22 @@ class TaskService:
                 prop_entry["started_at"] = utc_now_iso()
                 prop_entry["session_id"] = session_id
             else:
-                _PROPOSAL_REGISTRY[proposal_id] = {
-                    "state": "EXECUTING",
-                    "command_executed": False,
-                    "started_at": utc_now_iso(),
-                    "session_id": session_id,
-                    "is_fake": True,
-                }
+                # Preserve operational error precedence, but this entry grants
+                # no authority and is refused before an experiment can run.
+                _PROPOSAL_REGISTRY[proposal_id] = {"state": "EXECUTING", "command_executed": False, "is_fake": True}
+
+        # Common to every capability, including campaign launches. A restored
+        # historical proposal never recreates the in-memory execution registry.
+        control_dir = Path(service._settings.control_dir)
+        if any((control_dir / name).exists() for name in ("EMERGENCY_GLOBAL", "EMERGENCY", "EMERGENCY_ALL")):
+            with _PROPOSAL_LOCK:
+                _PROPOSAL_REGISTRY[proposal_id]["state"] = "FAILED"
+            raise TaskOperationalError("Execution blocked: out-of-band kill switch is engaged in control directory.")
 
         # Branch for program.research_campaign
         if capability == "program.research_campaign":
+            if not is_verified_server_proposal:
+                raise TaskValidationError("A current server-generated task proposal is required. Please re-interpret the task.")
             target = body.get("target") or ""
             if not target:
                 match = re.search(r"https?://[^\s\"'>]+", task_text)
@@ -470,6 +476,11 @@ class TaskService:
                     rules=(ScopeRule(ScopeRuleKind.IP, "127.0.0.1", True),),
                 )
             auth = policy.authorization()
+
+        if not is_verified_server_proposal:
+            with _PROPOSAL_LOCK:
+                _PROPOSAL_REGISTRY[proposal_id]["state"] = "FAILED"
+            raise TaskValidationError("A current server-generated task proposal is required. Please re-interpret the task.")
 
         policy_hash = auth.policy_hash or f"pol-{uuid.uuid4().hex[:16]}"
 

@@ -679,11 +679,12 @@ def test_26_schema_unchanged(tmp_path):
         'findings', 'gate_clearances', 'graph_edges', 'graph_nodes', 'hypotheses',
         'model_calls', 'observations', 'operations', 'program_policies',
         'remote_execution_jobs', 'research_sessions', 'schema_meta', 'scope_rules',
-        'sessions', 'sqlite_sequence', 'web_artifacts'
+        'sessions', 'sqlite_sequence', 'web_artifacts',
+        'chat_projects', 'chat_conversations', 'chat_messages', 'chat_tasks', 'chat_meta'
     ]
     for tbl in expected_tables:
         assert tbl in tables, f"Expected table {tbl} missing"
-    assert len(tables) == 25, f"Unexpected table count: {len(tables)} != 25. Diff: {set(tables) ^ set(expected_tables)}"
+    assert len(tables) == 30, f"Unexpected table count: {len(tables)} != 30. Diff: {set(tables) ^ set(expected_tables)}"
     conn.close()
 
 

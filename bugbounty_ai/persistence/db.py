@@ -7,9 +7,42 @@ ISO-8601 UTC strings so ordering is lexicographic and unambiguous.
 from __future__ import annotations
 
 import sqlite3
+import threading
+import os
+import tempfile
 from pathlib import Path
 
-SCHEMA_VERSION = 15
+SCHEMA_VERSION = 16
+_MIGRATION_LOCK = threading.RLock()
+
+_CHAT_SCHEMA = """
+CREATE TABLE IF NOT EXISTS chat_projects (
+    project_id TEXT PRIMARY KEY, name TEXT NOT NULL,
+    program TEXT, policy_version TEXT
+);
+CREATE TABLE IF NOT EXISTS chat_conversations (
+    conversation_id TEXT PRIMARY KEY,
+    project_id TEXT REFERENCES chat_projects(project_id),
+    title TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS chat_messages (
+    conversation_id TEXT NOT NULL REFERENCES chat_conversations(conversation_id),
+    message_id TEXT NOT NULL, position INTEGER NOT NULL,
+    role TEXT NOT NULL CHECK(role IN ('operator','nova','system')),
+    text TEXT NOT NULL, timestamp TEXT NOT NULL,
+    proposal_json TEXT, error TEXT,
+    PRIMARY KEY(conversation_id, message_id)
+);
+CREATE TABLE IF NOT EXISTS chat_tasks (
+    task_id TEXT PRIMARY KEY,
+    conversation_id TEXT NOT NULL,
+    message_id TEXT NOT NULL,
+    session_id TEXT REFERENCES sessions(session_id),
+    capability TEXT NOT NULL, status TEXT NOT NULL, result_json TEXT NOT NULL,
+    FOREIGN KEY(conversation_id, message_id) REFERENCES chat_messages(conversation_id, message_id)
+);
+CREATE TABLE IF NOT EXISTS chat_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+"""
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS schema_meta (
@@ -466,6 +499,11 @@ def _stored_schema_version(conn: sqlite3.Connection) -> int | None:
 
 
 def connect(db_path: str) -> sqlite3.Connection:
+    with _MIGRATION_LOCK:
+        return _connect(db_path)
+
+
+def _connect(db_path: str) -> sqlite3.Connection:
     """Open (creating if needed) the database with safe pragmas and schema."""
     if db_path != ":memory:":
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
@@ -490,18 +528,38 @@ def connect(db_path: str) -> sqlite3.Connection:
             f"SCHEMA_VERSION {SCHEMA_VERSION}; refusing to open"
         )
 
-    conn.executescript(_SCHEMA)
-    _ensure_table_columns(conn)
-    # Upsert (not INSERT OR IGNORE): an existing DB migrated in-place from an
-    # older schema must end up reporting the CURRENT SCHEMA_VERSION, not the
-    # version it happened to be created with.
-    conn.execute(
-        """INSERT INTO schema_meta(key, value) VALUES ('schema_version', ?)
-           ON CONFLICT(key) DO UPDATE SET value=excluded.value""",
-        (str(SCHEMA_VERSION),),
-    )
-    conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION};")
-    conn.commit()
+    # A rollback copy is created once, using SQLite's backup API (including
+    # committed WAL contents), BEFORE the additive v16 migration touches data.
+    if stored is not None and stored < 16 and db_path != ":memory:":
+        backup_path = Path(str(db_path) + ".pre-v16.bak")
+        if not backup_path.exists():
+            fd, temporary = tempfile.mkstemp(prefix=backup_path.name + ".", suffix=".tmp", dir=backup_path.parent)
+            os.close(fd)  # mkstemp creates the file with 0600 permissions.
+            backup = sqlite3.connect(temporary)
+            try:
+                conn.backup(backup)
+                backup.close()
+                try:
+                    os.link(temporary, backup_path)  # publish atomically, never overwrite
+                except FileExistsError:
+                    pass
+            finally:
+                backup.close()
+                Path(temporary).unlink(missing_ok=True)
+    try:
+        conn.executescript("BEGIN IMMEDIATE;\n" + _SCHEMA + _CHAT_SCHEMA)
+        _ensure_table_columns(conn)
+        conn.execute(
+            """INSERT INTO schema_meta(key, value) VALUES ('schema_version', ?)
+               ON CONFLICT(key) DO UPDATE SET value=excluded.value""",
+            (str(SCHEMA_VERSION),),
+        )
+        conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION};")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        conn.close()
+        raise
     return conn
 
 
@@ -550,4 +608,3 @@ def migrate_schema_v14_to_v15(conn: sqlite3.Connection) -> None:
            ON CONFLICT(key) DO UPDATE SET value=excluded.value"""
     )
     conn.commit()
-

@@ -130,6 +130,17 @@ fn nova_health(state: tauri::State<'_, EngineState>) -> Result<ApiReply, String>
 }
 
 #[tauri::command]
+fn nova_chat_load(state: tauri::State<'_, EngineState>) -> Result<ApiReply, String> {
+    call(&state, "GET", "/api/chat/archive", None)
+}
+
+#[tauri::command]
+fn nova_chat_save(state: tauri::State<'_, EngineState>, archive: serde_json::Value) -> Result<ApiReply, String> {
+    let payload = serde_json::json!({"archive": archive});
+    call(&state, "POST", "/api/chat/archive", Some(payload.to_string()))
+}
+
+#[tauri::command]
 fn nova_create_research(
     state: tauri::State<'_, EngineState>,
     target: String,
@@ -206,6 +217,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             nova_engine_report,
             nova_health,
+            nova_chat_load,
+            nova_chat_save,
             nova_create_research,
             nova_snapshot,
             nova_start,

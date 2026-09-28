@@ -900,7 +900,7 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
   input.value = ts.taskText;
   input.addEventListener("input", () => actions.onTaskTextChange?.(input.value));
   input.addEventListener("keydown", (e: KeyboardEvent) => {
-    if (e.key === "Enter" && !ts.isInterpreting && input.value.trim()) {
+    if (e.key === "Enter" && state.connected && !ts.isInterpreting && input.value.trim()) {
       e.preventDefault();
       actions.onInterpretTask?.(input.value.trim());
     }
@@ -911,7 +911,7 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
     text: ts.isInterpreting ? "Interpreting..." : "Send",
     attrs: { type: "button" },
   }) as HTMLButtonElement;
-  if (ts.isInterpreting || !ts.taskText.trim()) {
+  if (!state.connected || ts.isInterpreting || ts.isExecuting || !ts.taskText.trim()) {
     interpretBtn.disabled = true;
   }
   interpretBtn.addEventListener("click", () => {

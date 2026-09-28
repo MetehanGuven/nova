@@ -1,24 +1,23 @@
 # Nova devir notu — 2026-09-28
 
-Kaynak deposu: [MetehanGuven/nova](https://github.com/MetehanGuven/nova) (PRIVATE). İlk kaynak snapshot'ı yalnızca kod, test ve belgeleri kapsar; çalışma verileri ve derleme ürünleri Git dışında kalır.
+Kaynak: [MetehanGuven/nova](https://github.com/MetehanGuven/nova), PRIVATE. Çalışma verileri, kimlik bilgileri ve derleme ürünleri Git dışındadır.
 
 ## Doğrulanan durum
 
-- Önceki turda izole DB/kontrol diziniyle üretim HTTP task API'sinden gerçek Kali `system.network_summary` çalıştı: `qterminal`, `/bin/ip -brief address`, `lo`/`eth0`, `COMPLETED` ve ilişkili approval/clearance/job/observation kimlikleri. Bu turda canlı IP görevi tekrarlanmadı.
-- Yeni `Nova.app` derlendi. İzole DB ile açılan paket penceresinde `LOCAL / READY`, sohbet ve proje/geçmiş sol paneli görüldü. Paketli sohbetten görev gönderimi ve Viewer'da gerçek terminal görüntüsü görsel olarak doğrulanmadı.
-- `scratch/codex_live_ip_probe.py` geçici deneme betiğiydi; kaldırıldı. Bu kopya önce Git metadata'sı olmadan gelmişti; komşu `log-analyzer/.git` ayrı proje. Bu turda proje kökünde yeni Git deposu başlatıldı.
+- Önceki izole üretim HTTP/Kali testi sabit `system.network_summary` görevini gerçek qterminal'de çalıştırdı; approval/clearance/job/observation ilişkileri doğrulandı. Bu, paketli görsel kabul değildir.
+- Aşama 1 (`4d50b67`): sohbet eski dashboard oturumuna bağlanmaz; IP sonucu döndüğünde o oturumun Viewer'ı otomatik açılır. Geçmiş sonuç düğmeleri kendi oturumunu kullanır; hata ayrıntısı korunur. TypeScript build ve 2 mock frontend/bridge testi geçti.
+- Aşama 2: SQLite v16; 29 uygulama tablosu (sqlite_sequence dahil 30). Proje → konuşma → mesaj → görev/oturum ilişkileri kalıcıdır. Üretim backend süreci kapanıp yeniden açılan izole HTTP testi gerçek mesaj/sonuç verisini geri yükledi. localStorage placeholder arşivi artık geçmiş kaynağı değildir.
+- Geçmiş önerileri execution ID/onay/viewer sırrı içermez, düğmeleri pasiftir. Server registry'de bulunmayan öneri geçerli RUNNING oturumla da yürütülemez. Mesaj ve sonuçlarda bilinen credential biçimleri redakte edilir.
 
-## Değişiklikler
+## Migration ve testler
 
-- `src/app.ts`: Kali IP görevi eski `lab:local` snapshot oturumunu göndermez; Viewer önce görev sonucunun oturumunu kullanır. Sohbet durumu proje/konuşma bazında saklanır.
-- `src/chat_history.ts`, `src/ui/views.ts`, `src/styles.css`, `src/types.ts`: proje listesi ve sol panel; yeniden yüklenen önerinin onayı pasif. GitHub hazırlığında webview localStorage arşivi güvenli meta veri ve genel yer tutucu metinle sınırlandı; ham görev metni, sonuç, approval kimliği veya kimlik bilgileri kalıcı tutulmaz. Viewer hazır olmadan `VERIFIED` etiketi gösterilmez.
-- `src/api/tauri_bridge.ts`: bridge hata ayrıntıları genel hataya dönüştürülmez.
-- `bugbounty_ai/app/task_service.py`: kayıtlı öneride `PROPOSED` durumu, görev metni ve capability bağlaması yürütmeden önce doğrulanır. Oturumsuz IP yürütmesi artık kayıtlı sunucu önerisi gerektirir; eski duraklatılmış/durdurulmuş oturum kontrolleri önceliğini korur. İlgili HTTP testleri güncellendi/eklendi.
+- Additive, transactional v16 migration önce SQLite backup API ile 0600 izinli `DB_PATH.pre-v16.bak` alır; eski oturumlar/control dosyaları korunur. Offline geri dönüş aracı v16 snapshot'ını ayrıca korur: `docs/SQLITE_V16.md`.
+- Aşama 2: chat/task paketleri 46 passed, 1 skipped; 13 hedefli şema testi; 3 frontend testi; TypeScript build ve cargo check geçti. DB/control disposable'dır.
+- Eski Task36 canlı helper opt-in olmadan çalışıyordu: paket testinde istemeden çağrıldı, sabit IP komutunu tamamlayıp kendi terminalini temizledi; tarihsel Burp PID varsayımı başarısız oldu. Bu helper artık varsayılan testlerden skip edilir; görsel/üretim kabul yerine kullanılmaz.
 
-## Testler ve açık engel
+## Açık işler / sonraki adım
 
-- Bütünleşik teslim aşaması 1: sohbet yorumuna eski dashboard oturumu taşınmaz; başarılı IP sonucunun oturumu için Viewer otomatik açılır. Eski sonuç düğmeleri kendi oturumunu açar; Viewer hatası korunur. `npm run build:ts` ve `node --test tests/chat_flow.mjs` (2 mock frontend/bridge testi) geçti. Önceki HTTP/Kali denemesi tekrarlanmadı; yeni paketli görsel kabul henüz yapılmadı.
-
-- Önceki tur: 4 seçilmiş HTTP testi ve gerçek Kali API denemesi geçti. Bu tur: öneri güvenliği için toplam 8 hedefli HTTP testi, TypeScript build, `cargo check`, sohbet arşivi yeniden yükleme kontrolü ve `Nova.app` release derlemesi geçti. HTTP başarı testleri guest runner'ı mock'lar.
-- Bu tur: kaynak ağacı için `.gitignore` ve güvenli ilk commit hazırlığı yapıldı; `test_16_redaction_applied_to_graph_context` ve `npm run build:ts` geçti. Canlı Kali testi ve Tauri derlemesi tekrarlanmadı.
-- Sonraki gerçek engel: son pakette sohbet → onay → Viewer görüntüsünde gerçek qterminal zinciri görsel olarak doğrulanmalı. Dağıtılabilir paket ayrıca derleme makinesindeki repository/Python yoluna bağlı (`src-tauri/src/backend.rs`); başka makinede çalışacak runtime henüz paketlenmiyor. Sohbet geçmişi Nova DB'sinde değildir; mevcut localStorage arşivi yalnızca güvenli meta veri tutar.
+- Yeni pakette sohbet → onay → gerçek qterminal → Viewer görüntüsü ve uygulama/backend tam kapanıp açılma görsel olarak doğrulanmalı.
+- Yerel program dokümanı ve hedef fixture; kaynaklı politika çıkarımı, proje bazında onay, gözlem/değerlendirme/kanıtlı rapor akışı tamamlanmalı.
+- Gerçek AI bağlantısı ve deterministic fallback dürüstçe doğrulanmalı; mevcut ayar metni genel AI başarısı değildir.
+- Paket hâlâ build makinesindeki repository/Python yoluna bağlı; taşınabilir runtime paketlenmiyor.

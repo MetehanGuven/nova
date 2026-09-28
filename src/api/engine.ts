@@ -14,6 +14,7 @@ import {
   ApiError, ERROR_MESSAGES, isBackendErrorCode,
 } from "./contract.js";
 import type { CreateResearchInput, ResearchApi } from "./contract.js";
+import type { ChatArchive } from "../chat_history.js";
 import {
   BridgeError, callRoute, engineReport, hasDesktopHost,
   openKaliView as bridgeOpenKaliView,
@@ -84,6 +85,14 @@ function decode<T>(value: unknown, field: string, what: string): T {
 }
 
 export class EngineResearchApi implements ResearchApi {
+  async loadChatArchive(): Promise<ChatArchive | null> {
+    const body = requireObject(await route("nova_chat_load"), "chat archive");
+    return body.archive === null ? null : decode<ChatArchive>(body.archive, "conversations", "chat archive");
+  }
+
+  async saveChatArchive(archive: ChatArchive): Promise<void> {
+    await route("nova_chat_save", { archive });
+  }
   /** Whether the desktop host exists at all. Not a claim about the engine. */
   static isAvailable(): boolean {
     return hasDesktopHost();

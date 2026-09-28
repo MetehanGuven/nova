@@ -1006,7 +1006,7 @@ def test_36_no_real_execution_when_flag_off(tmp_path):
 # 37. Schema Remains 24 Tables
 # ==============================================================================
 
-def test_37_schema_remains_25_tables(tmp_path):
+def test_37_schema_remains_30_tables(tmp_path):
     conn = db.connect(str(tmp_path / "schema_check_29.db"))
     tables = [
         row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall()
@@ -1017,11 +1017,12 @@ def test_37_schema_remains_25_tables(tmp_path):
         'findings', 'gate_clearances', 'graph_edges', 'graph_nodes', 'hypotheses',
         'model_calls', 'observations', 'operations', 'program_policies',
         'remote_execution_jobs', 'research_sessions', 'schema_meta', 'scope_rules',
-        'sessions', 'sqlite_sequence', 'web_artifacts'
+        'sessions', 'sqlite_sequence', 'web_artifacts',
+        'chat_projects', 'chat_conversations', 'chat_messages', 'chat_tasks', 'chat_meta'
     ]
     for tbl in expected_tables:
         assert tbl in tables, f"Expected table {tbl} missing"
-    assert len(tables) == 25, f"Unexpected table count: {len(tables)} != 25. Diff: {set(tables) ^ set(expected_tables)}"
+    assert len(tables) == 30, f"Unexpected table count: {len(tables)} != 30. Diff: {set(tables) ^ set(expected_tables)}"
     conn.close()
 
 

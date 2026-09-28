@@ -380,6 +380,18 @@ class _Handler(BaseHTTPRequestHandler):
 
         app = self._nova.build_app()
         try:
+            if segments == ["api", "chat", "archive"]:
+                if method == "GET":
+                    self._send_json(200, {"archive": app.service.load_chat_archive()})
+                elif method == "POST":
+                    try:
+                        app.service.save_chat_archive(self._read_json_body().get("archive"))
+                    except (ValueError, TypeError, KeyError):
+                        self._fail("VALIDATION_ERROR", "Invalid chat archive or relationship.")
+                    self._send_json(200, {"saved": True})
+                else:
+                    self._fail("METHOD_NOT_ALLOWED", "Method is not allowed.")
+                return
             if segments[:2] == ["api", "task"]:
                 rest = segments[2:]
                 if method == "POST" and rest == ["interpret"]:

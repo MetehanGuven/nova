@@ -668,7 +668,7 @@ class TestSourceChangeAndStaleEnforcement:
 class TestResearchLoopIntegrationAndSchemaInvariance:
     """Verify research execution against compiled policy and ensure zero schema drift."""
 
-    def test_schema_retains_exactly_25_tables(self):
+    def test_schema_has_30_tables(self):
         conn = connect(":memory:")
         tables = [
             row[0]
@@ -676,7 +676,7 @@ class TestResearchLoopIntegrationAndSchemaInvariance:
                 "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name ASC"
             ).fetchall()
         ]
-        assert len(tables) == 25
+        assert len(tables) == 30
         # Verify step 33 uses existing tables: program_policies and scope_rules
         assert "program_policies" in tables
         assert "scope_rules" in tables

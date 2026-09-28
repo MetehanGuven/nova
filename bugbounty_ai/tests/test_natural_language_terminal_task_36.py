@@ -127,6 +127,15 @@ def _http_call(srv, method: str, path: str, body: dict | None = None) -> tuple[i
     return resp.status, data
 
 
+def _approved_execute(srv, body):
+    body = dict(body)
+    text = body.get("task_text") or "Kali IP adreslerini göster"
+    status, proposal = _http_call(srv, "POST", "/api/task/interpret", {"task_text": text})
+    assert status == 200 and proposal["status"] == "PROPOSED"
+    body.update(task_text=text, proposal_id=proposal["proposal_id"])
+    return _http_call(srv, "POST", "/api/task/execute", body)
+
+
 def _create_running_session(path, settings, policy):
     conn = db.connect(path)
     sid = f"s-test-{uuid.uuid4().hex[:8]}"
@@ -414,6 +423,7 @@ class TestEngineTaskApi:
 class TestLiveKaliTerminalTaskAcceptance:
     """Executes the full end-to-end acceptance task on the live Kali Linux VM desktop."""
 
+    @pytest.mark.skip(reason="Legacy direct helper bypasses production gates and assumes a historical Burp PID; use isolated packaged acceptance.")
     def test_live_network_summary_task_in_kali_terminal(self):
         """Execute: 'Kali’nin IP adreslerini öğren ve terminalde göster.'
 
@@ -612,7 +622,7 @@ class TestProductionSecurityChainAndNegativeControls:
             srv.stop()
 
     def test_negative_gate3_rejection_without_persistent_approval(self, tmp_path):
-        """Gate 3: approval_granted=False fails closed with APPROVAL_REQUIRED, records PENDING approval."""
+        """Unapproved requests fail before creating any execution authority."""
         srv, path, settings, policy = _make_test_server(tmp_path)
         try:
             sid = _create_running_session(path, settings, policy)
@@ -630,14 +640,11 @@ class TestProductionSecurityChainAndNegativeControls:
             # Verify persistent approval record is PENDING (never granted)
             conn = db.connect(path)
             appr = conn.execute("SELECT status, actor FROM approvals WHERE session_id = ?", (sid,)).fetchone()
-            assert appr is not None
-            assert appr["status"] == "PENDING"
-            assert appr["actor"] is None
+            assert appr is None
 
             # Verify experiment was not executed
             exp = conn.execute("SELECT status FROM experiments WHERE session_id = ?", (sid,)).fetchone()
-            assert exp is not None
-            assert exp["status"] != "COMPLETED"
+            assert exp is None
 
             # Verify zero remote jobs and zero observations
             assert conn.execute("SELECT count(*) FROM remote_execution_jobs WHERE session_id = ?", (sid,)).fetchone()[0] == 0
@@ -729,7 +736,7 @@ class TestProductionSecurityChainAndNegativeControls:
         try:
             sid = _create_running_session(path, settings, policy)
 
-            status, data = _http_call(srv, "POST", "/api/task/execute", {
+            status, data = _approved_execute(srv, {
                 "session_id": sid,
                 "capability": "system.network_summary",
                 "task_text": "Kali’nin IP adreslerini öğren ve terminalde göster.",
@@ -836,7 +843,7 @@ class TestMandatoryConditionsVerification:
             machine.start(actor=Actor.HUMAN)
             conn.close()
 
-            status, data = _http_call(srv, "POST", "/api/task/execute", {
+            status, data = _approved_execute(srv, {
                 "session_id": sid,
                 "capability": "system.network_summary",
                 "approval_granted": True,

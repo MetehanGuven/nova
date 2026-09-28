@@ -736,7 +736,7 @@ def test_13_acceptance_g_sensitive_cookies_and_headers_redacted():
 # SECTION 9: Acceptance Criterion H & Structural Invariants
 # ==============================================================================
 
-def test_14_schema_table_count_remains_25():
+def test_14_schema_table_count_is_30():
     """Verify SQLite database schema retains exactly 25 tables."""
     conn = db.connect(":memory:")
     tables = [
@@ -744,7 +744,7 @@ def test_14_schema_table_count_remains_25():
             "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
         ).fetchall()
     ]
-    assert len(tables) == 25, f"Expected 25 tables, got {len(tables)}: {sorted(tables)}"
+    assert len(tables) == 30, f"Expected 30 tables, got {len(tables)}: {sorted(tables)}"
 
 
 def test_15_ast_security_checks_no_arbitrary_commands():

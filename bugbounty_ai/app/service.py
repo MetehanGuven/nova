@@ -69,6 +69,14 @@ class UnknownSessionError(ApplicationServiceError, KeyError):
 
 
 class NovaApplicationService:
+    def load_chat_archive(self):
+        from ..persistence.chat import ChatStore
+        return ChatStore(self._conn).load()
+
+    def save_chat_archive(self, archive):
+        from ..persistence.chat import ChatStore
+        ChatStore(self._conn).save(archive)
+
     """Application-level facade. Holds wiring, never research state."""
 
     def __init__(self, conn: sqlite3.Connection, settings,
