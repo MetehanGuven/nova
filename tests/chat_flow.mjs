@@ -95,3 +95,19 @@ test('program task polls canonical result in the same message and project', asyn
   assert.equal(app.state.taskState.messages.at(-1).proposalActionable, false);
   assert.equal(app.state.taskState.isExecuting, false);
 });
+
+test('changing chat clears old session controls and rejects its in-flight snapshot', async () => {
+  let resolveSnapshot;
+  const pending = new Promise(resolve => { resolveSnapshot = resolve; });
+  const app = new NovaApp({ readActivity: async () => [], getSnapshot: async () => pending }, {}, {}, {});
+  app.createProject('First');
+  app.state.snapshot = { research: { session_id: 's-first' } };
+  const poll = app.pollOnce();
+  await Promise.resolve();
+  app.newChat(null);
+  assert.equal(app.state.snapshot, null);
+  resolveSnapshot({ research: { session_id: 's-first' } });
+  await poll;
+  assert.equal(app.state.snapshot, null);
+  assert.equal(app.state.activity.length, 0);
+});

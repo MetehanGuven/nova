@@ -805,7 +805,7 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
 
     if (msg.result) {
       const res = msg.result;
-      const resBadge = badge(res.status, res.status === 'COMPLETED' ? "done" : "danger");
+      const resBadge = badge(res.status, res.status === 'COMPLETED' ? "done" : res.status === "RUNNING" ? "active" : "danger");
       const ifaceNodes: Node[] = [];
       for (const iface of res.interfaces) {
         const ifStateBadge = badge(iface.state, iface.state === "UP" ? "done" : "neutral");
@@ -836,9 +836,14 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
           el("span", { className: "cell-muted", text: `Task ID: ${res.task_id} | Completed: ${res.completed_at}` }),
         ]),
         el("div", { className: "summary-facts", attrs: { style: "margin-top: 6px;" } }, [
-          fact("Exit Code", String(res.exit_code)),
-          fact("Duration", `${res.duration_ms} ms`),
-          fact("Presentation PID", res.presentation_pid ? `${res.presentation_pid} (retained for 120s review)` : "—"),
+          ...(res.capability === "program.research_campaign" ? [
+            fact("Tool", res.tool || "Controlled browser"),
+            fact("Local report", res.report_path || "Pending"),
+          ] : [
+            fact("Exit Code", res.status === "RUNNING" ? "Pending" : String(res.exit_code)),
+            fact("Duration", res.status === "RUNNING" ? "In progress" : `${res.duration_ms} ms`),
+            fact("Presentation PID", res.presentation_pid ? `${res.presentation_pid} (retained for 120s review)` : "—"),
+          ]),
         ]),
         el("p", { attrs: { style: "margin-top: 6px; font-weight: 500;" }, text: res.summary }),
       ];

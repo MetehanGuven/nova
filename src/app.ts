@@ -108,13 +108,15 @@ export class NovaApp {
   private newChat(projectId: string | null): void {
     if (!this.historyReady) return;
     if (this.state.taskState?.isInterpreting || this.state.taskState?.isExecuting) return;
+    this.stopPolling();
+    this.lastSeq = 0;
     const conversation = newConversation(projectId, EMPTY_TASK_STATE);
     this.archive = {
       ...this.archive,
       conversations: [...this.archive.conversations, conversation],
       activeId: conversation.id,
     };
-    this.update({ view: "new", taskState: conversation.taskState, chatArchive: this.archive, notice: null });
+    this.update({ view: "new", snapshot: null, activity: [], taskState: conversation.taskState, chatArchive: this.archive, notice: null });
   }
 
   private selectChat(id: string): void {
@@ -122,11 +124,22 @@ export class NovaApp {
     if (this.state.taskState?.isInterpreting || this.state.taskState?.isExecuting) return;
     const conversation = this.archive.conversations.find((c) => c.id === id);
     if (!conversation) return;
+    this.stopPolling();
+    this.lastSeq = 0;
     this.archive = { ...this.archive, activeId: id };
     this.persistHistory();
-    this.state = { ...this.state, view: "new", taskState: conversation.taskState,
+    this.state = { ...this.state, view: "new", snapshot: null, activity: [], taskState: conversation.taskState,
       chatArchive: this.archive, notice: null };
     this.render();
+    void this.restoreConversationSnapshot(conversation.id, conversation.taskState.result?.session_id);
+  }
+
+  private async restoreConversationSnapshot(conversationId: string, sessionId?: string): Promise<void> {
+    if (!sessionId) return;
+    try {
+      const snapshot = await this.api.getSnapshot(sessionId);
+      if (this.archive.activeId === conversationId) this.update({ snapshot });
+    } catch { /* Historical messages remain available if the session cannot be loaded. */ }
   }
 
   private createProject(name: string): void {
@@ -527,6 +540,7 @@ export class NovaApp {
     const active = this.archive.conversations.find(c => c.id === this.archive.activeId);
     this.state = { ...this.state, chatArchive: this.archive, taskState: active?.taskState ?? EMPTY_TASK_STATE };
     this.historyReady = true;
+    if (active) void this.restoreConversationSnapshot(active.id, active.taskState.result?.session_id);
     // Remove the obsolete placeholder cache; it is never treated as history.
     try { localStorage.removeItem("nova.chat.v1"); } catch { /* Storage may be unavailable. */ }
     if (!restored) { this.persistHistory(); await this.flushHistory(); }
@@ -698,6 +712,7 @@ export class NovaApp {
    */
   private async pollOnce(): Promise<void> {
     const sessionId = this.sessionId;
+    const conversationId = this.archive.activeId;
     if (sessionId === null || this.polling) {
       return;
     }
@@ -706,6 +721,7 @@ export class NovaApp {
       const page = await this.api.readActivity(sessionId, this.lastSeq, ACTIVITY_PAGE);
       const fresh = page.filter((event) => event.seq > this.lastSeq);
       const snapshot = await this.api.getSnapshot(sessionId);
+      if (this.archive.activeId !== conversationId || this.sessionId !== sessionId) return;
       if (fresh.length > 0) {
         this.lastSeq = fresh.reduce((high, event) => Math.max(high, event.seq), this.lastSeq);
       }
