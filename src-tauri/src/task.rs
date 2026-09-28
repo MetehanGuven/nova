@@ -11,10 +11,12 @@ pub fn task_interpret(
     state: tauri::State<'_, EngineState>,
     task_text: String,
     session_id: Option<String>,
+    conversation_id: Option<String>,
 ) -> Result<ApiReply, String> {
     let payload = serde_json::json!({
         "task_text": task_text,
         "session_id": session_id,
+        "conversation_id": conversation_id,
     });
     call(&state, "POST", "/api/task/interpret", Some(payload.to_string()))
 }
@@ -28,6 +30,8 @@ pub fn task_execute(
     approval_granted: bool,
     proposal_id: Option<String>,
     keep_visible: Option<u32>,
+    conversation_id: Option<String>,
+    message_id: Option<String>,
 ) -> Result<ApiReply, String> {
     let payload = serde_json::json!({
         "session_id": session_id,
@@ -36,6 +40,13 @@ pub fn task_execute(
         "approval_granted": approval_granted,
         "proposal_id": proposal_id,
         "keep_visible": keep_visible.unwrap_or(120),
+        "message_id": message_id,
+        "conversation_id": conversation_id,
     });
     call(&state, "POST", "/api/task/execute", Some(payload.to_string()))
+}
+
+#[tauri::command]
+pub fn task_status(state: tauri::State<'_, EngineState>, task_id: String) -> Result<ApiReply, String> {
+    call(&state, "POST", "/api/task/status", Some(serde_json::json!({"task_id": task_id}).to_string()))
 }

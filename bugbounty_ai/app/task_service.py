@@ -12,6 +12,7 @@ import threading
 import time
 import uuid
 from pathlib import Path
+from dataclasses import replace
 from typing import Any
 
 from ..budget.limits import BudgetScope, LimitSet
@@ -26,7 +27,7 @@ from ..research.runner import ExperimentRunner, RunOutcome
 from ..research.session import ResearchSession
 from ..scope.guard import ScopeGuard, Target
 from ..scope.program import ProgramPolicy, ScopeRule, ScopeRuleKind
-from ..tools.task_interpreter import IntentInterpreter
+from ..tools.task_interpreter import IntentInterpreter, ProposalStatus
 from ..tools.terminal_task_runner import TerminalTaskRunner
 
 logger = logging.getLogger(__name__)
@@ -80,15 +81,36 @@ class TaskService:
     """Orchestrates natural language task interpretation and execution."""
 
     @staticmethod
-    def interpret(task_text: str, session_id: str | None, service: Any) -> dict[str, Any]:
+    def interpret(task_text: str, session_id: str | None, service: Any, *, conversation_id=None, rules_client=None, local_target=None) -> dict[str, Any]:
         """Interpret a natural language task into a structured proposal without executing or starting sessions."""
         ai_brain = getattr(service, "_ai_brain", None)
-        interpreter = IntentInterpreter(ai_brain=ai_brain)
+        interpreter = IntentInterpreter(ai_brain=ai_brain, rules_client=rules_client)
         proposal = interpreter.interpret(task_text, context={"session_id": session_id})
+        project_id = None
+        if conversation_id:
+            row = service._conn.execute("SELECT project_id FROM chat_conversations WHERE conversation_id=?", (conversation_id,)).fetchone()
+            project_id = row[0] if row else None
+        if proposal.capability == "program.research_campaign" and proposal.status is ProposalStatus.PROPOSED:
+            problem = None
+            if not project_id:
+                problem = "Bu program için soldan bir proje oluşturup bağlantıyı aynı proje sohbetinde gönderin."
+            elif not local_target or proposal.target != local_target:
+                problem = "Bu teslimde yalnız Nova'nın ayrı yerel fixture hedefi yürütülebilir; dış hedef testi için ayrı yetki gerekir."
+            else:
+                row = service._conn.execute("SELECT program FROM chat_projects WHERE project_id=?", (project_id,)).fetchone()
+                if row and row[0] and row[0] != proposal.candidate_policy.program:
+                    problem = "Bu proje başka bir program politikasına bağlı. Yeni program için ayrı proje oluşturun."
+            if problem:
+                proposal = replace(proposal, status=ProposalStatus.CLARIFICATION_REQUIRED, clarification_prompt=problem)
 
         with _PROPOSAL_LOCK:
             _PROPOSAL_REGISTRY[proposal.proposal_id] = {
                 "state": "INTERPRETED",
+                "conversation_id": conversation_id,
+                "project_id": project_id,
+                "store_path": service._settings.db_path,
+                "rules_client": rules_client,
+                "local_target": local_target,
                 "task_text": task_text.strip(),
                 "capability": proposal.capability,
                 "target": proposal.target,
@@ -155,6 +177,10 @@ class TaskService:
         with _PROPOSAL_LOCK:
             prop_entry = _PROPOSAL_REGISTRY.get(proposal_id)
             if prop_entry:
+                if prop_entry.get("store_path") and prop_entry["store_path"] != service._settings.db_path:
+                    raise TaskValidationError("Proposal belongs to a different Nova store.")
+                if prop_entry.get("conversation_id") != body.get("conversation_id"):
+                    raise TaskValidationError("Proposal conversation binding mismatch.")
                 if prop_entry.get("command_executed") or prop_entry.get("state") == "COMPLETED":
                     raise TaskConflictError(
                         f"Proposal {proposal_id!r} has already been executed and cannot be re-executed.",
@@ -210,82 +236,19 @@ class TaskService:
         if capability == "program.research_campaign":
             if not is_verified_server_proposal:
                 raise TaskValidationError("A current server-generated task proposal is required. Please re-interpret the task.")
-            target = body.get("target") or ""
-            if not target:
-                match = re.search(r"https?://[^\s\"'>]+", task_text)
-                target = match.group(0) if match else "http://127.0.0.1:5000/"
-
-            from .commands import CreateResearch, StartResearch, parse_target
+            from .program_task import execute_local_campaign
             try:
-                parsed_tgt = parse_target(target)
-
-                # Step 33 Active policy compilation if candidate policy was extracted
-                if candidate_policy is not None:
-                    try:
-                        from ..scope.rules_compiler import compile_active_policy
-                        from ..scope.rules_model import HumanApprovalRecord, UserAuthorizationAttestation
-                        appr = HumanApprovalRecord(
-                            approver_id="operator",
-                            approved_at=utc_now_iso(),
-                            policy_hash=candidate_policy.policy_hash,
-                            notes="Operator approved research campaign",
-                        )
-                        attest = UserAuthorizationAttestation(
-                            user_id="operator",
-                            program=candidate_policy.program,
-                            policy_hash=candidate_policy.policy_hash,
-                            attested_at=utc_now_iso(),
-                            attestation_statement=f"Operator authorized research campaign on {target}",
-                        )
-                        compiled_pol = compile_active_policy(candidate_policy, appr, user_attestation=attest)
-                        service._policy = compiled_pol
-                    except Exception as pol_err:
-                        logger.warning(f"Could not compile Step 33 candidate policy: {pol_err}")
-
-                clean_obj = " ".join((task_text or f"Bug bounty research on {target}").split())[:500]
-                if not clean_obj:
-                    clean_obj = f"Bug bounty research on {target}"
-                cmd = CreateResearch.from_input(
-                    target=target,
-                    objective=clean_obj,
-                    scope=parsed_tgt.host,
-                    backend="lab",
-                )
-                summary = service.create_research(cmd)
-                new_sid = summary.session_id
-                service.start_research(StartResearch(session_id=new_sid))
+                result = execute_local_campaign(prop_entry, body, service)
             except Exception as exc:
                 with _PROPOSAL_LOCK:
                     _PROPOSAL_REGISTRY[proposal_id]["state"] = "FAILED"
-                raise TaskExecutionError(
-                    f"Failed to launch research campaign: {exc}",
-                    correlation_id=f"err-{uuid.uuid4().hex[:12]}",
-                )
-
+                if isinstance(exc, ValueError):
+                    raise TaskValidationError(str(exc)) from exc
+                raise TaskExecutionError(type(exc).__name__ + ": local research could not start.") from exc
             with _PROPOSAL_LOCK:
                 _PROPOSAL_REGISTRY[proposal_id]["state"] = "COMPLETED"
                 _PROPOSAL_REGISTRY[proposal_id]["command_executed"] = True
-                _PROPOSAL_REGISTRY[proposal_id]["completed_at"] = utc_now_iso()
-
-            now_iso = utc_now_iso()
-            return {
-                "task_id": f"task-campaign-{uuid.uuid4().hex[:12]}",
-                "session_id": new_sid,
-                "capability": "program.research_campaign",
-                "status": "COMPLETED",
-                "executable": "Nova Security Engine",
-                "args": ["--phase=recon", "--phase=attack_surface", "--phase=hypothesis"],
-                "exit_code": 0,
-                "stdout": f"Research session {new_sid} initiated for target {target}.",
-                "stderr": "",
-                "duration_ms": 150.0,
-                "presentation_pid": None,
-                "completed_at": now_iso,
-                "interfaces": [],
-                "summary": f"Authorized bug bounty research campaign started for {target}. Research session {new_sid} is active and running.",
-                "proposal_id": proposal_id,
-                "target": target,
-            }
+            return result
 
         # 3. Operational State & Session Resolution (Condition 3 & Section 4)
         control_dir = Path(service._settings.control_dir)
@@ -351,7 +314,7 @@ class TaskService:
                 )
 
             worker = getattr(service, "_worker", None)
-            if worker is not None and getattr(worker.status, "running", False):
+            if worker is not None and worker.is_running():
                 with _PROPOSAL_LOCK:
                     _PROPOSAL_REGISTRY[proposal_id]["state"] = "FAILED"
                 raise TaskWorkerBusyError(

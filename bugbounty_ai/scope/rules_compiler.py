@@ -33,6 +33,7 @@ def compile_active_policy(
     store: ProgramStore | None = None,
     audit: Any | None = None,
     user_attestation: UserAuthorizationAttestation | None = None,
+    action_allowlist: frozenset[str] | None = None,
 ) -> ProgramPolicy:
     """Compile an approved candidate policy into an authoritative active ProgramPolicy."""
     # 1. State machine check
@@ -164,6 +165,11 @@ def compile_active_policy(
         for aa in user_attestation.authorized_actions:
             if aa not in forbidden_actions:
                 allowed_actions.add(aa)
+
+    if action_allowlist is not None:
+        if not action_allowlist or not action_allowlist.issubset(allowed_actions):
+            raise ValueError("Action narrowing must select supported source-authorized actions.")
+        allowed_actions.intersection_update(action_allowlist)
 
     # 8. Compute compiled policy hash
     raw_scope_tuples = tuple(

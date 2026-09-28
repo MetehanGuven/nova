@@ -71,6 +71,12 @@ class UnknownSessionError(ApplicationServiceError, KeyError):
 class NovaApplicationService:
     def load_chat_archive(self):
         from ..persistence.chat import ChatStore
+        # A stopped backend never resumes historical proposals or interrupted jobs.
+        from .research_report import finish_campaign
+        from .worker import WorkerStatus
+        for row in self._conn.execute("SELECT DISTINCT session_id FROM chat_tasks WHERE status='RUNNING' AND capability='program.research_campaign'").fetchall():
+            if self._worker is None or not self._worker.is_running(row[0]):
+                finish_campaign(self._conn, self._settings, row[0], WorkerStatus(row[0], False, error_category="BackendInterrupted"))
         return ChatStore(self._conn).load()
 
     def save_chat_archive(self, archive):

@@ -325,6 +325,9 @@ class DeterministicRulesExtractor:
             elif self.PROHIBITED_HEADERS.match(line):
                 current_section = "prohibited"
                 continue
+            elif re.match(r"(?i)^#*\s*allowed actions\s*$", line):
+                current_section = "allowed"
+                continue
 
             if self.RATE_LIMIT_PATTERN.search(line):
                 rate_limit_lines.append((idx, line))
@@ -368,8 +371,27 @@ class DeterministicRulesExtractor:
 
         # Process testing rules
         testing_rules: list[CandidateTestingRule] = []
+        # Explicit, bounded action names in source evidence; unknown permission
+        # text never becomes execution authority.
+        allowed_section = False
+        for idx, line in enumerate(lines, start=1):
+            if re.match(r"(?i)^#*\s*allowed actions\s*$", line):
+                allowed_section = True
+                continue
+            if self.PROHIBITED_HEADERS.match(line) or self.IN_SCOPE_HEADERS.match(line) or self.OUT_OF_SCOPE_HEADERS.match(line):
+                allowed_section = False
+            if allowed_section and line == "observe.response":
+                testing_rules.append(CandidateTestingRule(category="read_only_observation", action_or_condition=line,
+                    allowed=True, status=CandidateStatus.EXPLICIT,
+                    provenance=RuleProvenance(field="allowed_actions", normalized_value=line, source_id=source_id,
+                        source_location=f"line:{idx}", bounded_supporting_excerpt=line)))
         for idx, line in prohibited_lines:
             line_lower = line.lower()
+            if "data modification" in line_lower:
+                testing_rules.append(CandidateTestingRule(category="data_modification", action_or_condition="data_modification",
+                    allowed=False, status=CandidateStatus.EXPLICIT,
+                    provenance=RuleProvenance(field="prohibited_actions", normalized_value="data_modification", source_id=source_id,
+                        source_location=f"line:{idx}", bounded_supporting_excerpt=line[:256])))
             if any(k in line_lower for k in ("dos", "ddos", "denial of service", "disruption", "resource exhaustion")):
                 testing_rules.append(
                     CandidateTestingRule(

@@ -18,7 +18,9 @@ Kaynak: [MetehanGuven/nova](https://github.com/MetehanGuven/nova), PRIVATE. Çal
 ## Açık işler / sonraki adım
 
 - Yeni pakette sohbet → onay → gerçek qterminal → Viewer görüntüsü ve uygulama/backend tam kapanıp açılma görsel olarak doğrulanmalı.
-- Yerel program dokümanı ve hedef fixture; kaynaklı politika çıkarımı, proje bazında onay, gözlem/değerlendirme/kanıtlı rapor akışı tamamlanmalı.
+- Aşama 3: sohbet “Yerel program araştırması” ayrı proje + program dokümanı/hedef fixture açar. Gerçek kaynak SHA256/provenance ile kapsam/izin çıkarılır; eksik/çelişkili yetki, kaynak değişikliği, yanlış proje, global emergency fail closed. Politika yalnız projeye bağlı; worker session politikasını SQLite’dan yükler.
+- Gerçek owned Chrome/CDP → ExperimentRunner/gates → üç bounded observe.response → canonical görev sonucu/yerel rapor. Out-of-scope fixture yoluna istek yok; 200/403 gerçek yanıtlar, 0 doğrulanmış bulgu. UI RUNNING durumunu tamamlanmış gibi göstermez; aynı mesajdan durable status takip edilir. Interrupt/restart eski görevi yürütmez.
+- Aşama 3 testleri: 5 gerçek fixture HTTP testi (1 gerçek owned Chrome dahil), 227 ilgili task/program/worker/browser regresyonu passed + 1 historical helper skip; 4 mock frontend testi; TS build/cargo check. Paketli görsel kabul hâlâ açık.
 - Gerçek AI bağlantısı ve deterministic fallback dürüstçe doğrulanmalı; mevcut ayar metni genel AI başarısı değildir.
 - Paket hâlâ build makinesindeki repository/Python yoluna bağlı; taşınabilir runtime paketlenmiyor.
 

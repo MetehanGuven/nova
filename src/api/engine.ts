@@ -93,6 +93,10 @@ export class EngineResearchApi implements ResearchApi {
   async saveChatArchive(archive: ChatArchive): Promise<void> {
     await route("nova_chat_save", { archive });
   }
+
+  async startLocalLab(): Promise<{ program_url: string; target_url: string; medium: string }> {
+    return decode(await route("nova_local_lab"), "program_url", "local lab");
+  }
   /** Whether the desktop host exists at all. Not a claim about the engine. */
   static isAvailable(): boolean {
     return hasDesktopHost();
@@ -161,8 +165,8 @@ export class EngineResearchApi implements ResearchApi {
     return await bridgeOpenKaliView(sessionId);
   }
 
-  async interpretTask(taskText: string, sessionId?: string): Promise<TaskProposalView> {
-    const reply = await bridgeTaskInterpret(taskText, sessionId);
+  async interpretTask(taskText: string, sessionId?: string, conversationId?: string): Promise<TaskProposalView> {
+    const reply = await bridgeTaskInterpret(taskText, sessionId, conversationId);
     if (reply.status < 200 || reply.status >= 300) {
       throw errorFrom(reply);
     }
@@ -176,6 +180,8 @@ export class EngineResearchApi implements ResearchApi {
     approvalGranted?: boolean,
     keepVisible?: number,
     proposalId?: string,
+    conversationId?: string,
+    messageId?: string,
   ): Promise<TaskExecuteResultView> {
     const reply = await bridgeTaskExecute(
       taskText,
@@ -184,11 +190,17 @@ export class EngineResearchApi implements ResearchApi {
       approvalGranted,
       keepVisible,
       proposalId,
+      conversationId,
+      messageId,
     );
     if (reply.status < 200 || reply.status >= 300) {
       throw errorFrom(reply);
     }
     return decode<TaskExecuteResultView>(reply.body, "status", "task execute result");
+  }
+
+  async taskStatus(taskId: string): Promise<TaskExecuteResultView> {
+    return decode<TaskExecuteResultView>(await route("task_status", { taskId }), "status", "task result");
   }
 
   private async lifecycle(

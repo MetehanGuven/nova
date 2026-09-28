@@ -30,6 +30,8 @@ export type BridgeCommand =
   | "nova_health"
   | "nova_chat_load"
   | "nova_chat_save"
+  | "nova_local_lab"
+  | "task_status"
   | "nova_create_research"
   | "nova_snapshot"
   | "nova_start"
@@ -122,13 +124,13 @@ export async function openKaliView(sessionId: string): Promise<ViewerReply> {
   }
 }
 
-export async function taskInterpret(taskText: string, sessionId?: string): Promise<BridgeReply> {
+export async function taskInterpret(taskText: string, sessionId?: string, conversationId?: string): Promise<BridgeReply> {
   const invoke = resolveInvoke();
   if (invoke === null) {
     throw new BridgeError("This page is not running inside the Nova desktop window.");
   }
   try {
-    const raw = await invoke("task_interpret", { taskText, sessionId });
+    const raw = await invoke("task_interpret", { taskText, sessionId, conversationId });
     const value = raw as { status?: unknown; body?: unknown };
     if (typeof value.status !== "number") {
       throw new BridgeError("The Nova engine sent an unreadable reply.");
@@ -146,6 +148,8 @@ export async function taskExecute(
   approvalGranted?: boolean,
   keepVisible?: number,
   proposalId?: string,
+  conversationId?: string,
+  messageId?: string,
 ): Promise<BridgeReply> {
   const invoke = resolveInvoke();
   if (invoke === null) {
@@ -159,6 +163,8 @@ export async function taskExecute(
       approvalGranted: approvalGranted ?? false,
       proposalId: proposalId ?? null,
       keepVisible: keepVisible ?? 120,
+      conversationId: conversationId ?? null,
+      messageId: messageId ?? null,
     });
     const value = raw as { status?: unknown; body?: unknown };
     if (typeof value.status !== "number") {

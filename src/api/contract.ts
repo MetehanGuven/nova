@@ -105,6 +105,8 @@ export interface CreateResearchInput {
 export interface ResearchApi {
   loadChatArchive?(): Promise<ChatArchive | null>;
   saveChatArchive?(archive: ChatArchive): Promise<void>;
+  taskStatus?(taskId: string): Promise<TaskExecuteResultView>;
+  startLocalLab?(): Promise<{ program_url: string; target_url: string; medium: string }>;
   createResearch(input: CreateResearchInput): Promise<ResearchSummary>;
   getSnapshot(sessionId: string): Promise<ResearchSnapshot>;
   readActivity(sessionId: string, afterSeq: number, limit: number): Promise<readonly ActivityEvent[]>;
@@ -112,7 +114,7 @@ export interface ResearchApi {
   stopResearch(sessionId: string): Promise<WorkerStatusView>;
   emergencyStop(sessionId: string): Promise<WorkerStatusView>;
   openKaliView?(sessionId: string): Promise<{ readonly status: string; readonly message: string }>;
-  interpretTask?(taskText: string, sessionId?: string): Promise<TaskProposalView>;
+  interpretTask?(taskText: string, sessionId?: string, conversationId?: string): Promise<TaskProposalView>;
   executeTask?(
     taskText: string,
     sessionId?: string,
@@ -120,6 +122,8 @@ export interface ResearchApi {
     approvalGranted?: boolean,
     keepVisible?: number,
     proposalId?: string,
+    conversationId?: string,
+    messageId?: string,
   ): Promise<TaskExecuteResultView>;
 }
 

@@ -269,6 +269,9 @@ export interface TaskProposalView {
   readonly clarification_prompt: string | null;
   readonly proposal_id?: string;
   readonly session_draft?: string | null;
+  readonly candidate_policy?: { readonly source_url: string; readonly source_content_hash: string;
+    readonly in_scope?: readonly string[]; readonly out_of_scope?: readonly string[];
+    readonly testing_rules?: readonly { readonly action_or_condition: string; readonly provenance: {readonly source_location: string; readonly bounded_supporting_excerpt: string}; readonly allowed: boolean }[] };
 }
 
 /** Network interface info parsed from /bin/ip -brief address. */
@@ -295,6 +298,9 @@ export interface TaskExecuteResultView {
   readonly interfaces: readonly NetworkInterfaceView[];
   readonly summary: string;
   readonly error?: string | null;
+  readonly report?: string;
+  readonly report_path?: string;
+  readonly tool?: string;
 }
 
 /** Conversational chat message between operator and Nova security assistant. */

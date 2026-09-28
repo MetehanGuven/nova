@@ -24,6 +24,8 @@ import abc
 from dataclasses import dataclass, field
 from enum import Enum
 import json
+import time
+import hashlib
 import types
 from typing import Any, Mapping
 import urllib.error
@@ -726,6 +728,7 @@ class RealBrowserTransport(BrowserTransport):
         timeout_s = limits.get("timeout_s", 5.0)
         max_bytes = limits.get("max_response_bytes", MAX_OUTPUT_BYTES)
 
+        started = time.monotonic()
         try:
             with urllib.request.urlopen(req, timeout=timeout_s) as resp:
                 raw_headers = dict(resp.headers.items())
@@ -740,7 +743,9 @@ class RealBrowserTransport(BrowserTransport):
                 except Exception:
                     data = {"detail": "non-json response", "dom_text": safe_body.decode("utf-8", errors="replace")}
 
-                status_code = resp.status
+                status_code = data.get("status_code")
+                if type(status_code) is not int or not 100 <= status_code <= 599:
+                    raise BrowserExecutionError("Bridge omitted authoritative target response status")
                 redirect_url = data.get("redirect_url")
                 if status_code in (301, 302, 303, 307, 308) and not redirect_url:
                     redirect_url = raw_headers.get("location") or raw_headers.get("Location")
@@ -754,7 +759,7 @@ class RealBrowserTransport(BrowserTransport):
                 if final_url != normalized_target and self._interceptor is not None:
                     self._interceptor.intercept_request(final_url, resource_type="document", action_type="navigation")
 
-                outcome = "access_differs" if (200 <= status_code < 300) else "no_difference"
+                outcome = "access_differs" if (200 <= status_code < 300) else "no_difference" if status_code in (401, 403) else "unknown"
 
                 return BrowserResponse(
                     status_code=status_code,
@@ -766,8 +771,8 @@ class RealBrowserTransport(BrowserTransport):
                     screenshot_artifact_id=data.get("screenshot_artifact_id"),
                     headers=redacted_headers,
                     cookies={},
-                    truncated=truncated,
-                    duration_ms=60.0,
+                    truncated=truncated or bool(data.get("truncated")),
+                    duration_ms=(time.monotonic() - started) * 1000,
                     outcome=outcome,
                     detail=data.get("detail", "Browser operation completed"),
                 )
@@ -1006,10 +1011,22 @@ class BrowserControlledExecutor(ExperimentExecutor):
                     post_act = "redirect"
                 self.check_destination_scope(resp.final_url, action_type=post_act)
 
+        if self._conn is not None and action == "observe.response":
+            from ..research.artifact import WebArtifactStore
+            from ..research.web_discovery import discover
+            from ..core.redaction import redact
+            artifacts = WebArtifactStore(self._conn, self._config.session_id)
+            body = redact(resp.dom_text)
+            artifacts.record_response(experiment, source_url=experiment.target_ref, final_url=resp.final_url,
+                content_type="text/html", status=resp.status_code, size=len(body.encode()), truncated=resp.truncated, body=body)
+            artifacts.record_discovery(experiment, discover(experiment.target_ref, body))
         outcome = resp.outcome or "unknown"
+        detail = json.dumps({"status": resp.status_code, "url": resp.final_url, "title": resp.title,
+            "dom_sha256": hashlib.sha256(resp.dom_text.encode()).hexdigest(), "truncated": resp.truncated,
+            "duration_ms": round(resp.duration_ms, 2)})
         return SimulatedResult(
             experiment_id=experiment.experiment_id,
             observation_key=f"obs-browser-{experiment.experiment_id}",
             outcome=outcome,
-            detail=resp.detail or f"Browser execution completed (title={resp.title!r}, status={resp.status_code})",
+            detail=detail,
         )

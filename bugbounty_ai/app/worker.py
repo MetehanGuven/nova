@@ -275,6 +275,11 @@ class ResearchWorker:
         finally:
             if thread_conn is not None:
                 try:
+                    from .research_report import finish_campaign
+                    finish_campaign(thread_conn, self._settings, session_id, status)
+                except Exception:
+                    status = WorkerStatus(session_id=session_id, running=False, error_category="ReportPersistenceError")
+                try:
                     thread_conn.close()
                 except Exception:  # noqa: BLE001 - closing must never mask the run
                     pass
@@ -296,6 +301,13 @@ class ResearchWorker:
 
         machine = self._load_machine(conn, session_id)
         rs = ResearchSession.load(conn, machine)
+        from ..scope.program import ProgramStore
+        row = conn.execute("SELECT program,policy_version FROM research_sessions WHERE session_id=?", (session_id,)).fetchone()
+        policy = ProgramStore(conn).load(row["program"], row["policy_version"]) or self._policy
+        if policy.program != row["program"] or policy.policy_version != row["policy_version"]:
+            raise WorkerError("Session policy is unavailable or mismatched")
+        if (policy.metadata or {}).get("local_browser_task"):
+            return self._run_local_browser(conn, session_id, spec, machine, rs, policy)
         executor = build_executor(self._backend, conn=conn, session_id=session_id,
                                   web_discovery=self._web_discovery,
                                   transport=self._transport)
@@ -312,9 +324,42 @@ class ResearchWorker:
         if self._web_discovery:
             from ..tools.http_observer import default_http_observer_registry
             registry = default_http_observer_registry()
-        loop = ResearchLoop(rs, runner, self._policy, config=self._loop_config,
+        loop = ResearchLoop(rs, runner, policy, config=self._loop_config,
                             registry=registry, ai_brain=self._ai_brain)
         return loop.run(spec)
+
+    def _run_local_browser(self, conn, sid, spec, machine, rs, policy):
+        from ..tools.browser_bridge import ControlledBrowserBridge, find_chrome_executable
+        from ..tools.browser_executor import BrowserConnectionSpec, BrowserRequestInterceptor, RealBrowserTransport
+        from ..tools.browser_adapter import default_browser_registry
+        from ..tools.execution_backend import BrowserExecutionConfig, build_executor
+        from ..research.runner import ExperimentRunner
+        from ..research.loop import ResearchLoop, LoopConfig
+        from ..research.orchestrator import ResearchOrchestrator, ToolSelector
+        from ..scope.guard import ScopeGuard
+        from ..budget.store import BudgetStore
+        chrome = find_chrome_executable()
+        if not chrome:
+            raise WorkerError("Controlled browser requires an installed Chrome; no simulated fallback")
+        guard = ScopeGuard()
+        bridge = ControlledBrowserBridge(port=0, chrome_binary=chrome,
+            interceptor=BrowserRequestInterceptor(scope_guard=guard, policy=policy, session_id=sid))
+        try:
+            bridge.start()
+            connection = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
+            executor = build_executor(ExecutionBackend.BROWSER, conn=conn, session_id=sid,
+                browser_config=BrowserExecutionConfig(spec=connection, session_id=sid, enabled=True,
+                    transport=RealBrowserTransport(spec=connection), scope_guard=guard, policy=policy, timeout_s=10))
+            runner = ExperimentRunner(conn=conn, session_id=sid, machine=machine, scope_guard=guard,
+                approval_gate=rs.approval_gate(), budget_store=BudgetStore(self._settings.db_path),
+                resource_governor=self._resource_governor, executor=executor)
+            registry = default_browser_registry()
+            return ResearchLoop(rs, runner, policy, registry=registry, scope_guard=guard,
+                orchestrator=ResearchOrchestrator(ToolSelector(registry, backend=ExecutionBackend.BROWSER)),
+                config=LoopConfig(max_iterations=3, max_pages=3, max_depth=1, vuln_classes=("PUBLIC_RESOURCE",), max_ai_consultations=1),
+                ai_brain=self._ai_brain).run(spec)
+        finally:
+            bridge.stop()  # only the Chrome/profile owned by this bridge
 
     def _mark_failed(self, conn, session_id: str) -> None:
         """Move a crashed run to FAILED through the existing state machine.

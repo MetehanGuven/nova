@@ -167,6 +167,7 @@ export class NovaApp {
       onInterpretTask: (text) => void this.onInterpretTask(text),
       onExecuteTask: (proposal) => void this.onExecuteTask(proposal),
       onClearTask: () => this.onClearTask(),
+      onLocalLab: () => void this.localLab(),
     };
     mount(this.navHost, renderNav(
       this.state.view, (id) => this.navigate(id), this.archive,
@@ -291,7 +292,7 @@ export class NovaApp {
       if (typeof this.api.interpretTask === "function") {
         // A chat task is not bound to the dashboard's last research session.
         // The server binds the approved proposal to the session it provisions.
-        const proposal = await this.api.interpretTask(text.trim());
+        const proposal = await this.api.interpretTask(text.trim(), undefined, this.archive.activeId);
         const resolvedMessages = (this.state.taskState?.messages ?? pendingMessages).map((m) => {
           if (m.id === assistantMsgId) {
             return {
@@ -365,6 +366,7 @@ export class NovaApp {
         return {
           ...m,
           isExecuting: true,
+          proposalActionable: false,
           error: null,
         };
       }
@@ -384,14 +386,28 @@ export class NovaApp {
     try {
       await this.flushHistory();
       if (typeof this.api.executeTask === "function") {
-        const result = await this.api.executeTask(
+        let result = await this.api.executeTask(
           proposal.task_text,
-          proposal.capability === "system.network_summary" ? undefined : (this.sessionId ?? undefined),
+          undefined,
           proposal.capability,
           true,
           120,
           proposal.proposal_id,
+          this.archive.activeId,
+          currentMessages.find(m => m.proposal?.proposal_id === proposal.proposal_id)?.id,
         );
+        if (result.status === "RUNNING") {
+          this.update({ taskState: { ...this.state.taskState ?? current, result,
+            messages: currentMessages.map(m => m.proposal?.proposal_id === proposal.proposal_id ? { ...m, result, text: result.summary } : m) } });
+          await this.flushHistory();
+          if (!this.api.taskStatus) throw new Error("Durable task status is unavailable.");
+          const deadline = Date.now() + 120000;
+          while (result.status === "RUNNING" && Date.now() < deadline) {
+            await new Promise(resolve => setTimeout(resolve, 600));
+            result = await this.api.taskStatus(result.task_id);
+          }
+          if (result.status === "RUNNING") throw new Error("Research still running; stored task status remains authoritative. Reopen history to retrieve it.");
+        }
         let snapshot = this.state.snapshot;
         if (result.session_id && result.session_id !== this.sessionId) {
           try {
@@ -424,14 +440,14 @@ export class NovaApp {
           notice: {
             kind: result.status === 'COMPLETED' ? "ok" : "error",
             title: `Task ${result.status}`,
-            detail: `Terminal task ${result.task_id} completed (exit code ${result.exit_code}) in ${result.duration_ms}ms.`,
+            detail: `${result.capability}: ${result.summary}`,
           },
         });
         await this.flushHistory();
         if (result.status === "COMPLETED" && result.capability === "system.network_summary"
             && result.session_id && typeof this.api.openKaliView === "function") {
           // Open the returned task's session while its qterminal is retained.
-          void this.openKaliView();
+          void this.openKaliView(result.session_id);
         }
       } else {
         throw new Error("Task execution is not supported by the current API.");
@@ -476,6 +492,15 @@ export class NovaApp {
   }
 
   // --- connection ---------------------------------------------------------
+
+  private async localLab(): Promise<void> {
+    if (!this.historyReady || !this.api.startLocalLab || this.state.taskState?.isExecuting) return;
+    try {
+      const lab = await this.api.startLocalLab();
+      this.createProject(`Yerel araştırma ${new Date().toLocaleTimeString("tr-TR")}`);
+      await this.onInterpretTask(`Programı incele ve yerel araştırma raporu hazırla: ${lab.program_url}`);
+    } catch (error) { this.update({ notice: this.noticeFor(error, "Local lab") }); }
+  }
 
   private persistHistory(): void {
     if (!this.historyReady || !this.api.saveChatArchive) return;

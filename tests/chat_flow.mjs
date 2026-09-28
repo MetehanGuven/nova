@@ -29,7 +29,7 @@ test('chat result stays in its project and opens Viewer with the returned task s
   await app.onInterpretTask(proposal.task_text);
   await app.onExecuteTask(proposal);
   await Promise.resolve();
-  assert.deepEqual(calls[0], ['interpret', proposal.task_text]);
+  assert.deepEqual(calls[0], ['interpret', proposal.task_text, undefined, chatId]);
   assert.equal(calls[1][2], undefined);
   assert.deepEqual(calls[2], ['viewer', result.session_id]);
   const chat = app.archive.conversations.find(c => c.id === chatId);
@@ -50,7 +50,7 @@ test('bridge preserves named command arguments and engine errors', async () => {
       && error.message === 'Proposal already executed.' && error.correlationId === 'err-test');
   assert.deepEqual(calls[0], { command: 'task_execute', args: {
     taskText: proposal.task_text, sessionId: null, capability: proposal.capability,
-    approvalGranted: true, proposalId: proposal.proposal_id, keepVisible: 120,
+    approvalGranted: true, proposalId: proposal.proposal_id, keepVisible: 120, conversationId: null, messageId: null,
   } });
   delete globalThis.__TAURI__;
 });
@@ -70,4 +70,28 @@ test('reopened controller loads authoritative archive and cannot execute histori
   assert.equal(app.archive.projects[0].name, 'Saved project');
   await app.onExecuteTask(proposal);
   assert.equal(executed, false);
+});
+
+test('program task polls canonical result in the same message and project', async () => {
+  const planned = { ...proposal, capability: 'program.research_campaign', proposal_id: 'prop-program' };
+  const completed = { ...result, capability: planned.capability, task_id: 'task-program', report: 'Evidence report' };
+  const calls = [];
+  const app = new NovaApp({ interpretTask: async () => planned,
+    executeTask: async (...args) => { calls.push(args); return { ...completed, status: 'RUNNING' }; },
+    taskStatus: async id => { assert.equal(id, completed.task_id); return completed; },
+    getSnapshot: async session_id => ({ research: { session_id } }),
+    openKaliView: async () => { throw new Error('Program report should not open Kali Viewer'); },
+  }, {}, {}, {});
+  app.createProject('Program project');
+  const cid = app.archive.activeId;
+  await app.onInterpretTask('Local program link');
+  const mid = app.state.taskState.messages.at(-1).id;
+  await app.onExecuteTask(planned);
+  assert.equal(calls[0][6], cid);
+  assert.equal(calls[0][7], mid);
+  assert.equal(calls[0][1], undefined);
+  assert.equal(app.archive.activeId, cid);
+  assert.equal(app.state.taskState.messages.at(-1).result.report, completed.report);
+  assert.equal(app.state.taskState.messages.at(-1).proposalActionable, false);
+  assert.equal(app.state.taskState.isExecuting, false);
 });

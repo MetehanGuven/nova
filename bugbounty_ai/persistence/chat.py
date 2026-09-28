@@ -19,6 +19,8 @@ _PROPOSAL_FIELDS = frozenset({"status", "provider", "provider_status", "provider
 _RESULT_FIELDS = frozenset({"task_id", "session_id", "capability", "status", "executable", "args",
     "exit_code", "stdout", "stderr", "duration_ms", "presentation_pid", "completed_at", "interfaces",
     "summary", "error", "target"})
+_RESULT_FIELDS = _RESULT_FIELDS | {"report", "report_path", "sources", "tool"}
+_PROPOSAL_FIELDS = _PROPOSAL_FIELDS | {"candidate_policy"}
 
 
 def clean(value):
@@ -51,6 +53,24 @@ def _text(value, limit=32768):
 class ChatStore:
     def __init__(self, conn):
         self.conn = conn
+
+    def record_result(self, conversation_id, message_id, result):
+        cid, mid = _id(conversation_id), _id(message_id)
+        if not self.conn.execute("SELECT 1 FROM chat_messages WHERE conversation_id=? AND message_id=?", (cid, mid)).fetchone():
+            raise ValueError("Task message is not persisted in this conversation.")
+        result = clean({k: v for k, v in result.items() if k in _RESULT_FIELDS})
+        old = self.conn.execute("SELECT conversation_id,message_id FROM chat_tasks WHERE task_id=?", (_id(result.get("task_id")),)).fetchone()
+        if old and (old[0], old[1]) != (cid, mid):
+            raise ValueError("Task conversation binding cannot change.")
+        self.conn.execute("INSERT INTO chat_tasks VALUES (?,?,?,?,?,?,?) ON CONFLICT(task_id) DO UPDATE SET status=excluded.status,result_json=excluded.result_json",
+            (result["task_id"], cid, mid, _id(result["session_id"]), result["capability"], result["status"], json.dumps(result)))
+        self.conn.commit()
+
+    def task_result(self, task_id):
+        row = self.conn.execute("SELECT result_json FROM chat_tasks WHERE task_id=?", (_id(task_id),)).fetchone()
+        if not row:
+            raise ValueError("Unknown durable task.")
+        return json.loads(row[0])
 
     def save(self, archive):
         if not isinstance(archive, dict):
@@ -99,9 +119,11 @@ class ChatStore:
                         tid, sid = _id(result.get("task_id")), _id(result.get("session_id"))
                         if not self.conn.execute("SELECT 1 FROM sessions WHERE session_id=?", (sid,)).fetchone():
                             raise ValueError("Task history refers to an unknown session.")
-                        old_task = self.conn.execute("SELECT conversation_id,message_id FROM chat_tasks WHERE task_id=?", (tid,)).fetchone()
+                        old_task = self.conn.execute("SELECT conversation_id,message_id,status FROM chat_tasks WHERE task_id=?", (tid,)).fetchone()
                         if old_task and (old_task["conversation_id"], old_task["message_id"]) != (cid, mid):
                             raise ValueError("Task conversation binding cannot change.")
+                        if old_task:
+                            continue  # existing canonical task results cannot be overwritten by UI snapshots
                         self.conn.execute("INSERT INTO chat_tasks VALUES (?,?,?,?,?,?,?) ON CONFLICT(task_id) DO UPDATE SET status=excluded.status,result_json=excluded.result_json",
                                           (tid, cid, mid, sid, _text(result.get("capability"), 128), _text(result.get("status"), 40), json.dumps(result)))
             self.conn.execute("INSERT INTO chat_meta VALUES ('activeId',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (active_id,))

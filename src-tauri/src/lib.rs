@@ -135,6 +135,11 @@ fn nova_chat_load(state: tauri::State<'_, EngineState>) -> Result<ApiReply, Stri
 }
 
 #[tauri::command]
+fn nova_local_lab(state: tauri::State<'_, EngineState>) -> Result<ApiReply, String> {
+    call(&state, "POST", "/api/lab/local", None)
+}
+
+#[tauri::command]
 fn nova_chat_save(state: tauri::State<'_, EngineState>, archive: serde_json::Value) -> Result<ApiReply, String> {
     let payload = serde_json::json!({"archive": archive});
     call(&state, "POST", "/api/chat/archive", Some(payload.to_string()))
@@ -218,6 +223,7 @@ pub fn run() {
             nova_engine_report,
             nova_health,
             nova_chat_load,
+            nova_local_lab,
             nova_chat_save,
             nova_create_research,
             nova_snapshot,
@@ -228,6 +234,7 @@ pub fn run() {
             viewer::open_kali_view,
             task::task_interpret,
             task::task_execute,
+            task::task_status,
         ])
         .build(tauri::generate_context!())
         .expect("error while building the Nova desktop shell");

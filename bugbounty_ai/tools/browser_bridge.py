@@ -296,6 +296,8 @@ class ControlledBrowserBridge:
         self._page_cdp: SimpleCDPClient | None = None
         self._running = False
         self._lock = threading.Lock()
+        self._responses = {}
+        self._response_condition = threading.Condition()
 
         # Wire interception audit counters
         self.total_intercepted_requests: int = 0
@@ -588,6 +590,13 @@ class ControlledBrowserBridge:
 
         # 1. Enable Page domain
         self._page_cdp.send_command("Page.enable")
+        def document_response(event):
+            if event.get("type") == "Document":
+                with self._response_condition:
+                    self._responses[event.get("loaderId")] = event.get("response", {})
+                    self._response_condition.notify_all()
+        self._page_cdp.on("Network.responseReceived", document_response)
+        self._page_cdp.send_command("Network.enable")
 
         # 2. Defense-in-depth API neutralization for bypass vectors outside Fetch domain
         # Neutralizes WebSockets, Web Workers, Shared Workers, and window.open across main frame and all iframes
@@ -811,14 +820,32 @@ class ControlledBrowserBridge:
             raise RuntimeError("Chrome CDP session not initialized or disconnected")
 
         if action in ("browser.navigate", "navigate", "browser.observe", "observe"):
-            self._page_cdp.send_command("Page.navigate", {"url": normalized})
-            time.sleep(0.5)
+            navigation = self._page_cdp.send_command("Page.navigate", {"url": normalized})
+            if navigation.get("errorText") or not navigation.get("loaderId"):
+                raise RuntimeError("Browser navigation failed or had no document response")
+            loader = navigation["loaderId"]
+            deadline = time.monotonic() + 6
+            with self._response_condition:
+                while loader not in self._responses:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise RuntimeError("No authoritative browser document response")
+                    self._response_condition.wait(remaining)
+                response = self._responses.pop(loader)
+            while time.monotonic() < deadline:
+                ready = self._page_cdp.send_command("Runtime.evaluate", {"expression": "document.readyState", "returnByValue": True})
+                if ready.get("result", {}).get("value") == "complete":
+                    break
+                time.sleep(0.05)
+            else:
+                raise RuntimeError("Browser document did not finish loading")
 
             dom_eval = self._page_cdp.send_command("Runtime.evaluate", {
                 "expression": "document.documentElement.outerHTML || document.body.innerText || ''",
                 "returnByValue": True,
             })
-            dom_text = str(dom_eval.get("result", {}).get("value", ""))[:2048]
+            dom_full = str(dom_eval.get("result", {}).get("value", ""))
+            dom_text = dom_full[:2048]
 
             title_eval = self._page_cdp.send_command("Runtime.evaluate", {
                 "expression": "document.title || ''",
@@ -827,11 +854,13 @@ class ControlledBrowserBridge:
             title = str(title_eval.get("result", {}).get("value", ""))
 
             return {
-                "status_code": 200,
-                "final_url": normalized,
+                "status_code": int(response["status"]),
+                "final_url": response["url"],
+                "content_type": response.get("mimeType", ""),
                 "redirect_url": None,
                 "title": title,
                 "dom_text": dom_text,
+                "truncated": len(dom_full) > 2048,
                 "element_metadata": {},
                 "screenshot_artifact_id": None,
                 "detail": f"{action} completed",
@@ -919,8 +948,6 @@ class ControlledBrowserBridge:
     def stop(self) -> None:
         """Stop HTTP server and terminate Chrome process."""
         with self._lock:
-            if not self._running:
-                return
             self._running = False
             if self._server:
                 try:

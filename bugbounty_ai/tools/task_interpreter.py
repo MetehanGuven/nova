@@ -81,6 +81,7 @@ class TaskProposal:
         if self.candidate_policy is not None and hasattr(self.candidate_policy, "policy_hash"):
             c_assets = getattr(self.candidate_policy, "candidate_assets", ())
             d["candidate_policy"] = {
+                **self.candidate_policy.to_dict(),
                 "policy_hash": self.candidate_policy.policy_hash,
                 "in_scope": [getattr(a, "raw_text", str(a)) for a in c_assets if getattr(a, "in_scope", False)],
                 "out_of_scope": [getattr(a, "raw_text", str(a)) for a in c_assets if not getattr(a, "in_scope", False)],
@@ -92,8 +93,9 @@ class TaskProposal:
 class IntentInterpreter:
     """Parses natural-language objectives into bounded, pre-allowlisted capabilities."""
 
-    def __init__(self, ai_brain: Any = None) -> None:
+    def __init__(self, ai_brain: Any = None, rules_client=None) -> None:
         self._ai_brain = ai_brain
+        self._rules_client = rules_client
 
     def _check_ai_provider(self) -> tuple[AIProviderKind, str, str]:
         """Check if local Ollama is active or unconfigured/offline."""
@@ -262,74 +264,42 @@ class IntentInterpreter:
         if url_match and (has_bb_kw or clean_text == url_match.group(0) or "http" in lower_text):
             target_url = url_match.group(0)
 
-            # Step 33 Program rules extraction & conflict detection
-            from ..scope.rules_acquisition import AcquisitionResult, AcquisitionStatus
-            from ..scope.rules_extractor import DeterministicRulesExtractor as RulesExtractor
+            from ..scope.rules_acquisition import AcquisitionStatus, RulesAcquisitionClient
+            from ..scope.rules_extractor import DeterministicRulesExtractor
+            from ..scope.rules_model import AssetType, CandidateStatus
 
-            acq = AcquisitionResult(
-                status=AcquisitionStatus.SUCCESS,
-                source_url=target_url,
-                final_url=target_url,
-                raw_content=clean_text,
-                content_hash=hashlib.sha256(clean_text.encode("utf-8")).hexdigest(),
-                content_type="text/plain",
-                fetched_at=utc_now_iso(),
-            )
-            candidate_policy = None
-            try:
-                candidate_policy = RulesExtractor().extract(acq, program_name=target_url)
-            except Exception:
-                pass
-
-            if candidate_policy and candidate_policy.conflicts:
-                conflict_msgs = list(candidate_policy.conflicts)
-                return TaskProposal(
-                    status=ProposalStatus.CLARIFICATION_REQUIRED,
-                    provider=provider_kind,
-                    provider_status=provider_status,
-                    provider_note=provider_note,
-                    task_text=clean_text,
-                    capability="program.research_campaign",
-                    target=target_url,
-                    explanation="Program kurallarında çelişkili veya belirsiz kapsam kuralları tespit edildi.",
-                    clarification_prompt=(
-                        f"Program kurallarında çelişki tespit edildi: {'; '.join(conflict_msgs)}. "
-                        f"Lütfen izin verilen kapsamı doğrulayın veya hariç tutulacak hedefleri belirtin."
-                    ),
-                    candidate_policy=candidate_policy,
-                )
-
-            prop_id = f"prop-{uuid.uuid4().hex[:12]}"
-            c_assets = getattr(candidate_policy, "candidate_assets", ()) if candidate_policy else ()
-            in_scope_count = len([a for a in c_assets if getattr(a, "in_scope", False)]) if candidate_policy else 1
-            out_scope_count = len([a for a in c_assets if not getattr(a, "in_scope", False)]) if candidate_policy else 0
-
-            return TaskProposal(
-                status=ProposalStatus.PROPOSED,
-                proposal_id=prop_id,
-                provider=provider_kind,
-                provider_status=provider_status,
-                provider_note=provider_note,
-                task_text=clean_text,
-                capability="program.research_campaign",
-                target=target_url,
-                executable="Nova Security Engine (Burp Suite, Terminal, Web Discovery)",
-                args=["--phase=recon", "--phase=attack_surface", "--phase=hypothesis"],
-                execution_medium="Autonomous Kali Research & Lab Observer",
-                risk="HIGH",
-                requires_approval=True,
-                session_draft=(
-                    f"Authorized research campaign for {target_url} drafted. "
-                    f"Scope: {in_scope_count} in-scope, {out_scope_count} out-of-scope targets. "
-                    "Will configure strict ScopeGuard rules and execute across Gates 0–6 upon operator approval."
-                ),
-                explanation=(
-                    f"Analyzes target scope and rules of engagement for {target_url} (Step 33 policy: "
-                    f"{in_scope_count} in-scope, {out_scope_count} out-of-scope targets identified). "
-                    "Builds attack surface map, generates vulnerability hypotheses, and executes controlled probes via Kali tools."
-                ),
-                candidate_policy=candidate_policy,
-            )
+            acquisition = (self._rules_client or RulesAcquisitionClient()).fetch_rules(target_url)
+            if acquisition.status is not AcquisitionStatus.SUCCESS:
+                return TaskProposal(status=ProposalStatus.CLARIFICATION_REQUIRED, provider=provider_kind,
+                    provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
+                    explanation=f"Program kaynağı okunamadı: {acquisition.status.value}.",
+                    clarification_prompt="Kaynak erişimini ve program bağlantısını doğrulayın; okunmayan kaynak yetki sayılmaz.")
+            version = "source-" + acquisition.content_hash[:16]
+            candidate_policy = DeterministicRulesExtractor().extract(acquisition, program_name=target_url,
+                policy_version=version, scope_version=version)
+            targets = [a.normalized_value for a in candidate_policy.candidate_assets
+                       if a.in_scope and a.status is CandidateStatus.EXPLICIT and a.asset_type is AssetType.URL_PREFIX]
+            problems = list(candidate_policy.conflicts) + list(candidate_policy.ambiguities)
+            if len(targets) != 1:
+                problems.append("Desteklenen tek ve açık bir HTTP hedefi gerekli; kapsamda bulunan hedefi netleştirin.")
+            if not any(r.allowed and r.action_or_condition == "observe.response" for r in candidate_policy.testing_rules):
+                problems.append("Kaynakta açık read-only observe.response izni bulunmuyor (Allowed actions bölümü gerekli).")
+            if any(r.status is CandidateStatus.UNSUPPORTED for r in candidate_policy.testing_rules):
+                problems.append("Desteklenmeyen test kısıtı bulunuyor; uygulanabilir kuralları netleştirin.")
+            if problems:
+                return TaskProposal(status=ProposalStatus.CLARIFICATION_REQUIRED, provider=provider_kind,
+                    provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
+                    capability="program.research_campaign", target=targets[0] if len(targets) == 1 else None,
+                    explanation="Kaynak okundu; yetki eksik veya çelişkili.",
+                    clarification_prompt="; ".join(problems), candidate_policy=candidate_policy)
+            return TaskProposal(status=ProposalStatus.PROPOSED, provider=provider_kind,
+                provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
+                capability="program.research_campaign", target=targets[0], executable="Controlled browser / read-only observation",
+                args=["observe.response"], execution_medium="Mac browser; host loopback (Kali/Burp proxy değil)",
+                session_draft="Kaynaklı politika yalnız mevcut projeye bağlanır; en çok üç sayfa gözlenir.",
+                explanation="Plan: kaynak kapsamını/onayını bağla → read-only browser gözlemi → kanıt değerlendirmesi → yerel rapor. "
+                    "2xx erişim tek başına zafiyet değildir. Onay aynı zamanda kaynak kapsamındaki yerel araştırma yetkinizi doğrular.",
+                candidate_policy=candidate_policy)
 
         if has_bb_kw:
             return TaskProposal(

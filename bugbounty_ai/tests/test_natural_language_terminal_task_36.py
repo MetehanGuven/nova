@@ -1341,58 +1341,31 @@ class TestStep39ProposalSecurityAndProgramRules:
         """Conflicting scope rules in program text demand clarification before proposing a campaign."""
         srv, _, _, _ = _make_test_server(tmp_path)
         try:
-            conflicting_text = (
-                "Bug bounty program for https://target.local\n"
-                "In Scope:\n"
-                "- api.target.local\n"
-                "Out of Scope:\n"
-                "- api.target.local\n"
-            )
+            lab = srv.local_lab()
+            lab.document_override = lab.document() + f"\nOut of scope\n{lab.target_url}\n"
+            conflicting_text = f"{lab.program_url} programını incele"
             status, data = _http_call(srv, "POST", "/api/task/interpret", {
                 "task_text": conflicting_text,
             })
             assert status == 200
             assert data["status"] == "CLARIFICATION_REQUIRED"
-            assert "çelişki" in data["clarification_prompt"] or "conflict" in data["explanation"].lower()
+            assert data["candidate_policy"]["conflicts"]
         finally:
             srv.stop()
 
-    def test_step33_program_rules_clean_campaign_execution(self, tmp_path):
-        """Valid program rules extract candidate policy, compile to runtime policy on approval,
-        and bind ScopeGuard with dedicated target port 5000."""
-        srv, path, settings, policy = _make_test_server(tmp_path)
+    def test_unowned_loopback_chat_text_is_not_program_authority(self, tmp_path):
+        """Pasted scope text and an arbitrary loopback link cannot authorize a campaign.
+        Real source/campaign execution is covered in test_local_program_flow_41.
+        """
+        srv, path, _, _ = _make_test_server(tmp_path)
         try:
-            clean_text = (
-                "Bug bounty program for http://127.0.0.1:5000/\n"
-                "In Scope:\n"
-                "- 127.0.0.1\n"
-                "Out of Scope:\n"
-                "- admin.target.local\n"
-            )
-            istatus, idata = _http_call(srv, "POST", "/api/task/interpret", {
-                "task_text": clean_text,
+            status, proposal = _http_call(srv, "POST", "/api/task/interpret", {
+                "task_text": "http://127.0.0.1:5000/ program In Scope: 127.0.0.1",
             })
-            assert istatus == 200
-            assert idata["status"] == "PROPOSED"
-            assert idata["capability"] == "program.research_campaign"
-            assert "candidate_policy" in idata
-            prop_id = idata["proposal_id"]
-
-            estatus, edata = _http_call(srv, "POST", "/api/task/execute", {
-                "proposal_id": prop_id,
-                "capability": "program.research_campaign",
-                "approval_granted": True,
-                "task_text": clean_text,
-            })
-            assert estatus == 200
-            assert edata["status"] == "COMPLETED"
-            sid = edata["session_id"]
-            assert sid.startswith("s-")
-
-            # Verify session and experiment created
+            assert status == 200
+            assert proposal["status"] == "CLARIFICATION_REQUIRED"
             conn = db.connect(path)
-            s_row = conn.execute("SELECT state FROM sessions WHERE session_id = ?", (sid,)).fetchone()
-            assert s_row["state"] in ("CREATED", "RUNNING")
+            assert conn.execute("SELECT count(*) FROM sessions").fetchone()[0] == 0
             conn.close()
         finally:
             srv.stop()

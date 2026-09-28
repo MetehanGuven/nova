@@ -111,6 +111,8 @@ class NovaHttpServer:
             f"http://{_LOOPBACK}:{bound_port}", f"http://localhost:{bound_port}"})
         self._viewers: dict[str, Any] = {}
         self._viewer_lock = threading.Lock()
+        self._local_lab = None
+        self._lab_lock = threading.Lock()
 
     # --- lifecycle ----------------------------------------------------------
 
@@ -143,6 +145,19 @@ class NovaHttpServer:
             self._thread.join(timeout=10)
             self._thread = None
         self._httpd.server_close()
+        worker = getattr(self, "_worker", None)
+        if worker is not None and worker.active_session_id:
+            worker.stop(worker.active_session_id)
+            worker.wait(timeout=10)
+        if self._local_lab is not None:
+            self._local_lab.stop()
+
+    def local_lab(self):
+        with self._lab_lock:
+            if self._local_lab is None:
+                from .local_lab import LocalResearchLab
+                self._local_lab = LocalResearchLab().start()
+            return self._local_lab
 
     @property
     def active_viewers(self) -> dict[str, Any]:
@@ -380,6 +395,11 @@ class _Handler(BaseHTTPRequestHandler):
 
         app = self._nova.build_app()
         try:
+            if method == "POST" and segments == ["api", "lab", "local"]:
+                lab = self._nova.local_lab()
+                self._send_json(200, {"program_url": lab.program_url, "target_url": lab.target_url,
+                    "medium": "Mac host loopback; separate from Kali loopback and Burp 8080"})
+                return
             if segments == ["api", "chat", "archive"]:
                 if method == "GET":
                     self._send_json(200, {"archive": app.service.load_chat_archive()})
@@ -396,6 +416,13 @@ class _Handler(BaseHTTPRequestHandler):
                 rest = segments[2:]
                 if method == "POST" and rest == ["interpret"]:
                     self._task_interpret(app)
+                elif method == "POST" and rest == ["status"]:
+                    from ..persistence.chat import ChatStore
+                    try:
+                        result = ChatStore(app.service._conn).task_result(self._read_json_body().get("task_id"))
+                    except ValueError:
+                        self._fail("VALIDATION_ERROR", "Unknown task.")
+                    self._send_json(200, result)
                 elif method == "POST" and rest == ["execute"]:
                     self._task_execute(app)
                 else:
@@ -578,7 +605,11 @@ class _Handler(BaseHTTPRequestHandler):
         session_id = body.get("session_id")
 
         from .task_service import TaskService
-        proposal_dict = TaskService.interpret(task_text, session_id, app.service)
+        lab = self._nova._local_lab
+        client = lab.rules_client() if lab and lab.program_url in task_text else None
+        proposal_dict = TaskService.interpret(task_text, session_id, app.service,
+            conversation_id=body.get("conversation_id"), rules_client=client,
+            local_target=lab.target_url if client else None)
         self._send_json(200, proposal_dict)
 
     def _task_execute(self, app: RequestApp) -> None:

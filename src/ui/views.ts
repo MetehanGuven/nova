@@ -81,6 +81,7 @@ export interface AppState {
 }
 
 export interface ViewActions {
+  readonly onLocalLab?: () => void;
   readonly onCreate: (input: CreateResearchInput) => void;
   /** Records a keystroke without re-rendering, so the caret is never moved. */
   readonly onDraftChange: (draft: Draft) => void;
@@ -736,6 +737,14 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
         el("p", { className: "cell-muted", text: p.explanation, attrs: { style: "margin-top: 8px;" } }),
       ];
 
+      if (p.candidate_policy) {
+        const rules = p.candidate_policy;
+        proposalCardChildren.push(el("div", { className: "notice notice-neutral" }, [
+          fact("Program source", rules.source_url), fact("Source SHA256", rules.source_content_hash),
+          fact("In scope", (rules.in_scope ?? []).join("\n")), fact("Out of scope", (rules.out_of_scope ?? []).join("\n")),
+          el("p", { text: (rules.testing_rules ?? []).map(r => `${r.allowed ? "Allowed" : "Denied"}: ${r.action_or_condition} — ${r.provenance.source_location}: ${r.provenance.bounded_supporting_excerpt}`).join("\n") }),
+        ]));
+      }
       if (p.session_draft) {
         proposalCardChildren.push(el("div", { className: "notice notice-neutral", attrs: { style: "margin-top: 8px;" } }, [
           el("strong", { text: "Session Draft: " }),
@@ -787,9 +796,9 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
       bubbleContent.push(el("div", { className: "notice notice-active", attrs: { style: "margin-top: 8px; display: flex; align-items: center; justify-content: space-between;" } }, [
         el("div", {}, [
           el("strong", { text: "Execution in Progress: " }),
-          el("span", { text: "Spawning qterminal on Kali desktop (DISPLAY=:0)..." }),
+          el("span", { text: msg.proposal?.capability === "program.research_campaign" ? "Bounded controlled browser observations on owned Mac fixture..." : "Spawning qterminal on Kali desktop (DISPLAY=:0)..." }),
         ]),
-        openLiveBtn,
+        ...(msg.proposal?.capability === "system.network_summary" ? [openLiveBtn] : []),
       ]));
     }
 
@@ -839,12 +848,12 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
 
       resultCardChildren.push(
         el("details", { attrs: { style: "margin-top: 8px;" } }, [
-          el("summary", { className: "cell-muted", text: "Raw Command Output (stdout/stderr)" }),
-          el("pre", { className: "code-block", text: res.stdout || "(empty stdout)", attrs: { style: "margin-top: 4px; font-size: 11px; max-height: 100px; overflow-y: auto;" } }),
+          el("summary", { className: "cell-muted", text: res.capability === "program.research_campaign" ? "Evidence-backed local report" : "Raw Command Output (stdout/stderr)" }),
+          el("pre", { className: "code-block", text: res.stdout || "(empty stdout)", attrs: { style: "margin-top: 4px; font-size: 11px; max-height: 280px; overflow-y: auto;" } }),
           res.stderr ? el("pre", { className: "code-block", text: res.stderr, attrs: { style: "color: #e74c3c; margin-top: 4px; font-size: 11px;" } }) : el("div", {}),
         ]),
         el("div", { attrs: { style: "margin-top: 10px; display: flex; gap: 8px;" } }, [
-          openKaliBtn, clearResBtn,
+          ...(res.capability === "system.network_summary" ? [openKaliBtn] : []), clearResBtn,
         ]),
       );
 
@@ -946,16 +955,10 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
 
   const chipBounty = el("button", {
     className: "btn btn-secondary",
-    text: "🎯 Bug Bounty Hedef Analizi",
+    text: "Yerel program araştırması",
     attrs: { type: "button", style: "font-size: 11px; padding: 4px 8px; margin-right: 6px;" },
   });
-  chipBounty.addEventListener("click", () => {
-    const defaultTarget = ["http", "://127.0.0.1:5000/"].join("");
-    const txt = `${defaultTarget} adresindeki hedef için bug bounty araştırması başlat`;
-    input.value = txt;
-    actions.onTaskTextChange?.(txt);
-    actions.onInterpretTask?.(txt);
-  });
+  chipBounty.addEventListener("click", () => actions.onLocalLab?.());
 
   const chipKali = el("button", {
     className: "btn btn-secondary",

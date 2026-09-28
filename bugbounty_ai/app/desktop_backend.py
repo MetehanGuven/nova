@@ -203,7 +203,9 @@ def build_server(config: BackendConfig) -> NovaHttpServer:
         return RequestApp(service=service, activity=NovaActivityReader(conn),
                           _closer=conn.close)
 
-    return NovaHttpServer(app_factory, port=0)
+    server = NovaHttpServer(app_factory, port=0)
+    server._worker = worker
+    return server
 
 
 def handshake_line(server: NovaHttpServer) -> str:
