@@ -165,3 +165,22 @@ def test_old_proposal_cannot_execute_with_valid_running_session(tmp_path):
         assert status == 400 and body["error"]["code"] == "VALIDATION_ERROR"
     finally:
         server.stop()
+
+
+def test_upgrade_reopen_is_idempotent_and_retains_backup(tmp_path):
+    path = tmp_path / "repeat.db"
+    seed_v15(path)
+    conn = db.connect(str(path))
+    ChatStore(conn).save(archive())
+    baseline = ChatStore(conn).load()
+    conn.close()
+    backup = path.with_name(path.name + ".pre-v16.bak")
+    original = backup.read_bytes()
+    for _ in range(3):
+        conn = db.connect(str(path))
+        assert ChatStore(conn).load() == baseline
+        assert conn.execute("SELECT count(*) FROM chat_conversations").fetchone()[0] == 1
+        assert conn.execute("SELECT state FROM sessions WHERE session_id='s-test'").fetchone()[0] == "STOPPED"
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 16
+        conn.close()
+        assert backup.read_bytes() == original

@@ -43,34 +43,28 @@ class CheckpointStore:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self._conn = conn
 
-    def _next_seq(self, session_id: str) -> int:
-        row = self._conn.execute(
-            "SELECT MAX(seq) AS m FROM checkpoints WHERE session_id = ?",
-            (session_id,),
-        ).fetchone()
-        return (row["m"] or 0) + 1
-
     def save(self, session_id: str, payload: dict[str, Any], reason: str) -> Checkpoint:
         """Persist a snapshot. Payload is redacted before storage."""
         safe_payload = redact(dict(payload))
         payload_json = json.dumps(safe_payload, sort_keys=True, ensure_ascii=False)
-        seq = self._next_seq(session_id)
         checkpoint_id = str(uuid.uuid4())
         created_at = utc_now_iso()
         self._conn.execute(
             """INSERT INTO checkpoints
                (checkpoint_id, session_id, seq, created_at, reason, payload, checksum)
-               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+               SELECT ?, ?, COALESCE(MAX(seq), 0) + 1, ?, ?, ?, ?
+               FROM checkpoints WHERE session_id = ?""",
             (
                 checkpoint_id,
                 session_id,
-                seq,
                 created_at,
                 reason,
                 payload_json,
                 _checksum(payload_json),
+                session_id,
             ),
         )
+        seq = self._conn.execute("SELECT seq FROM checkpoints WHERE checkpoint_id=?", (checkpoint_id,)).fetchone()[0]
         self._conn.commit()
         return Checkpoint(checkpoint_id, session_id, seq, created_at, reason, safe_payload)
 
