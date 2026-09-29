@@ -856,7 +856,7 @@ class KaliGuestBurpTransport(BurpTransport):
                 activation["signature"] = hmac.new(bytes.fromhex(config["key"]), canonical(activation), hashlib.sha256).hexdigest()
                 active = owned / "activate.json"
                 active.write_text(json.dumps(activation)); active.chmod(0o600)
-                sup.copy_to_guest(active, config["activation"])
+                sup.copy_to_guest(active, config["activation"], atomic=True)
                 deadline = time.monotonic() + envelope.timeout_s + 8
                 while time.monotonic() < deadline:
                     try:

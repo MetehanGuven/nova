@@ -71,12 +71,16 @@ class GuestSendAuthority:
             daemon_threads = True
             def get_request(self):
                 sock, address = super().get_request()
-                sock.settimeout(2)
+                sock.settimeout(5)
                 return sock, address
             def finish_request(self, request, client_address):
                 # Handshake in the bounded worker, never blocking the accept loop.
                 with context.wrap_socket(request, server_side=True) as authenticated:
+                    authenticated.settimeout(2)
                     super().finish_request(authenticated, client_address)
+            def handle_error(self, request, client_address):
+                # Handshake failures deny authority; never dump network payloads.
+                pass
         try:
             self.server = TLSHTTPServer((bind_host, 0), Handler)
         except Exception:

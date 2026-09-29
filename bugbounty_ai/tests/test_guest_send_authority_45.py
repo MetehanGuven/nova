@@ -58,7 +58,7 @@ def signed(config, identity):
     return data
 
 
-@pytest.mark.parametrize('scenario', ['allowed','replay','scope','method','revoked','stale','stop','emergency','global','budget','verification_error','lost_channel','expired','identity','redirect','unknown','two_leg_stop','epoch','concurrent_replay','wrong_key','audit_error','consume_reply_lost','approval_revoked','stop_after_decision'])
+@pytest.mark.parametrize('scenario', ['allowed','replay','scope','method','revoked','stale','stop','emergency','global','budget','verification_error','lost_channel','expired','identity','redirect','unknown','two_leg_stop','epoch','concurrent_replay','wrong_key','audit_error','consume_reply_lost','approval_revoked','stop_after_decision','activation_valid','activation_partial','activation_identity','activation_signature'])
 def test_live_tls_decision_target_counts(tmp_path, scenario, monkeypatch):
     outside = CounterServer()
     def serve(handler):
@@ -109,6 +109,14 @@ def test_live_tls_decision_target_counts(tmp_path, scenario, monkeypatch):
             if scenario=='scope': env=replace(env,target_url=target.url+'excluded').with_computed_hash()
             captures["validation"] = env.validate_content()[2].split(":")[0]
             decision,config,identity=bootstrap(tmp_path,broker,env,conn,monkeypatch)
+            if scenario.startswith('activation_'):
+                active=tmp_path/'activation.json'
+                decision.config['activation']=str(active)
+                activation={'job_id':config['job_id'],**identity}
+                if scenario=='activation_identity': activation['pid']+=1
+                activation['signature']=hmac.new(bytes.fromhex(config['key']),canonical(activation),hashlib.sha256).hexdigest()
+                if scenario=='activation_signature': activation['signature']='invalid'
+                active.write_text('{' if scenario=='activation_partial' else json.dumps(activation))
             if scenario=='approval_revoked': ApprovalGate(conn,machine.session_id).deny(exp.experiment_id,Actor.HUMAN)
             if scenario in ('revoked','stale','stop','emergency','global'): mutate(machine.settings,machine.session_id,policy,scenario)
             if scenario=='method':
@@ -172,7 +180,7 @@ def test_live_tls_decision_target_counts(tmp_path, scenario, monkeypatch):
     try:
         outcome=runner.run(experiment,target=Target.from_url(target.url),policy=policy,scopes=[(BudgetScope.SESSION,machine.session_id)])
         assert 'result' in captures, (outcome,captures)
-        expected=1 if scenario in ('allowed','replay','redirect','unknown','two_leg_stop','concurrent_replay','stop_after_decision') else 0
+        expected=1 if scenario in ('allowed','replay','redirect','unknown','two_leg_stop','concurrent_replay','stop_after_decision','activation_valid') else 0
         assert len(proxy.hits)==len(target.hits)==expected, (scenario,proxy.hits,target.hits,captures)
         assert outside.hits==[]
         if scenario=='unknown': assert captures['result']['delivery_state']=='UNKNOWN'

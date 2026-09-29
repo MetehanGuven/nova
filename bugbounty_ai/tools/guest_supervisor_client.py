@@ -163,15 +163,20 @@ class KaliGuestSupervisorClient:
     def _supervisor_args(self, *args):
         return (["--state-dir", self._guest_state, "--libexec-dir", self._guest_libexec] if self.guest_root else []) + list(args)
 
-    def copy_to_guest(self, host_path, guest_path):
+    def copy_to_guest(self, host_path, guest_path, *, atomic=False):
         if not str(guest_path).startswith(self._guest_state + "/"):
             raise SupervisorJobError("Copy outside owned job state")
-        rc, _, _ = self._exec_vmrun("CopyFileFromHostToGuest", [str(host_path), str(guest_path)])
+        delivered = str(guest_path) + ".pending-" + uuid.uuid4().hex if atomic else str(guest_path)
+        rc, _, _ = self._exec_vmrun("CopyFileFromHostToGuest", [str(host_path), delivered])
         if rc:
             raise SupervisorJobError("Guest file delivery failed")
-        rc, _, _ = self._exec_vmrun("runProgramInGuest", ["/bin/chmod", "0600", str(guest_path)])
+        rc, _, _ = self._exec_vmrun("runProgramInGuest", ["/bin/chmod", "0600", delivered])
         if rc:
             raise SupervisorJobError("Guest file permissions unavailable")
+        if atomic:
+            rc, _, _ = self._exec_vmrun("runProgramInGuest", ["/bin/mv", "-T", delivered, str(guest_path)])
+            if rc:
+                raise SupervisorJobError("Guest atomic publication unavailable")
 
     def read_guest_json(self, guest_path):
         if not str(guest_path).startswith(self._guest_state + "/"):

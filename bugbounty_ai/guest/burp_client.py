@@ -243,8 +243,11 @@ def execute_request_via_proxy(
             "request_id": envelope.request_id,
         }
     except Exception:
+        failure = "Live decision failed; no retry"
+        if delivery == "NOT_SENT" and hasattr(authorize, "failure_stage"):
+            failure += " (stage=" + authorize.failure_stage + ", category=" + str(authorize.failure_type) + ")"
         return {"status": "FAILED", "outcome": "INTERRUPTED" if delivery == "NOT_SENT" else "UNKNOWN",
-                "error_detail": "Live decision failed; no retry" if delivery == "NOT_SENT" else "Send may have occurred; result unknown; no retry",
+                "error_detail": failure if delivery == "NOT_SENT" else "Send may have occurred; result unknown; no retry",
                 "delivery_state": delivery, "status_code": 0, "headers": {}, "body": "", "duration_ms": 0,
                 "request_id": envelope.request_id}
     finally:

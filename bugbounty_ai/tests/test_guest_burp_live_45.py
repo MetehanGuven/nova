@@ -47,8 +47,21 @@ def test_real_kali_burp_fixture_receipts(tmp_path,scenario,monkeypatch):
     fixture_id='job-'+uuid.uuid4().hex
     ready=client._guest_jobs+'/fixture.ready.json'; counts=client._guest_jobs+'/fixture.counts.json'
     args=['--foreground','--ready-file',ready,'--counts-file',counts,'--path','/allowed,/second,/redirect','--timeout','180','--max-requests','20']
-    if scenario=='redirect': args += ['--redirect-to','http://127.0.0.1:1/outside']
+    outside_id=None
     try:
+        if scenario=='redirect':
+            outside_id='job-'+uuid.uuid4().hex
+            outside_ready=client._guest_jobs+'/outside.ready.json';outside_counts=client._guest_jobs+'/outside.counts.json'
+            client.start_job(conn=conn,session_id=machine.session_id,experiment_id='owned-outside-fixture',tool_id='acceptance',
+                action_type='fixture.setup',policy_hash='owned-fixture',program='nova-burp-fixture',job_id=outside_id,
+                args=['--foreground','--ready-file',outside_ready,'--counts-file',outside_counts,'--path','/outside','--timeout','180','--max-requests','10'])
+            deadline=time.monotonic()+15
+            while True:
+                try: outside_port=client.read_guest_json(outside_ready)['port'];break
+                except Exception:
+                    if time.monotonic()>deadline:raise
+                    time.sleep(.1)
+            args+=['--redirect-to',f'http://127.0.0.1:{outside_port}/outside']
         client.start_job(conn=conn,session_id=machine.session_id,experiment_id='owned-fixture',tool_id='acceptance',
             action_type='fixture.setup',policy_hash='owned-fixture',program='nova-burp-fixture',args=args,job_id=fixture_id)
         deadline=time.monotonic()+15
@@ -73,6 +86,8 @@ def test_real_kali_burp_fixture_receipts(tmp_path,scenario,monkeypatch):
                 if scenario=='scope': envelope=replace(envelope,target_url=url.replace('/allowed','/excluded')).with_computed_hash()
                 if scenario=='method': envelope=replace(envelope,method='POST').with_computed_hash()
                 result=super()._dispatch_leg(envelope)
+                if result.get('status')=='FAILED':
+                    print({'guest_failure':result.get('error_detail'),'delivery':result.get('delivery_state')})
                 if scenario=='replay':
                     try: super()._dispatch_leg(envelope)
                     except Exception: pass
@@ -99,6 +114,10 @@ def test_real_kali_burp_fixture_receipts(tmp_path,scenario,monkeypatch):
         actual=client.read_guest_json(counts)
         expected=0 if scenario in ('scope','method','lost_permission') else 1
         assert actual['request_count']==expected, (scenario,actual,result)
+        if scenario=='redirect':
+            outside=client.read_guest_json(outside_counts)
+            assert outside['request_count']==0
+            print({'transport':'REAL KALI/BURP','scenario':'redirect outside receiver','target_hits':outside['request_count']})
         assert all(hit['path']!='/second' for hit in actual['requests']) if scenario=='two_leg_stop' else True
         if scenario=='unknown':
             ledger=conn.execute('SELECT state,result_state FROM network_send_permits').fetchone()
@@ -106,7 +125,11 @@ def test_real_kali_burp_fixture_receipts(tmp_path,scenario,monkeypatch):
         print({'transport':'REAL KALI/BURP','scenario':scenario,'target_hits':actual['request_count'],'requests':actual['requests']})
     finally:
         try: client.cancel_job(fixture_id,conn=conn,reason='owned fixture acceptance finished')
-        finally: conn.close()
+        finally:
+            try:
+                if outside_id:
+                    client.cancel_job(outside_id,conn=conn,reason='owned outside fixture acceptance finished')
+            finally: conn.close()
 
 
 def test_real_guest_owned_fixture_identity_without_target_traffic(tmp_path):

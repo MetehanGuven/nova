@@ -38,6 +38,8 @@ class LiveSendDecision:
         self.path, self.envelope = path, envelope
         self.used = False
         self.fresh_until = 0
+        self.failure_stage = "bootstrap"
+        self.failure_type = None
 
     def is_fresh(self):
         return clock() <= self.fresh_until and not Path(self.config["cancel_marker"]).exists()
@@ -58,36 +60,50 @@ class LiveSendDecision:
             raise AuthorityUnavailable("Job cancelled")
         deadline = clock() + 20
         if config.get("activation"):
+            self.failure_stage = "activation"
             while not Path(config["activation"]).exists():
                 if clock() > deadline or Path(config["cancel_marker"]).exists():
                     raise AuthorityUnavailable("Worker activation unavailable")
                 time.sleep(0.05)
-            activation = json.loads(Path(config["activation"]).read_text())
+            try:
+                activation = json.loads(Path(config["activation"]).read_text())
+            except Exception as exc:
+                self.failure_type = type(exc).__name__
+                raise AuthorityUnavailable("Worker activation unreadable") from None
             signature = activation.pop("signature", "")
             expected = hmac.new(bytes.fromhex(config["key"]), canonical(activation), hashlib.sha256).hexdigest()
-            if not hmac.compare_digest(signature, expected) or activation != {"job_id": config["job_id"], **worker_identity()}:
+            if not hmac.compare_digest(signature, expected):
+                self.failure_type = "signature_mismatch"
+                raise AuthorityUnavailable("Worker activation mismatch")
+            if activation != {"job_id": config["job_id"], **worker_identity()}:
+                self.failure_type = "identity_mismatch"
                 raise AuthorityUnavailable("Worker activation mismatch")
         # TLS authentication occurs before the 500ms consume-to-write window.
         context = ssl.create_default_context(cafile=config["certificate"])
-        connection = http.client.HTTPSConnection(config["host"], config["port"], context=context, timeout=2)
+        connection = http.client.HTTPSConnection(config["host"], config["port"], context=context, timeout=5)
         try:
+            self.failure_stage = "tls_connect"
             connection.connect()
+            connection.sock.settimeout(2)
             data = {"job_id": config["job_id"], "host_epoch": config["host_epoch"],
                     "request_id": self.envelope.request_id, "contract_hash": self.envelope.contract_hash,
                     "nonce": secrets.token_hex(32), **worker_identity()}
             data["signature"] = hmac.new(bytes.fromhex(config["key"]), canonical(data), hashlib.sha256).hexdigest()
             start = clock()
+            self.failure_stage = "consume"
             connection.request("POST", "/consume", body=canonical(data), headers={"Content-Type": "application/json"})
             response = connection.getresponse()
             raw = response.read(8193)
             if response.status != 200 or len(raw) > 8192:
                 raise AuthorityUnavailable("Malformed decision")
             answer = json.loads(raw)
+            self.failure_stage = "decision"
             if (not answer.get("allowed") or any(answer.get(k) != data[k] for k in ("nonce", "host_epoch", "request_id", "contract_hash"))
                     or (clock() - start) * 1000 > config["max_age_ms"] or Path(config["cancel_marker"]).exists()):
                 raise AuthorityUnavailable("No fresh send decision")
             self.fresh_until = start + config["max_age_ms"] / 1000
-        except Exception:
+        except Exception as exc:
+            self.failure_type = type(exc).__name__
             raise AuthorityUnavailable("Live authority denied or unavailable") from None
         finally:
             connection.close()
