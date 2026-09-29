@@ -22,7 +22,7 @@ class CapabilityContract:
 CAPABILITIES = (
     CapabilityContract("interface_addresses", "system.network_summary", "KALI", "Kali arayüz adları, durumları ve gerçek IP adresleri", "Approved fixed /bin/ip -brief address; Viewer first in desktop"),
     CapabilityContract("program_rules", "program.rules_read", "MACOS", "Kaynak adresi/zamanı ve alıntılarıyla kapsam ve test kuralları", "Read-only bounded public source acquisition; no target testing"),
-    CapabilityContract("bounded_research", "program.research_campaign", "MACOS", "Kapsama bağlı HTTP gözlemleri, sınırları ve kanıtlı yerel rapor", "Owned local fixture only; approval and Gates 0–6"),
+    CapabilityContract("bounded_research", "program.research_campaign", "MACOS", "Kapsama bağlı HTTP gözlemleri, sınırları ve kanıtlı yerel rapor", "Owned local target only; approved source policy and Gates 0–6"),
     CapabilityContract("saved_report", "report.read", "MACOS", "Mevcut projeye bağlı kaydedilmiş rapor; yeni test veya uydurma bulgu yok", "SQLite read only; no tool execution"),
 )
 
@@ -39,6 +39,7 @@ class TaskPlan:
     source_url: str = ""
     expected_ip_family: int | None = None
     expected_interface: str | None = None
+    preferred_tool: str | None = None
 
     def to_dict(self):
         return asdict(self)
@@ -68,6 +69,9 @@ def plan_request(text):
     kali = bool(re.search(r'\bkali\b', words))
     mac = bool(re.search(r'\b(macos|macbook|host|ana makine|mac)\b', words)) and not re.search(r'\bmac\s+(address|adres)', words)
     environment = "KALI" if kali and not mac else "MACOS" if mac and not kali else "UNRESOLVED"
+    browser = bool(re.search(r'\b(browser|tarayıcı|tarayici)\b', words))
+    burp = bool(re.search(r'\bburp\b', words))
+    preferred_tool = "UNRESOLVED" if browser and burp else "browser" if browser else "burp" if burp else None
     source = bool(re.search(r'\b(scope|rules?|policy|kapsam|kurallar|kuralları|kurallarını|politika)', words))
     investigate = bool(re.search(r'\b(araştır|arastir|incele|investigat|research|analy[sz]|test|assess|tarama|scan)', words))
     active = bool(re.search(r'\b(sql|sqli|xss|ssrf|idor|exploit|payload|brute|nmap|scan|tarama|zafiyet|vulnerabilit)', words))
@@ -116,8 +120,11 @@ def plan_request(text):
         env = environment if goal == "interface_addresses" or environment != "UNRESOLVED" else contract.environment
         target = "kali-guest" if goal == "interface_addresses" and env == "KALI" else url.group(0) if url and goal == "program_rules" else "CURRENT_PROJECT" if goal == "saved_report" else "UNRESOLVED"
         scope = "LOCAL_GUEST_ONLY" if target == "kali-guest" else "READ_ONLY_SOURCE" if goal == "program_rules" else "PROJECT_BOUND" if goal == "saved_report" else "AWAITING_SOURCE_AND_APPROVAL"
-        return TaskPlan(goal, target, env, contract.capability, scope, contract.expected_output, env == contract.environment, url.group(0) if url else "",
-                        6 if "ipv6" in words else 4 if "ipv4" in words else None, interface.group(0) if interface else None)
+        supported = env == contract.environment or (goal == "bounded_research" and env == "KALI")
+        if goal == "bounded_research" and (preferred_tool == "UNRESOLVED" or (env == "KALI" and preferred_tool == "browser") or (env == "MACOS" and preferred_tool == "burp")):
+            supported = False
+        return TaskPlan(goal, target, env, contract.capability, scope, contract.expected_output, supported, url.group(0) if url else "",
+                        6 if "ipv6" in words else 4 if "ipv4" in words else None, interface.group(0) if interface else None, preferred_tool)
     expectations = {"network_devices": "Discovered neighboring devices, with ownership/scope and evidence per device",
         "public_address": "Externally observed public egress address", "network_routes": "Routing/gateway evidence",
         "link_addresses": "Link-layer hardware addresses", "active_web_test": "Independently validated vulnerability evidence",

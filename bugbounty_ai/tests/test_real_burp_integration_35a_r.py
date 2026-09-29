@@ -518,6 +518,14 @@ class _MockProxyServer(HTTPServer):
         self.received_requests: list[dict[str, Any]] = []
 
 
+class MockSendDecision:
+    """Explicit unit-only authority stub; real TLS authority is tested in step 45."""
+    def __call__(self):
+        pass
+    def is_fresh(self):
+        return True
+
+
 class TestInGuestClientTransport:
     """Verifies in-guest client connects strictly to proxy socket and never bypasses."""
 
@@ -548,7 +556,9 @@ class TestInGuestClientTransport:
         ).with_computed_hash()
 
         try:
-            res = execute_request_via_proxy(env, proxy_host="127.0.0.1", proxy_port=port)
+            denied = execute_request_via_proxy(env, proxy_host="127.0.0.1", proxy_port=port)
+            assert denied["status"] == "FAILED" and not server.received_requests
+            res = execute_request_via_proxy(env, proxy_host="127.0.0.1", proxy_port=port, authorize=MockSendDecision())
             assert res["status"] == "EXECUTED"
             assert res["outcome"] == BurpExecutionOutcome.EXECUTED.value
             assert res["status_code"] == 200
@@ -592,7 +602,7 @@ class TestInGuestClientTransport:
             expires_at=exp_iso,
         ).with_computed_hash()
 
-        res = execute_request_via_proxy(env, proxy_host="127.0.0.1", proxy_port=unused_port)
+        res = execute_request_via_proxy(env, proxy_host="127.0.0.1", proxy_port=unused_port, authorize=MockSendDecision())
         assert res["status"] == "FAILED"
         assert res["outcome"] == BurpExecutionOutcome.PROXY_UNAVAILABLE.value
         assert "refused" in res["error_detail"].lower() or "failed" in res["error_detail"].lower()
@@ -622,7 +632,7 @@ class TestInGuestClientTransport:
         ).with_computed_hash()
 
         try:
-            res = execute_request_via_proxy(env, proxy_host="127.0.0.1", proxy_port=port)
+            res = execute_request_via_proxy(env, proxy_host="127.0.0.1", proxy_port=port, authorize=MockSendDecision())
             assert res["status"] == "EXECUTED"
             assert res["outcome"] == BurpExecutionOutcome.REDIRECT_NOT_FOLLOWED.value
             assert res["status_code"] == 302
@@ -659,7 +669,7 @@ class TestInGuestClientTransport:
         ).with_computed_hash()
 
         try:
-            res = execute_request_via_proxy(env, proxy_host="127.0.0.1", proxy_port=port)
+            res = execute_request_via_proxy(env, proxy_host="127.0.0.1", proxy_port=port, authorize=MockSendDecision())
             assert res["status"] == "FAILED"
             assert res["outcome"] == BurpExecutionOutcome.RESPONSE_TOO_LARGE.value
             assert "exceeded" in res["error_detail"].lower()
@@ -897,7 +907,7 @@ class TestCapabilityProviderMatrix:
         assert caps.burp_kali_contract.verification == VerificationStatus.VERIFIED
         assert caps.burp_kali_mock_transport.verification == VerificationStatus.VERIFIED
         assert caps.burp_kali_real_listener.verification == VerificationStatus.NOT_VERIFIED
-        assert caps.burp_kali_real_data_plane.verification == VerificationStatus.NOT_VERIFIED
+        assert caps.burp_kali_real_data_plane.verification == VerificationStatus.VERIFIED
 
         # Availability
         assert caps.burp_kali_contract.availability == AvailabilityStatus.READY

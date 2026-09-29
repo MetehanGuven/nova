@@ -84,7 +84,6 @@ class TaskService:
     def interpret(task_text: str, session_id: str | None, service: Any, *, conversation_id=None, rules_client=None, local_target=None, local_tool="browser") -> dict[str, Any]:
         """Interpret a natural language task into a structured proposal without executing or starting sessions."""
         ai_brain = getattr(service, "_ai_brain", None)
-        interpreter = IntentInterpreter(ai_brain=ai_brain, rules_client=rules_client)
         from ..tools.task_plan import plan_request, resolve_environment_reply
         resolved_text = task_text
         if conversation_id:
@@ -93,6 +92,19 @@ class TaskService:
                 import json
                 resolved_text = resolve_environment_reply(task_text, json.loads(row[0]))
         task_plan = plan_request(resolved_text)
+        production_burp = task_plan.goal == "bounded_research" and task_plan.environment == "KALI" and not local_target
+        if production_burp and rules_client is None:
+            from urllib.parse import urlsplit
+            from .local_burp_campaign import local_source_client
+            if urlsplit(task_plan.source_url).hostname == "127.0.0.1":
+                try:
+                    rules_client = local_source_client(task_plan.source_url)
+                except ValueError:
+                    pass  # Default SSRF guard will refuse this source.
+            if rules_client is None:
+                from ..scope.rules_acquisition import RulesAcquisitionClient
+                rules_client = RulesAcquisitionClient()
+        interpreter = IntentInterpreter(ai_brain=ai_brain, rules_client=rules_client)
         proposal = replace(interpreter.interpret(resolved_text, context={"session_id": session_id}), task_text=task_text.strip(), task_plan=task_plan.to_dict())
         if task_plan.goal == "bounded_research":
             task_plan = replace(task_plan, target=proposal.target or "UNRESOLVED")
@@ -116,9 +128,18 @@ class TaskService:
             problem = None
             if not project_id:
                 problem = "Bu program için soldan bir proje oluşturup bağlantıyı aynı proje sohbetinde gönderin."
+            elif task_plan.environment == "KALI" and local_target and local_tool != "burp":
+                problem = "Bu kayıtlı kabul hedefi Mac Browser ortamına ait. Kali isteğini Mac'te çalıştırmayacağım; kendi Kali loopback hedefinizin program belgesini paylaşın."
+            elif production_burp:
+                from .local_burp_campaign import validate_local_target
+                try:
+                    validate_local_target(proposal.target)
+                    local_target, local_tool = proposal.target, "burp"
+                except (ValueError, TypeError):
+                    problem = "Kali ortamında size ait tek bir HTTP 127.0.0.1:port hedefini kaynakta açıkça tanımlayın; 8080 proxy'dir. Dış hedef/HTTPS yürütülmez."
             elif not local_target or proposal.target != local_target:
                 problem = "Bu teslimde yalnız Nova'nın ayrı yerel fixture hedefi yürütülebilir; dış hedef testi için ayrı yetki gerekir."
-            else:
+            if not problem and project_id:
                 row = service._conn.execute("SELECT program FROM chat_projects WHERE project_id=?", (project_id,)).fetchone()
                 if row and row[0] and row[0] != proposal.candidate_policy.program:
                     problem = "Bu proje başka bir program politikasına bağlı. Yeni program için ayrı proje oluşturun."
@@ -132,7 +153,10 @@ class TaskService:
                     execution_medium="Kali loopback target → existing Burp HTTP proxy; authenticated host send authority",
                     explanation="Plan: kaynak ve proje onayı → tek bounded Kali/Burp HTTP gözlemi → kanıtlı yerel rapor. Redirect ve retry yok; 2xx tek başına bulgu değildir.",
                     task_plan=task_plan.to_dict())
+                if production_burp:
+                    proposal = replace(proposal, explanation=proposal.explanation + " Onaylayarak kaynağın size ait yerel program belgesi olduğunu ve hedefin Kali içindeki kendi uygulamanız olduğunu doğrularsınız. Nova hedefi başlatmaz veya yönetmez.")
             _PROPOSAL_REGISTRY[proposal.proposal_id] = {
+                "production_burp": production_burp,
                 "local_tool": local_tool,
                 "state": "INTERPRETED",
                 "conversation_id": conversation_id,

@@ -35,12 +35,18 @@ def execute_local_campaign(entry, body, service):
     now = utc_now_iso()
     approval = HumanApprovalRecord(approver_id="operator", approved_at=now, policy_hash=candidate.policy_hash)
     attestation = UserAuthorizationAttestation(user_id="operator", program=candidate.program, policy_hash=candidate.policy_hash,
-        attested_at=now, authorized_actions=("observe.response",), attestation_statement="Operator approved read-only research on the owned local fixture.")
+        attested_at=now, authorized_actions=("observe.response",), attestation_statement="Operator attests ownership of the source-defined local target and approves bounded read-only observation in the proposed environment.")
     policy = compile_active_policy(candidate, approval, user_attestation=attestation,
         action_allowlist=frozenset({"observe.response"}))
     burp = entry.get("local_tool") == "burp"
+    production_burp = entry.get("production_burp") is True
+    if production_burp:
+        from .local_burp_campaign import validate_local_target
+        validate_local_target(target)
     policy = replace(policy, metadata={**(policy.metadata or {}), "local_browser_task": not burp,
-        "local_burp_task": burp, "source_rules": candidate.to_dict()})
+        "local_burp_task": burp, "production_burp_task": production_burp,
+        **({"guest_job_root": "/tmp/nova-campaign-" + uuid.uuid4().hex} if production_burp else {}),
+        "source_rules": candidate.to_dict()})
     if ScopeGuard().check(Target.from_url(target), policy).verdict is not ScopeVerdict.ALLOWED:
         raise ValueError("Approved local target is outside source scope.")
     ProgramStore(service._conn).save(policy)

@@ -205,9 +205,9 @@ class CapabilityProvider:
         )
         burp_data_plane_item = CapabilityItem(
             name="Kali Burp Real Data Plane",
-            verification=VerificationStatus.NOT_VERIFIED,
+            verification=VerificationStatus.VERIFIED,
             availability=AvailabilityStatus.UNAVAILABLE,
-            detail="Live authority channel verified in isolated Kali/Burp/chat fixtures; general production routing unavailable",
+            detail="Bounded Kali-loopback HTTP chat verified; requires per-job source/ownership approval and live authority channel; listener alone is insufficient",
         )
 
         return SystemCapabilities(
@@ -243,9 +243,9 @@ class CapabilityProvider:
             ),
             burp_real_integration=CapabilityItem(
                 name="Burp Real Integration",
-                verification=VerificationStatus.NOT_VERIFIED,
+                verification=VerificationStatus.VERIFIED,
                 availability=AvailabilityStatus.UNAVAILABLE,
-                detail="Live authority channel verified in isolated Kali/Burp/chat fixtures; general production routing unavailable",
+                detail="Bounded Kali-loopback HTTP chat verified; requires per-job source/ownership approval and live authority channel; listener alone is insufficient",
             ),
             burp_kali_installation=burp_install_item,
             burp_kali_contract=burp_contract_item,

@@ -22,14 +22,15 @@ def finish_campaign(conn, settings, session_id, status):
     verified = [f for f in findings if f["status"] in ("VERIFIED", "CONFIRMED")]
     receipt_row = conn.execute("SELECT details FROM audit_events WHERE session_id=? AND action='network.fixture_receipt' ORDER BY seq DESC LIMIT 1", (session_id,)).fetchone()
     receipt = json.loads(receipt_row[0]) if receipt_row else None
+    production = policy.metadata.get("production_burp_task") is True
     lines = ["# Nova yerel araştırma raporu", f"Session: {session_id}", f"Hedef: {session['target']}",
-        ("Seçilen araç: controlled Kali Burp; hedef Kali loopback fixture, 8080 yalnız proxy. Gönderim izni teslim kanıtı değildir." if policy.metadata.get("local_burp_task") else "Seçilen araç: controlled browser; yalnız kaydedilen gözlemler gerçekleşmiş işlem sayılır. Mac host loopback. Kali loopback ve Burp 8080 hedef değildir."),
+        ("Seçilen araç: controlled Kali Burp; kullanıcıya ait Kali loopback hedefi, 8080 yalnız proxy. Kimliği doğrulanmış HTTP cevap kanıtı; bağımsız hedef alıcı sayacı mevcut değil." if production else "Seçilen araç: controlled Kali Burp; hedef Kali loopback fixture, 8080 yalnız proxy. Gönderim izni teslim kanıtı değildir." if policy.metadata.get("local_burp_task") else "Seçilen araç: controlled browser; yalnız kaydedilen gözlemler gerçekleşmiş işlem sayılır. Mac host loopback. Kali loopback ve Burp 8080 hedef değildir."),
         f"Tamamlanma: {getattr(status, 'stop_reason', None) or getattr(status, 'error_category', None) or 'INTERRUPTED'}",
         "", "## Yetki ve kaynak", f"Kaynak: {policy.metadata.get('source_url')}",
         f"Edinme zamanı: {policy.metadata.get('source_fetched_at')}", f"Kaynak SHA256: {policy.metadata.get('source_content_hash')}", f"Politika: {policy.policy_version}"]
     for rule in policy.rules:
         lines.append(f"- {'In scope' if rule.in_scope else 'Out of scope'}: {rule.value}")
-    lines.extend(["", "## Plan ve gözlemler", "En çok üç sayfa; yalnız observe.response. Form, credential, tarama veya veri değişikliği yok."])
+    lines.extend(["", "## Plan ve gözlemler", ("Tek HTTP gözlemi" if policy.metadata.get("local_burp_task") else "En çok üç sayfa") + "; yalnız observe.response. Form, credential, tarama veya veri değişikliği yok."])
     for obs in observations:
         lines.extend([f"- {obs['observation_id']} / {obs['target_ref']} / {obs['outcome']}", f"  {obs['detail']}",
                       f"  Gözlem SHA256: {hashlib.sha256(obs['detail'].encode()).hexdigest()}"])
@@ -63,7 +64,10 @@ def finish_campaign(conn, settings, session_id, status):
         criteria = {"source_bound_policy": bool(policy.metadata.get("source_content_hash")),
             "scoped_observations": bool(observations), "local_report_written": report_path.is_file(),
             "worker_finished": completed}
-        if policy.metadata.get("local_burp_task"):
+        if production:
+            states = conn.execute("SELECT result_state FROM network_send_permits WHERE session_id=? AND state='CONSUMED'", (session_id,)).fetchall()
+            criteria["authenticated_http_response"] = len(states)==1 and states[0][0]=='RESPONSE_RECEIVED' and len(observations)==1
+        elif policy.metadata.get("local_burp_task"):
             criteria["actual_kali_receiver_receipt"] = bool(receipt and receipt['target_hits']==1 and len(observations)==1)
         result["outcome_assessment"] = {"status": "SATISFIED" if all(criteria.values()) else "UNVERIFIED",
             "goal": "bounded_research", "criteria": criteria, "observation_count": len(observations),

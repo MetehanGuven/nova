@@ -742,10 +742,10 @@ def test_capability_provider_burp_status(monkeypatch):
     caps = provider.get_capabilities()
 
     burp_cap = caps.burp_real_integration
-    assert burp_cap.verification == VerificationStatus.NOT_VERIFIED
+    assert burp_cap.verification == VerificationStatus.VERIFIED
     # Availability is UNAVAILABLE because Burp is not running
     assert burp_cap.availability == AvailabilityStatus.UNAVAILABLE
-    assert "Burp Suite" in burp_cap.detail
+    assert "per-job" in burp_cap.detail
 
 
 def test_ui_views_table_contains_burp_entry():
