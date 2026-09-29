@@ -42,6 +42,7 @@ ALLOWED_PROGRAMS = frozenset({
     "/usr/bin/whoami",
     "nova-noop-wait",
     "nova-burp-client",
+    "nova-burp-fixture",
 })
 
 
@@ -276,6 +277,27 @@ class InGuestSupervisor:
                 return [sys.executable, exec_path, *args]
             return [exec_path, *args]
 
+        if norm_prog == "nova-burp-fixture":
+            executable = self.libexec_dir / "nova-burp-fixture"
+            if not executable.is_file() or executable.is_symlink() or "--foreground" not in args:
+                raise ValueError("Fixture requires owned foreground executable")
+            i = 0
+            while i < len(args):
+                flag = args[i]
+                if flag == "--foreground":
+                    i += 1; continue
+                if flag not in ("--ready-file", "--counts-file", "--path", "--timeout", "--max-requests", "--redirect-to") or i+1 >= len(args):
+                    raise ValueError("Invalid fixture contract")
+                value = args[i+1]
+                if flag in ("--ready-file", "--counts-file") and (not value.startswith(str(self.jobs_dir) + "/") or ".." in value):
+                    raise ValueError("Fixture output outside owned jobs")
+                if flag in ("--timeout", "--max-requests") and not 1 <= int(value) <= (600 if flag == "--timeout" else 100):
+                    raise ValueError("Fixture bound exceeded")
+                if flag == "--path" and (len(value)>512 or not value.startswith("/")):
+                    raise ValueError("Invalid owned fixture path")
+                i += 2
+            return [sys.executable, str(executable), *args]
+
         if norm_prog == "nova-burp-client":
             exec_path = str(self.libexec_dir / "nova-burp-client")
             if not os.path.exists(exec_path):
@@ -293,10 +315,12 @@ class InGuestSupervisor:
             i = 0
             while i < len(args):
                 flag = args[i]
-                if flag in ("--request", "--envelope-file", "--out", "--proxy"):
+                if flag in ("--request", "--envelope-file", "--out", "--proxy", "--authority-config"):
                     if i + 1 >= len(args):
                         raise ValueError(f"Missing value for {flag}")
                     val = args[i + 1]
+                    if flag == "--authority-config" and (not val.startswith(str(self.jobs_dir) + "/") or not val.endswith(".authority.json")):
+                        raise ValueError("Authority bootstrap outside owned jobs")
                     if val.startswith("-"):
                         raise ValueError(f"Invalid value for {flag}: {val}")
                     i += 2
@@ -333,6 +357,8 @@ class InGuestSupervisor:
         if not req_file.is_file() or os.path.islink(req_file):
             raise FileNotFoundError(f"Job request file not found or invalid: {req_file}")
 
+        if self._job_file(job_id).exists():
+            raise ValueError("Job id cannot be started twice")
         req = json.loads(req_file.read_text(encoding="utf-8"))
         program = req.get("program", "")
         raw_args = req.get("args", [])
@@ -462,6 +488,11 @@ class InGuestSupervisor:
         job_data = self._load_job(job_id)
         current_state = RemoteJobState(job_data["state"])
 
+        marker = self.jobs_dir / (job_id + ".cancel")
+        if marker.is_symlink():
+            raise ValueError("Cancel latch is a symlink")
+        fd = os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        os.close(fd)
         # Idempotent: already terminal
         if current_state in TERMINAL_STATES:
             return job_data

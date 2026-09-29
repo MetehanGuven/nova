@@ -910,9 +910,9 @@ class TestRealBurpLiveAcceptance35B:
         tables = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
         table_names = [t[0] for t in tables]
         app_tables = [t for t in table_names if t != "sqlite_sequence"]
-        assert len(app_tables) == 29, f"Expected 29 application tables, got {len(app_tables)}"
-        assert len(table_names) == 30, f"Expected 30 total tables including sqlite_sequence, got {len(table_names)}"
+        assert len(app_tables) == 31, f"Expected 31 application tables, got {len(app_tables)}"
+        assert len(table_names) == 32, f"Expected 32 total tables including sqlite_sequence, got {len(table_names)}"
 
         # 4. Schema version 15
         version_row = conn.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()
-        assert int(version_row[0]) == db.SCHEMA_VERSION == 16
+        assert int(version_row[0]) == db.SCHEMA_VERSION == 17

@@ -548,8 +548,8 @@ class KaliGuestBurpTransport(BurpTransport):
             )
         else:
             # A host approval is not a fresh guest-side permission at socket
-            # dispatch. Until a live authority channel exists, refuse this path.
-            raise BurpExecutionError("Remote guest lacks live request authority channel")
+            # dispatch through the authenticated, one-use live authority path.
+            return self._execute_via_vmware(envelope)
 
     def _release_budget_if_needed(self, session_id: str, count: int = 1) -> None:
         if self._budget_store is not None:
@@ -808,8 +808,84 @@ class KaliGuestBurpTransport(BurpTransport):
         )
 
     def _execute_via_vmware(self, envelope: Any) -> dict[str, Any]:
-        """Refuse dispatch until the guest can consult current host authority."""
-        raise BurpExecutionError("Remote guest lacks live request authority channel; no guest dispatch")
+        from .guest_send_authority import GuestSendAuthority, canonical
+        from pathlib import Path
+        import hmac
+        import hashlib
+        import uuid
+        from ..core.actors import Actor
+        import tempfile
+        import json
+        import time
+        sup = self._supervisor_client
+        if not sup or not getattr(sup, "guest_root", None) or not getattr(sup, "authority_bind_host", None):
+            raise BurpExecutionError("Remote guest requires isolated job root and live authority interface")
+        guard = getattr(self, "_request_guard", None)
+        if guard is None:
+            raise BurpExecutionError("Live request authority unavailable")
+        if not getattr(self, "_deployed", False):
+            sup.deploy_artifacts()
+            self._deployed = True
+        broker = GuestSendAuthority(guard, sup.authority_bind_host)
+        job_id = "job-" + uuid.uuid4().hex
+        root = sup._guest_jobs + "/" + job_id
+        output = root + ".result.json"
+        try:
+            config = broker.register(envelope, job_id)
+            config.update(certificate=root + ".pem", cancel_marker=root + ".cancel", activation=root + ".activate")
+            with tempfile.TemporaryDirectory(prefix="nova-guest-send-") as temporary:
+                owned = Path(temporary)
+                bootstrap = owned / "authority.json"
+                bootstrap.write_text(json.dumps(config)); bootstrap.chmod(0o600)
+                request = owned / "envelope.json"
+                request.write_text(envelope.to_canonical_json(include_hash=True)); request.chmod(0o600)
+                sup.copy_to_guest(broker.cert, config["certificate"])
+                sup.copy_to_guest(bootstrap, root + ".authority.json")
+                sup.copy_to_guest(request, root + ".envelope.json")
+                rec = sup.start_job(conn=self._conn, session_id=envelope.session_id,
+                    experiment_id=envelope.experiment_id, tool_id=envelope.tool_id,
+                    action_type=envelope.action_type, policy_hash=envelope.policy_hash,
+                    program="nova-burp-client", job_id=job_id,
+                    args=["--request", root + ".envelope.json", "--out", output,
+                          "--proxy-port", str(self._proxy_port), "--authority-config", root + ".authority.json"], audit=self._audit)
+                # A fresh supervisor status verifies boot/PID identity before activation.
+                rec = sup.get_job_status(job_id, conn=self._conn, audit=self._audit)
+                if rec.state.value != "RUNNING" or not rec.guest_boot_id or not rec.process_start_time:
+                    raise BurpExecutionError("Worker identity not verified")
+                activation = {"job_id": job_id, "guest_boot_id": rec.guest_boot_id, "pid": rec.pid, "process_start_time": rec.process_start_time}
+                activation["signature"] = hmac.new(bytes.fromhex(config["key"]), canonical(activation), hashlib.sha256).hexdigest()
+                active = owned / "activate.json"
+                active.write_text(json.dumps(activation)); active.chmod(0o600)
+                sup.copy_to_guest(active, config["activation"])
+                deadline = time.monotonic() + envelope.timeout_s + 8
+                while time.monotonic() < deadline:
+                    try:
+                        result = sup.read_guest_json(output)
+                        signature = result.pop("signature", "")
+                        expected = hmac.new(bytes.fromhex(config["key"]), canonical(result), hashlib.sha256).hexdigest()
+                        if (not isinstance(signature,str) or not hmac.compare_digest(signature,expected)
+                                or result.get("request_id") != envelope.request_id or result.get("job_id") != job_id
+                                or result.get("contract_hash") != envelope.contract_hash):
+                            raise BurpExecutionError("Guest result authentication mismatch; delivery unknown")
+                        broker.result(envelope.request_id, result.get("delivery_state", "UNKNOWN"))
+                        sup.get_job_status(job_id, conn=self._conn, audit=self._audit)
+                        return result
+                    except BurpExecutionError:
+                        raise
+                    except Exception:
+                        time.sleep(0.1)
+                broker.result(envelope.request_id, "UNKNOWN")
+                return {"status":"FAILED", "outcome":"UNKNOWN", "status_code":0,"headers":{},"body":"",
+                    "delivery_state":"UNKNOWN", "request_id":envelope.request_id,
+                    "error_detail":"Guest result unavailable; request may have been sent; no retry"}
+        finally:
+            broker.close()
+            # Only this freshly created, tracked job can be cancelled.
+            try:
+                sup.cancel_job(job_id, conn=self._conn, reason="owned request finished", audit=self._audit)
+            except Exception:
+                if self._audit:
+                    self._audit.record(Actor.SYSTEM, "remote_job.termination_unconfirmed", envelope.session_id, {"job_id":job_id})
 
     def _process_response(self, resp_dict: dict[str, Any], max_bytes: int) -> BurpResponse:
         from .burp_envelope import BurpExecutionOutcome
@@ -894,6 +970,8 @@ class BurpControlledExecutor(ExperimentExecutor):
             if settings is not None:
                 from .network_request_guard import NetworkRequestGuard
                 self._transport._request_guard = NetworkRequestGuard(settings, config.session_id)
+                if isinstance(self._transport, KaliGuestBurpTransport) and self._transport._supervisor_client is not None:
+                    machine.supervisor_client = self._transport._supervisor_client
 
     @property
     def real_execution_enabled(self) -> bool:

@@ -32,7 +32,7 @@ TERMINAL_STATES = frozenset({
 
 ALLOWED_JOB_TRANSITIONS: dict[RemoteJobState, set[RemoteJobState]] = {
     RemoteJobState.CREATED: {RemoteJobState.STARTING, RemoteJobState.FAILED},
-    RemoteJobState.STARTING: {RemoteJobState.RUNNING, RemoteJobState.FAILED},
+    RemoteJobState.STARTING: {RemoteJobState.RUNNING, RemoteJobState.FAILED, RemoteJobState.CANCEL_REQUESTED, RemoteJobState.TERMINATING, RemoteJobState.TERMINATED, RemoteJobState.LOST},
     RemoteJobState.RUNNING: {
         RemoteJobState.COMPLETED,
         RemoteJobState.FAILED,

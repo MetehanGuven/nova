@@ -1328,8 +1328,8 @@ def test_70_blocked_redirect_does_not_create_confirmed_finding(tmp_path):
     conn.close()
 
 
-def test_71_db_table_count_is_30(tmp_path):
-    """Verify that SQLite schema has exactly 25 tables."""
+def test_71_db_table_count_is_32(tmp_path):
+    """Verify that SQLite schema has exactly 32 tables including sqlite_sequence."""
     conn = db.connect(str(tmp_path / "schema_check_31.db"))
     tables = [
         row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall()
@@ -1340,12 +1340,12 @@ def test_71_db_table_count_is_30(tmp_path):
         'findings', 'gate_clearances', 'graph_edges', 'graph_nodes', 'hypotheses',
         'model_calls', 'observations', 'operations', 'program_policies',
         'remote_execution_jobs', 'research_sessions', 'schema_meta', 'scope_rules',
-        'sessions', 'sqlite_sequence', 'web_artifacts',
+        'sessions', 'sqlite_sequence', 'web_artifacts', 'network_send_permits', 'network_authority_epochs',
         'chat_projects', 'chat_conversations', 'chat_messages', 'chat_tasks', 'chat_meta'
     ]
     for tbl in expected_tables:
         assert tbl in tables, f"Expected table {tbl} missing"
-    assert len(tables) == 30, f"Unexpected table count: {len(tables)} != 30. Diff: {set(tables) ^ set(expected_tables)}"
+    assert len(tables) == 32, f"Unexpected table count: {len(tables)} != 32. Diff: {set(tables) ^ set(expected_tables)}"
     conn.close()
 
 

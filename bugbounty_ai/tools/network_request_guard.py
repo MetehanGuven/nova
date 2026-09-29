@@ -56,6 +56,52 @@ class NetworkRequestGuard:
         finally:
             conn.close()
 
+    def validate_current(self, conn, url, method, eid):
+        """Read live authority on the caller transaction; no budget or commit."""
+        control = Path(self.settings.control_dir)
+        if any((control / n).exists() for n in ("EMERGENCY_GLOBAL", "EMERGENCY", "EMERGENCY_ALL", "EMERGENCY_" + self.session_id)):
+            raise NetworkRequestDenied("emergency")
+        reason = "operational_state"
+        state = conn.execute("SELECT state FROM sessions WHERE session_id=?", (self.session_id,)).fetchone()
+        if not state or state[0] != "RUNNING":
+            raise NetworkRequestDenied(reason)
+        reason = "gate_clearance"
+        experiment = ExperimentStore(conn, self.session_id).get(eid) if eid else None
+        if not experiment or experiment.status.value != "EXECUTING":
+            raise NetworkRequestDenied(reason)
+        cid = clearance_id_for(self.session_id, eid, experiment.idempotency_key, experiment.policy_hash)
+        clearance = conn.execute("SELECT consumed_at FROM gate_clearances WHERE clearance_id=? AND session_id=? AND experiment_id=?", (cid, self.session_id, eid)).fetchone()
+        if not clearance or not clearance[0]:
+            raise NetworkRequestDenied(reason)
+        reason = "approval"
+        if experiment.requires_approval:
+            approval = conn.execute("SELECT status FROM approvals WHERE session_id=? AND experiment_id=?", (self.session_id, eid)).fetchone()
+            if not approval or approval[0] not in ("GRANTED", "CONSUMED"):
+                raise NetworkRequestDenied(reason)
+        reason = "policy"
+        session = conn.execute("SELECT program,policy_version FROM research_sessions WHERE session_id=?", (self.session_id,)).fetchone()
+        policy = ProgramStore(conn).load(session[0], session[1]) if session else None
+        if not policy or not verify_policy_toctou(policy, experiment.policy_version, experiment.policy_hash):
+            raise NetworkRequestDenied(reason)
+        project = conn.execute("""SELECT p.program,p.policy_version FROM chat_tasks t
+            JOIN chat_conversations c ON c.conversation_id=t.conversation_id
+            JOIN chat_projects p ON p.project_id=c.project_id WHERE t.session_id=? LIMIT 1""", (self.session_id,)).fetchone()
+        if project and (project[0] != policy.program or project[1] != policy.policy_version):
+            raise NetworkRequestDenied("project_policy_changed")
+        auth = policy.authorization()
+        if (auth.scope_version != experiment.scope_version or auth.authorization_source != experiment.authorization_source
+                or not auth.has_explicit_user_authorization() or not auth.action_permitted(experiment.action_type)):
+            raise NetworkRequestDenied(reason)
+        reason = "http_method"
+        # Current supported web contracts are read-only. Mutating
+        # methods need a separately implemented capability contract.
+        if method not in ("GET", "HEAD"):
+            raise NetworkRequestDenied(reason)
+        reason = "scope"
+        if ScopeGuard().check(Target.from_url(url), policy).verdict is not ScopeVerdict.ALLOWED:
+            raise NetworkRequestDenied(reason)
+        return policy, experiment, session
+
     def authorize(self, url, method, *, experiment_id=None):
         with self._lock:
             eid = experiment_id or self.experiment_id
@@ -72,45 +118,7 @@ class NetworkRequestGuard:
                     raise NetworkRequestDenied(reason)
                 conn = db.connect(self.settings.db_path)
                 try:
-                    reason = "operational_state"
-                    state = conn.execute("SELECT state FROM sessions WHERE session_id=?", (self.session_id,)).fetchone()
-                    if not state or state[0] != "RUNNING":
-                        raise NetworkRequestDenied(reason)
-                    reason = "gate_clearance"
-                    experiment = ExperimentStore(conn, self.session_id).get(eid) if eid else None
-                    if not experiment or experiment.status.value != "EXECUTING":
-                        raise NetworkRequestDenied(reason)
-                    cid = clearance_id_for(self.session_id, eid, experiment.idempotency_key, experiment.policy_hash)
-                    clearance = conn.execute("SELECT consumed_at FROM gate_clearances WHERE clearance_id=? AND session_id=? AND experiment_id=?", (cid, self.session_id, eid)).fetchone()
-                    if not clearance or not clearance[0]:
-                        raise NetworkRequestDenied(reason)
-                    reason = "approval"
-                    if experiment.requires_approval:
-                        approval = conn.execute("SELECT status FROM approvals WHERE session_id=? AND experiment_id=?", (self.session_id, eid)).fetchone()
-                        if not approval or approval[0] not in ("GRANTED", "CONSUMED"):
-                            raise NetworkRequestDenied(reason)
-                    reason = "policy"
-                    session = conn.execute("SELECT program,policy_version FROM research_sessions WHERE session_id=?", (self.session_id,)).fetchone()
-                    policy = ProgramStore(conn).load(session[0], session[1]) if session else None
-                    if not policy or not verify_policy_toctou(policy, experiment.policy_version, experiment.policy_hash):
-                        raise NetworkRequestDenied(reason)
-                    project = conn.execute("""SELECT p.program,p.policy_version FROM chat_tasks t
-                        JOIN chat_conversations c ON c.conversation_id=t.conversation_id
-                        JOIN chat_projects p ON p.project_id=c.project_id WHERE t.session_id=? LIMIT 1""", (self.session_id,)).fetchone()
-                    if project and (project[0] != policy.program or project[1] != policy.policy_version):
-                        raise NetworkRequestDenied("project_policy_changed")
-                    auth = policy.authorization()
-                    if (auth.scope_version != experiment.scope_version or auth.authorization_source != experiment.authorization_source
-                            or not auth.has_explicit_user_authorization() or not auth.action_permitted(experiment.action_type)):
-                        raise NetworkRequestDenied(reason)
-                    reason = "http_method"
-                    # Current supported web contracts are read-only. Mutating
-                    # methods need a separately implemented capability contract.
-                    if method not in ("GET", "HEAD"):
-                        raise NetworkRequestDenied(reason)
-                    reason = "scope"
-                    if ScopeGuard().check(Target.from_url(url), policy).verdict is not ScopeVerdict.ALLOWED:
-                        raise NetworkRequestDenied(reason)
+                    policy, experiment, session = self.validate_current(conn, url, method, eid)
                 finally:
                     conn.close()
                 reason = "budget"

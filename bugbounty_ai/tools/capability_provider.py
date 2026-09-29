@@ -207,7 +207,7 @@ class CapabilityProvider:
             name="Kali Burp Real Data Plane",
             verification=VerificationStatus.NOT_VERIFIED,
             availability=AvailabilityStatus.UNAVAILABLE,
-            detail="Guest dispatch blocked: live per-request host authority channel is unavailable",
+            detail="Live authority channel implemented; real Kali/Burp and packaged acceptance unverified",
         )
 
         return SystemCapabilities(
@@ -245,7 +245,7 @@ class CapabilityProvider:
                 name="Burp Real Integration",
                 verification=VerificationStatus.NOT_VERIFIED,
                 availability=AvailabilityStatus.UNAVAILABLE,
-                detail="Guest dispatch blocked: live per-request host authority channel is unavailable",
+                detail="Live authority channel implemented; real Kali/Burp and packaged acceptance unverified",
             ),
             burp_kali_installation=burp_install_item,
             burp_kali_contract=burp_contract_item,

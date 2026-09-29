@@ -12,7 +12,7 @@ import os
 import tempfile
 from pathlib import Path
 
-SCHEMA_VERSION = 16
+SCHEMA_VERSION = 17
 _MIGRATION_LOCK = threading.RLock()
 
 _CHAT_SCHEMA = """
@@ -474,6 +474,39 @@ CREATE INDEX IF NOT EXISTS idx_remote_jobs_experiment
 """
 
 
+_SEND_SCHEMA = """
+CREATE TABLE IF NOT EXISTS network_authority_epochs (session_id TEXT PRIMARY KEY, host_epoch TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS network_send_permits (
+ request_id TEXT PRIMARY KEY, job_id TEXT NOT NULL,
+ session_id TEXT NOT NULL, experiment_id TEXT NOT NULL,
+ action_group_id TEXT NOT NULL, leg_number INTEGER NOT NULL,
+ contract_hash TEXT NOT NULL, host_epoch TEXT NOT NULL,
+ state TEXT NOT NULL, nonce TEXT, consumed_at TEXT, result_state TEXT,
+ UNIQUE(experiment_id, action_group_id, leg_number)
+);
+"""
+
+def _backup_before_v17(conn, db_path, stored):
+    if stored is None or stored >= 17 or str(db_path) == ":memory:":
+        return
+    destination = Path(str(db_path) + ".pre-v17.bak")
+    if destination.exists():
+        return
+    fd, temporary = tempfile.mkstemp(prefix=destination.name, suffix=".tmp", dir=destination.parent)
+    os.close(fd)
+    backup = sqlite3.connect(temporary)
+    try:
+        conn.backup(backup)
+        backup.close()
+        try:
+            os.link(temporary, destination)
+        except FileExistsError:
+            pass
+    finally:
+        backup.close()
+        Path(temporary).unlink(missing_ok=True)
+
+
 class SchemaVersionError(RuntimeError):
     """Raised when the database was written by a NEWER schema than this code
     understands. Opening it anyway would silently downgrade the recorded
@@ -546,8 +579,9 @@ def _connect(db_path: str) -> sqlite3.Connection:
             finally:
                 backup.close()
                 Path(temporary).unlink(missing_ok=True)
+    _backup_before_v17(conn, db_path, stored)
     try:
-        conn.executescript("BEGIN IMMEDIATE;\n" + _SCHEMA + _CHAT_SCHEMA)
+        conn.executescript("BEGIN IMMEDIATE;\n" + _SCHEMA + _CHAT_SCHEMA + _SEND_SCHEMA)
         _ensure_table_columns(conn)
         conn.execute(
             """INSERT INTO schema_meta(key, value) VALUES ('schema_version', ?)

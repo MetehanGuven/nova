@@ -123,11 +123,15 @@ def execute_request_via_proxy(
         return {"status": "FAILED", "outcome": "INTERRUPTED", "status_code": 0,
                 "headers": {}, "body": "", "duration_ms": 0, "request_id": envelope.request_id,
                 "error_detail": "Live request authority unavailable; no request sent"}
-    # Re-evaluate host authority immediately before opening the proxy socket.
-    # The callback is available only for local, controlled execution.
-    authorize()
+    delivery = "NOT_SENT"
     try:
         conn = http.client.HTTPConnection(proxy_host, proxy_port, timeout=envelope.timeout_s)
+        conn.connect()
+        conn.auto_open = False  # No implicit reconnect after the one-shot decision.
+        authorize()  # Proxy TCP connect carried no HTTP request.
+        if hasattr(authorize, "is_fresh") and not authorize.is_fresh():
+            raise RuntimeError("Send decision expired before write")
+        delivery = "UNKNOWN"
         # Send absolute-form URL to proxy
         conn.request(
             method=envelope.method,
@@ -238,18 +242,11 @@ def execute_request_via_proxy(
             "duration_ms": duration_ms,
             "request_id": envelope.request_id,
         }
-    except Exception as exc:
-        duration_ms = (time.monotonic() - start_time) * 1000.0
-        return {
-            "status": "FAILED",
-            "outcome": BurpExecutionOutcome.TRANSPORT_FAILED.value,
-            "error_detail": f"Unexpected transport error: {type(exc).__name__} ({exc})",
-            "status_code": 0,
-            "headers": {},
-            "body": "",
-            "duration_ms": duration_ms,
-            "request_id": envelope.request_id,
-        }
+    except Exception:
+        return {"status": "FAILED", "outcome": "INTERRUPTED" if delivery == "NOT_SENT" else "UNKNOWN",
+                "error_detail": "Live decision failed; no retry" if delivery == "NOT_SENT" else "Send may have occurred; result unknown; no retry",
+                "delivery_state": delivery, "status_code": 0, "headers": {}, "body": "", "duration_ms": 0,
+                "request_id": envelope.request_id}
     finally:
         if conn is not None:
             try:
@@ -262,6 +259,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Nova in-guest controlled Burp client")
     parser.add_argument("--request", "--envelope-file", dest="request", required=True, help="Path to request envelope JSON file")
     parser.add_argument("--out", required=True, help="Path to output result JSON file")
+    parser.add_argument("--authority-config", default=None, help="Owned one-job live authority bootstrap")
     parser.add_argument("--proxy-port", type=int, default=8080, help="Burp proxy listener port (default: 8080)")
     parser.add_argument("--proxy", type=str, default=None, help="Proxy host:port specification")
     args = parser.parse_args()
@@ -308,7 +306,22 @@ def main() -> None:
         contract_hash=req_data.get("contract_hash", ""),
     )
 
-    result = execute_request_via_proxy(envelope, proxy_host="127.0.0.1", proxy_port=proxy_port)
+    authorize = None
+    if args.authority_config:
+        try:
+            from send_authority_client import LiveSendDecision
+        except ImportError:
+            from bugbounty_ai.guest.send_authority_client import LiveSendDecision
+        authorize = LiveSendDecision(args.authority_config, envelope)
+    result = execute_request_via_proxy(envelope, proxy_host="127.0.0.1", proxy_port=proxy_port, authorize=authorize)
+    result.setdefault("delivery_state", "RESPONSE_RECEIVED" if result.get("status") == "EXECUTED" or result.get("status_code", 0) else "UNKNOWN")
+    if args.authority_config:
+        import hashlib, hmac
+        result["job_id"] = authorize.config["job_id"]
+        result["contract_hash"] = envelope.contract_hash
+        result["signature"] = hmac.new(bytes.fromhex(authorize.config["key"]),
+            json.dumps(result, sort_keys=True, separators=(",", ":")).encode(), hashlib.sha256).hexdigest()
+
 
     # Write output file securely with 0600 mode
     out_path = args.out

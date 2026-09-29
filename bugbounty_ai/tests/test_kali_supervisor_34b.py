@@ -616,9 +616,9 @@ class TestSectionCOperationalControls:
         with pytest.raises(SupervisorArtifactTamperedError):
             client.cancel_job(rec.job_id, conn=conn, audit=machine.audit)
 
-        # Job is still RUNNING in DB, not COMPLETED or lost
+        # Send authority is revoked; termination remains unconfirmed and retryable
         row = conn.execute("SELECT state FROM remote_execution_jobs WHERE job_id=?", (rec.job_id,)).fetchone()
-        assert row["state"] == RemoteJobState.RUNNING.value
+        assert row["state"] == RemoteJobState.CANCEL_REQUESTED.value
 
         # 4. Redeploy known-good
         tampered.unlink()
@@ -672,15 +672,15 @@ class TestSectionCOperationalControls:
 class TestSectionDPersistenceAndAudit:
     """Database schema v15, 25 tables, reopen durability, audit hash chains."""
 
-    def test_schema_has_30_tables_and_version_16(self, tmp_path):
+    def test_schema_has_32_tables_and_version_17(self, tmp_path):
         conn = db.connect(str(tmp_path / "schema_check.db"))
         tables = [row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall()]
-        assert len(tables) == 30
+        assert len(tables) == 32
         assert "remote_execution_jobs" in tables
 
         ver = conn.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()[0]
         assert ver == str(db.SCHEMA_VERSION)
-        assert db.SCHEMA_VERSION == 16
+        assert db.SCHEMA_VERSION == 17
         conn.close()
 
     def test_database_persistence_and_reopen(self, tmp_path):

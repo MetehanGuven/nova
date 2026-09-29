@@ -1017,12 +1017,12 @@ def test_37_schema_remains_30_tables(tmp_path):
         'findings', 'gate_clearances', 'graph_edges', 'graph_nodes', 'hypotheses',
         'model_calls', 'observations', 'operations', 'program_policies',
         'remote_execution_jobs', 'research_sessions', 'schema_meta', 'scope_rules',
-        'sessions', 'sqlite_sequence', 'web_artifacts',
+        'sessions', 'sqlite_sequence', 'web_artifacts', 'network_send_permits', 'network_authority_epochs',
         'chat_projects', 'chat_conversations', 'chat_messages', 'chat_tasks', 'chat_meta'
     ]
     for tbl in expected_tables:
         assert tbl in tables, f"Expected table {tbl} missing"
-    assert len(tables) == 30, f"Unexpected table count: {len(tables)} != 30. Diff: {set(tables) ^ set(expected_tables)}"
+    assert len(tables) == 32, f"Unexpected table count: {len(tables)} != 32. Diff: {set(tables) ^ set(expected_tables)}"
     conn.close()
 
 

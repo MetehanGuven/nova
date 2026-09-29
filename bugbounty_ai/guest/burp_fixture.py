@@ -44,11 +44,13 @@ class FixtureHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b"404 Not Found\n")
             server.request_count += 1
+            server.record_hit(self.command, self.path)
             if server.request_count >= server.max_requests:
                 threading.Thread(target=server.trigger_shutdown, daemon=True).start()
             return
 
         server.request_count += 1
+        server.record_hit(self.command, self.path)
         server.last_headers = dict(self.headers.items())
 
         # If redirect mode is enabled or path is /redirect, return 302 with Location
@@ -124,8 +126,22 @@ class FixtureServer(HTTPServer):
         self.redirect_target = redirect_target
         self.max_requests = max_requests
         self.request_count = 0
+        self.hits = []
+        self.counts_file = None
         self.last_headers: dict[str, str] = {}
         self._shutdown_event = threading.Event()
+
+    def record_hit(self, method, path):
+        if method is not None:
+            self.hits.append({"method": method, "path": path[:2048]})
+        if self.counts_file:
+            temporary = self.counts_file + ".tmp"
+            if os.path.islink(temporary) or os.path.islink(self.counts_file):
+                raise ValueError("Counter path is a symlink")
+            fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "w") as f:
+                json.dump({"request_count": self.request_count, "requests": self.hits}, f)
+            os.replace(temporary, self.counts_file)
 
     def trigger_shutdown(self) -> None:
         time.sleep(0.1)
@@ -163,6 +179,8 @@ def main() -> None:
     parser.add_argument("--timeout", type=int, default=20, help="Safety timeout in seconds (default: 20)")
     parser.add_argument("--redirect-to", default=None, help="Optional redirect destination URL")
     parser.add_argument("--max-requests", type=int, default=1, help="Maximum requests before shutdown (default: 1)")
+    parser.add_argument("--foreground", action="store_true", help="Stay in supervisor process group")
+    parser.add_argument("--counts-file", default=None, help="Owned acceptance hit counter")
     args = parser.parse_args()
 
     raw_paths = [p.strip() for p in args.path.split(",") if p.strip()]
@@ -176,24 +194,28 @@ def main() -> None:
         redirect_target=args.redirect_to,
         max_requests=args.max_requests,
     )
+    server.counts_file = args.counts_file
+    if args.counts_file:
+        server.record_hit(None, None)
     actual_port = server.server_port
     # Fork into background so vmrun runProgramInGuest returns immediately
     # while the fixture server continues running detached in the guest.
-    child_pid = os.fork()
-    if child_pid > 0:
-        # Parent exits immediately with 0
-        os._exit(0)
+    if not args.foreground:
+        child_pid = os.fork()
+        if child_pid > 0:
+            # Parent exits immediately with 0
+            os._exit(0)
 
-    # In child process: detach session and redirect stdio
-    os.setsid()
-    try:
-        devnull = os.open(os.devnull, os.O_RDWR)
-        os.dup2(devnull, 0)
-        os.dup2(devnull, 1)
-        os.dup2(devnull, 2)
-        os.close(devnull)
-    except OSError:
-        pass
+        # In child process: detach session and redirect stdio
+        os.setsid()
+        try:
+            devnull = os.open(os.devnull, os.O_RDWR)
+            os.dup2(devnull, 0)
+            os.dup2(devnull, 1)
+            os.dup2(devnull, 2)
+            os.close(devnull)
+        except OSError:
+            pass
 
     pid = os.getpid()
     boot_id = get_boot_id()

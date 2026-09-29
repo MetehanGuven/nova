@@ -214,7 +214,10 @@ class SessionMachine:
                         audit=self.audit,
                     )
                 except Exception:
-                    pass
+                    try:
+                        self.audit.record(Actor.SYSTEM,"remote_job.cancel_unconfirmed",self.session_id,{"job_id":row["job_id"]})
+                    except Exception:
+                        pass
         except Exception:
             pass
 

@@ -20,7 +20,7 @@ from ..core.actors import Actor, utc_now_iso
 from ..core.redaction import redact
 
 GENESIS_HASH = "0" * 64
-_AUDIT_LOCK = threading.Lock()
+_AUDIT_LOCK = threading.RLock()
 
 
 @dataclass(frozen=True)
@@ -63,9 +63,15 @@ class AuditLog:
         action: str,
         session_id: str | None = None,
         details: dict[str, Any] | None = None,
+        *, commit: bool = True,
     ) -> AuditEvent:
         """Append one event. Details are redacted before storage."""
         with _AUDIT_LOCK:
+            # SQLite serializes appends across processes as well as local threads.
+            if not self._conn.in_transaction:
+                if not commit:
+                    raise ValueError("Deferred audit requires an existing transaction")
+                self._conn.execute("BEGIN IMMEDIATE")
             created_at = utc_now_iso()
             safe_details = redact(dict(details or {}))
             prev_hash = self._last_hash()
@@ -91,7 +97,8 @@ class AuditLog:
                     event_hash,
                 ),
             )
-            self._conn.commit()
+            if commit:
+                self._conn.commit()
             return AuditEvent(
                 seq=cur.lastrowid,
                 session_id=session_id,

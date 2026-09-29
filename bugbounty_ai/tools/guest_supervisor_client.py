@@ -12,7 +12,7 @@ import re
 import tempfile
 import time
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -82,6 +82,10 @@ def get_authoritative_manifests() -> dict[str, GuestArtifactManifest]:
     terminal_hash = file_sha256(terminal_exec_host) if terminal_exec_host.is_file() else ""
 
     return {
+        "send_authority_client.py": GuestArtifactManifest(artifact_name="send_authority_client.py", artifact_version="45.1",
+            expected_sha256=file_sha256(guest_dir / "send_authority_client.py"), expected_path=f"{GUEST_LIBEXEC_DIR}/send_authority_client.py", command_contract_id="step45-v1"),
+        "burp_envelope.py": GuestArtifactManifest(artifact_name="burp_envelope.py", artifact_version="45.1",
+            expected_sha256=file_sha256(tools_dir / "burp_envelope.py"), expected_path=f"{GUEST_LIBEXEC_DIR}/burp_envelope.py", command_contract_id="step45-v1"),
         "nova-guest-supervisor": GuestArtifactManifest(
             artifact_name="nova-guest-supervisor",
             artifact_version="34b.1",
@@ -137,11 +141,48 @@ class KaliGuestSupervisorClient:
         cred_boundary: VmrunCredentialBoundary,
         runner: Any = None,
         local_supervisor: InGuestSupervisor | None = None,
+        guest_root: str | None = None,
+        authority_bind_host: str | None = None,
     ) -> None:
         self._vm_config = vm_config
         self._cred_boundary = cred_boundary
         self._runner = runner
         self._local_supervisor = local_supervisor  # Used for simulated/direct testing
+        if guest_root is not None and not re.fullmatch(r"/tmp/nova-[a-z0-9-]{8,80}", guest_root):
+            raise SupervisorJobError("Isolated guest root must be an owned /tmp/nova-* path")
+        self.guest_root = guest_root
+        self.authority_bind_host = authority_bind_host
+        self._guest_libexec = guest_root + "/libexec" if guest_root else GUEST_LIBEXEC_DIR
+        self._guest_state = guest_root + "/state" if guest_root else GUEST_STATE_DIR
+        self._guest_jobs = self._guest_state + "/jobs"
+
+    def _manifests(self):
+        return {name: replace(manifest, expected_path=self._guest_libexec + "/" + Path(manifest.expected_path).name)
+                for name, manifest in get_authoritative_manifests().items()}
+
+    def _supervisor_args(self, *args):
+        return (["--state-dir", self._guest_state, "--libexec-dir", self._guest_libexec] if self.guest_root else []) + list(args)
+
+    def copy_to_guest(self, host_path, guest_path):
+        if not str(guest_path).startswith(self._guest_state + "/"):
+            raise SupervisorJobError("Copy outside owned job state")
+        rc, _, _ = self._exec_vmrun("CopyFileFromHostToGuest", [str(host_path), str(guest_path)])
+        if rc:
+            raise SupervisorJobError("Guest file delivery failed")
+        rc, _, _ = self._exec_vmrun("runProgramInGuest", ["/bin/chmod", "0600", str(guest_path)])
+        if rc:
+            raise SupervisorJobError("Guest file permissions unavailable")
+
+    def read_guest_json(self, guest_path):
+        if not str(guest_path).startswith(self._guest_state + "/"):
+            raise SupervisorJobError("Read outside owned job state")
+        with tempfile.NamedTemporaryFile() as tmp:
+            rc, _, _ = self._exec_vmrun("CopyFileFromGuestToHost", [str(guest_path), tmp.name])
+            if rc:
+                raise SupervisorJobError("Guest result unavailable")
+            if Path(tmp.name).stat().st_size > 2_000_000:
+                raise SupervisorJobError("Guest result oversized")
+            return json.loads(Path(tmp.name).read_text())
 
     def _exec_vmrun(self, subcommand: str, sub_args: list[str]) -> tuple[int, str, str]:
         """Execute a vmrun command with credentials injected securely."""
@@ -170,7 +211,7 @@ class KaliGuestSupervisorClient:
 
     def deploy_artifacts(self) -> dict[str, str]:
         """Atomically deploy in-guest supervisor and worker with SHA-256 validation."""
-        manifests = get_authoritative_manifests()
+        manifests = self._manifests()
         sup_manifest = manifests["nova-guest-supervisor"]
         wait_manifest = manifests["nova-noop-wait"]
         sup_hash = sup_manifest.expected_sha256
@@ -187,19 +228,25 @@ class KaliGuestSupervisorClient:
             raise SupervisorDeploymentError("Host supervisor artifacts not found")
 
         # 1. Create directories in guest with 0700 permissions
-        self._exec_vmrun("createDirectoryInGuest", [GUEST_LIBEXEC_DIR])
-        self._exec_vmrun("createDirectoryInGuest", [GUEST_STATE_DIR])
-        self._exec_vmrun("createDirectoryInGuest", [GUEST_JOBS_DIR])
-        self._exec_vmrun("runProgramInGuest", ["/bin/chmod", "0700", GUEST_LIBEXEC_DIR])
-        self._exec_vmrun("runProgramInGuest", ["/bin/chmod", "0700", GUEST_STATE_DIR])
-        self._exec_vmrun("runProgramInGuest", ["/bin/chmod", "0700", GUEST_JOBS_DIR])
+        if self.guest_root:
+            rc, _, _ = self._exec_vmrun("createDirectoryInGuest", [self.guest_root])
+            if rc and not getattr(self,"_root_created",False):
+                raise SupervisorDeploymentError("Fresh isolated guest root could not be created")
+            self._root_created = True
+            self._exec_vmrun("runProgramInGuest", ["/bin/chmod", "0700", self.guest_root])
+        self._exec_vmrun("createDirectoryInGuest", [self._guest_libexec])
+        self._exec_vmrun("createDirectoryInGuest", [self._guest_state])
+        self._exec_vmrun("createDirectoryInGuest", [self._guest_jobs])
+        self._exec_vmrun("runProgramInGuest", ["/bin/chmod", "0700", self._guest_libexec])
+        self._exec_vmrun("runProgramInGuest", ["/bin/chmod", "0700", self._guest_state])
+        self._exec_vmrun("runProgramInGuest", ["/bin/chmod", "0700", self._guest_jobs])
 
         # 2. Copy artifacts to guest
-        sup_dest = f"{GUEST_LIBEXEC_DIR}/nova-guest-supervisor"
-        wait_dest = f"{GUEST_LIBEXEC_DIR}/nova-noop-wait"
-        client_dest = f"{GUEST_LIBEXEC_DIR}/nova-burp-client"
-        fixture_dest = f"{GUEST_LIBEXEC_DIR}/nova-burp-fixture"
-        env_dest = f"{GUEST_LIBEXEC_DIR}/burp_envelope.py"
+        sup_dest = f"{self._guest_libexec}/nova-guest-supervisor"
+        wait_dest = f"{self._guest_libexec}/nova-noop-wait"
+        client_dest = f"{self._guest_libexec}/nova-burp-client"
+        fixture_dest = f"{self._guest_libexec}/nova-burp-fixture"
+        env_dest = f"{self._guest_libexec}/burp_envelope.py"
 
         rc1, _, err1 = self._exec_vmrun("CopyFileFromHostToGuest", [str(sup_host), sup_dest])
         if rc1 != 0:
@@ -209,13 +256,17 @@ class KaliGuestSupervisorClient:
         if rc2 != 0:
             raise SupervisorDeploymentError(f"Failed to copy noop_wait to guest: {err2}")
 
+        for helper in ("send_authority_client.py",):
+            rc, _, _ = self._exec_vmrun("CopyFileFromHostToGuest", [str(guest_dir / helper), self._guest_libexec + "/" + helper])
+            if rc:
+                raise SupervisorDeploymentError("Authority helper deployment failed")
         # Copy burp client, fixture, and envelope helper if present
         burp_client_host = guest_dir / "burp_client.py"
         burp_fixture_host = guest_dir / "burp_fixture.py"
         burp_probe_host = guest_dir / "burp_probe.py"
         env_host = Path(__file__).parent / "burp_envelope.py"
 
-        probe_dest = f"{GUEST_LIBEXEC_DIR}/nova-burp-probe"
+        probe_dest = f"{self._guest_libexec}/nova-burp-probe"
 
         if burp_client_host.is_file():
             rc3, _, err3 = self._exec_vmrun("CopyFileFromHostToGuest", [str(burp_client_host), client_dest])
@@ -240,7 +291,7 @@ class KaliGuestSupervisorClient:
             self._exec_vmrun("runProgramInGuest", ["/bin/chmod", "0600", env_dest])
 
         terminal_exec_host = guest_dir / "terminal_exec.py"
-        term_dest = f"{GUEST_LIBEXEC_DIR}/nova-terminal-exec"
+        term_dest = f"{self._guest_libexec}/nova-terminal-exec"
         if terminal_exec_host.is_file():
             rc6, _, err6 = self._exec_vmrun("CopyFileFromHostToGuest", [str(terminal_exec_host), term_dest])
             if rc6 != 0:
@@ -267,7 +318,7 @@ class KaliGuestSupervisorClient:
             tmp_man_path = tmp_man.name
 
         try:
-            guest_manifest = f"{GUEST_STATE_DIR}/manifest.json"
+            guest_manifest = f"{self._guest_state}/manifest.json"
             rc_m, _, err_m = self._exec_vmrun("CopyFileFromHostToGuest", [tmp_man_path, guest_manifest])
             if rc_m != 0:
                 raise SupervisorDeploymentError(f"Failed to copy manifest to guest: {err_m}")
@@ -284,6 +335,7 @@ class KaliGuestSupervisorClient:
             artifacts_to_verify.append("nova-burp-fixture")
         if burp_probe_host.is_file():
             artifacts_to_verify.append("nova-burp-probe")
+        artifacts_to_verify += ["send_authority_client.py", "burp_envelope.py"]
         self.verify_runtime_integrity(artifacts_to_verify)
 
         return {
@@ -306,7 +358,7 @@ class KaliGuestSupervisorClient:
         session_id: str | None = None,
     ) -> dict[str, ArtifactVerificationResult]:
         """Verify in-guest artifact SHA-256 against authoritative host manifest."""
-        manifests = get_authoritative_manifests()
+        manifests = self._manifests()
         names = artifact_names or ["nova-guest-supervisor"]
         results: dict[str, ArtifactVerificationResult] = {}
         now = utc_now_iso()
@@ -319,7 +371,7 @@ class KaliGuestSupervisorClient:
                 local_path = self._local_supervisor.libexec_dir / name
                 if not local_path.is_file():
                     guest_dir = Path(__file__).parent.parent / "guest"
-                    local_path = guest_dir / ("supervisor.py" if name == "nova-guest-supervisor" else "noop_wait.py")
+                    local_path = (Path(__file__).parent / "burp_envelope.py" if name == "burp_envelope.py" else guest_dir / {"nova-guest-supervisor": "supervisor.py", "nova-noop-wait": "noop_wait.py", "nova-burp-client": "burp_client.py"}.get(name, name))
                 actual_hash = file_sha256(local_path)
                 if actual_hash != m.expected_sha256:
                     if audit:
@@ -425,8 +477,10 @@ class KaliGuestSupervisorClient:
         artifacts_to_verify = ["nova-guest-supervisor"]
         if "noop-wait" in program or program == "nova-noop-wait":
             artifacts_to_verify.append("nova-noop-wait")
+        if "burp-fixture" in program:
+            artifacts_to_verify.append("nova-burp-fixture")
         if "burp-client" in program or program == "nova-burp-client":
-            artifacts_to_verify.append("nova-burp-client")
+            artifacts_to_verify += ["nova-burp-client", "send_authority_client.py", "burp_envelope.py"]
         self.verify_runtime_integrity(artifacts_to_verify, audit=audit, session_id=session_id)
 
         # Write request file
@@ -443,6 +497,13 @@ class KaliGuestSupervisorClient:
             "created_at": now,
         }
 
+        # Durable intent exists before any guest worker can start or ask for permission.
+        conn.execute("""INSERT INTO remote_execution_jobs
+            (job_id,session_id,experiment_id,tool_id,guest_identity,command_contract_id,policy_hash,state,created_at,updated_at,version)
+            VALUES (?,?,?,?,?,'step34b-v1',?,'STARTING',?,?,1)""",
+            (job_id,session_id,experiment_id,tool_id,"pending",policy_hash,now,now))
+        conn.commit()
+
         # Handle local/simulated vs real VMware
         if self._local_supervisor is not None:
             req_file = self._local_supervisor._request_file(job_id)
@@ -454,19 +515,19 @@ class KaliGuestSupervisorClient:
                 tmp_path = tmp_f.name
 
             try:
-                guest_req = f"{GUEST_JOBS_DIR}/{job_id}.request.json"
+                guest_req = f"{self._guest_jobs}/{job_id}.request.json"
                 rc, _, err = self._exec_vmrun("CopyFileFromHostToGuest", [tmp_path, guest_req])
                 if rc != 0:
                     raise SupervisorJobError(f"Failed to copy request to guest: {err}")
 
                 # Execute start command
-                sup_bin = f"{GUEST_LIBEXEC_DIR}/nova-guest-supervisor"
-                rc_start, _, err_start = self._exec_vmrun("runProgramInGuest", [sup_bin, "start", job_id])
+                sup_bin = f"{self._guest_libexec}/nova-guest-supervisor"
+                rc_start, _, err_start = self._exec_vmrun("runProgramInGuest", [sup_bin, *self._supervisor_args("start", job_id)])
                 if rc_start != 0:
                     raise SupervisorJobError(f"Supervisor start failed: {err_start}")
 
                 # Copy status file back
-                guest_status = f"{GUEST_JOBS_DIR}/{job_id}.json"
+                guest_status = f"{self._guest_jobs}/{job_id}.json"
                 rc_cp, _, _ = self._exec_vmrun("CopyFileFromGuestToHost", [guest_status, tmp_path])
                 if rc_cp != 0:
                     raise SupervisorJobError("Failed to retrieve started job metadata")
@@ -496,22 +557,16 @@ class KaliGuestSupervisorClient:
             version=1,
         )
 
-        # Persist to database
-        conn.execute(
-            """INSERT INTO remote_execution_jobs
-            (job_id, session_id, experiment_id, tool_id, guest_identity, guest_boot_id,
-             pid, process_group_id, process_start_time, command_contract_id, policy_hash,
-             state, created_at, updated_at, completed_at, cancel_reason, version)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (
-                rec.job_id, rec.session_id, rec.experiment_id, rec.tool_id,
-                rec.guest_identity, rec.guest_boot_id, rec.pid, rec.process_group_id,
-                rec.process_start_time, rec.command_contract_id, rec.policy_hash,
-                rec.state.value, rec.created_at, rec.updated_at, rec.completed_at,
-                rec.cancel_reason, rec.version,
-            ),
-        )
+        # Do not resurrect a job that STOP/cancel changed during startup.
+        cursor = conn.execute("""UPDATE remote_execution_jobs SET
+            guest_identity=?,guest_boot_id=?,pid=?,process_group_id=?,process_start_time=?,
+            command_contract_id=?,state=?,updated_at=?,completed_at=?,cancel_reason=?,version=version+1
+            WHERE job_id=? AND state='STARTING'""",
+            (rec.guest_identity,rec.guest_boot_id,rec.pid,rec.process_group_id,rec.process_start_time,
+             rec.command_contract_id,rec.state.value,now,rec.completed_at,rec.cancel_reason,job_id))
         conn.commit()
+        if cursor.rowcount != 1:
+            raise SupervisorJobError("Job interrupted during startup; activation refused")
 
         if audit:
             audit.record(
@@ -555,9 +610,9 @@ class KaliGuestSupervisorClient:
             with tempfile.NamedTemporaryFile(delete=False) as tmp_f:
                 tmp_path = tmp_f.name
             try:
-                sup_bin = f"{GUEST_LIBEXEC_DIR}/nova-guest-supervisor"
-                rc_stat, _, _ = self._exec_vmrun("runProgramInGuest", [sup_bin, "status", job_id])
-                guest_status = f"{GUEST_JOBS_DIR}/{job_id}.json"
+                sup_bin = f"{self._guest_libexec}/nova-guest-supervisor"
+                rc_stat, _, _ = self._exec_vmrun("runProgramInGuest", [sup_bin, *self._supervisor_args("status", job_id)])
+                guest_status = f"{self._guest_jobs}/{job_id}.json"
                 rc_cp, _, _ = self._exec_vmrun("CopyFileFromGuestToHost", [guest_status, tmp_path])
                 if rc_cp != 0:
                     raise SupervisorJobError("Failed to retrieve job status from guest")
@@ -621,6 +676,9 @@ class KaliGuestSupervisorClient:
                 completed_at=row["completed_at"], cancel_reason=row["cancel_reason"], version=row["version"],
             )
 
+        # Revoke wire authority durably before a possibly unavailable control call.
+        conn.execute("UPDATE remote_execution_jobs SET state='CANCEL_REQUESTED',cancel_reason=?,updated_at=?,version=version+1 WHERE job_id=?", (reason,utc_now_iso(),job_id))
+        conn.commit()
         # Verify supervisor runtime integrity before invoking cancel in guest
         self.verify_runtime_integrity(["nova-guest-supervisor"], audit=audit, session_id=row["session_id"])
 
@@ -638,9 +696,9 @@ class KaliGuestSupervisorClient:
             with tempfile.NamedTemporaryFile(delete=False) as tmp_f:
                 tmp_path = tmp_f.name
             try:
-                sup_bin = f"{GUEST_LIBEXEC_DIR}/nova-guest-supervisor"
-                rc_canc, _, _ = self._exec_vmrun("runProgramInGuest", [sup_bin, "cancel", job_id, "--reason", reason])
-                guest_status = f"{GUEST_JOBS_DIR}/{job_id}.json"
+                sup_bin = f"{self._guest_libexec}/nova-guest-supervisor"
+                rc_canc, _, _ = self._exec_vmrun("runProgramInGuest", [sup_bin, *self._supervisor_args("cancel", job_id, "--reason", reason)])
+                guest_status = f"{self._guest_jobs}/{job_id}.json"
                 rc_cp, _, _ = self._exec_vmrun("CopyFileFromGuestToHost", [guest_status, tmp_path])
                 if rc_cp != 0:
                     raise SupervisorJobError("Failed to retrieve cancelled job metadata from guest")
@@ -690,8 +748,8 @@ class KaliGuestSupervisorClient:
             with tempfile.NamedTemporaryFile(delete=False) as tmp_f:
                 tmp_path = tmp_f.name
             try:
-                sup_bin = f"{GUEST_LIBEXEC_DIR}/nova-guest-supervisor"
-                rc_rec, stdout_rec, err_rec = self._exec_vmrun("runProgramInGuest", [sup_bin, "reconcile", session_id])
+                sup_bin = f"{self._guest_libexec}/nova-guest-supervisor"
+                rc_rec, stdout_rec, err_rec = self._exec_vmrun("runProgramInGuest", [sup_bin, *self._supervisor_args("reconcile", session_id)])
                 # We can write reconcile output or read directly
                 # If reconcile writes to stdout:
                 if stdout_rec.strip().startswith("["):

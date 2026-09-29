@@ -1,4 +1,16 @@
-# Nova devir notu — 2026-09-28
+# Nova devir notu — 2026-09-29
+
+## Güncel tur — `06b3569` sonrası, canlı guest gönderim yetkisi
+
+- `docs/GUEST_SEND_AUTHORITY.md`: uygulanan protokol, tasarım eşdeğerleri, güven sınırı ve sayaç tablosu. Scoped VMware transport artık her HTTP yazısından hemen önce pinned TLS/job HMAC üzerinden host kararı ister. Worker boot/PID/start doğrulanır; STARTING job launch öncesi kalıcıdır. Güncel Gates/policy/approval/scope/method/STOP/emergency, bütçe+tek kullanım+audit aynı transaction; epoch/replay/restart reddi, signed sonuç, UNKNOWN/no retry ve iptal hatasının dürüst kaydı var. Envelope hash yetki değil. Mevcut envelope korunur; circular group hash yerine ledger/sidecar bağları kullanılır. Scan/HTTPS CONNECT/redirect/retry kapalı.
+- Yerel gerçek TLS+proxy+hedef testleri: izinli/replay/concurrent replay 1; yasak scope/metot/approval/policy/state/emergency/bütçe/kimlik/doğrulama/kanal hataları 0; redirect kök 1/dış 0; iki bacak arası STOP ilk 1/ikinci 0; UNKNOWN 1/no retry. Mac worker kimliği bu testlerde enjekte edilir; gerçek Burp değildir. **STOP GO sonrası gelirse 1 hit** testi kalan yarışı gösterir; consume audit STOP'tan önce. Atomiklik veya önceden gönderimi geri alma iddiası yok.
+- **Gerçek Kali:** izole supervisor/foreground loopback fixture testi 1 passed; gerçek Linux worker kimliği, hedef hit=0, owned cancellation/TERMINATED doğrulandı. **Mevcut Kali 127.0.0.1:8080 TCP listener bağlantıyı reddediyor.** Burp sürecine müdahale edilmedi; operatörün mevcut listener'ı hazır etmesi bekleniyor. Sekiz gerçek Kali→Burp sayaç senaryosu opt-in dosyada hazır ama bu yol ölçülmedi. HMAC/TLS remote send kabulü bu engel nedeniyle açık; yerel sayıları gerçek Burp sayısı sayma.
+- SQLite v17: iki ek ledger/epoch tablosu; toplam 32 (31 uygulama). İlk pre-v17 backup korunur; additive transaction, tekrar migration, hata rollback ve offline v16 geri dönüş izole test edildi. `docs/SQLITE_V17.md`. Kullanıcı DB/control/emergency/backup değiştirilmedi.
+- Testler (örtüşür, toplam diye toplanmaz): authority+supervisor son koşu 54 passed/10 deselected; authority+audit+budget son değişiklikler 51 passed; Browser/IP task 150 passed/1 live IP skipped; diğer etkilenen Burp/Kali/adapter/program/coordinated regresyon 157 passed/8 deselected. Daha önce wire/gerçek Chrome ve local HTTP flow 163 test geçti; eski tablo sayısı assertion'ı düzeltildi. Yeni süreçler arası 60 audit append zinciri geçerli. Hata/politika enjeksiyonları kontrollü; canlı Kali fixture ayrı yukarıda.
+- Release Nova.app build başarılı. Yeni kalıcı marker ile yalnız izole NovaAcceptance açıldı: backend Connected, DB v17, remote jobs=0/permits=0. Settings'te gerçek Burp listener/data-plane **Not Verified / Unavailable** görsel doğrulandı. Kanıt geçici `nova-acceptance-npno1bg1/packaged-burp-unverified.png` içinde, Git dışında. Normal kapanışta app/backend süreçleri yok. `/Applications/Nova.app` değiştirilmedi; paket hâlâ repo Python runtime'ına bağlı. Paketli sohbet Burp'a yönlendirilmedi; kampanya Browser yolunda.
+- IP/önce Viewer zincirine dokunulmadı, sebepsiz canlı IP tekrarı yok. Yeni geniş dış araştırma yok. GitGuardian olayı **açık/doğrulanmamış**, OAuth verilmedi. Sonraki en küçük adım: mevcut Burp listener hazır olduğunda opt-in sekiz Kali fixture receipt senaryosunu çalıştırmak; sonra paketli Burp routing/kabulünü doğrulamak. O zamana kadar Burp Ready değil.
+
+### Önceki aşama 1 kaydı (tarihsel durum)
 
 ## Güncel tur — `7457d99` sonrası, yalnız aşama 1
 

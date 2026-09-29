@@ -815,7 +815,7 @@ export function renderSettings(state: AppState): HTMLElement {
     { name: "Kali Burp Contract", ver: "Verified", avail: "Ready", note: "Strict immutable request envelope & contract_hash verified" },
     { name: "Kali Burp Mock Transport", ver: "Verified", avail: "Ready", note: "Deterministic in-memory & mock proxy transport verified" },
     { name: "Kali Burp Real Listener", ver: "Not Verified", avail: "Unavailable", note: "BURP_NOT_RUNNING (127.0.0.1:8080 unverified)" },
-    { name: "Kali Burp Real Data Plane", ver: "Not Verified", avail: "Unavailable", note: "Guest dispatch blocked: live per-request host authority channel is unavailable" },
+    { name: "Kali Burp Real Data Plane", ver: "Not Verified", avail: "Unavailable", note: "Live authority channel implemented; real Kali/Burp and packaged acceptance unverified" },
   ];
   for (const c of capabilities) {
     capBody.appendChild(el("tr", {}, [

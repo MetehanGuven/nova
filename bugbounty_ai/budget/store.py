@@ -99,31 +99,7 @@ class BudgetStore:
         try:
             conn.isolation_level = None  # manual transaction control
             conn.execute("BEGIN IMMEDIATE")
-            states: list[ScopeState] = []
-            overall = BudgetOutcome.AVAILABLE
-            for scope, key in scopes:
-                limits = self._get_limits(conn, scope, key)
-                counters = self._get_counters(conn, scope, key)
-                outcome, reasons = gov.evaluate_scope(limits, counters, prospective_calls=count)
-                states.append(ScopeState(scope.value, key, outcome, reasons))
-                overall = gov._worst(overall, outcome)
-
-            decision = BudgetDecision(outcome=overall, scopes=tuple(states))
-            if not decision.granted:
-                conn.execute("ROLLBACK")
-                return decision
-
-            # Grant: increment call counter atomically for every scope.
-            now = utc_now_iso()
-            for scope, key in scopes:
-                conn.execute(
-                    """INSERT INTO budget_usage (scope, scope_key, calls_used, updated_at)
-                       VALUES (?, ?, ?, ?)
-                       ON CONFLICT(scope, scope_key) DO UPDATE SET
-                           calls_used = calls_used + ?,
-                           updated_at = excluded.updated_at""",
-                    (scope.value, key, count, now, count),
-                )
+            decision = self.reserve_in_transaction(conn, scopes, count)
             conn.execute("COMMIT")
             return decision
         except Exception:
@@ -134,6 +110,34 @@ class BudgetStore:
             raise
         finally:
             conn.close()
+
+    def reserve_in_transaction(self, conn, scopes, count=1):
+        """Caller owns BEGIN/COMMIT/ROLLBACK; reservation and permit can commit together."""
+        states: list[ScopeState] = []
+        overall = BudgetOutcome.AVAILABLE
+        for scope, key in scopes:
+            limits = self._get_limits(conn, scope, key)
+            counters = self._get_counters(conn, scope, key)
+            outcome, reasons = gov.evaluate_scope(limits, counters, prospective_calls=count)
+            states.append(ScopeState(scope.value, key, outcome, reasons))
+            overall = gov._worst(overall, outcome)
+
+        decision = BudgetDecision(outcome=overall, scopes=tuple(states))
+        if not decision.granted:
+            return decision
+
+        # Grant: increment call counter atomically for every scope.
+        now = utc_now_iso()
+        for scope, key in scopes:
+            conn.execute(
+                """INSERT INTO budget_usage (scope, scope_key, calls_used, updated_at)
+                   VALUES (?, ?, ?, ?)
+                   ON CONFLICT(scope, scope_key) DO UPDATE SET
+                       calls_used = calls_used + ?,
+                       updated_at = excluded.updated_at""",
+                (scope.value, key, count, now, count),
+            )
+        return decision
 
     def release(self, scopes: list[tuple[BudgetScope, str]], count: int = 1) -> None:
         """Atomically decrement calls_used by count (bounded at 0) for each scope."""

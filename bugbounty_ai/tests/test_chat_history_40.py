@@ -44,7 +44,7 @@ def test_v15_upgrade_backup_and_relationships(tmp_path):
     path = tmp_path / "test.db"
     seed_v15(path)
     conn = db.connect(str(path))
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 16
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == db.SCHEMA_VERSION
     assert conn.execute("SELECT state FROM sessions WHERE session_id='s-test'").fetchone()[0] == "STOPPED"
     backup = sqlite3.connect(str(path) + ".pre-v16.bak")
     assert backup.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()[0] == "15"
@@ -181,6 +181,6 @@ def test_upgrade_reopen_is_idempotent_and_retains_backup(tmp_path):
         assert ChatStore(conn).load() == baseline
         assert conn.execute("SELECT count(*) FROM chat_conversations").fetchone()[0] == 1
         assert conn.execute("SELECT state FROM sessions WHERE session_id='s-test'").fetchone()[0] == "STOPPED"
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 16
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == db.SCHEMA_VERSION
         conn.close()
         assert backup.read_bytes() == original
