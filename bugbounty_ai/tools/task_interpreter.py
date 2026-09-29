@@ -17,7 +17,7 @@ import logging
 import os
 import re
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from enum import Enum
 from typing import Any
 
@@ -279,7 +279,7 @@ class IntentInterpreter:
             target_url = url_match.group(0)
 
             from ..scope.rules_acquisition import AcquisitionStatus, RulesAcquisitionClient
-            from ..scope.rules_extractor import DeterministicRulesExtractor
+            from ..scope.rules_bundle import acquire_bundle
             from ..scope.rules_model import AssetType, CandidateStatus
 
             acquisition = (self._rules_client or RulesAcquisitionClient()).fetch_rules(target_url)
@@ -291,9 +291,17 @@ class IntentInterpreter:
                     provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
                     explanation=f"Program kaynağı okunamadı: {acquisition.status.value}.",
                     clarification_prompt="Bu bağlantı programın resmî kapsam/kural belgesi mi? Erişilebilir resmî kural bağlantısını paylaşın; okunmayan kaynak yetki sayılmaz.", source_acquisition=source)
-            version = "source-" + acquisition.content_hash[:16]
-            candidate_policy = DeterministicRulesExtractor().extract(acquisition, program_name=target_url,
-                policy_version=version, scope_version=version)
+            try:
+                bundle = acquire_bundle(self._rules_client or RulesAcquisitionClient(), target_url, root_result=acquisition)
+            except ValueError as exc:
+                return TaskProposal(status=ProposalStatus.CLARIFICATION_REQUIRED, provider=provider_kind,
+                    provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
+                    explanation="Bağlantılı program kaynaklarının tümü güvenle okunamadı.",
+                    clarification_prompt=str(exc), source_acquisition=source)
+            version = "source-" + bundle.revision[:16]
+            candidate_policy = replace(bundle.candidate, policy_version=version, scope_version=version)
+            source["documents"] = list(bundle.sources)
+            source["revision"] = bundle.revision
             targets = [a.normalized_value for a in candidate_policy.candidate_assets
                        if a.in_scope and a.status is CandidateStatus.EXPLICIT and a.asset_type is AssetType.URL_PREFIX]
             problems = list(candidate_policy.conflicts) + list(candidate_policy.ambiguities)

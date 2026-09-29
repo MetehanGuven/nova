@@ -15,6 +15,14 @@ def finish_campaign(conn, settings, session_id, status):
         return
     session = conn.execute("SELECT program,policy_version,target FROM research_sessions WHERE session_id=?", (session_id,)).fetchone()
     policy = ProgramStore(conn).load(session["program"], session["policy_version"])
+    source_current = bool((policy.metadata or {}).get("source_documents"))
+    if (policy.metadata or {}).get("source_documents"):
+        from ..tools.network_request_guard import NetworkRequestGuard
+        try:
+            NetworkRequestGuard(settings, session_id).validate_live_sources()
+        except Exception:
+            source_current = False
+        policy = ProgramStore(conn).load(session["program"], session["policy_version"])
     observations = conn.execute("SELECT * FROM observations WHERE session_id=? ORDER BY created_at", (session_id,)).fetchall()
     evidence = conn.execute("SELECT evidence_id,quality,integrity_hash FROM evidence WHERE session_id=? ORDER BY created_at", (session_id,)).fetchall()
     findings = conn.execute("SELECT finding_id,status,title FROM findings WHERE session_id=?", (session_id,)).fetchall()
@@ -27,7 +35,17 @@ def finish_campaign(conn, settings, session_id, status):
         ("Seçilen araç: controlled Kali Burp; kullanıcıya ait Kali loopback hedefi, 8080 yalnız proxy. Kimliği doğrulanmış HTTP cevap kanıtı; bağımsız hedef alıcı sayacı mevcut değil." if production else "Seçilen araç: controlled Kali Burp; hedef Kali loopback fixture, 8080 yalnız proxy. Gönderim izni teslim kanıtı değildir." if policy.metadata.get("local_burp_task") else "Seçilen araç: controlled browser; yalnız kaydedilen gözlemler gerçekleşmiş işlem sayılır. Mac host loopback. Kali loopback ve Burp 8080 hedef değildir."),
         f"Tamamlanma: {getattr(status, 'stop_reason', None) or getattr(status, 'error_category', None) or 'INTERRUPTED'}",
         "", "## Yetki ve kaynak", f"Kaynak: {policy.metadata.get('source_url')}",
-        f"Edinme zamanı: {policy.metadata.get('source_fetched_at')}", f"Kaynak SHA256: {policy.metadata.get('source_content_hash')}", f"Politika: {policy.policy_version}"]
+        f"Edinme zamanı: {policy.metadata.get('source_fetched_at')}", f"Kaynak SHA256: {policy.metadata.get('source_content_hash')}", f"Politika: {policy.policy_version}",
+        "Kaynak son kontrolü: " + ("geçerli" if source_current else "değişti/erişilemedi; yeniden inceleme ve onay gerekli")]
+    for source in policy.metadata.get("source_documents", []):
+        lines.append(f"- Kural belgesi: {source['url']} / {source['fetched_at']} / SHA256 {source['content_hash']}")
+    source_rules = policy.metadata.get("source_rules") or {}
+    for asset in source_rules.get("candidate_assets", []):
+        provenance = asset.get("provenance") or {}
+        lines.append(f"- Kapsam alıntısı: {provenance.get('source_id')} {provenance.get('source_location')}: {provenance.get('bounded_supporting_excerpt')}")
+    for rule in source_rules.get("testing_rules", []):
+        provenance = rule.get("provenance") or {}
+        lines.append(f"- Yöntem alıntısı: {provenance.get('source_id')} {provenance.get('source_location')}: {provenance.get('bounded_supporting_excerpt')}")
     for rule in policy.rules:
         lines.append(f"- {'In scope' if rule.in_scope else 'Out of scope'}: {rule.value}")
     lines.extend(["", "## Plan ve gözlemler", ("Tek HTTP gözlemi" if policy.metadata.get("local_burp_task") else "En çok üç sayfa") + "; yalnız observe.response. Form, credential, tarama veya veri değişikliği yok."])
@@ -61,7 +79,7 @@ def finish_campaign(conn, settings, session_id, status):
     completed = bool(observations) and not interrupted and not getattr(status, "error_category", None)
     for row in rows:
         result = json.loads(row["result_json"])
-        criteria = {"source_bound_policy": bool(policy.metadata.get("source_content_hash")),
+        criteria = {"source_bound_policy": source_current and bool(policy.metadata.get("source_content_hash")) and policy.metadata.get("lifecycle_state") == "ACTIVE",
             "scoped_observations": bool(observations), "local_report_written": report_path.is_file(),
             "worker_finished": completed}
         if production:

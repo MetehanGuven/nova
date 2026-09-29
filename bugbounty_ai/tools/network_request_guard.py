@@ -10,7 +10,7 @@ from urllib.parse import urlsplit, urlunsplit
 from ..persistence import db
 from ..scope.program import ProgramStore
 from ..scope.guard import ScopeGuard, ScopeVerdict, Target
-from ..scope.rules_compiler import verify_policy_toctou
+from ..scope.rules_compiler import verify_policy_toctou, mark_policy_stale
 from ..research.experiment import ExperimentStore, clearance_id_for
 from ..budget.store import BudgetStore
 from ..budget.limits import BudgetScope, LimitSet
@@ -102,6 +102,43 @@ class NetworkRequestGuard:
             raise NetworkRequestDenied(reason)
         return policy, experiment, session
 
+    def validate_live_sources(self):
+        """Reacquire approved rules before a wire decision, without holding a DB lock.
+
+        A changed or unavailable source latches this policy stale. This check
+        precedes the final SQLite gate; it cannot make fetch/send atomic.
+        """
+        from ..scope.rules_bundle import check_bundle_revision
+        from ..scope.rules_acquisition import RulesAcquisitionClient
+        from ..app.local_burp_campaign import local_source_client
+        conn = db.connect(self.settings.db_path)
+        try:
+            row = conn.execute("SELECT program,policy_version FROM research_sessions WHERE session_id=?", (self.session_id,)).fetchone()
+            policy = ProgramStore(conn).load(row[0], row[1]) if row else None
+            if not policy or not verify_policy_toctou(policy, policy.policy_version):
+                raise NetworkRequestDenied("policy")
+            meta = policy.metadata or {}
+            url, revision = meta.get("source_url"), meta.get("source_content_hash")
+            if not meta.get("source_documents") and not (meta.get("local_burp_task") or meta.get("local_browser_task")):
+                return policy  # Structured non-campaign policies have separate authority contracts.
+            if not url or not revision or not meta.get("source_documents"):
+                raise NetworkRequestDenied("source_binding_missing")
+            try:
+                local = bool(meta.get("local_burp_task") or meta.get("local_browser_task")) and urlsplit(url).hostname == "127.0.0.1"
+                client = local_source_client(url) if local else RulesAcquisitionClient()
+                current = check_bundle_revision(client, url, revision)
+            except Exception:
+                current = False
+            if not current:
+                mark_policy_stale(policy, ProgramStore(conn))
+                AuditLog(conn).record(Actor.SYSTEM, "scope.source_revision_stale", self.session_id,
+                    {"policy_version": policy.policy_version, "source_revision": revision})
+                conn.commit()
+                raise NetworkRequestDenied("source_changed_or_unavailable")
+            return policy
+        finally:
+            conn.close()
+
     def authorize(self, url, method, *, experiment_id=None):
         with self._lock:
             eid = experiment_id or self.experiment_id
@@ -118,6 +155,7 @@ class NetworkRequestGuard:
                     raise NetworkRequestDenied(reason)
                 conn = db.connect(self.settings.db_path)
                 try:
+                    self.validate_live_sources()
                     policy, experiment, session = self.validate_current(conn, url, method, eid)
                 finally:
                     conn.close()

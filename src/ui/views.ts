@@ -543,14 +543,17 @@ function sourceReview(p: TaskProposalView): HTMLElement {
   const children: Node[] = [];
   if (source) children.push(fact("Kaynak adresi", source.final_url || source.source_url),
     fact("Edinme zamanı", source.fetched_at), fact("Kaynak durumu", source.status));
+  if (source?.revision) children.push(fact("Onaylanacak kaynak sürümü", source.revision));
+  for (const document of source?.documents ?? []) children.push(fact("Bağlantılı kural belgesi",
+    `${document.url}\nEdinme: ${document.fetched_at}\nSHA256: ${document.content_hash}`));
   if (rules) {
     if (!source) children.push(fact("Kaynak adresi", rules.source_url), fact("Edinme zamanı", rules.fetch_timestamp || "Kaydedilmemiş"));
     children.push(fact("Kapsam içinde", (rules.in_scope ?? []).join("\n") || "Belirlenemedi"),
       fact("Kapsam dışında", (rules.out_of_scope ?? []).join("\n") || "Kaynakta belirtilmemiş"));
     for (const asset of rules.candidate_assets ?? []) children.push(el("blockquote", { className: "source-quote", text:
-      `${asset.provenance.bounded_supporting_excerpt} — ${asset.provenance.source_location}` }));
+      `${asset.provenance.bounded_supporting_excerpt} — ${asset.provenance.source_id} ${asset.provenance.source_location}` }));
     for (const rule of rules.testing_rules ?? []) children.push(el("blockquote", { className: "source-quote", text:
-      `${rule.allowed ? "İzin" : "Kısıt"}: ${rule.provenance.bounded_supporting_excerpt} — ${rule.provenance.source_location}` }));
+      `${rule.allowed ? "İzin" : "Kısıt"}: ${rule.provenance.bounded_supporting_excerpt} — ${rule.provenance.source_id} ${rule.provenance.source_location}` }));
   }
   return el("details", { className: "source-review", attrs: { open: "" } }, [
     el("summary", { text: "Kapsam ve kural kaynağı" }), ...children,

@@ -5,7 +5,7 @@ import uuid
 from ..core.actors import utc_now_iso
 from ..persistence.chat import ChatStore
 from ..scope.program import ProgramStore
-from ..scope.rules_acquisition import AcquisitionStatus
+from ..scope.rules_bundle import check_bundle_revision
 from ..scope.rules_compiler import compile_active_policy
 from ..scope.rules_model import HumanApprovalRecord, UserAuthorizationAttestation
 from ..scope.guard import ScopeGuard, ScopeVerdict, Target
@@ -23,8 +23,7 @@ def execute_local_campaign(entry, body, service):
         raise ValueError("Task proposal message must be persisted in the approved conversation.")
     if body.get("target") and body["target"] != target:
         raise ValueError("Approved target binding mismatch.")
-    fresh = client.fetch_rules(candidate.source_url)
-    if fresh.status is not AcquisitionStatus.SUCCESS or fresh.content_hash != candidate.source_content_hash:
+    if not check_bundle_revision(client, candidate.source_url, candidate.source_content_hash):
         raise ValueError("Program source changed or is unavailable. Re-read and re-approve the program.")
     worker = service._require_worker()
     if worker.is_running():
@@ -46,7 +45,7 @@ def execute_local_campaign(entry, body, service):
     policy = replace(policy, metadata={**(policy.metadata or {}), "local_browser_task": not burp,
         "local_burp_task": burp, "production_burp_task": production_burp,
         **({"guest_job_root": "/tmp/nova-campaign-" + uuid.uuid4().hex} if production_burp else {}),
-        "source_rules": candidate.to_dict()})
+        "source_rules": candidate.to_dict(), "source_documents": list(candidate.source_documents)})
     if ScopeGuard().check(Target.from_url(target), policy).verdict is not ScopeVerdict.ALLOWED:
         raise ValueError("Approved local target is outside source scope.")
     ProgramStore(service._conn).save(policy)
@@ -60,7 +59,7 @@ def execute_local_campaign(entry, body, service):
         "args": ["observe.response"], "exit_code": 0, "stdout": "", "stderr": "", "duration_ms": 0,
         "presentation_pid": None, "completed_at": "", "interfaces": [], "target": target,
         "summary": "Kaynak onaylandı; yalnız bu projede bounded read-only Kali/Burp gözlemi çalışıyor." if burp else "Kaynak onaylandı; yalnız bu projede bounded read-only browser araştırması çalışıyor.",
-        "sources": [{"url": candidate.source_url, "content_hash": candidate.source_content_hash, "fetched_at": candidate.fetch_timestamp}], "tool": "burp" if burp else "browser"}
+        "sources": list(candidate.source_documents), "tool": "burp" if burp else "browser"}
     store = ChatStore(service._conn)
     store.record_result(cid, body.get("message_id"), result)
     try:

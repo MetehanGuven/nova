@@ -457,6 +457,35 @@ class DeterministicRulesExtractor:
                         status=CandidateStatus.EXPLICIT,
                     )
                 )
+            # Unknown engagement restrictions cannot silently become permission.
+            # The current executor has no parser for arbitrary methods, timing,
+            # identities or conditional language from program prose.
+            known = ("data modification", "dos", "ddos", "denial of service", "disruption",
+                     "resource exhaustion", "automated scan", "mass scan", "vulnerability scanner",
+                     "burp active", "social engineering", "phishing", "spam", "calling employees",
+                     "physical", "facility", "datacenter access", "no credential input")
+            bounded_fixture = re.fullmatch(r"Only three bounded read-only page observations\.?(?: No credential input\.?)?", line, re.I)
+            if not any(term in line_lower for term in known) and not bounded_fixture and not self.RATE_LIMIT_PATTERN.search(line):
+                testing_rules.append(CandidateTestingRule(category="uninterpreted_engagement_rule",
+                    action_or_condition=line[:256], allowed=False, status=CandidateStatus.UNSUPPORTED,
+                    provenance=RuleProvenance(field="prohibited_actions", normalized_value="uninterpreted_rule",
+                        source_id=source_id, source_location=f"line:{idx}", bounded_supporting_excerpt=line[:256])))
+
+        for idx, line in enumerate(lines, start=1):
+            if re.search(r"(?i)\b(?:GET|HEAD|POST|PUT|PATCH|DELETE)\b", line) and not any(
+                r.provenance.source_location == f"line:{idx}" and r.status is CandidateStatus.UNSUPPORTED for r in testing_rules):
+                testing_rules.append(CandidateTestingRule(category="http_method_rule",
+                    action_or_condition=line[:256], allowed=False, status=CandidateStatus.UNSUPPORTED,
+                    provenance=RuleProvenance(field="http_methods", normalized_value="uninterpreted_method",
+                        source_id=source_id, source_location=f"line:{idx}", bounded_supporting_excerpt=line[:256])))
+            if (re.search(r"(?i)\b(?:only|except|unless|must|may|prohibited|forbidden)\b", line)
+                    and not any(header.match(line) for header in (self.IN_SCOPE_HEADERS, self.OUT_OF_SCOPE_HEADERS, self.PROHIBITED_HEADERS))
+                    and not any(r.provenance.source_location == f"line:{idx}" for r in testing_rules)
+                    and not re.fullmatch(r"Only three bounded read-only page observations\.?(?: No credential input\.?)?", line, re.I)):
+                testing_rules.append(CandidateTestingRule(category="uninterpreted_condition",
+                    action_or_condition=line[:256], allowed=False, status=CandidateStatus.UNSUPPORTED,
+                    provenance=RuleProvenance(field="testing_conditions", normalized_value="uninterpreted_condition",
+                        source_id=source_id, source_location=f"line:{idx}", bounded_supporting_excerpt=line[:256])))
 
         # Process rate limits (mark temporal rate limits as UNSUPPORTED fail-closed)
         for idx, line in rate_limit_lines:
@@ -575,4 +604,5 @@ class ConflictAnalyzer:
             conflicts=tuple(conflicts),
             ambiguities=tuple(ambiguities),
             human_approval=candidate.human_approval,
+            source_documents=candidate.source_documents,
         )

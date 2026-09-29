@@ -242,6 +242,7 @@ class CandidateProgramPolicy:
     conflicts: tuple[str, ...] = field(default_factory=tuple)
     ambiguities: tuple[str, ...] = field(default_factory=tuple)
     human_approval: HumanApprovalRecord | None = None
+    source_documents: tuple[dict[str, Any], ...] = field(default_factory=tuple)
 
     @property
     def policy_hash(self) -> str:
@@ -303,6 +304,7 @@ class CandidateProgramPolicy:
             "conflicts": list(self.conflicts),
             "ambiguities": list(self.ambiguities),
             "human_approval": self.human_approval.to_dict() if self.human_approval is not None else None,
+            "source_documents": list(self.source_documents),
         }
 
     @classmethod
@@ -323,6 +325,7 @@ class CandidateProgramPolicy:
             conflicts=tuple(str(x) for x in data.get("conflicts", [])),
             ambiguities=tuple(str(x) for x in data.get("ambiguities", [])),
             human_approval=HumanApprovalRecord.from_dict(approval_data) if approval_data else None,
+            source_documents=tuple(data.get("source_documents", ())),
         )
 
 

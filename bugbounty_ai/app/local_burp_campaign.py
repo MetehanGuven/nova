@@ -16,12 +16,14 @@ def validate_local_target(url):
 
 
 def local_source_client(url):
-    """Only the user-selected local document, including redirect restrictions."""
+    """Only the selected local document origin for bounded read-only rule pages."""
     validate_local_target(url)
+    selected = urlsplit(url)
     class SelectedDocumentGuard(SSRFGuard):
         def validate_url(self, candidate):
-            if candidate != url:
-                return False, "Only the selected local program document is permitted."
+            parsed = urlsplit(candidate)
+            if (parsed.scheme, parsed.hostname, parsed.port) != (selected.scheme, selected.hostname, selected.port):
+                return False, "Only linked documents on the selected local program origin are permitted."
             return super().validate_url(candidate)
     return RulesAcquisitionClient(SelectedDocumentGuard(allow_local_test=True))
 

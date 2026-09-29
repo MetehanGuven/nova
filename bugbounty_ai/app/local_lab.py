@@ -12,6 +12,8 @@ class LocalResearchLab:
     def __init__(self):
         self.hits = []
         self.document_override = None  # isolated tests can exercise changed/conflicting policy
+        self.document_pages = None  # optional linked, test-owned rule pages
+        self.document_hits = []
         self._servers = []
         self._threads = []
 
@@ -23,11 +25,21 @@ class LocalResearchLab:
 
             def do_GET(self):
                 if self.server.kind == "document":
-                    if self.path != "/program":
+                    owner.document_hits.append(self.path)
+                    if owner.document_pages is not None and self.path in owner.document_pages:
+                        page = owner.document_pages[self.path]
+                        if isinstance(page, tuple) and page[0] == "redirect":
+                            self.send_response(302)
+                            self.send_header("Location", page[1])
+                            self.end_headers()
+                            return
+                        body = page
+                    elif self.path != "/program":
                         self.send_error(404)
                         return
-                    body = owner.document_override or owner.document()
-                    status, kind = 200, "text/plain; charset=utf-8"
+                    else:
+                        body = owner.document_override or owner.document()
+                    status, kind = 200, "text/html; charset=utf-8" if "<html" in body.lower() else "text/plain; charset=utf-8"
                 else:
                     owner.hits.append(self.path)
                     kind = "text/html; charset=utf-8"

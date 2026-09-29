@@ -132,12 +132,21 @@ class GuestSendAuthority:
         data = {k: v for k, v in request.items() if k != "signature"}
         if not isinstance(signature, str) or not hmac.compare_digest(signature, hmac.new(secret, canonical(data), hashlib.sha256).hexdigest()):
             return {"allowed": False, "reason": "identity"}
+        # Untrusted source I/O stays outside the permit/budget transaction.
+        # The transaction below rechecks the now-current policy before consume.
+        try:
+            self.guard.validate_live_sources()
+            source_ready = True
+        except Exception:
+            source_ready = False
         reason = "verification_error"
         # Same lock order as normal AuditLog.record; no SQLite/audit inversion.
         with _AUDIT_LOCK:
             conn = db.connect(self.guard.settings.db_path)
             try:
                 conn.execute("BEGIN IMMEDIATE")
+                if not source_ready:
+                    raise NetworkRequestDenied("source_changed_or_unavailable")
                 active = conn.execute("SELECT host_epoch FROM network_authority_epochs WHERE session_id=?", (envelope.session_id,)).fetchone()
                 if self._closed or not active or active[0] != self.epoch:
                     raise NetworkRequestDenied("host_epoch")

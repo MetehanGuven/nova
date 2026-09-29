@@ -281,10 +281,10 @@ export interface TaskProposalView {
   readonly clarification_prompt: string | null;
   readonly proposal_id?: string;
   readonly session_draft?: string | null;
-  readonly source_acquisition?: { readonly source_url: string; readonly final_url: string; readonly fetched_at: string; readonly status: string };
-  readonly candidate_policy?: { readonly fetch_timestamp?: string; readonly candidate_assets?: readonly { readonly provenance: { readonly source_location: string; readonly bounded_supporting_excerpt: string } }[]; readonly source_url: string; readonly source_content_hash: string;
+  readonly source_acquisition?: { readonly source_url: string; readonly final_url: string; readonly fetched_at: string; readonly status: string; readonly revision?: string; readonly documents?: readonly { readonly url: string; readonly final_url: string; readonly fetched_at: string; readonly content_hash: string }[] };
+  readonly candidate_policy?: { readonly fetch_timestamp?: string; readonly candidate_assets?: readonly { readonly provenance: { readonly source_id: string; readonly source_location: string; readonly bounded_supporting_excerpt: string } }[]; readonly source_url: string; readonly source_content_hash: string;
     readonly in_scope?: readonly string[]; readonly out_of_scope?: readonly string[];
-    readonly testing_rules?: readonly { readonly action_or_condition: string; readonly provenance: {readonly source_location: string; readonly bounded_supporting_excerpt: string}; readonly allowed: boolean }[] };
+    readonly testing_rules?: readonly { readonly action_or_condition: string; readonly provenance: {readonly source_id: string; readonly source_location: string; readonly bounded_supporting_excerpt: string}; readonly allowed: boolean }[] };
 }
 
 /** Network interface info parsed from /bin/ip -brief address. */
