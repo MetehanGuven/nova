@@ -207,7 +207,7 @@ class CapabilityProvider:
             name="Kali Burp Real Data Plane",
             verification=VerificationStatus.NOT_VERIFIED,
             availability=AvailabilityStatus.UNAVAILABLE,
-            detail="Live authority channel implemented; real Kali/Burp and packaged acceptance unverified",
+            detail="Live authority channel verified in isolated Kali/Burp/chat fixtures; general production routing unavailable",
         )
 
         return SystemCapabilities(
@@ -245,7 +245,7 @@ class CapabilityProvider:
                 name="Burp Real Integration",
                 verification=VerificationStatus.NOT_VERIFIED,
                 availability=AvailabilityStatus.UNAVAILABLE,
-                detail="Live authority channel implemented; real Kali/Burp and packaged acceptance unverified",
+                detail="Live authority channel verified in isolated Kali/Burp/chat fixtures; general production routing unavailable",
             ),
             burp_kali_installation=burp_install_item,
             burp_kali_contract=burp_contract_item,

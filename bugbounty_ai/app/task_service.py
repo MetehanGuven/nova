@@ -81,7 +81,7 @@ class TaskService:
     """Orchestrates natural language task interpretation and execution."""
 
     @staticmethod
-    def interpret(task_text: str, session_id: str | None, service: Any, *, conversation_id=None, rules_client=None, local_target=None) -> dict[str, Any]:
+    def interpret(task_text: str, session_id: str | None, service: Any, *, conversation_id=None, rules_client=None, local_target=None, local_tool="browser") -> dict[str, Any]:
         """Interpret a natural language task into a structured proposal without executing or starting sessions."""
         ai_brain = getattr(service, "_ai_brain", None)
         interpreter = IntentInterpreter(ai_brain=ai_brain, rules_client=rules_client)
@@ -126,7 +126,14 @@ class TaskService:
                 proposal = replace(proposal, status=ProposalStatus.CLARIFICATION_REQUIRED, clarification_prompt=problem)
 
         with _PROPOSAL_LOCK:
+            if local_tool == "burp" and proposal.capability == "program.research_campaign" and local_target:
+                task_plan = replace(task_plan, environment="KALI")
+                proposal = replace(proposal, executable="Controlled Kali Burp / read-only observation",
+                    execution_medium="Kali loopback target → existing Burp HTTP proxy; authenticated host send authority",
+                    explanation="Plan: kaynak ve proje onayı → tek bounded Kali/Burp HTTP gözlemi → kanıtlı yerel rapor. Redirect ve retry yok; 2xx tek başına bulgu değildir.",
+                    task_plan=task_plan.to_dict())
             _PROPOSAL_REGISTRY[proposal.proposal_id] = {
+                "local_tool": local_tool,
                 "state": "INTERPRETED",
                 "conversation_id": conversation_id,
                 "project_id": project_id,

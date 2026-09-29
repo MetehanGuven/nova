@@ -81,6 +81,7 @@ export interface AppState {
 
 export interface ViewActions {
   readonly onLocalLab?: () => void;
+  readonly onKaliLab?: () => void;
   readonly onCreate: (input: CreateResearchInput) => void;
   /** Records a keystroke without re-rendering, so the caret is never moved. */
   readonly onDraftChange: (draft: Draft) => void;
@@ -607,7 +608,7 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
       ];
       if (p.task_plan) {
         const goals: Record<string, string> = { interface_addresses: "Makinenin kendi arayüz/IP bilgileri", network_devices: "Ağdaki diğer cihazları keşfetme", program_rules: "Program kapsamı ve kurallarını okuma", bounded_research: "Sınırlı yerel gözlem ve kanıtlı rapor", saved_report: "Kayıtlı proje raporunu okuma", active_web_test: "Aktif web güvenlik testi", active_discovery: "Aktif hedef keşfi", terminal_action: "Terminal eylemi", public_address: "Harici IP doğrulama", network_routes: "Ağ geçidi ve yönlendirme", link_addresses: "Donanım adresleri", remote_address: "Uzak hedefin adres bilgileri", address_verification: "Belirtilen IP iddiasını doğrulama", address_attribution: "Adresin sahiplik/DNS/konum bilgileri", unresolved: "Amaç belirlenemedi", compound_unresolved: "Birden fazla amaç; netleştirilmeli" };
-        const capabilities: Record<string, string> = { "system.network_summary": "Kali arayüz/IP özeti", "program.rules_read": "Salt okunur kapsam/kural edinimi", "program.research_campaign": "Sınırlı controlled browser gözlemi", "report.read": "Kaydedilmiş proje raporunu okuma" };
+        const capabilities: Record<string, string> = { "system.network_summary": "Kali arayüz/IP özeti", "program.rules_read": "Salt okunur kapsam/kural edinimi", "program.research_campaign": "Kapsama bağlı read-only HTTP gözlemi", "report.read": "Kaydedilmiş proje raporunu okuma" };
         card.push(el("div", { className: "plan-contract" }, [fact("Amaç", goals[p.task_plan.goal] || p.task_plan.goal),
           fact("Hedef", ({ "kali-guest": "Kali sanal makinesi", CURRENT_PROJECT: "Mevcut proje", UNRESOLVED: "Netleştirilmeli" } as Record<string,string>)[p.task_plan.target] || p.task_plan.target),
           fact("Ortam", p.task_plan.environment === "UNRESOLVED" ? "Netleştirilmeli" : p.task_plan.environment),
@@ -644,7 +645,7 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
       const details: Node[] = [el("summary", { text: "İşlem kaydı ve ham çıktı" }), fact("Görev", r.task_id), fact("Oturum", r.session_id), fact("Tamamlanma", r.completed_at || "Bekleniyor"),
         el("pre", { className: "code-block", text: r.stdout || "Çıktı yok" })];
       if (r.stderr) details.push(el("pre", { className: "code-block", text: r.stderr }));
-      if (!r.outcome_assessment) card.push(el("p", { className: "cell-muted", text: "Bu eski kayıtta kullanıcı amacı için ayrı kanıt değerlendirmesi yapılmamış." }));
+      if (!r.outcome_assessment) card.push(el("p", { className: "cell-muted", text: r.status === "RUNNING" ? "Kanıt değerlendirmesi yürütme tamamlandığında gösterilecek." : "Bu eski kayıtta kullanıcı amacı için ayrı kanıt değerlendirmesi yapılmamış." }));
       if (r.outcome_assessment) card.push(el("p", { className: r.outcome_assessment.status === "SATISFIED" ? "assessment-ok" : "clarification", text:
         r.outcome_assessment.status === "SATISFIED" ? "Planın beklenen kanıtı elde edildi. Sonuç, bu planın sınırları içinde doğrulandı." : "Komut sonucu planın başarı ölçütünü doğrulamadı; kullanıcı görevi tamamlanmış sayılmadı." }));
       if (r.viewer_ready_at_ms && r.terminal_requested_at_ms) details.push(fact("Canlı görüntü hazır", new Date(r.viewer_ready_at_ms).toISOString()), fact("Terminal yürütme isteği", new Date(r.terminal_requested_at_ms).toISOString()));
@@ -790,7 +791,7 @@ export function renderFindings(state: AppState): HTMLElement {
 
 // ===================== Settings =============================================
 
-export function renderSettings(state: AppState): HTMLElement {
+export function renderSettings(state: AppState, actions?: ViewActions): HTMLElement {
   const facts = el("div", { className: "summary-facts" }, [
     fact("Execution backend", "LAB"),
     fact("Engine connection", state.connected ? "Connected" : "Not connected"),
@@ -815,7 +816,7 @@ export function renderSettings(state: AppState): HTMLElement {
     { name: "Kali Burp Contract", ver: "Verified", avail: "Ready", note: "Strict immutable request envelope & contract_hash verified" },
     { name: "Kali Burp Mock Transport", ver: "Verified", avail: "Ready", note: "Deterministic in-memory & mock proxy transport verified" },
     { name: "Kali Burp Real Listener", ver: "Not Verified", avail: "Unavailable", note: "BURP_NOT_RUNNING (127.0.0.1:8080 unverified)" },
-    { name: "Kali Burp Real Data Plane", ver: "Not Verified", avail: "Unavailable", note: "Live authority channel implemented; real Kali/Burp and packaged acceptance unverified" },
+    { name: "Kali Burp Real Data Plane", ver: "Not Verified", avail: "Unavailable", note: "Live authority channel verified in isolated Kali/Burp/chat fixtures; general production routing unavailable" },
   ];
   for (const c of capabilities) {
     capBody.appendChild(el("tr", {}, [
@@ -851,6 +852,8 @@ export function renderSettings(state: AppState): HTMLElement {
     ]),
   ]);
   const aiContainer = el("div", {}, [aiFacts, aiNotes]);
+  const burpAcceptance = el("button", { className: "btn btn-secondary", text: "İzole Kali/Burp yerel kabulü" });
+  burpAcceptance.addEventListener("click", () => actions?.onKaliLab?.());
 
   return el("div", { className: "view view-narrow" }, [
     el("div", { className: "view-head" }, [
@@ -859,6 +862,7 @@ export function renderSettings(state: AppState): HTMLElement {
     ]),
     panel("Runtime", null, facts),
     panel("Authoritative Capability Status", "Step 34C", capTable),
+    burpAcceptance,
     panel("Local AI Copilot (Ollama)", "Optional / Fallback Ready", aiContainer),
     panel("Boundaries", null, notes),
   ]);
@@ -960,7 +964,7 @@ export function renderView(state: AppState, actions: ViewActions): HTMLElement {
     case "research": return renderResearch(state, actions);
     case "activity": return renderActivity(state);
     case "findings": return renderFindings(state);
-    case "settings": return renderSettings(state);
+    case "settings": return renderSettings(state, actions);
   }
 }
 

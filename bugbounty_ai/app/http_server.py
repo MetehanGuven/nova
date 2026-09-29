@@ -112,6 +112,7 @@ class NovaHttpServer:
         self._viewers: dict[str, Any] = {}
         self._viewer_lock = threading.Lock()
         self._local_lab = None
+        self._local_burp_lab = None
         self._lab_lock = threading.Lock()
 
     # --- lifecycle ----------------------------------------------------------
@@ -151,9 +152,19 @@ class NovaHttpServer:
             worker.wait(timeout=10)
         if self._local_lab is not None:
             self._local_lab.stop()
+        if self._local_burp_lab is not None:
+            self._local_burp_lab.stop()
 
-    def local_lab(self):
+    def local_lab(self, tool="browser", settings=None):
         with self._lab_lock:
+            if tool == "burp":
+                if self._local_burp_lab is None or self._local_burp_lab._stopped:
+                    from .kali_lab import KaliBurpLab
+                    self._local_burp_lab = KaliBurpLab(settings).start()
+                    self._worker._burp_lab = self._local_burp_lab
+                return self._local_burp_lab
+            if tool != "browser":
+                raise ValueError("Unsupported local fixture tool")
             if self._local_lab is None:
                 from .local_lab import LocalResearchLab
                 self._local_lab = LocalResearchLab().start()
@@ -400,9 +411,10 @@ class _Handler(BaseHTTPRequestHandler):
                 self._send_json(200, _asdict(status) if status else {"provider": "none", "model": "", "status": "DISABLED", "enabled": False})
                 return
             if method == "POST" and segments == ["api", "lab", "local"]:
-                lab = self._nova.local_lab()
+                tool = self._read_json_body().get("tool", "browser")
+                lab = self._nova.local_lab(tool, app.service._settings)
                 self._send_json(200, {"program_url": lab.program_url, "target_url": lab.target_url,
-                    "medium": "Mac host loopback; separate from Kali loopback and Burp 8080"})
+                    "medium": "Kali loopback via existing Burp; host program document" if tool=="burp" else "Mac host loopback; separate from Kali loopback and Burp 8080"})
                 return
             if segments == ["api", "chat", "archive"]:
                 if method == "GET":
@@ -610,10 +622,14 @@ class _Handler(BaseHTTPRequestHandler):
 
         from .task_service import TaskService
         lab = self._nova._local_lab
+        burp_lab = self._nova._local_burp_lab
+        if burp_lab and burp_lab.program_url in task_text:
+            lab = burp_lab
         client = lab.rules_client() if lab and lab.program_url in task_text else None
         proposal_dict = TaskService.interpret(task_text, session_id, app.service,
             conversation_id=body.get("conversation_id"), rules_client=client,
-            local_target=lab.target_url if client else None)
+            local_target=lab.target_url if client else None,
+            local_tool=getattr(lab, "tool", "browser") if client else "browser")
         self._send_json(200, proposal_dict)
 
     def _task_execute(self, app: RequestApp) -> None:

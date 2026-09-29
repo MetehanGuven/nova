@@ -38,6 +38,7 @@ export class NovaApp {
   private state: AppState;
   private archive: ChatArchive;
   private historyReady = false;
+  private localLabPreparing = false;
   private historyLoading: Promise<void> | null = null;
   private historyQueue: Promise<void> = Promise.resolve();
   private historyError: string | null = null;
@@ -199,6 +200,7 @@ export class NovaApp {
       onExecuteTask: (proposal) => void this.onExecuteTask(proposal),
       onClearTask: () => this.onClearTask(),
       onLocalLab: () => void this.localLab(),
+      onKaliLab: () => void this.localLab("burp"),
     };
     mount(this.navHost, renderNav(
       this.state.view, (id) => this.navigate(id), this.archive,
@@ -553,13 +555,15 @@ export class NovaApp {
 
   // --- connection ---------------------------------------------------------
 
-  private async localLab(): Promise<void> {
-    if (!this.historyReady || !this.api.startLocalLab || this.state.taskState?.isExecuting) return;
+  private async localLab(tool: "browser" | "burp" = "browser"): Promise<void> {
+    if (!this.historyReady || !this.api.startLocalLab || this.state.taskState?.isExecuting || this.localLabPreparing) return;
+    this.localLabPreparing = true;
     try {
-      const lab = await this.api.startLocalLab();
+      const lab = await this.api.startLocalLab(tool);
       this.createProject(`Yerel araştırma ${new Date().toLocaleTimeString("tr-TR")}`);
       await this.onInterpretTask(`Programı incele ve yerel araştırma raporu hazırla: ${lab.program_url}`);
     } catch (error) { this.update({ notice: this.noticeFor(error, "Local lab") }); }
+    finally { this.localLabPreparing = false; }
   }
 
   private persistHistory(): void {

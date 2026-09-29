@@ -44,7 +44,12 @@ pub fn request(
     let addr = SocketAddrV4::new(Ipv4Addr::LOCALHOST, port);
     let mut stream = TcpStream::connect_timeout(&addr.into(), TIMEOUT)
         .map_err(|_| "the Nova engine is not answering".to_string())?;
-    stream.set_read_timeout(Some(TIMEOUT)).ok();
+    // Explicit fixture preparation includes bounded VMware deployment/startup.
+    // Connect/write timeouts and all execution-authority freshness limits stay separate.
+    let read_timeout = if method == "POST" && path == "/api/lab/local" {
+        Duration::from_secs(120)
+    } else { TIMEOUT };
+    stream.set_read_timeout(Some(read_timeout)).ok();
     stream.set_write_timeout(Some(TIMEOUT)).ok();
     stream.set_nodelay(true).ok();
 

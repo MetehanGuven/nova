@@ -38,7 +38,9 @@ def execute_local_campaign(entry, body, service):
         attested_at=now, authorized_actions=("observe.response",), attestation_statement="Operator approved read-only research on the owned local fixture.")
     policy = compile_active_policy(candidate, approval, user_attestation=attestation,
         action_allowlist=frozenset({"observe.response"}))
-    policy = replace(policy, metadata={**(policy.metadata or {}), "local_browser_task": True, "source_rules": candidate.to_dict()})
+    burp = entry.get("local_tool") == "burp"
+    policy = replace(policy, metadata={**(policy.metadata or {}), "local_browser_task": not burp,
+        "local_burp_task": burp, "source_rules": candidate.to_dict()})
     if ScopeGuard().check(Target.from_url(target), policy).verdict is not ScopeVerdict.ALLOWED:
         raise ValueError("Approved local target is outside source scope.")
     ProgramStore(service._conn).save(policy)
@@ -48,11 +50,11 @@ def execute_local_campaign(entry, body, service):
     command = CreateResearch.from_input(target=target, objective=entry["task_text"][:500], scope="127.0.0.1", backend="lab")
     summary = service.create_research(command)
     result = {"task_id": "task-program-" + uuid.uuid4().hex[:12], "session_id": summary.session_id,
-        "capability": "program.research_campaign", "task_plan": entry["task_plan"].to_dict(), "status": "RUNNING", "executable": "Controlled browser",
+        "capability": "program.research_campaign", "task_plan": entry["task_plan"].to_dict(), "status": "RUNNING", "executable": "Controlled Kali Burp" if burp else "Controlled browser",
         "args": ["observe.response"], "exit_code": 0, "stdout": "", "stderr": "", "duration_ms": 0,
         "presentation_pid": None, "completed_at": "", "interfaces": [], "target": target,
-        "summary": "Kaynak onaylandı; yalnız bu projede bounded read-only browser araştırması çalışıyor.",
-        "sources": [{"url": candidate.source_url, "content_hash": candidate.source_content_hash, "fetched_at": candidate.fetch_timestamp}], "tool": "browser"}
+        "summary": "Kaynak onaylandı; yalnız bu projede bounded read-only Kali/Burp gözlemi çalışıyor." if burp else "Kaynak onaylandı; yalnız bu projede bounded read-only browser araştırması çalışıyor.",
+        "sources": [{"url": candidate.source_url, "content_hash": candidate.source_content_hash, "fetched_at": candidate.fetch_timestamp}], "tool": "burp" if burp else "browser"}
     store = ChatStore(service._conn)
     store.record_result(cid, body.get("message_id"), result)
     try:

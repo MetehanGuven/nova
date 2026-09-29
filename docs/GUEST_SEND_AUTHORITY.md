@@ -1,7 +1,9 @@
 # Guest HTTP send authority (v17)
 
-Implemented after `06b3569`; real Burp data-plane acceptance is still blocked by
-the existing Kali `127.0.0.1:8080` listener refusing connections. It is not Ready.
+Implemented after `06b3569`; real Kali/Burp receipts and isolated packaged chat
+were measured after `bfdfa33`. General production routing remains unavailable.
+Read-only inspection found the existing Java/Burp listener ready; the historical
+connection refusal cause was not established. Burp was not restarted or configured.
 
 ## Protocol and source integration
 
@@ -14,7 +16,10 @@ the existing Kali `127.0.0.1:8080` listener refusing connections. It is not Read
   user credential or key is stored in SQLite. Secrets are not frontend state.
 - A persistent permit binds request, experiment, group, leg, job and host epoch.
   The supervisor commits STARTING before launching the guest. A fresh supervisor
-  check binds Linux boot ID, PID and start ticks before signed activation.
+  check binds Linux boot ID, PID and start ticks before signed activation. Activation
+  is copied to a private pending file and renamed only after successful delivery.
+  TLS setup is bounded to 5s; subsequent consume I/O remains 2s. The 500ms
+  consume-to-write window starts after TLS setup, and is unchanged.
 - The guest creates/fsyncs an exclusive attempt marker before contacting host.
   It connects to Burp without sending HTTP bytes, then authenticates to host over
   pinned TLS. Host verifies the HMAC and recorded worker identity. Immediately
@@ -84,14 +89,28 @@ deploys only to a new `/tmp/nova-*` root, starts an owned supervised loopback
 fixture, verifies actual Linux identity, reads **0 target hits**, and verifies
 TERMINATED after cancellation. It is **not** a real Burp send test.
 
-The eight opt-in real Burp counter scenarios are implemented in
-`test_guest_burp_live_45.py` and have not run through Burp while its listener is
-unavailable. Their target counts are **unmeasured**, not inferred from local tests.
-When the existing listener is ready, run with `NOVA_TEST_REAL_GUEST_BURP=1` and an
-explicit `NOVA_AUTHORITY_BIND_HOST` for VMware's private host interface. All DB,
-control, fixture/job paths are disposable; no user database/emergency flags are
-used. Do not start, stop or reconfigure the user's Burp to satisfy this test.
+The eight opt-in real Kali/Burp scenarios in `test_guest_burp_live_45.py`
+passed through the existing listener: allowed=1, replay total=1, scope=0,
+method=0, consumed response loss=0, two-leg STOP=1/0, redirect original=1,
+missing guest result=1/UNKNOWN/no retry. A further redirect run used a second
+actual Kali receiver: original=1, outside=0. Policy/STOP/loss injections are
+controlled; VMware/Linux worker identity, TLS, existing Burp and receiver sockets
+are real. Emergency/host restart/identity/error permutations above remain local
+TLS tests, not independently remeasured real-Burp evidence.
 
-Packaged chat still uses Browser for campaigns. The new remote Burp transport is
-not exposed as Ready or as a completed packaged chat capability. The next gates
-are actual Kali/Burp receipts and then explicit packaged routing/acceptance.
+All DB/control/job/fixture paths are disposable. `KaliBurpLab` rejects profiles
+outside a marker-validated temporary acceptance directory before guest access.
+The packaged Settings acceptance action prepares a host program document and
+an owned Kali loopback receiver. Its source proposal and project approval use
+the same production task API, Gates and live authority transport. One bounded
+GET produced 1 receiver hit, 1 observation and 0 verified findings in the same
+chat; report completion additionally requires the actual receiver receipt.
+Fixture cancellation completes before publishing task completion. The final
+package's jobs are COMPLETED/TERMINATED, with one consumed permit and clearance
+and a valid audit chain. Full app/backend restart restored the report without
+new permits or execution. General production campaigns still do not expose
+Burp as Ready; acceptance is not external-target authorization.
+
+The final acceptance app is a separately signed isolated copy; the installed
+user-profile app was not replaced. No user DB/emergency flags or Burp/user
+processes were changed. GitGuardian remains open/unverified.

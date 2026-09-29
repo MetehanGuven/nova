@@ -248,7 +248,15 @@ class ResearchWorker:
     def _load_machine(self, conn, session_id: str):
         from ..control.state_machine import SessionMachine
         try:
-            return SessionMachine.load(conn, self._settings, session_id)
+            machine = SessionMachine.load(conn, self._settings, session_id)
+            lab = getattr(self, "_burp_lab", None)
+            if lab:
+                from ..scope.program import ProgramStore
+                row = conn.execute("SELECT program,policy_version FROM research_sessions WHERE session_id=?", (session_id,)).fetchone()
+                policy = ProgramStore(conn).load(*row) if row else None
+                if policy and (policy.metadata or {}).get("local_burp_task"):
+                    machine.supervisor_client = lab.client
+            return machine
         except KeyError as exc:
             raise SessionNotStartableError(f"unknown session {session_id!r}") from exc
 
@@ -308,6 +316,8 @@ class ResearchWorker:
             raise WorkerError("Session policy is unavailable or mismatched")
         if (policy.metadata or {}).get("local_browser_task"):
             return self._run_local_browser(conn, session_id, spec, machine, rs, policy)
+        if (policy.metadata or {}).get("local_burp_task"):
+            return self._run_local_burp(conn, session_id, spec, machine, rs, policy)
         executor = build_executor(self._backend, conn=conn, session_id=session_id,
                                   web_discovery=self._web_discovery,
                                   transport=self._transport)
@@ -327,6 +337,45 @@ class ResearchWorker:
         loop = ResearchLoop(rs, runner, policy, config=self._loop_config,
                             registry=registry, ai_brain=self._ai_brain)
         return loop.run(spec)
+
+    def _run_local_burp(self, conn, sid, spec, machine, rs, policy):
+        from ..tools.burp_executor import KaliGuestBurpTransport, BurpConnectionSpec, BurpAccessMethod
+        from ..tools.burp_adapter import default_burp_registry
+        from ..tools.execution_backend import BurpExecutionConfig, build_executor
+        from ..research.runner import ExperimentRunner
+        from ..research.loop import ResearchLoop, LoopConfig
+        from ..research.orchestrator import ResearchOrchestrator, ToolSelector
+        from ..scope.guard import ScopeGuard
+        from ..budget.store import BudgetStore
+        lab = getattr(self, "_burp_lab", None)
+        target = conn.execute("SELECT target FROM research_sessions WHERE session_id=?", (sid,)).fetchone()
+        if not lab or not target or target[0] != lab.target_url:
+            raise WorkerError("Owned Kali fixture context unavailable; no fallback")
+        machine.supervisor_client = lab.client
+        transport = KaliGuestBurpTransport(supervisor_client=lab.client, proxy_port=8080,
+            session_id=sid, conn=conn)
+        transport._deployed = True  # Verified deployment owned by this lab instance.
+        connection = BurpConnectionSpec(access_method=BurpAccessMethod.KALI_GUEST_PROXY, proxy_port=8080)
+        executor = build_executor(ExecutionBackend.BURP, conn=conn, session_id=sid, machine=machine,
+            burp_config=BurpExecutionConfig(spec=connection, session_id=sid, enabled=True, transport=transport, timeout_s=5))
+        guard = ScopeGuard()
+        runner = ExperimentRunner(conn=conn, session_id=sid, machine=machine, scope_guard=guard,
+            approval_gate=rs.approval_gate(), budget_store=BudgetStore(self._settings.db_path),
+            resource_governor=self._resource_governor, executor=executor)
+        registry = default_burp_registry()
+        try:
+            report = ResearchLoop(rs, runner, policy, registry=registry, scope_guard=guard,
+                orchestrator=ResearchOrchestrator(ToolSelector(registry, backend=ExecutionBackend.BURP)),
+                config=LoopConfig(max_iterations=1, max_pages=1, max_depth=0,
+                    vuln_classes=("PUBLIC_RESOURCE",), max_ai_consultations=0)).run(spec)
+            receipt = lab.receipt()
+            rs.audit.record(Actor.SYSTEM, "network.fixture_receipt", sid,
+                {"medium":"REAL KALI/BURP", "target_hits":receipt["request_count"], "requests":receipt["requests"]})
+            return report
+        finally:
+            # Retire this acceptance fixture before publishing completion, rather
+            # than relying on the desktop's short backend shutdown grace period.
+            lab.stop()
 
     def _run_local_browser(self, conn, sid, spec, machine, rs, policy):
         from ..tools.browser_bridge import ControlledBrowserBridge, find_chrome_executable
