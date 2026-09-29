@@ -68,6 +68,9 @@ def test_normal_chat_source_and_scope_without_marker(tmp_path):
         assert status==200 and p['status']=='PROPOSED',p
         assert p['task_plan']['environment']=='KALI'
         assert 'kendi uygulamanız' in p['explanation']
+        _,again=_http_call(srv,'POST','/api/task/interpret',{'task_text':text,'conversation_id':'c-local'})
+        assert again['candidate_policy']['policy_version']!=p['candidate_policy']['policy_version']
+        assert again['candidate_policy']['source_content_hash']==p['candidate_policy']['source_content_hash']
         assert srv._local_burp_lab is None
         assert not (tmp_path/'.nova-acceptance').exists()
         srv._local_lab=doc

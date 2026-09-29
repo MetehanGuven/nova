@@ -127,7 +127,10 @@ operator ownership/permission attestation. Unsupported explicit tool/environment
 combinations fail rather than selecting another tool. Only the selected local
 source URL is readable; redirects to other local documents are rejected.
 
-The active policy persists a unique nonsecret guest job namespace. Both the
+Each normal proposal mints its own policy version before source/ownership
+approval; subsequent proposals with identical source content cannot overwrite
+an old campaign namespace or revoked version. The active policy persists a
+unique nonsecret guest job namespace. Both the
 worker and STOP reconstruction use this scoped supervisor; new campaign workers
 never reuse a fixture or user job directory. Artifact deployment finishes before
 request envelope creation; expiry is not extended or retried. Gates and live

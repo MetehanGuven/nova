@@ -106,6 +106,13 @@ class TaskService:
                 rules_client = RulesAcquisitionClient()
         interpreter = IntentInterpreter(ai_brain=ai_brain, rules_client=rules_client)
         proposal = replace(interpreter.interpret(resolved_text, context={"session_id": session_id}), task_text=task_text.strip(), task_plan=task_plan.to_dict())
+        if production_burp and proposal.candidate_policy is not None:
+            # Review/approve this version in the proposal, before compilation.
+            # A later campaign must never overwrite an older job's namespace or
+            # resurrect a revoked policy version with identical source content.
+            candidate = proposal.candidate_policy
+            proposal = replace(proposal, candidate_policy=replace(candidate,
+                policy_version=candidate.policy_version + "-" + proposal.proposal_id))
         if task_plan.goal == "bounded_research":
             task_plan = replace(task_plan, target=proposal.target or "UNRESOLVED")
             proposal = replace(proposal, task_plan=task_plan.to_dict())
