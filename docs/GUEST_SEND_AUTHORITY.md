@@ -1,7 +1,9 @@
 # Guest HTTP send authority (v17)
 
 Implemented after `06b3569`; real Kali/Burp receipts and isolated packaged chat
-were measured after `bfdfa33`. General production routing remains unavailable.
+were measured after `bfdfa33`. After `bce21e0`, normal chat supports a bounded
+source-approved, operator-owned Kali-loopback HTTP observation without a fixture
+or acceptance marker. External campaigns remain unavailable.
 Read-only inspection found the existing Java/Burp listener ready; the historical
 connection refusal cause was not established. Burp was not restarted or configured.
 
@@ -104,13 +106,40 @@ The packaged Settings acceptance action prepares a host program document and
 an owned Kali loopback receiver. Its source proposal and project approval use
 the same production task API, Gates and live authority transport. One bounded
 GET produced 1 receiver hit, 1 observation and 0 verified findings in the same
-chat; report completion additionally requires the actual receiver receipt.
+chat; acceptance report completion additionally requires the actual receiver receipt.
 Fixture cancellation completes before publishing task completion. The final
 package's jobs are COMPLETED/TERMINATED, with one consumed permit and clearance
 and a valid audit chain. Full app/backend restart restored the report without
-new permits or execution. General production campaigns still do not expose
-Burp as Ready; acceptance is not external-target authorization.
+new permits or execution. Acceptance is not external-target authorization.
 
-The final acceptance app is a separately signed isolated copy; the installed
-user-profile app was not replaced. No user DB/emergency flags or Burp/user
+The earlier acceptance app was a separately signed isolated copy. In the next
+normal-routing stage, the installed app was updated after packaged acceptance
+with a preserved previous bundle; the user profile was not opened for tests. No user DB/emergency flags or Burp/user
 processes were changed. GitGuardian remains open/unverified.
+
+## Normal local chat routing
+
+The production route never starts a target or depends on `KaliBurpLab`, a
+profile marker, or a receiver counter. An explicit Kali bounded-research intent
+selects controlled Burp only for a single source-defined literal HTTP
+127.0.0.1:port target (>=1024, not 8080), after project-bound source review and
+operator ownership/permission attestation. Unsupported explicit tool/environment
+combinations fail rather than selecting another tool. Only the selected local
+source URL is readable; redirects to other local documents are rejected.
+
+The active policy persists a unique nonsecret guest job namespace. Both the
+worker and STOP reconstruction use this scoped supervisor; new campaign workers
+never reuse a fixture or user job directory. Artifact deployment finishes before
+request envelope creation; expiry is not extended or retried. Gates and live
+one-use authority govern each write. The report requires one authenticated
+RESPONSE_RECEIVED permit and one observation, and explicitly states it has no
+independent target receipt. A response is not a verified vulnerability.
+
+Actual normal HTTP-chat tests (disposable DB without a marker) measured an
+independently owned Kali receiver through existing Burp: approved/replayed chat
+proposal total=1, forbidden scope=0, STOP before dispatch=0. Scope/STOP are
+controlled injections; all receiver traffic is real. A separately profiled
+packaged app used the normal source/onay/task route, with no lab API calls:
+HTTP200, receiver=1, same-chat report, one consumed permit/clearance, valid audit.
+Its external harness alone cancelled its owned receiver. No user DB/control
+flags or Burp processes/configuration were changed.
