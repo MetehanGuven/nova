@@ -406,7 +406,7 @@ class ResearchWorker:
         return report
 
     def _run_local_browser(self, conn, sid, spec, machine, rs, policy):
-        from ..tools.browser_bridge import ControlledBrowserBridge, find_chrome_executable
+        from ..tools.browser_bridge import ChromeStartupError, ControlledBrowserBridge, find_chrome_executable
         from ..tools.browser_executor import BrowserConnectionSpec, BrowserRequestInterceptor, RealBrowserTransport
         from ..tools.browser_adapter import default_browser_registry
         from ..tools.execution_backend import BrowserExecutionConfig, build_executor
@@ -424,7 +424,13 @@ class ResearchWorker:
         bridge = ControlledBrowserBridge(port=0, chrome_binary=chrome,
             interceptor=BrowserRequestInterceptor(scope_guard=guard, policy=policy, session_id=sid, request_guard=wire_guard))
         try:
-            bridge.start()
+            try:
+                bridge.start()
+            except ChromeStartupError as exc:
+                # Only a fixed, non-sensitive startup category is persisted.
+                # No target request exists yet; retain the failed task record.
+                rs.audit.record(Actor.SYSTEM, "browser.start_failed", sid, {"reason": str(exc)})
+                raise
             connection = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
             executor = build_executor(ExecutionBackend.BROWSER, conn=conn, session_id=sid, machine=machine,
                 browser_config=BrowserExecutionConfig(spec=connection, session_id=sid, enabled=True,

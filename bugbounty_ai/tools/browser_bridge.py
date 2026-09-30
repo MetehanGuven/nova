@@ -28,6 +28,7 @@ import base64
 import http.server
 import json
 import os
+from pathlib import Path
 import shutil
 import socket
 import struct
@@ -46,6 +47,10 @@ from .browser_executor import (
     normalize_and_validate_browser_url,
     redact_http_headers,
 )
+
+
+class ChromeStartupError(RuntimeError):
+    """Chrome did not expose its owned CDP endpoint before any target action."""
 
 
 class SimpleCDPClient:
@@ -319,11 +324,6 @@ class ControlledBrowserBridge:
         if not self.chrome_binary:
             raise RuntimeError("No Chrome/Chromium executable found on system")
 
-        sock = socket.socket()
-        sock.bind(("127.0.0.1", 0))
-        self._cdp_port = sock.getsockname()[1]
-        sock.close()
-
         self._temp_dir = tempfile.mkdtemp(prefix="nova-chrome-bridge-")
         cmd = [
             self.chrome_binary,
@@ -342,7 +342,9 @@ class ControlledBrowserBridge:
             "--metrics-recording-only",
             "--mute-audio",
             "--safebrowsing-disable-auto-update",
-            f"--remote-debugging-port={self._cdp_port}",
+            # Let Chrome reserve its own port. Reserving and releasing a port
+            # here races other browser/test processes before Chrome can bind.
+            "--remote-debugging-port=0",
             f"--user-data-dir={self._temp_dir}",
             "about:blank",
         ]
@@ -353,23 +355,35 @@ class ControlledBrowserBridge:
             stderr=subprocess.DEVNULL,
         )
 
-        # Wait for CDP endpoint to be responsive
-        version_url = f"http://127.0.0.1:{self._cdp_port}/json/version"
+        # Chrome publishes the port only after its listener is ready. Startup
+        # may exceed ten seconds under a concurrent release build/test load.
+        port_file = Path(self._temp_dir) / "DevToolsActivePort"
         ws_url = None
-        deadline = time.monotonic() + 10.0
+        failure = "cdp_timeout"
+        deadline = time.monotonic() + 20.0
         while time.monotonic() < deadline:
+            if self._chrome_proc.poll() is not None:
+                failure = "chrome_exited"
+                break
             try:
+                published = port_file.read_text(encoding="ascii").splitlines()
+                port = int(published[0])
+                if not 1 <= port <= 65535:
+                    raise ValueError("invalid Chrome CDP port")
+                version_url = f"http://127.0.0.1:{port}/json/version"
                 with urllib.request.urlopen(version_url, timeout=0.5) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                     ws_url = data.get("webSocketDebuggerUrl")
                     if ws_url:
+                        self._cdp_port = port
                         break
             except Exception:
-                time.sleep(0.1)
+                pass
+            time.sleep(0.1)
 
         if not ws_url:
             self._stop_chrome()
-            raise RuntimeError("Failed to connect to Chrome CDP endpoint within timeout")
+            raise ChromeStartupError(failure)
 
         def on_cdp_drop() -> None:
             if self._running:
