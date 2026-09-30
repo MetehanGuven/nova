@@ -592,8 +592,8 @@ def test_duplicate_operation_zero_additional_requests(gated_burp_env):
 # SECTION D: Real Local Data Plane Tests
 # ==============================================================================
 
-def test_real_local_proxy_single_request_to_fixture():
-    """Controlled HTTP request via Burp proxy delivers exactly 1 request to loopback fixture."""
+def test_local_proxy_without_live_authority_sends_zero_requests():
+    """An available proxy is not permission to send; no fixture request leaves Nova."""
     fixture = LoopbackFixture().start()
     proxy = MockBurpProxyServer().start()
 
@@ -606,26 +606,18 @@ def test_real_local_proxy_single_request_to_fixture():
             access_method=BurpAccessMethod.LOCAL_PROXY,
         )
         transport = RealBurpTransport(spec=spec)
-        resp = transport.execute_observe(
-            target_ref=f"{fixture.url}/test-endpoint",
-            parameters={},
-            limits={"timeout_s": 5.0},
-        )
-
-        assert resp.status_code == 200
-        assert resp.outcome == "access_differs"
-        # Verify exactly one request delivered to fixture
-        assert fixture.request_count == 1
-        assert fixture.requests[0]["path"] == "/test-endpoint"
-        # Verify proxy recorded exactly one transit
-        assert proxy.proxied_count == 1
+        with pytest.raises(BurpExecutionError, match="Live request authority unavailable"):
+            transport.execute_observe(target_ref=f"{fixture.url}/test-endpoint",
+                                      parameters={}, limits={"timeout_s": 5.0})
+        assert fixture.request_count == 0
+        assert proxy.proxied_count == 0
     finally:
         fixture.stop()
         proxy.stop()
 
 
-def test_redirect_escape_blocked():
-    """HTTP 302 to external/disallowed target is NOT automatically followed; 0 requests to destination."""
+def test_redirect_source_without_live_authority_sends_zero_requests():
+    """A redirecting source is not contacted without a fresh send authority."""
     fixture = LoopbackFixture().start()
     proxy = MockBurpProxyServer().start()
 
@@ -637,17 +629,11 @@ def test_redirect_escape_blocked():
         )
         transport = RealBurpTransport(spec=spec)
         # Fixture endpoint returns 302 Location: http://disallowed.example.com/secret
-        resp = transport.execute_observe(
-            target_ref=f"{fixture.url}/redirect-to-disallowed",
-            parameters={},
-            limits={"timeout_s": 5.0},
-        )
-
-        # 302 response is captured without following
-        assert resp.status_code == 302
-        assert resp.outcome == "redirect_captured"
-        assert "Location" in resp.headers or "location" in resp.headers
-        assert fixture.request_count == 1
+        with pytest.raises(BurpExecutionError, match="Live request authority unavailable"):
+            transport.execute_observe(target_ref=f"{fixture.url}/redirect-to-disallowed",
+                                      parameters={}, limits={"timeout_s": 5.0})
+        assert fixture.request_count == 0
+        assert proxy.proxied_count == 0
     finally:
         fixture.stop()
         proxy.stop()
@@ -663,7 +649,7 @@ def test_scope_before_wire_prevention():
     transport = RealBurpTransport(spec=spec)
 
     # Disallowed external domain
-    with pytest.raises(BurpExecutionError, match="out of loopback scope: wire dispatch refused"):
+    with pytest.raises(BurpExecutionError, match="Live request authority unavailable"):
         transport.execute_observe(
             target_ref="http://evil.com/endpoint",
             parameters={},
@@ -681,7 +667,7 @@ def test_control_channel_drop_fail_closed():
     )
     transport = RealBurpTransport(spec=spec)
 
-    with pytest.raises(BurpExecutionError, match="Burp communication error"):
+    with pytest.raises(BurpExecutionError, match="Live request authority unavailable"):
         transport.execute_observe(
             target_ref="http://127.0.0.1:8000/",
             parameters={},
@@ -721,7 +707,7 @@ def test_audit_hash_chain_and_secret_absence(tmp_path):
 
     # Verify secret absence in all tables
     tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()]
-    assert len(tables) == 29
+    assert len(tables) == 31  # v17: 32 including sqlite_sequence
     for t in tables:
         rows = conn.execute(f"SELECT * FROM {t}").fetchall()
         for r in rows:
@@ -752,7 +738,6 @@ def test_ui_views_table_contains_burp_entry():
     """UI views table in views.ts contains explicit Burp entry with guidance."""
     views_path = Path(__file__).parent.parent.parent / "src" / "ui" / "views.ts"
     content = views_path.read_text(encoding="utf-8")
-    assert 'name: "Burp Suite Integration"' in content
-    assert 'ver: "Not Verified"' in content
-    assert 'avail: "Unavailable"' in content
-    assert "Open Burp Suite manually" in content
+    assert 'name: "Kali Burp Real Listener"' in content
+    assert 'avail: "Conditional"' in content
+    assert "checked for each job" in content

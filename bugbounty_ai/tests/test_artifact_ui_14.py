@@ -290,6 +290,11 @@ def test_S_no_arbitrary_network_in_views():
 
 def test_T_no_storage_in_the_frontend():
     for name, text in _frontend_code().items():
+        # One-way cleanup of the obsolete summary key is allowed; no browser
+        # storage write/read may replace authoritative SQLite chat history.
+        if name == "app.ts":
+            assert text.count('localStorage.removeItem("nova.chat.v1")') == 1
+            text = text.replace('localStorage.removeItem("nova.chat.v1")', "")
         for banned in ("localStorage", "sessionStorage", "indexedDB",
                        "document.cookie"):
             assert banned not in text, f"{name}: {banned}"

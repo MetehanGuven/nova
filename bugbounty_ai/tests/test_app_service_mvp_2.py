@@ -432,18 +432,19 @@ def test_service_never_runs_a_research_loop_or_starts_anything():
                                    "ExperimentRunner"}
 
 
-def test_service_exposes_only_read_methods():
+def test_service_exposes_only_bounded_facade_methods():
     import inspect
     public = sorted(n for n, _ in inspect.getmembers(NovaApplicationService,
                                                      inspect.isfunction)
                     if not n.startswith("_"))
     # Step 4 added lifecycle wiring; reads plus exactly these three commands.
     # Step 5 added create_research (build() is a classmethod, not in this list).
-    # Step 14 added list_artifacts (a read method, like the other list_*).
+    # Durable chat methods only read/write Nova's scoped archive; neither executes a task.
     assert public == ["create_research", "emergency_stop", "get_research_snapshot",
                       "get_research_summary", "list_artifacts", "list_attack_surface",
                       "list_experiments", "list_findings", "list_hypotheses",
-                      "list_observations", "start_research", "stop_research"]
+                      "list_observations", "load_chat_archive", "save_chat_archive",
+                      "start_research", "stop_research"]
 
 
 def test_step_two_modules_are_present():

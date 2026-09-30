@@ -246,7 +246,19 @@ def test_lab_default_registry_unchanged():
 
 
 def test_vmware_channel_not_wired_into_pipeline():
+    # vmware/vmrun must appear in NONE of these files -- the VMware channel is
+    # never wired into the research pipeline or the tool registry. Kali is now a
+    # typed tool DEFINITION in registry.py's explicit coordinated-registry opt-in
+    # (Step 32), so the "kali" substring ban applies only to the core pipeline
+    # files, not to registry.py.
     for rel in ("research/runner.py", "research/loop.py", "tools/execution.py",
                 "tools/adapter.py", "tools/registry.py"):
         text = (_ROOT / rel).read_text().lower()
-        assert "vmware" not in text and "vmrun" not in text and "kali" not in text, rel
+        assert "vmware" not in text and "vmrun" not in text, rel
+    for rel in ("research/runner.py", "research/loop.py", "tools/execution.py",
+                "tools/adapter.py"):
+        assert "kali" not in (_ROOT / rel).read_text().lower(), rel
+    from bugbounty_ai.tools.registry import (
+        default_coordinated_registry, default_lab_registry)
+    assert not any("kali" in t.name.lower() for t in default_lab_registry().all())
+    assert any("kali" in t.name.lower() for t in default_coordinated_registry().all())

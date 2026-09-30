@@ -105,6 +105,7 @@ def _make_test_server(tmp_path, task_runner=None, policy=None):
         return RequestApp(service=svc, activity=reader, _closer=conn.close)
 
     srv = NovaHttpServer(app_factory, port=0)
+    srv._worker = worker  # Match desktop_backend wiring for owned local-lab source tests.
     if task_runner is not None:
         srv._task_runner = task_runner
     srv.start()

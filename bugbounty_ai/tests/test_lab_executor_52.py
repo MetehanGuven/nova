@@ -408,7 +408,11 @@ def test_no_new_execution_shortcut_exists():
     """
     import pathlib
 
+    # SQL receivers (a cursor/connection): DB calls, not executor dispatch.
     db_receivers = {"conn", "raw", "cursor", "cur", "_conn", "connection"}
+    sql_calls = {("worker.py", "thread_conn"),
+                 ("chat_migration.py", "source"), ("chat_migration.py", "target")}
+    app_command = ("http_server.py", "TaskService")
 
     def receiver_name(node):
         value = node.func.value
@@ -428,7 +432,7 @@ def test_no_new_execution_shortcut_exists():
             if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
                     and node.func.attr == "execute"):
                 name = receiver_name(node)
-                if name in db_receivers:
+                if name in db_receivers or (f.name, name) in sql_calls or (f.name, name) == app_command:
                     continue                      # SQL, not execution
                 callers.setdefault(f.name, set()).add(name)
 

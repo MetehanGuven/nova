@@ -561,22 +561,28 @@ def test_12_repeated_runs_are_deterministic(tmp_path):
 # ==============================================================================
 
 def test_13_no_schema_modifications_detected(tmp_path):
-    """Verify that Step 25 introduces ZERO new database tables, columns, indexes, or foreign keys."""
+    """Step 25 adds ZERO tables of its own; the DB it opens is the current v17
+    contract. The frozen 25-table list predated the Step 32+ chat_*/network_*
+    migrations, so it is pinned here to the real v17 schema source of truth."""
     conn = db.connect(str(tmp_path / "schema_check.db"))
     tables = [
         row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall()
     ]
     expected_tables = [
-        'approvals', 'audit_events', 'budget_usage', 'budgets', 'checkpoints',
+        'approvals', 'audit_events', 'budget_usage', 'budgets', 'chat_conversations',
+        'chat_messages', 'chat_meta', 'chat_projects', 'chat_tasks', 'checkpoints',
         'discovery_queue', 'evidence', 'experiment_tool_bindings', 'experiments',
         'findings', 'gate_clearances', 'graph_edges', 'graph_nodes', 'hypotheses',
-        'model_calls', 'observations', 'operations', 'program_policies',
+        'model_calls', 'network_authority_epochs', 'network_send_permits',
+        'observations', 'operations', 'program_policies',
         'remote_execution_jobs', 'research_sessions', 'schema_meta', 'scope_rules',
         'sessions', 'sqlite_sequence', 'web_artifacts'
     ]
-    for tbl in expected_tables:
-        assert tbl in tables, f"Expected table {tbl} missing"
-    assert len(tables) == len(expected_tables), f"Unexpected tables found: {set(tables) - set(expected_tables)}"
+    assert sorted(tables) == sorted(expected_tables), f"Schema mismatch: {set(tables) ^ set(expected_tables)}"
+    assert len(tables) == 32
+    assert conn.execute(
+        "SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()[0] == str(db.SCHEMA_VERSION)
+    assert db.SCHEMA_VERSION == 17
     conn.close()
 
 

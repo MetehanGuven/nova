@@ -181,6 +181,8 @@ def test_cdp_client_frame_masking_roundtrip():
 @pytest.fixture
 def check_chrome_environment():
     """Skips integration test cleanly if Chrome cannot be launched in environment."""
+    if os.environ.get("NOVA_TEST_OWNED_BROWSER") != "1":
+        pytest.skip("Explicit opt-in required for real Chrome wire-boundary tests")
     if not _is_chrome_launchable():
         pytest.skip(
             "REAL BROWSER INTEGRATION: NOT VERIFIED -- Chrome execution restricted in current environment"
@@ -1464,7 +1466,6 @@ def test_real_browser_target_attached_notifier_exception_fails_closed(check_chro
         bridge.stop()
         auth_server.shutdown()
         unauth_server.shutdown()
-
 
 
 

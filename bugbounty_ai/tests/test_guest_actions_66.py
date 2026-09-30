@@ -75,14 +75,17 @@ def _vmware_channel(sid="s1"):
 # --- deterministic, complete mapping --------------------------------------------
 
 def test_every_f3_action_has_a_deterministic_mapping():
-    assert set(_ACTION_TO_OPERATION) == set(ALLOWED_ACTION_TYPES)
+    # The system IP task has its own gated terminal path, not an F3 guest operation.
+    assert set(_ACTION_TO_OPERATION) == set(ALLOWED_ACTION_TYPES) - {"system.network_summary"}
     mapper = GuestActionMapper()
-    for action in ALLOWED_ACTION_TYPES:
+    for action in _ACTION_TO_OPERATION:
         op1 = mapper.to_operation(action, session_id="s1", experiment_id="x1")
         op2 = mapper.to_operation(action, session_id="s1", experiment_id="x1")
         assert op1 == op2                       # deterministic
         assert op1.kind is _ACTION_TO_OPERATION[action]
         assert op1.risk is risk_for_action(action)
+    with pytest.raises(UnsupportedGuestActionError):
+        mapper.to_operation("system.network_summary", session_id="s1", experiment_id="x1")
 
 
 def test_unknown_action_fails_closed():

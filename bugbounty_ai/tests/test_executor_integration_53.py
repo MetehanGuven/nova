@@ -326,7 +326,11 @@ def test_duplicate_execution_calls_the_executor_once(tmp_path):
 
 def test_no_production_path_calls_an_executor_outside_the_runner():
     """AST check; `conn.execute(...)` SQL calls are excluded deliberately."""
+    # SQL receivers (a cursor/connection): DB calls, not executor dispatch.
     db_receivers = {"conn", "raw", "cursor", "cur", "_conn", "connection"}
+    sql_calls = {("worker.py", "thread_conn"),
+                 ("chat_migration.py", "source"), ("chat_migration.py", "target")}
+    app_command = ("http_server.py", "TaskService")
     callers = {}
     for f in pathlib.Path("bugbounty_ai").rglob("*.py"):
         if "tests" in f.parts or "__pycache__" in f.parts:
@@ -337,7 +341,7 @@ def test_no_production_path_calls_an_executor_outside_the_runner():
                 value = node.func.value
                 name = (value.id if isinstance(value, ast.Name)
                         else value.attr if isinstance(value, ast.Attribute) else "")
-                if name in db_receivers:
+                if name in db_receivers or (f.name, name) in sql_calls or (f.name, name) == app_command:
                     continue
                 callers.setdefault(f.name, set()).add(name)
     # http_observer_executor.py (Step 10) is a composing executor in the same

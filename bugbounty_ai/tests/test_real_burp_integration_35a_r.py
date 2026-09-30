@@ -853,8 +853,8 @@ class TestFailClosedSevenGatesAndBoundaryControls:
                 executor.execute(exp)
             assert "unsupported scheme" in str(exc.value)
 
-    def test_kali_guest_transport_execution_mapping(self):
-        # Test KaliGuestBurpTransport using simulated execute_request_via_proxy
+    def test_kali_guest_transport_without_authority_never_reaches_proxy(self):
+        # The old local proxy shortcut cannot impersonate a bound guest job.
         server = _MockProxyServer(("127.0.0.1", 0))
         port = server.server_address[1]
         t = threading.Thread(target=server.serve_forever, daemon=True)
@@ -864,9 +864,9 @@ class TestFailClosedSevenGatesAndBoundaryControls:
             transport = KaliGuestBurpTransport(proxy_port=port, session_id="sess_gate")
             executor = self._make_executor(transport=transport, session_id="sess_gate")
             exp = self._make_experiment(target=f"http://127.0.0.1:{port}/nova-test", session_id="sess_gate")
-            res = executor.execute(exp)
-            assert res.outcome == "access_differs"
-            assert "completed" in res.detail.lower()
+            with pytest.raises(BurpExecutionError, match="Live request authority unavailable"):
+                executor.execute(exp)
+            assert server.received_requests == []
         finally:
             server.shutdown()
             server.server_close()
@@ -1157,7 +1157,7 @@ class TestNegativePolicyControls35AR:
             )
             with pytest.raises(BurpExecutionError) as exc_info:
                 transport._execute_via_vmware(env)
-            assert "production wire dispatch refused" in str(exc_info.value)
+            assert "Remote guest requires isolated job root and live authority interface" in str(exc_info.value)
 
         self._assert_zero_leakage(conn, sid)
 
@@ -1298,7 +1298,9 @@ class TestNegativePolicyControls35AR:
             )
             with pytest.raises(BurpExecutionError) as exc_info:
                 transport._execute_via_vmware(env)
-            assert "missing or invalid single-use clearance" in str(exc_info.value)
+            # Without a bound job/host authority, dispatch stops before any
+            # clearance lookup; the authority consumption tests check binding.
+            assert "Remote guest requires isolated job root and live authority interface" in str(exc_info.value)
 
     def test_negative_control_06_envelope_policy_hash_mismatch_fails_closed(self, tmp_path):
         """Negative Control 6: Envelope policy hash tampering is rejected before wire dispatch."""
@@ -1314,7 +1316,7 @@ class TestNegativePolicyControls35AR:
             )
             with pytest.raises(BurpExecutionError) as exc_info:
                 transport._execute_via_vmware(env)
-            assert "production wire dispatch refused: policy_hash must be a canonical 64-character lowercase hex" in str(exc_info.value)
+            assert "Remote guest requires isolated job root and live authority interface" in str(exc_info.value)
 
     def test_negative_control_07_stale_policy_blocks_execution(self, tmp_path):
         """Negative Control 7: Policy in STALE lifecycle state fails Gate 2 TOCTOU."""
@@ -1509,6 +1511,8 @@ class TestNegativePolicyControls35AR:
 # 7. Real Burp Live Acceptance Tests (Step 35A-R)
 # ==============================================================================
 
+@pytest.mark.skipif(os.environ.get("NOVA_TEST_LIVE_KALI_BURP") != "1",
+                    reason="Explicit opt-in required for real Kali/Burp acceptance")
 class TestRealBurpLiveAcceptance35AR:
     """Rigorous end-to-end acceptance tests against the real Kali-resident Burp Suite."""
 

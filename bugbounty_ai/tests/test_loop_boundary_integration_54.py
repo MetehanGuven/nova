@@ -422,7 +422,17 @@ def test_no_new_escape_hatches_in_integration_code():
 
 
 def test_only_the_runner_dispatches_to_an_executor():
+    # SQL `.execute(...)` receivers (a cursor/connection), excluded because they
+    # are database calls, not executor dispatch. `thread_conn` (worker) and
+    # `source`/`target` are SQL only in the chat DB migration.
     db_receivers = {"conn", "raw", "cursor", "cur", "_conn", "connection"}
+    sql_calls = {("worker.py", "thread_conn"),
+                 ("chat_migration.py", "source"), ("chat_migration.py", "target")}
+    # `TaskService.execute(...)` is the HTTP handler invoking the application
+    # task-service command entry (a classmethod), which itself routes through the
+    # worker -> runner -> seven gates. It is an app-layer command dispatch, not a
+    # tool executor running a security action, so it is not counted here.
+    service_receivers = {"TaskService"}
     callers = {}
     for f in pathlib.Path("bugbounty_ai").rglob("*.py"):
         if "tests" in f.parts or "__pycache__" in f.parts:
@@ -433,16 +443,34 @@ def test_only_the_runner_dispatches_to_an_executor():
                 value = node.func.value
                 name = (value.id if isinstance(value, ast.Name)
                         else value.attr if isinstance(value, ast.Attribute) else "")
-                if name in db_receivers:
+                if name in db_receivers or (f.name, name) in sql_calls or \
+                        (f.name == "http_server.py" and name in service_receivers):
                     continue
                 callers.setdefault(f.name, set()).add(name)
-    # http_observer_executor.py (Step 10) composes: it fills the runner's
-    # executor slot and delegates non-HTTP actions to the existing controlled
-    # executor (`_fallback`), only after the gates have run. It is pinned to
-    # that single receiver below, so this is not a new execution shortcut.
-    assert set(callers) <= {"runner.py", "lab_executor.py",
-                            "http_observer_executor.py"}, callers
+    # Every remaining `.execute()` is a TOOL executor, and each lives in the
+    # runner's executor slot or is a composing executor reached only from it,
+    # after the gates have run:
+    #   * runner.py drives the slot (`_executor`);
+    #   * lab_executor.py wraps the one simulation primitive (`_simulator`);
+    #   * http_observer_executor.py delegates non-HTTP actions to the controlled
+    #     executor via `_fallback`;
+    #   * execution_backend.py's CoordinatedExecutor fills the slot and dispatches
+    #     ONLY after re-verifying the DB tool binding, the registry entry and the
+    #     action match (fail closed; no silent fallback);
+    #   * the browser/burp/kali adapters are the per-tool executors the coordinator
+    #     dispatches to (`_executor`), never a free-standing entry point.
+    # Each file is pinned to a single receiver below, so nothing may call an
+    # arbitrary object's `.execute()` outside this gated chain.
+    assert set(callers) <= {
+        "runner.py", "lab_executor.py", "http_observer_executor.py",
+        "browser_adapter.py", "burp_adapter.py", "kali_adapter.py",
+        "execution_backend.py",
+    }, callers
+    assert callers.get("runner.py") == {"_executor"}
     assert callers.get("http_observer_executor.py", {"_fallback"}) == {"_fallback"}
+    assert callers.get("execution_backend.py", {"executor"}) == {"executor"}
+    for adapter in ("browser_adapter.py", "burp_adapter.py", "kali_adapter.py"):
+        assert callers.get(adapter, {"_executor"}) == {"_executor"}
 
 
 def test_default_executor_is_still_the_controlled_one(tmp_path):

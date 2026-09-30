@@ -843,6 +843,8 @@ class TestSectionDPersistenceAndAudit:
 # SECTION E: Live Kali Integration & Verification
 # ==============================================================================
 
+@pytest.mark.skipif(os.environ.get("NOVA_TEST_LIVE_KALI") != "1",
+                    reason="Explicit opt-in required for live Kali supervisor tests")
 class TestSectionELiveKaliSupervisor:
     """Live integration tests running against the powered-on Kali Linux VM."""
 

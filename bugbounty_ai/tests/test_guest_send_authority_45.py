@@ -58,7 +58,7 @@ def signed(config, identity):
     return data
 
 
-@pytest.mark.parametrize('scenario', ['allowed','replay','scope','method','revoked','stale','stop','emergency','global','budget','verification_error','lost_channel','expired','identity','redirect','unknown','two_leg_stop','epoch','concurrent_replay','wrong_key','audit_error','consume_reply_lost','approval_revoked','stop_after_decision','activation_valid','activation_partial','activation_identity','activation_signature','viewer_closed'])
+@pytest.mark.parametrize('scenario', ['allowed','replay','scope','method','policy_mismatch','clearance_missing','revoked','stale','stop','emergency','global','budget','verification_error','lost_channel','expired','identity','redirect','unknown','two_leg_stop','epoch','concurrent_replay','wrong_key','audit_error','consume_reply_lost','approval_revoked','stop_after_decision','activation_valid','activation_partial','activation_identity','activation_signature','viewer_closed'])
 def test_live_tls_decision_target_counts(tmp_path, scenario, monkeypatch):
     outside = CounterServer()
     def serve(handler):
@@ -107,6 +107,8 @@ def test_live_tls_decision_target_counts(tmp_path, scenario, monkeypatch):
                 leg1_url=target.url,leg2_url=target.url+'second' if scenario=='two_leg_stop' else '',
                 clearance_id=clearance_id_for(machine.session_id,exp.experiment_id,exp.idempotency_key,exp.policy_hash))
             if scenario=='scope': env=replace(env,target_url=target.url+'excluded').with_computed_hash()
+            if scenario=='policy_mismatch': env=replace(env,policy_hash=hashlib.sha256(b'other-compiled-policy').hexdigest()).with_computed_hash()
+            if scenario=='clearance_missing': env=replace(env,clearance_id='not-a-granted-clearance').with_computed_hash()
             captures["validation"] = env.validate_content()[2].split(":")[0]
             decision,config,identity=bootstrap(tmp_path,broker,env,conn,monkeypatch)
             if scenario.startswith('activation_'):
@@ -194,6 +196,9 @@ def test_live_tls_decision_target_counts(tmp_path, scenario, monkeypatch):
         if scenario=='unknown': assert captures['result']['delivery_state']=='UNKNOWN'
         if scenario in ('verification_error','audit_error'):
             assert guard._budget.get_usage(BudgetScope.CALL,guard._key).calls_used==0
+            assert conn.execute("SELECT state FROM network_send_permits").fetchone()[0]=='DENIED'
+        if scenario in ('policy_mismatch','clearance_missing'):
+            assert captures['result']['delivery_state']=='NOT_SENT'
             assert conn.execute("SELECT state FROM network_send_permits").fetchone()[0]=='DENIED'
         assert AuditLog(conn).verify_chain()[0]
         if scenario=='stop_after_decision':

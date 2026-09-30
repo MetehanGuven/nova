@@ -153,11 +153,22 @@ def test_execute_with_channel_present_does_no_io(monkeypatch):
 
 # --- LAB path untouched, channel not wired into production -----------------------
 
-def test_channel_is_not_wired_into_the_production_pipeline():
+def test_channel_is_confined_to_the_opt_in_coordinated_registry():
+    # The core research pipeline stays free of the Kali control channel: the
+    # loop, runner and tool boundary/adapter never reference it. (Step 32 added
+    # Kali as a typed tool DEFINITION inside the explicit coordinated-registry
+    # opt-in in registry.py, so registry.py is no longer part of this ban; the
+    # channel itself is never imported into the core files below.)
     for rel in ("research/runner.py", "research/loop.py",
-                "tools/execution.py", "tools/adapter.py", "tools/registry.py"):
+                "tools/execution.py", "tools/adapter.py"):
         text = (_ROOT / rel).read_text().lower()
         assert "kali" not in text and "controlchannel" not in text, rel
+    # The LAB default registry stays Kali-free; Kali enters only via the explicit
+    # coordinated registry, whose execution remains gated.
+    from bugbounty_ai.tools.registry import (
+        default_coordinated_registry, default_lab_registry)
+    assert not any("kali" in t.name.lower() for t in default_lab_registry().all())
+    assert any("kali" in t.name.lower() for t in default_coordinated_registry().all())
 
 
 def test_channel_result_is_a_typed_frozen_pair():

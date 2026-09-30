@@ -478,14 +478,20 @@ def test_the_launcher_writes_the_token_only_to_the_handshake():
 
 def test_the_rust_commands_and_the_typescript_union_agree():
     lib = strip_rust_comments((_TAURI / "src" / "lib.rs").read_text())
-    rust = set(re.findall(r"#\[tauri::command\]\s*fn (\w+)", lib))
-    registered = set(re.findall(r"^\s{12}(nova_\w+),$", lib, re.M))
+    rust = set()
+    for source in ("lib.rs", "task.rs", "viewer.rs"):
+        body = strip_rust_comments((_TAURI / "src" / source).read_text())
+        rust.update(re.findall(r"#\[tauri::command\]\s*(?:pub\s+)?(?:async\s+)?fn (\w+)", body))
+    registered = set(re.findall(r"^\s{12}(?:\w+::)?(\w+),$", lib, re.M))
+    registered &= rust
     declared = set(re.findall(r'\| "(nova_\w+)"', _ts("api/tauri_bridge.ts")))
     declared.update(re.findall(r'= *\n? *\| "(nova_\w+)"', _ts("api/tauri_bridge.ts")))
     first = re.search(r"export type BridgeCommand =\s*\|?\s*\"(nova_\w+)\"",
                       _ts("api/tauri_bridge.ts"))
     if first:
         declared.add(first.group(1))
+    declared.update(re.findall(r'\| "(task_\w+|open_kali_view)"', _ts("api/tauri_bridge.ts")))
+    declared.update(re.findall(r"invoke\(['\"](task_\w+|open_kali_view)['\"]", _ts("api/tauri_bridge.ts")))
     assert rust == registered, (rust, registered)
     assert declared == rust, (declared, rust)
 

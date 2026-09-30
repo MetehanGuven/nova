@@ -157,6 +157,10 @@ def test_it_does_not_overload_an_f3_action():
     assert "observe.guest_identity" not in ALLOWED_ACTION_TYPES
     mapper = GuestActionMapper()
     for action in ALLOWED_ACTION_TYPES:
+        if action == "system.network_summary":
+            with pytest.raises(UnsupportedGuestActionError):
+                mapper.to_operation(action, session_id="s1", experiment_id="x1")
+            continue
         assert mapper.to_operation(action, session_id="s1", experiment_id="x1",
                                    parameters=_params_for(action)).kind is not KIND
 
@@ -165,7 +169,8 @@ def _params_for(action):
     return {"observe.response": None,
             "compare.resource_access": {"resource_id": "r1"},
             "probe.parameter": {"parameter_name": "p1"},
-            "compare.role_access": {"role_id": "r1"}}[action]
+            "compare.role_access": {"role_id": "r1"},
+            "system.network_summary": None}[action]
 
 
 # ===================== 4-8) nothing can alter the command ====================
@@ -384,7 +389,9 @@ def test_bin_true_behaviour_unchanged(tmp_path):
 def test_existing_f3_actions_unchanged():
     assert set(ALLOWED_ACTION_TYPES) == {
         "observe.response", "compare.resource_access",
-        "probe.parameter", "compare.role_access"}
+        "probe.parameter", "compare.role_access", "system.network_summary"}
+    with pytest.raises(UnsupportedGuestActionError):
+        GuestActionMapper().to_operation("system.network_summary", session_id="s1", experiment_id="x1")
     assert resolve_program(GuestOperationKind.OBSERVE_RESPONSE).executable == "/bin/true"
     for kind in (GuestOperationKind.COMPARE_RESOURCE_ACCESS,
                  GuestOperationKind.PROBE_PARAMETER,

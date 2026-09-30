@@ -152,8 +152,19 @@ def test_lab_registry_is_unchanged():
                      "lab.resource-compare", "lab.role-compare"]
 
 
-def test_kali_executor_is_not_wired_into_the_production_pipeline():
+def test_kali_executor_is_confined_to_the_opt_in_coordinated_registry():
+    # The core research pipeline stays Kali-free: the loop, the runner and the
+    # tool boundary/adapter never hardcode Kali. (Step 32 added Kali as a typed
+    # tool DEFINITION, but only inside the explicit default_coordinated_registry
+    # opt-in in registry.py -- asserted positively below -- so registry.py is no
+    # longer part of this ban.)
     for rel in ("research/runner.py", "research/loop.py",
-                "tools/execution.py", "tools/adapter.py", "tools/registry.py"):
+                "tools/execution.py", "tools/adapter.py"):
         text = (_ROOT / rel).read_text().lower()
-        assert "kali" not in text, f"{rel} references Kali; it must not yet"
+        assert "kali" not in text, f"{rel} references Kali; the core pipeline must not"
+    # The LAB default registry remains Kali-free; Kali only ever enters through
+    # the explicit coordinated registry, whose execution is still gated.
+    from bugbounty_ai.tools.registry import (
+        default_coordinated_registry, default_lab_registry)
+    assert not any("kali" in t.name.lower() for t in default_lab_registry().all())
+    assert any("kali" in t.name.lower() for t in default_coordinated_registry().all())

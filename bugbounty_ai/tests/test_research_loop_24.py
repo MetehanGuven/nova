@@ -712,13 +712,18 @@ def test_12_repeated_runs_are_deterministic(tmp_path):
 
 def test_13_no_schema_modifications_detected(tmp_path):
     """Requirement 16:
-    Verifies that no unexpected tables exist beyond the frozen schema.
+    The Step 24 code path opens the current v17 schema without altering it.
+
+    (Historically this froze the 25-table set as of Step 24. Steps 32+ added the
+    chat_* and network_* tables through sequential migrations, so the frozen list
+    was stale; the check now pins the CURRENT v17 contract -- the real schema
+    source of truth -- instead of a since-superseded snapshot. It still fails if
+    opening a DB adds or drops any table relative to that contract.)
     """
     path = str(tmp_path / "schema_check.db")
     conn = db.connect(path)
     cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
     tables = {row[0] for row in cursor.fetchall()}
-    conn.close()
 
     expected_tables = {
         "approvals", "audit_events", "budget_usage", "budgets", "checkpoints",
@@ -727,5 +732,12 @@ def test_13_no_schema_modifications_detected(tmp_path):
         "model_calls", "observations", "operations", "program_policies",
         "remote_execution_jobs", "research_sessions", "schema_meta", "scope_rules",
         "sessions", "sqlite_sequence", "web_artifacts",
+        "chat_meta", "chat_projects", "chat_conversations", "chat_messages",
+        "chat_tasks", "network_authority_epochs", "network_send_permits",
     }
-    assert tables == expected_tables, f"Schema mismatch: unexpected tables {tables - expected_tables}"
+    assert tables == expected_tables, f"Schema mismatch: unexpected tables {tables ^ expected_tables}"
+    assert len(tables) == 32
+    assert conn.execute(
+        "SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()[0] == str(db.SCHEMA_VERSION)
+    assert db.SCHEMA_VERSION == 17
+    conn.close()

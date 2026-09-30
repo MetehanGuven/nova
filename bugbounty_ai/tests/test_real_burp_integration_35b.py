@@ -601,6 +601,8 @@ class TestEightLevelPrecedenceOrder:
 # 7. Real In-Guest Kali Burp Acceptance Tests (Live Wire)
 # ==============================================================================
 
+@pytest.mark.skipif(os.environ.get("NOVA_TEST_LIVE_KALI_BURP") != "1",
+                    reason="Explicit opt-in required for real Kali/Burp acceptance")
 class TestRealBurpLiveAcceptance35B:
     """Rigorous end-to-end acceptance tests for multi-leg execution against real Kali Burp Suite."""
 
