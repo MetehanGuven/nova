@@ -284,7 +284,18 @@ class ResearchWorker:
             if thread_conn is not None:
                 self._mark_failed(thread_conn, session_id)
         finally:
+            owned_fixture = None
             if thread_conn is not None:
+                lab = getattr(self, "_burp_lab", None)
+                if lab is not None:
+                    try:
+                        target_row = thread_conn.execute(
+                            "SELECT target FROM research_sessions WHERE session_id=?", (session_id,)
+                        ).fetchone()
+                        if target_row and target_row[0] == lab.target_url:
+                            owned_fixture = lab
+                    except Exception:
+                        pass
                 try:
                     from .research_report import finish_campaign
                     finish_campaign(thread_conn, self._settings, session_id, status)
@@ -294,6 +305,14 @@ class ResearchWorker:
                     thread_conn.close()
                 except Exception:  # noqa: BLE001 - closing must never mask the run
                     pass
+            # The host-side program document is part of the live approved
+            # source set. Retire the disposable fixture only after the final
+            # source revision check and report have completed.
+            if owned_fixture is not None:
+                try:
+                    owned_fixture.stop()
+                except Exception:
+                    pass  # The fixture's bounded lifetime still expires in guest.
             with self._lock:
                 self._active_session_id = None
                 self._active_thread = None
@@ -376,21 +395,15 @@ class ResearchWorker:
             approval_gate=rs.approval_gate(), budget_store=BudgetStore(self._settings.db_path),
             resource_governor=self._resource_governor, executor=executor)
         registry = default_burp_registry()
-        try:
-            report = ResearchLoop(rs, runner, policy, registry=registry, scope_guard=guard,
+        report = ResearchLoop(rs, runner, policy, registry=registry, scope_guard=guard,
                 orchestrator=ResearchOrchestrator(ToolSelector(registry, backend=ExecutionBackend.BURP)),
                 config=LoopConfig(max_iterations=1, max_pages=1, max_depth=0,
                     vuln_classes=("PUBLIC_RESOURCE",), max_ai_consultations=0)).run(spec)
-            if not production:
-                receipt = lab.receipt()
-                rs.audit.record(Actor.SYSTEM, "network.fixture_receipt", sid,
-                    {"medium":"REAL KALI/BURP", "target_hits":receipt["request_count"], "requests":receipt["requests"]})
-            return report
-        finally:
-            # Retire this acceptance fixture before publishing completion, rather
-            # than relying on the desktop's short backend shutdown grace period.
-            if not production:
-                lab.stop()
+        if not production:
+            receipt = lab.receipt()
+            rs.audit.record(Actor.SYSTEM, "network.fixture_receipt", sid,
+                {"medium":"REAL KALI/BURP", "target_hits":receipt["request_count"], "requests":receipt["requests"]})
+        return report
 
     def _run_local_browser(self, conn, sid, spec, machine, rs, policy):
         from ..tools.browser_bridge import ControlledBrowserBridge, find_chrome_executable

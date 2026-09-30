@@ -33,6 +33,7 @@ pub async fn task_execute(
     keep_visible: Option<u32>,
     conversation_id: Option<String>,
     message_id: Option<String>,
+    kali_viewer: Option<bool>,
 ) -> Result<ApiReply, String> {
     let mut payload = serde_json::json!({
         "session_id": session_id,
@@ -46,15 +47,16 @@ pub async fn task_execute(
     });
     use tauri::{Emitter, Manager};
     let mut viewer_ready_at = None;
-    if capability == "system.network_summary" {
-        let progress = |stage: &str| { let _ = app.emit_to("main", "NOVA_TASK_PROGRESS", serde_json::json!({
-            "proposal_id": proposal_id, "stage": stage })); };
-        progress("VIEWER_STARTING");
+    if capability == "system.network_summary" || (capability == "program.research_campaign" && kali_viewer == Some(true)) {
+        let progress = |stage: &str, session: Option<&str>| { let _ = app.emit_to("main", "NOVA_TASK_PROGRESS", serde_json::json!({
+            "proposal_id": proposal_id, "session_id": session, "stage": stage, "at_ms": epoch_ms() })); };
+        progress("VIEWER_STARTING", None);
         payload["prepare_only"] = serde_json::json!(true);
         let prepared = call(&state, "POST", "/api/task/execute", Some(payload.to_string()))?;
         if prepared.status != 200 { return Ok(prepared); }
         let sid = prepared.body.get("session_id").and_then(|v| v.as_str())
             .ok_or("VIEWER_PREPARATION_FAILED: no session; terminal was not started")?.to_string();
+        progress("SESSION_PREPARED", Some(&sid));
         let (port, token) = {
             let guard = state.0.lock().map_err(|_| "engine state is poisoned")?;
             match &*guard { crate::Engine::Running(b) => (b.port, b.token().to_string()),
@@ -63,12 +65,25 @@ pub async fn task_execute(
         // open_kali_view_impl returns only after a real frame has been decoded
         // and painted by the visible native viewer. No terminal has started yet.
         crate::viewer::open_kali_view_impl(app.clone(), port, &token, &sid).await
-            .map_err(|e| format!("{e}; terminal was not started"))?;
+            .map_err(|e| format!("{e}; Kali task was not started"))?;
+        let ready_path = format!("/api/research/{sid}/viewer/ready");
+        let mut confirmed = false;
+        for _ in 0..20 {
+            if let Ok(reply) = crate::loopback::request(port, &token, "GET", &ready_path, None) {
+                let body: serde_json::Value = serde_json::from_str(&reply.body).unwrap_or_default();
+                if reply.status == 200 && body.get("ready").and_then(|v| v.as_bool()) == Some(true) {
+                    confirmed = true;
+                    break;
+                }
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        }
+        if !confirmed { return Err("Viewer has no authenticated visible frame; Kali task was not started".into()); }
         viewer_ready_at = Some(epoch_ms());
-        progress("VIEWER_READY");
+        progress("VIEWER_READY", Some(&sid));
         payload["prepare_only"] = serde_json::json!(false);
         payload["session_id"] = serde_json::json!(sid);
-        progress("TERMINAL_STARTING");
+        progress("GUEST_START_REQUESTED", Some(&sid));
     }
     let requested_at = epoch_ms();
     let handle = app.clone();

@@ -11,6 +11,7 @@ import json
 import logging
 import os
 import re
+import shlex
 import subprocess
 import tempfile
 import time
@@ -224,6 +225,7 @@ class TerminalTaskRunner:
         keep_visible_seconds: int = 120,
         cancel_marker: str = "",
         poll_timeout_s: float = 20.0,
+        pre_dispatch_check: Any = None,
     ) -> TerminalTaskResult:
         """Execute system.network_summary inside Kali with a visible terminal window.
 
@@ -236,6 +238,9 @@ class TerminalTaskRunner:
         """
         if not task_id:
             task_id = f"task-net-{uuid.uuid4().hex[:12]}"
+        for label, value in (("task_id", task_id), ("session_id", session_id)):
+            if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", value):
+                raise ValueError(f"Invalid {label} for Kali terminal task")
 
         # Fixed contract values (zero shell interpolation)
         capability = "system.network_summary"
@@ -274,9 +279,9 @@ class TerminalTaskRunner:
         launcher_guest = f"{GUEST_STATE_DIR}/{task_id}.launch.sh"
 
         # Create ephemeral launcher script
-        cancel_arg = f'--cancel-marker "{cancel_marker}"' if cancel_marker else ""
+        cancel_arg = f"--cancel-marker {shlex.quote(cancel_marker)}" if cancel_marker else ""
         launcher_content = f"""#!/bin/sh
-exec {GUEST_TERMINAL_EXEC} --task-id "{task_id}" --session-id "{session_id}" --action "{capability}" --cmd "{executable}" --args '["-brief", "address"]' --out "{result_guest}" --pid-file "{pid_guest}" --keep-visible {int(keep_visible_seconds)} {cancel_arg}
+exec {shlex.quote(GUEST_TERMINAL_EXEC)} --task-id {shlex.quote(task_id)} --session-id {shlex.quote(session_id)} --action {shlex.quote(capability)} --cmd {shlex.quote(executable)} --args '["-brief", "address"]' --out {shlex.quote(result_guest)} --pid-file {shlex.quote(pid_guest)} --keep-visible {int(keep_visible_seconds)} {cancel_arg}
 """
         with tempfile.NamedTemporaryFile(mode="w", delete=False, encoding="utf-8") as f:
             f.write(launcher_content)
@@ -297,10 +302,16 @@ exec {GUEST_TERMINAL_EXEC} --task-id "{task_id}" --session-id "{session_id}" --a
         self._client._exec_vmrun("runProgramInGuest", ["/bin/rm", "-f", result_guest, pid_guest])
 
         # Launch qterminal on desktop session
+        if pre_dispatch_check is not None:
+            try:
+                pre_dispatch_check()
+            except Exception:
+                self._client._exec_vmrun("runProgramInGuest", ["/bin/rm", "-f", launcher_guest])
+                raise
         cmd = [
             "/bin/sh",
             "-c",
-            f"DISPLAY=:0 XAUTHORITY=/home/metehan/.Xauthority /usr/bin/qterminal -e {launcher_guest} &",
+            f"DISPLAY=:0 XAUTHORITY=/home/metehan/.Xauthority /usr/bin/qterminal --title {shlex.quote(f'Nova Task {task_id}')} -e {shlex.quote(launcher_guest)} &",
         ]
         rc_launch, _, err_launch = self._client._exec_vmrun("runProgramInGuest", cmd)
         if rc_launch != 0:

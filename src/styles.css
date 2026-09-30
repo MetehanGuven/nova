@@ -808,6 +808,13 @@ summary { cursor: pointer; min-height: 28px; color: var(--text-2); }
 .sidebar-heading { color: var(--muted); font-size: 11px; }
 .project-form { margin-top: 16px; }
 .task-progress { color: var(--accent); font-size: 13px; }
+.live-event-panel { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
+.live-event-panel h4 { margin: 0 0 6px; font-size: 14px; }
+.live-event-panel p { margin: 0 0 10px; font-size: 12px; }
+.live-events { max-height: 250px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.live-event { display: grid; grid-template-columns: 75px minmax(140px, 1fr); gap: 3px 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 12px; }
+.live-event time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.live-event span { grid-column: 2; color: var(--text-2); overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 1000px) { .app-body { grid-template-columns: 220px minmax(0,1fr); } .chat-workspace-head { padding: 16px 24px; } }
 .conn:has(#connection[data-state="disconnected"]) .conn-dot { background: var(--warn); box-shadow: none; }

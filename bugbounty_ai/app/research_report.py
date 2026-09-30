@@ -97,3 +97,8 @@ def finish_campaign(conn, settings, session_id, status):
             summary=f"Yerel araştırma tamamlandı: {len(observations)} gözlem, {len(verified)} doğrulanmış bulgu." if completed else "Yerel araştırma tamamlanamadı; raporda engel ve mevcut kanıtlar var.",
             error=None if completed else "No completed observation or worker interrupted/failed.")
         ChatStore(conn).record_result(row["conversation_id"], row["message_id"], result)
+        from ..persistence.audit import AuditLog
+        from ..core.actors import Actor
+        AuditLog(conn).record(Actor.SYSTEM, "campaign.result_recorded", session_id,
+            {"task_id": row["task_id"], "status": result["status"], "observation_count": len(observations),
+             "verified_finding_count": len(verified)})

@@ -339,6 +339,10 @@ _VIEWER_HTML = """<!DOCTYPE html>
       <div class="blanked-title">Kali display is blanked or locked.</div>
       <div class="blanked-sub">Wake/unlock the VM manually in VMware Fusion.</div>
     </div>
+    <div id="capture-stale-banner" class="blanked-banner hidden">
+      <div class="blanked-title">Live Kali frame is unavailable.</div>
+      <div class="blanked-sub">Nova will block the next desktop or network action until the live view recovers.</div>
+    </div>
     <img id="screen" alt="Live Kali Desktop Frame" src="" />
   </div>
   <div class="sidebar">
@@ -382,6 +386,8 @@ _VIEWER_HTML = """<!DOCTYPE html>
       </div>
     </div>
 
+    <div id="action-mode" class="control-notice control-notice-warning hidden"></div>
+
     <div class="controls">
       <div id="control-notice" class="control-notice hidden"></div>
       <button id="btn-pause" class="btn-pause">PAUSE</button>
@@ -391,7 +397,7 @@ _VIEWER_HTML = """<!DOCTYPE html>
       <button id="btn-close" class="btn-close">Close Console</button>
     </div>
     <div class="banner-view-only">
-      VIEW-ONLY CONSOLE &bull; NO MOUSE/KEYBOARD INJECTION
+      VIEWER INPUT DISABLED &bull; ONLY ACTUAL DESKTOP ACTIONS APPEAR HERE
     </div>
   </div>
 </main>
@@ -410,16 +416,36 @@ _VIEWER_HTML = """<!DOCTYPE html>
   let token = null;
   let controlNonce = "";
   let paused = false;
+  let firstFrameReported = false;
+  let frameHealthy = false;
+  let lastFrameAt = 0;
+  let capturePending = false;
+  const MAX_VISIBLE_FRAME_AGE_MS = 10000;
+
+  function updateFrameHealth() {
+    const stale = !lastFrameAt || Date.now() - lastFrameAt > MAX_VISIBLE_FRAME_AGE_MS;
+    const warning = document.getElementById("capture-stale-banner");
+    if (warning) warning.classList.toggle("hidden", !stale || paused);
+    return !stale;
+  }
 
   function reportStage(stage, errorMsg) {
     try {
       fetch("/api/stage", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(token ? { "Authorization": "Bearer " + token } : {}) },
         body: JSON.stringify({ stage: stage, error: errorMsg || null }),
         keepalive: true,
       }).catch(() => {});
     } catch (e) {}
+  }
+
+  function visibleHeartbeat() {
+    const img = document.getElementById("screen");
+    const blanked = document.getElementById("blanked-banner");
+    if (!token || paused || !frameHealthy || !updateFrameHealth() || document.visibilityState !== "visible" || !img?.naturalWidth
+        || !blanked?.classList.contains("hidden")) return;
+    fetch("/api/viewer/heartbeat", {method: "POST", headers: {"Authorization": "Bearer " + token}}).catch(() => {});
   }
 
   window.addEventListener("error", (e) => {
@@ -670,6 +696,14 @@ _VIEWER_HTML = """<!DOCTYPE html>
         document.getElementById("val-pid").textContent = "—";
         document.getElementById("val-job-status").textContent = "IDLE";
       }
+      const actionMode = document.getElementById("action-mode");
+      if (actionMode) {
+        const background = data.current_job?.tool_id === "burp_controlled";
+        actionMode.classList.toggle("hidden", !background);
+        actionMode.textContent = background
+          ? "This task sends HTTP through Burp in the background. Nova is not clicking the Burp window; unrelated desktop windows may be visible. Follow the real send and response events in chat."
+          : "";
+      }
 
       // State-aware button enablement and informative tooltips
       const isTerminal = state === "STOPPED" || state === "EMERGENCY_STOPPED";
@@ -702,11 +736,18 @@ _VIEWER_HTML = """<!DOCTYPE html>
   }
 
   async function refreshFrame() {
-    if (!token || paused) return;
+    if (!token || paused || capturePending) return;
+    capturePending = true;
     try {
       const res = await fetch("/api/frame", { headers: { "Authorization": "Bearer " + token } });
-      if (res.status === 304) return;
+      if (res.status === 304) {
+        frameHealthy = true;
+        lastFrameAt = Date.now();
+        visibleHeartbeat();
+        return;
+      }
       if (res.status === 401 || res.status === 403) {
+        frameHealthy = false;
         const badge = document.getElementById("session-badge");
         if (badge) {
           badge.textContent = "UNAUTHORIZED";
@@ -714,7 +755,8 @@ _VIEWER_HTML = """<!DOCTYPE html>
         }
         return;
       }
-      if (!res.ok) return;
+      if (!res.ok) { frameHealthy = false; return; }
+      frameHealthy = true;
 
       const isBlanked = res.headers.get("X-Display-Blanked") === "true";
       const banner = document.getElementById("blanked-banner");
@@ -732,19 +774,24 @@ _VIEWER_HTML = """<!DOCTYPE html>
       const sequence = Number((res.headers.get("ETag") || "").replaceAll('"', ''));
       img.onload = async () => {
         URL.revokeObjectURL(url);
+        lastFrameAt = Date.now();
+        updateFrameHealth();
         // Authentication alone is insufficient. A blanked/paused/hidden view
         // must never release a waiting terminal task.
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        if (!isBlanked && !paused && document.visibilityState === "visible" && img.naturalWidth > 0
+        if (!firstFrameReported && !isBlanked && !paused && document.visibilityState === "visible" && img.naturalWidth > 0
             && Number.isInteger(sequence) && window.__TAURI__?.event?.emit) {
           await window.__TAURI__.event.emit("NOVA_VIEWER_FRAME_READY", {
             label: "kali-view-{{SESSION_ID}}", session_id: "{{SESSION_ID}}", sequence,
           });
+          firstFrameReported = true;
           reportStage("viewer.live_frame_visible");
         }
+        visibleHeartbeat();
       };
       img.src = url;
-    } catch (err) {}
+    } catch (err) { frameHealthy = false; }
+    finally { capturePending = false; updateFrameHealth(); }
   }
 
   async function control(action, payload = {}) {
@@ -961,6 +1008,8 @@ _VIEWER_HTML = """<!DOCTYPE html>
   // Polling intervals: frame ~1s (max 2 FPS bound), state ~1.5s
   setInterval(refreshFrame, 1000);
   setInterval(refreshState, 1500);
+  setInterval(visibleHeartbeat, 1000);
+  setInterval(updateFrameHealth, 1000);
 </script>
 </body>
 </html>
@@ -1204,9 +1253,15 @@ class _DesktopViewHandler(BaseHTTPRequestHandler):
             if not isinstance(stage, str) or not _STAGE_PATTERN.match(stage):
                 self._send_json_error(400, "INVALID_STAGE", "Invalid stage identifier")
                 return
+            if stage == "viewer.live_frame_visible" and not self._verify_auth():
+                self._send_json_error(401, "UNAUTHORIZED", "Viewer frame report requires authentication")
+                return
             err = payload.get("error")
             clean_err = str(err)[:256] if err is not None else None
             self.view_server.last_stage = stage
+            if stage == "viewer.live_frame_visible":
+                from .viewer_visibility import painted
+                painted(self.view_server.machine.settings.db_path, self.view_server.session_id)
             self.view_server.last_error = clean_err
             self.view_server.record_audit(
                 "viewer.stage_reported",
@@ -1218,6 +1273,13 @@ class _DesktopViewHandler(BaseHTTPRequestHandler):
 
         if not self._verify_auth():
             self._send_json_error(401, "UNAUTHORIZED", "Invalid or expired viewer token")
+            return
+
+        if path == "/api/viewer/heartbeat":
+            from .viewer_visibility import heartbeat
+            heartbeat(self.view_server.machine.settings.db_path, self.view_server.session_id)
+            self._send_security_headers("application/json", 200)
+            self.wfile.write(json.dumps({"status": "ok"}).encode("utf-8"))
             return
 
         # Verify CSRF / Control Nonce for control mutations
@@ -1492,6 +1554,8 @@ class DesktopViewServer:
             return hmac.compare_digest(presented_nonce, self._session.control_nonce)
 
     def revoke_session(self) -> None:
+        from .viewer_visibility import close
+        close(self.machine.settings.db_path, self.session_id)
         with self._lock:
             if not self._session.is_revoked:
                 self._session.is_revoked = True
@@ -1556,6 +1620,8 @@ class DesktopViewServer:
             daemon=True,
         )
         self._thread.start()
+        from .viewer_visibility import register
+        register(self.machine.settings.db_path, self.session_id)
         self.record_audit("viewer.started", {"vm_identifier": self.vm_identifier})
         return self
 

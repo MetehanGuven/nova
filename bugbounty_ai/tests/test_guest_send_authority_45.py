@@ -58,7 +58,7 @@ def signed(config, identity):
     return data
 
 
-@pytest.mark.parametrize('scenario', ['allowed','replay','scope','method','revoked','stale','stop','emergency','global','budget','verification_error','lost_channel','expired','identity','redirect','unknown','two_leg_stop','epoch','concurrent_replay','wrong_key','audit_error','consume_reply_lost','approval_revoked','stop_after_decision','activation_valid','activation_partial','activation_identity','activation_signature'])
+@pytest.mark.parametrize('scenario', ['allowed','replay','scope','method','revoked','stale','stop','emergency','global','budget','verification_error','lost_channel','expired','identity','redirect','unknown','two_leg_stop','epoch','concurrent_replay','wrong_key','audit_error','consume_reply_lost','approval_revoked','stop_after_decision','activation_valid','activation_partial','activation_identity','activation_signature','viewer_closed'])
 def test_live_tls_decision_target_counts(tmp_path, scenario, monkeypatch):
     outside = CounterServer()
     def serve(handler):
@@ -119,6 +119,10 @@ def test_live_tls_decision_target_counts(tmp_path, scenario, monkeypatch):
                 active.write_text('{' if scenario=='activation_partial' else json.dumps(activation))
             if scenario=='approval_revoked': ApprovalGate(conn,machine.session_id).deny(exp.experiment_id,Actor.HUMAN)
             if scenario in ('revoked','stale','stop','emergency','global'): mutate(machine.settings,machine.session_id,policy,scenario)
+            if scenario=='viewer_closed':
+                from bugbounty_ai.app.viewer_visibility import register, close
+                register(machine.settings.db_path,machine.session_id)
+                close(machine.settings.db_path,machine.session_id)
             if scenario=='method':
                 # Actual requested bytes differ from registered envelope; not allowed.
                 decision.envelope=replace(env,method='POST').with_computed_hash()
@@ -166,6 +170,10 @@ def test_live_tls_decision_target_counts(tmp_path, scenario, monkeypatch):
             else:
                 result=execute_request_via_proxy(decision.envelope, proxy_port=proxy.server.server_port,authorize=decision)
             captures['result']=result
+            if scenario=='allowed':
+                broker.result(env.request_id,result['delivery_state'])
+                assert conn.execute("SELECT result_state FROM network_send_permits WHERE request_id=?",(env.request_id,)).fetchone()[0]=='RESPONSE_RECEIVED'
+                assert conn.execute("SELECT count(*) FROM audit_events WHERE session_id=? AND action='network.guest_send_result'",(machine.session_id,)).fetchone()[0]==1
             if scenario=='replay':
                 assert not broker.consume(signed(config,identity))['allowed']
                 replay=execute_request_via_proxy(env,proxy_port=proxy.server.server_port,authorize=client.LiveSendDecision(decision.path,env))

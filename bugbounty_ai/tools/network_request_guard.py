@@ -58,6 +58,9 @@ class NetworkRequestGuard:
 
     def validate_current(self, conn, url, method, eid):
         """Read live authority on the caller transaction; no budget or commit."""
+        from ..app.viewer_visibility import required_and_inactive
+        if required_and_inactive(self.settings.db_path, self.session_id):
+            raise NetworkRequestDenied("viewer_unavailable")
         control = Path(self.settings.control_dir)
         if any((control / n).exists() for n in ("EMERGENCY_GLOBAL", "EMERGENCY", "EMERGENCY_ALL", "EMERGENCY_" + self.session_id)):
             raise NetworkRequestDenied("emergency")
@@ -193,6 +196,9 @@ class NetworkRequestGuard:
                     if any((control / name).exists() for name in
                            ("EMERGENCY_GLOBAL", "EMERGENCY", "EMERGENCY_ALL", "EMERGENCY_" + self.session_id)):
                         raise NetworkRequestDenied("emergency")
+                    from ..app.viewer_visibility import required_and_inactive
+                    if required_and_inactive(self.settings.db_path, self.session_id):
+                        raise NetworkRequestDenied("viewer_unavailable")
                 finally:
                     conn.close()
             except Exception as exc:

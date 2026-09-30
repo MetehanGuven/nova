@@ -31,30 +31,51 @@ def execute_local_campaign(entry, body, service):
     project = service._conn.execute("SELECT p.program FROM chat_projects p JOIN chat_conversations c ON c.project_id=p.project_id WHERE c.conversation_id=? AND p.project_id=?", (cid, pid)).fetchone()
     if not project or (project[0] and project[0] != candidate.program):
         raise ValueError("Project policy binding changed. Re-interpret in the intended project.")
-    now = utc_now_iso()
-    approval = HumanApprovalRecord(approver_id="operator", approved_at=now, policy_hash=candidate.policy_hash)
-    attestation = UserAuthorizationAttestation(user_id="operator", program=candidate.program, policy_hash=candidate.policy_hash,
+    prepared_sid = entry.get("prepared_session_id")
+    if prepared_sid:
+        if body.get("prepare_only") or body.get("session_id") != prepared_sid:
+            raise ValueError("Prepared campaign session binding mismatch.")
+        row = service._conn.execute("SELECT state FROM sessions WHERE session_id=?", (prepared_sid,)).fetchone()
+        if not row or row[0] != "CREATED":
+            raise ValueError("Prepared campaign is no longer startable.")
+        from .viewer_visibility import active
+        if not active(service._settings.db_path, prepared_sid):
+            raise ValueError("Kali Viewer is closed or has no recent visible frame; guest work was not started.")
+        # The source revision is checked above again after Viewer preparation.
+        summary_sid = prepared_sid
+    else:
+        summary_sid = None
+    if summary_sid is None:
+        now = utc_now_iso()
+        approval = HumanApprovalRecord(approver_id="operator", approved_at=now, policy_hash=candidate.policy_hash)
+        attestation = UserAuthorizationAttestation(user_id="operator", program=candidate.program, policy_hash=candidate.policy_hash,
         attested_at=now, authorized_actions=("observe.response",), attestation_statement="Operator attests ownership of the source-defined local target and approves bounded read-only observation in the proposed environment.")
-    policy = compile_active_policy(candidate, approval, user_attestation=attestation,
-        action_allowlist=frozenset({"observe.response"}))
+        policy = compile_active_policy(candidate, approval, user_attestation=attestation,
+            action_allowlist=frozenset({"observe.response"}))
     burp = entry.get("local_tool") == "burp"
     production_burp = entry.get("production_burp") is True
     if production_burp:
         from .local_burp_campaign import validate_local_target
         validate_local_target(target)
-    policy = replace(policy, metadata={**(policy.metadata or {}), "local_browser_task": not burp,
+    if summary_sid is None:
+        policy = replace(policy, metadata={**(policy.metadata or {}), "local_browser_task": not burp,
         "local_burp_task": burp, "production_burp_task": production_burp,
         **({"guest_job_root": "/tmp/nova-campaign-" + uuid.uuid4().hex} if production_burp else {}),
         "source_rules": candidate.to_dict(), "source_documents": list(candidate.source_documents)})
-    if ScopeGuard().check(Target.from_url(target), policy).verdict is not ScopeVerdict.ALLOWED:
-        raise ValueError("Approved local target is outside source scope.")
-    ProgramStore(service._conn).save(policy)
-    service._conn.execute("UPDATE chat_projects SET program=?,policy_version=? WHERE project_id=?", (policy.program, policy.policy_version, pid))
-    service._conn.commit()
-    service._policy = policy  # request-local only; the worker reloads the persisted session policy
-    command = CreateResearch.from_input(target=target, objective=entry["task_text"][:500], scope="127.0.0.1", backend="lab")
-    summary = service.create_research(command)
-    result = {"task_id": "task-program-" + uuid.uuid4().hex[:12], "session_id": summary.session_id,
+        if ScopeGuard().check(Target.from_url(target), policy).verdict is not ScopeVerdict.ALLOWED:
+            raise ValueError("Approved local target is outside source scope.")
+        ProgramStore(service._conn).save(policy)
+        service._conn.execute("UPDATE chat_projects SET program=?,policy_version=? WHERE project_id=?", (policy.program, policy.policy_version, pid))
+        service._conn.commit()
+        service._policy = policy  # request-local only; the worker reloads the persisted session policy
+        command = CreateResearch.from_input(target=target, objective=entry["task_text"][:500], scope="127.0.0.1", backend="lab")
+        summary_sid = service.create_research(command).session_id
+        if body.get("prepare_only"):
+            if not burp:
+                raise ValueError("Viewer preparation applies only to Kali capabilities.")
+            entry["prepared_session_id"] = summary_sid
+            return {"status": "VIEWER_PREPARING", "session_id": summary_sid}
+    result = {"task_id": "task-program-" + uuid.uuid4().hex[:12], "session_id": summary_sid,
         "capability": "program.research_campaign", "task_plan": entry["task_plan"].to_dict(), "status": "RUNNING", "executable": "Controlled Kali Burp" if burp else "Controlled browser",
         "args": ["observe.response"], "exit_code": 0, "stdout": "", "stderr": "", "duration_ms": 0,
         "presentation_pid": None, "completed_at": "", "interfaces": [], "target": target,
@@ -63,7 +84,7 @@ def execute_local_campaign(entry, body, service):
     store = ChatStore(service._conn)
     store.record_result(cid, body.get("message_id"), result)
     try:
-        service.start_research(StartResearch(session_id=summary.session_id))
+        service.start_research(StartResearch(session_id=summary_sid))
     except Exception:
         result.update(status="FAILED", exit_code=1, error="Research worker could not start.")
         store.record_result(cid, body.get("message_id"), result)

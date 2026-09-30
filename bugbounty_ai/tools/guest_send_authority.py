@@ -209,8 +209,17 @@ class GuestSendAuthority:
             raise ValueError("Invalid delivery state")
         conn = db.connect(self.guard.settings.db_path)
         try:
-            conn.execute("UPDATE network_send_permits SET result_state=? WHERE request_id=?", (state, request_id))
-            conn.commit()
+            row = conn.execute("SELECT session_id,result_state FROM network_send_permits WHERE request_id=?", (request_id,)).fetchone()
+            if not row:
+                raise ValueError("Unknown send permit")
+            if row[1] in ("NOT_SENT", "RESPONSE_RECEIVED") and row[1] != state:
+                raise ValueError("Final delivery state cannot be overwritten")
+            if row[1] != state:
+                with _AUDIT_LOCK:
+                    conn.execute("UPDATE network_send_permits SET result_state=? WHERE request_id=?", (state, request_id))
+                    AuditLog(conn).record(Actor.SYSTEM, "network.guest_send_result", row[0],
+                        {"request_id": request_id, "delivery": state}, commit=False)
+                    conn.commit()
         finally:
             conn.close()
 

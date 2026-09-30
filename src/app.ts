@@ -49,6 +49,7 @@ export class NovaApp {
   private polling = false;
   /** The activity cursor. Sent as `after_seq`; never reset to 0 mid-session. */
   private lastSeq = 0;
+  private taskActivitySession: string | null = null;
 
   constructor(
     private readonly api: ResearchApi,
@@ -146,8 +147,8 @@ export class NovaApp {
   private async restoreConversationSnapshot(conversationId: string, sessionId?: string): Promise<void> {
     if (!sessionId) return;
     try {
-      const snapshot = await this.api.getSnapshot(sessionId);
-      if (this.archive.activeId === conversationId) this.update({ snapshot });
+      const [snapshot, events] = await Promise.all([this.api.getSnapshot(sessionId), this.api.readActivity(sessionId, 0, ACTIVITY_PAGE)]);
+      if (this.archive.activeId === conversationId) this.update({ snapshot, taskState: { ...this.state.taskState ?? EMPTY_TASK_STATE, liveEvents: events } });
     } catch { /* Historical messages remain available if the session cannot be loaded. */ }
   }
 
@@ -390,19 +391,44 @@ export class NovaApp {
     }
   }
 
-  private taskProgress(event: { proposal_id: string; stage: string }): void {
+  private taskProgress(event: { proposal_id: string; session_id?: string; stage: string; at_ms?: number }): void {
     if (!this.state.taskState?.isExecuting) return;
     const labels: Record<string, string> = {
       VIEWER_STARTING: "Kali Viewer açılıyor; canlı görüntü hazır olmadan terminal başlamayacak.",
+      SESSION_PREPARED: "Oturum hazırlandı; Viewer'ın gerçek ilk karesi bekleniyor.",
       VIEWER_READY: "Kali Viewer’da canlı görüntü hazır. Terminal henüz başlatılmadı.",
-      TERMINAL_STARTING: "Canlı görüntü hazır. Görünür terminal başlatılıyor; komut doğrudan çalıştırılacak.",
+      GUEST_START_REQUESTED: "Canlı görüntü hazır. Onaylı Kali işi başlatılıyor.",
     };
     const text = labels[event.stage];
     if (!text) return;
     const current = this.state.taskState;
     if (!current.messages?.some(m => m.proposal?.proposal_id === event.proposal_id && m.isExecuting)) return;
-    this.update({ taskState: { ...current, executionPhase: text, messages: current.messages.map(m =>
+    const bridgeEvents = [...(current.bridgeEvents ?? []), { proposal_id: event.proposal_id, session_id: event.session_id, stage: event.stage, at_ms: event.at_ms ?? Date.now() }];
+    this.update({ taskState: { ...current, executionPhase: text, bridgeEvents, messages: current.messages.map(m =>
       m.proposal?.proposal_id === event.proposal_id ? { ...m, text } : m) } });
+    if (event.session_id && this.taskActivitySession !== event.session_id) void this.followTaskActivity(event.session_id);
+  }
+
+  private async followTaskActivity(sessionId: string): Promise<void> {
+    this.taskActivitySession = sessionId;
+    let cursor = 0;
+    try {
+      while (!this.disposed && this.taskActivitySession === sessionId) {
+        const page = await this.api.readActivity(sessionId, cursor, ACTIVITY_PAGE);
+        if (page.length) {
+          cursor = page[page.length - 1].seq;
+          const state = this.state.taskState;
+          if (state && this.taskActivitySession === sessionId) this.update({ taskState: { ...state, liveEvents: [...(state.liveEvents ?? []), ...page].slice(-ACTIVITY_PAGE) } });
+        }
+        if (!this.state.taskState?.isExecuting) break;
+        await new Promise(resolve => setTimeout(resolve, 600));
+      }
+    } catch {
+      const state = this.state.taskState;
+      if (state?.isExecuting) this.update({ taskState: { ...state, executionPhase: "Canlı olay bağlantısı kesildi; yürütme durumu sunucudan doğrulanıyor." } });
+    } finally {
+      if (this.taskActivitySession === sessionId) this.taskActivitySession = null;
+    }
   }
 
   private async onExecuteTask(proposal: TaskProposalView): Promise<void> {
@@ -441,6 +467,7 @@ export class NovaApp {
         executionPhase: proposal.capability === "system.network_summary" ? "Canlı görüntü bekleniyor; terminal henüz başlamadı." : "Yerel araştırma hazırlanıyor.",
         error: null,
         result: null,
+        liveEvents: [], bridgeEvents: [],
         messages: currentMessages,
       },
     });
@@ -457,6 +484,7 @@ export class NovaApp {
           proposal.proposal_id,
           this.archive.activeId,
           currentMessages.find(m => m.proposal?.proposal_id === proposal.proposal_id)?.id,
+          proposal.task_plan?.environment === "KALI",
         );
         if (result.status === "RUNNING") {
           this.update({ taskState: { ...this.state.taskState ?? current, result,

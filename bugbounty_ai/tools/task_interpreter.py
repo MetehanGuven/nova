@@ -333,7 +333,7 @@ class IntentInterpreter:
                 capability="program.research_campaign", target=targets[0], executable="Controlled browser / read-only observation",
                 args=["observe.response"], execution_medium="Mac browser; host loopback (Kali/Burp proxy değil)",
                 session_draft="Kaynaklı politika yalnız mevcut projeye bağlanır; en çok üç sayfa gözlenir.",
-                explanation="Plan: kaynak kapsamını/onayını bağla → read-only browser gözlemi → kanıt değerlendirmesi → yerel rapor. "
+                explanation="Plan: kaynak kapsamını/onayını bağla → read-only browser gözlemi → kanıt değerlendirmesi → yerel rapor. Bu yönetilen Browser/CDP yolu görünür masaüstü fare/tıklama sürücüsü değildir. "
                     "2xx erişim tek başına zafiyet değildir. Onay aynı zamanda kaynak kapsamındaki yerel araştırma yetkinizi doğrular.",
                 candidate_policy=candidate_policy, source_acquisition=source)
 

@@ -137,7 +137,7 @@ def test_real_chrome_requests_counted_before_wire(tmp_path, scenario, monkeypatc
 
 
 @pytest.mark.parametrize("kind", ["proxy", "guest_local"])
-@pytest.mark.parametrize("scenario", ["allowed", "redirect", "stop", "emergency", "revoked", "project_changed", "project_during_reservation", "budget", "verification_error"])
+@pytest.mark.parametrize("scenario", ["allowed", "redirect", "stop", "emergency", "revoked", "project_changed", "project_during_reservation", "budget", "verification_error", "viewer_closed"])
 def test_real_burp_transport_proxy_target_counts(tmp_path, kind, scenario, monkeypatch):
     outside = CounterServer()
     def response(handler):
@@ -164,6 +164,10 @@ def test_real_burp_transport_proxy_target_counts(tmp_path, kind, scenario, monke
         def execute(self, experiment):
             if scenario in ("stop", "emergency", "revoked", "project_changed"):
                 mutate(machine.settings, machine.session_id, policy, scenario)
+            elif scenario == "viewer_closed":
+                from bugbounty_ai.app.viewer_visibility import register, close
+                register(machine.settings.db_path, machine.session_id)
+                close(machine.settings.db_path, machine.session_id)
             elif scenario == "budget":
                 BudgetStore(machine.settings.db_path).set_limit(BudgetScope.CALL, guard._key, LimitSet(call_limit=0))
             elif scenario == "verification_error":

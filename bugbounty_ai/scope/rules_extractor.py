@@ -478,7 +478,7 @@ class DeterministicRulesExtractor:
                     action_or_condition=line[:256], allowed=False, status=CandidateStatus.UNSUPPORTED,
                     provenance=RuleProvenance(field="http_methods", normalized_value="uninterpreted_method",
                         source_id=source_id, source_location=f"line:{idx}", bounded_supporting_excerpt=line[:256])))
-            if (re.search(r"(?i)\b(?:only|except|unless|must|may|prohibited|forbidden)\b", line)
+            if (re.search(r"(?i)(?<!read-)\bonly\b|\b(?:except|unless|must|may|prohibited|forbidden)\b", line)
                     and not any(header.match(line) for header in (self.IN_SCOPE_HEADERS, self.OUT_OF_SCOPE_HEADERS, self.PROHIBITED_HEADERS))
                     and not any(r.provenance.source_location == f"line:{idx}" for r in testing_rules)
                     and not re.fullmatch(r"Only three bounded read-only page observations\.?(?: No credential input\.?)?", line, re.I)):

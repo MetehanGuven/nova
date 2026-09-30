@@ -152,6 +152,7 @@ export async function taskExecute(
   proposalId?: string,
   conversationId?: string,
   messageId?: string,
+  kaliViewer?: boolean,
 ): Promise<BridgeReply> {
   const invoke = resolveInvoke();
   if (invoke === null) {
@@ -167,6 +168,7 @@ export async function taskExecute(
       keepVisible: keepVisible ?? 120,
       conversationId: conversationId ?? null,
       messageId: messageId ?? null,
+      kaliViewer: kaliViewer ?? false,
     });
     const value = raw as { status?: unknown; body?: unknown };
     if (typeof value.status !== "number") {
@@ -178,7 +180,7 @@ export async function taskExecute(
   }
 }
 
-export interface TaskProgress { readonly proposal_id: string; readonly stage: string }
+export interface TaskProgress { readonly proposal_id: string; readonly session_id?: string; readonly stage: string; readonly at_ms?: number }
 export async function listenTaskProgress(callback: (progress: TaskProgress) => void): Promise<() => void> {
   const host = (globalThis as { __TAURI__?: TauriGlobal }).__TAURI__;
   return host?.event ? host.event.listen("NOVA_TASK_PROGRESS", event => callback(event.payload)) : () => {};

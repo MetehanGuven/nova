@@ -36,6 +36,8 @@ export interface Notice {
 
 export interface TaskUiState {
   readonly executionPhase?: string;
+  readonly liveEvents?: readonly ActivityEvent[];
+  readonly bridgeEvents?: readonly { readonly proposal_id: string; readonly session_id?: string; readonly stage: string; readonly at_ms: number }[];
   readonly taskText: string;
   readonly isInterpreting: boolean;
   readonly proposal: TaskProposalView | null;
@@ -653,12 +655,49 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
         r.outcome_assessment.status === "SATISFIED" ? "Planın beklenen kanıtı elde edildi. Sonuç, bu planın sınırları içinde doğrulandı." : "Komut sonucu planın başarı ölçütünü doğrulamadı; kullanıcı görevi tamamlanmış sayılmadı." }));
       if (r.viewer_ready_at_ms && r.terminal_requested_at_ms) details.push(fact("Canlı görüntü hazır", new Date(r.viewer_ready_at_ms).toISOString()), fact("Terminal yürütme isteği", new Date(r.terminal_requested_at_ms).toISOString()));
       card.push(el("details", { className: "technical-details" }, details));
-      if (r.capability === "system.network_summary") {
-        const viewer = el("button", { className: "btn btn-secondary", text: "Terminali Kali Viewer’da göster", attrs: { type: "button" } });
+      if (r.capability === "system.network_summary" || r.tool === "burp") {
+        const viewer = el("button", { className: "btn btn-secondary", text: r.tool === "burp" ? "Kali Viewer’ı göster" : "Terminali Kali Viewer’da göster", attrs: { type: "button" } });
         viewer.addEventListener("click", () => actions.onOpenKaliView?.(r.session_id));
         card.push(viewer);
       }
       content.push(el("section", { className: "result-card" }, card));
+    }
+    const ownBridge = (ts.bridgeEvents ?? []).filter(e => e.proposal_id === msg.proposal?.proposal_id);
+    const liveSession = msg.result?.session_id ?? ownBridge.find(e => e.session_id)?.session_id;
+    const ownAudit = liveSession ? (ts.liveEvents ?? []).filter(e => e.session_id === liveSession) : [];
+    if ((msg.isExecuting || msg.result) && (ownBridge.length || ownAudit.length)) {
+      const stageNames: Record<string, string> = {
+        VIEWER_STARTING: "Viewer açma istendi", SESSION_PREPARED: "Oturum hazırlandı",
+        VIEWER_READY: "Gerçek görüntü doğrulandı", GUEST_START_REQUESTED: "Guest yürütmesi istendi",
+      };
+      const actionNames: Record<string, string> = {
+        "viewer.started": "Viewer başladı", "viewer.stage_reported": "Viewer kare/durum bildirdi",
+        "viewer.closed": "Viewer kapandı", "viewer.paused": "Oturum duraklatıldı",
+        "viewer.resumed": "Oturum sürdürüldü", "remote_job.started": "Guest işi başladı",
+        "remote_job.completed": "Guest işi tamamlandı", "network.guest_send_consumed": "Burp gönderimine izin tüketildi",
+        "network.guest_send_denied": "Burp gönderimi engellendi", "network.send_decision": "Ağ gönderim kararı",
+        "network.guest_send_result": "Burp yanıt/teslim durumu kaydedildi", "campaign.result_recorded": "Kanıtlı rapor kaydedildi",
+        "terminal.dispatch_preparing": "Terminal işi hazırlanıyor", "terminal.dispatch_failed": "Terminal işi başarısız",
+        "terminal.result_collected": "Gerçek terminal çıktısı alındı",
+        "scope.source_revision_stale": "Kaynak sürümü değişti",
+      };
+      const records = [
+        ...ownBridge.map(e => ({ at: e.at_ms, label: stageNames[e.stage] ?? e.stage, detail: e.session_id ?? "", key: `bridge-${e.at_ms}-${e.stage}` })),
+        ...ownAudit.map(e => ({ at: Date.parse(e.created_at), label: actionNames[e.action] ?? e.action, detail: e.summary, key: `audit-${e.seq}` })),
+      ].sort((a, b) => a.at - b.at).slice(-80);
+      const rows = records.map(e => el("li", { className: "live-event" }, [
+        el("time", { text: Number.isFinite(e.at) ? new Date(e.at).toLocaleTimeString("tr-TR") : "—" }),
+        el("strong", { text: e.label }), el("span", { text: e.detail }),
+      ]));
+      const panel: Node[] = [el("h4", { text: "Canlı yürütme kaydı" }),
+        el("p", { className: "cell-muted", text: "Yalnız gerçekleşen Viewer ve audit olayları; komut veya fare animasyonu yok." }),
+        el("ol", { className: "live-events", attrs: { "aria-live": "polite" } }, rows)];
+      if (liveSession && msg.isExecuting) {
+        const viewer = el("button", { className: "btn btn-secondary", text: "Kali Viewer’a dön", attrs: { type: "button" } });
+        viewer.addEventListener("click", () => actions.onOpenKaliView?.(liveSession));
+        panel.push(viewer);
+      }
+      content.push(el("section", { className: "live-event-panel" }, panel));
     }
     if (msg.error) content.push(el("div", { className: "notice notice-error", attrs: { role: "alert" }, text: msg.error }));
     thread.appendChild(el("article", { className: `chat-message-row ${user ? "chat-row-operator" : "chat-row-nova"}`, attrs: { "data-message-id": msg.id } }, [
@@ -818,8 +857,9 @@ export function renderSettings(state: AppState, actions?: ViewActions): HTMLElem
     { name: "Kali Burp Installation", ver: "Verified", avail: "Ready", note: "Burp Suite Community 2026.7.2 installed in Kali" },
     { name: "Kali Burp Contract", ver: "Verified", avail: "Ready", note: "Strict immutable request envelope & contract_hash verified" },
     { name: "Kali Burp Mock Transport", ver: "Verified", avail: "Ready", note: "Deterministic in-memory & mock proxy transport verified" },
-    { name: "Kali Burp Real Listener", ver: "Not Verified", avail: "Unavailable", note: "BURP_NOT_RUNNING (127.0.0.1:8080 unverified)" },
-    { name: "Kali Burp Real Data Plane", ver: "Verified", avail: "Unavailable", note: "Bounded Kali-loopback HTTP chat verified; requires per-job source/ownership approval and live authority channel; listener alone is insufficient" },
+    { name: "Kali Burp Real Listener", ver: "Runtime check", avail: "Conditional", note: "127.0.0.1:8080 is checked for each job; installation alone does not prove a live listener" },
+    { name: "Kali Burp Real Data Plane", ver: "Verified local fixture", avail: "Conditional", note: "Approved Kali-loopback HTTP through Burp; source, scope, live authority and listener checked per job. No Burp GUI clicks." },
+    { name: "Visible GUI actions", ver: "Terminal only", avail: "Limited", note: "Owned Kali qterminal has real mouse/key input. Browser, Burp GUI, Wireshark and other apps lack verified visible action drivers." },
   ];
   for (const c of capabilities) {
     capBody.appendChild(el("tr", {}, [

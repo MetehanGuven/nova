@@ -36,8 +36,10 @@ _MAX_SUMMARY_CHARS = 240
 # forwarded -- an allowlist, so a future detail key cannot leak by default.
 _SUMMARY_KEYS: tuple[str, ...] = (
     "action_type", "error_category", "evidence_id", "experiment_id",
-    "finding_id", "gate", "hypothesis_id", "level", "observation_id",
-    "outcome", "quality", "reason", "result", "risk", "tool_id",
+    "finding_id", "gate", "hypothesis_id", "job_id", "leg_number", "level",
+    "method", "observation_id", "outcome", "quality", "reason", "request_id",
+    "result", "risk", "state", "status", "control", "delivery", "tool_id",
+    "task_id", "observation_count", "verified_finding_count",
 )
 
 

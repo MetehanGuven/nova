@@ -22,6 +22,82 @@ import time
 from pathlib import Path
 
 
+_NETWORK_COMMAND = "/bin/ip -brief address"
+
+
+def _xdotool(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["/usr/bin/xdotool", *args], capture_output=True, text=True, timeout=4.0)
+
+
+def _prepare_owned_terminal(task_id: str) -> tuple[str | None, str]:
+    """Find the uniquely titled Nova terminal and move only desktop windows.
+
+    Burp's proxy process is never signalled. Unknown or duplicate Nova windows
+    prevent keyboard input, rather than risking typing into another terminal.
+    """
+    if not task_id or not all(c.isalnum() or c == "-" for c in task_id):
+        return None, "Invalid task identity for terminal focus"
+    expected = f"Nova Task {task_id}"
+    try:
+        found = _xdotool("search", "--onlyvisible", "--name", "^" + expected + "$")
+        windows = found.stdout.splitlines() if found.returncode == 0 else []
+        if len(windows) != 1 or not windows[0].isdigit():
+            return None, "Owned terminal window was not uniquely visible"
+        window = windows[0]
+        name = _xdotool("getwindowname", window)
+        if name.returncode != 0 or name.stdout.strip() != expected:
+            return None, "Owned terminal title did not match"
+        owner = _xdotool("getwindowpid", window)
+        if owner.returncode != 0 or not owner.stdout.strip().isdigit():
+            return None, "Owned terminal process could not be verified"
+        try:
+            command_line = Path(f"/proc/{int(owner.stdout.strip())}/cmdline").read_bytes().decode("utf-8", "replace")
+        except OSError:
+            return None, "Owned terminal process disappeared"
+        if "qterminal" not in command_line or task_id not in command_line:
+            return None, "Terminal process does not belong to this task"
+        # This is a window-only operation; never close/kill Burp or its listener.
+        burp = _xdotool("search", "--onlyvisible", "--name", "^Burp Suite (Community|Professional) Edition")
+        if burp.returncode == 0:
+            for candidate in burp.stdout.splitlines():
+                if candidate.isdigit() and candidate != window:
+                    title = _xdotool("getwindowname", candidate)
+                    if title.returncode == 0 and title.stdout.startswith((
+                        "Burp Suite Community Edition", "Burp Suite Professional Edition"
+                    )):
+                        _xdotool("windowminimize", candidate)
+        focus = _xdotool("windowactivate", "--sync", window)
+        active = _xdotool("getactivewindow")
+        if focus.returncode != 0 or active.returncode != 0 or active.stdout.strip() != window:
+            return None, "Owned terminal could not be focused"
+        # The pointer movement and click are real X11 events in the visible
+        # qterminal; there is no animation or synthesized timeline claim.
+        move = _xdotool("mousemove", "--window", window, "300", "180")
+        if move.returncode != 0:
+            return None, "Owned terminal pointer could not be moved"
+        time.sleep(0.45)
+        if _xdotool("click", "1").returncode != 0:
+            return None, "Owned terminal could not be clicked"
+        if _xdotool("getactivewindow").stdout.strip() != window:
+            return None, "Owned terminal lost focus after click"
+        return window, ""
+    except (OSError, subprocess.TimeoutExpired):
+        return None, "Desktop window control unavailable"
+
+
+def _enter_fixed_network_command(window: str) -> bool:
+    """Send genuine X11 key events to the verified Nova qterminal only."""
+    try:
+        if _xdotool("getactivewindow").stdout.strip() != window:
+            return False
+        typed = _xdotool("type", "--clearmodifiers", "--window", window, "--delay", "65", _NETWORK_COMMAND)
+        if typed.returncode != 0:
+            return False
+        return _xdotool("key", "--clearmodifiers", "--window", window, "Return").returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def utc_now_iso() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -76,10 +152,6 @@ def main() -> int:
         if pid <= 1:
             sys.stderr.write(f"Refusing to terminate unsafe PID: {pid}\n")
             return 2
-        if pid == 1496286:
-            sys.stderr.write(f"Refusing to terminate Burp Suite PID: {pid}\n")
-            return 3
-
         # Check if process is alive
         try:
             os.kill(pid, 0)
@@ -114,11 +186,15 @@ def main() -> int:
             cmdline_path = Path(f"/proc/{pid}/cmdline")
             if cmdline_path.is_file():
                 cmd_data = cmdline_path.read_bytes().decode("utf-8", errors="ignore")
-                if parsed.task_id and parsed.task_id not in cmd_data and "nova-terminal-exec" not in cmd_data and "qterminal" not in cmd_data:
-                    sys.stderr.write(f"Command line does not match Nova task: {cmd_data!r}\n")
+                if not parsed.task_id or parsed.task_id not in cmd_data or "nova-terminal-exec" not in cmd_data:
+                    sys.stderr.write("Process command line does not match this Nova task\n")
                     return 7
+            else:
+                sys.stderr.write("Process command line unavailable\n")
+                return 7
         except Exception:
-            pass
+            sys.stderr.write("Process command line could not be verified\n")
+            return 7
 
         # All checks passed: terminate cleanly
         try:
@@ -178,44 +254,44 @@ def main() -> int:
         parsed.cmd = real_ip
         cmd_args = ["-brief", "address"]
 
-    # Display task header in terminal window
-    print("=" * 80)
-    print(" NOVA SECURE TASK EXECUTION")
-    print(f" Task ID:        {parsed.task_id}")
-    print(f" Session ID:     {parsed.session_id}")
-    print(f" Capability:     {parsed.action}")
-    print(f" Executable:     {parsed.cmd}")
-    print(f" Arguments:      {cmd_args}")
-    print(f" Target Guest:   Kali Linux (127.0.0.1 / local)")
-    print(f" Started At:     {utc_now_iso()}")
-    print("=" * 80)
-    print()
-    print(f"[Executing fixed command: {parsed.cmd} {' '.join(cmd_args)}]")
-    print()
-    sys.stdout.flush()
+    def refuse(reason: str) -> int:
+        print(f"Nova stopped before command execution: {reason}")
+        sys.stdout.flush()
+        _write_result(parsed.out, {
+            "status": "FAILED", "task_id": parsed.task_id,
+            "session_id": parsed.session_id, "capability": parsed.action,
+            "executable": parsed.cmd, "args": cmd_args, "exit_code": -1,
+            "stdout": "", "stderr": reason, "duration_ms": 0.0,
+            "presentation_pid": presentation_pid, "guest_boot_id": boot_id,
+            "process_start_time": start_time, "uid": current_uid,
+            "completed_at": utc_now_iso(),
+        })
+        _cleanup_pid(parsed.pid_file)
+        return 1
 
     # Check cancel marker prior to execution
     if parsed.cancel_marker and os.path.exists(parsed.cancel_marker):
-        print("Execution cancelled: cancel marker detected prior to dispatch.")
-        sys.stdout.flush()
-        res_data = {
-            "status": "CANCELLED",
-            "task_id": parsed.task_id,
-            "session_id": parsed.session_id,
-            "capability": parsed.action,
-            "executable": parsed.cmd,
-            "args": cmd_args,
-            "exit_code": -1,
-            "stdout": "",
-            "stderr": "Execution cancelled prior to dispatch",
-            "duration_ms": 0.0,
-            "command_pid": None,
-            "presentation_pid": presentation_pid,
-            "completed_at": utc_now_iso(),
-        }
-        _write_result(parsed.out, res_data)
-        _cleanup_pid(parsed.pid_file)
-        return 1
+        return refuse("Cancellation marker detected prior to dispatch")
+
+    if parsed.action != "system.network_summary" or cmd_args != ["-brief", "address"]:
+        return refuse("Unsupported terminal command contract")
+
+    # Show an empty prompt first. Real X11 pointer, click, key and Return
+    # events are directed only to this task's uniquely titled qterminal.
+    print("$ ", end="", flush=True)
+    time.sleep(0.6)
+    window, window_error = _prepare_owned_terminal(parsed.task_id)
+    if window is None:
+        return refuse(window_error)
+    if not _enter_fixed_network_command(window):
+        return refuse("Verified terminal lost keyboard input")
+    ready, _, _ = select.select([sys.stdin], [], [], 4.0)
+    if not ready or sys.stdin.readline().strip() != _NETWORK_COMMAND:
+        return refuse("Typed terminal command did not match the fixed contract")
+    if parsed.cancel_marker and os.path.exists(parsed.cancel_marker):
+        return refuse("Cancellation marker detected after keyboard entry")
+    print("[Nova verified the typed command; executing the fixed program directly]")
+    sys.stdout.flush()
 
     # Execute command
     t0 = time.time()

@@ -455,6 +455,12 @@ class _Handler(BaseHTTPRequestHandler):
                 self._snapshot(app, rest[0])
             elif method == "GET" and len(rest) == 2 and rest[1] == "activity":
                 self._activity(app, rest[0], query)
+            elif method == "GET" and len(rest) == 3 and rest[1:] == ["viewer", "ready"]:
+                from .viewer_visibility import active
+                with self._nova._viewer_lock:
+                    viewer = self._nova._viewers.get(rest[0])
+                    ready = viewer is not None and not viewer._session.is_revoked and active(app.service._settings.db_path, rest[0])
+                self._send_json(200, {"session_id": rest[0], "ready": ready})
             elif method == "POST" and len(rest) == 2 and rest[1] == "start":
                 self._lifecycle(app, "start", rest[0])
             elif method == "POST" and len(rest) == 2 and rest[1] == "stop":

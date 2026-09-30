@@ -158,7 +158,7 @@ class TaskService:
                 task_plan = replace(task_plan, environment="KALI")
                 proposal = replace(proposal, executable="Controlled Kali Burp / read-only observation",
                     execution_medium="Kali loopback target → existing Burp HTTP proxy; authenticated host send authority",
-                    explanation="Plan: kaynak ve proje onayı → tek bounded Kali/Burp HTTP gözlemi → kanıtlı yerel rapor. Redirect ve retry yok; 2xx tek başına bulgu değildir.",
+                    explanation="Plan: kaynak ve proje onayı → tek bounded Kali/Burp HTTP gözlemi → kanıtlı yerel rapor. Burp proxy isteği arka planda gönderilir; Burp arayüzünde fare/tıklama kullanılmaz. Redirect ve retry yok; 2xx tek başına bulgu değildir.",
                     task_plan=task_plan.to_dict())
                 if production_burp:
                     proposal = replace(proposal, explanation=proposal.explanation + " Onaylayarak kaynağın size ait yerel program belgesi olduğunu ve hedefin Kali içindeki kendi uygulamanız olduğunu doğrularsınız. Nova hedefi başlatmaz veya yönetmez.")
@@ -212,8 +212,8 @@ class TaskService:
         capability = body.get("capability", "system.network_summary")
         approval_granted = body.get("approval_granted") is True
         prepare_only = body.get("prepare_only") is True
-        if prepare_only and capability != "system.network_summary":
-            raise TaskValidationError("Only the fixed network summary supports viewer preparation.")
+        if prepare_only and capability not in ("system.network_summary", "program.research_campaign"):
+            raise TaskValidationError("This capability does not support viewer preparation.")
         keep_visible = int(body.get("keep_visible", 120))
         proposal_id = body.get("proposal_id") or ""
 
@@ -305,6 +305,8 @@ class TaskService:
         if capability == "program.research_campaign":
             if not is_verified_server_proposal:
                 raise TaskValidationError("A current server-generated task proposal is required. Please re-interpret the task.")
+            if prepare_only and prop_entry.get("local_tool") != "burp":
+                raise TaskValidationError("Only Kali campaigns support viewer preparation.")
             from .program_task import execute_local_campaign
             try:
                 result = execute_local_campaign(prop_entry, body, service)
@@ -315,8 +317,8 @@ class TaskService:
                     raise TaskValidationError(str(exc)) from exc
                 raise TaskExecutionError(type(exc).__name__ + ": local research could not start.") from exc
             with _PROPOSAL_LOCK:
-                _PROPOSAL_REGISTRY[proposal_id]["state"] = "COMPLETED"
-                _PROPOSAL_REGISTRY[proposal_id]["command_executed"] = True
+                _PROPOSAL_REGISTRY[proposal_id]["state"] = "INTERPRETED" if prepare_only else "COMPLETED"
+                _PROPOSAL_REGISTRY[proposal_id]["command_executed"] = not prepare_only
             return result
 
         # 3. Operational State & Session Resolution (Condition 3 & Section 4)
@@ -522,6 +524,12 @@ class TaskService:
             # Provision context only: no experiment, approval/clearance, job or executor.
             return {"status": "VIEWER_PREPARING", "session_id": session_id}
 
+        from .viewer_visibility import required_and_inactive
+        if required_and_inactive(service._settings.db_path, session_id):
+            with _PROPOSAL_LOCK:
+                _PROPOSAL_REGISTRY[proposal_id]["state"] = "FAILED"
+            raise TaskOperationalError("Kali Viewer is closed or has no recent visible frame; task was not dispatched.")
+
         policy_hash = auth.policy_hash or f"pol-{uuid.uuid4().hex[:16]}"
 
         # 4. Create persistent Experiment
@@ -600,12 +608,36 @@ class TaskService:
                      "metehan", "system.network_summary", policy_hash, "RUNNING", now, now),
                 )
                 service._conn.commit()
+                AuditLog(service._conn).record(Actor.SYSTEM, "terminal.dispatch_preparing", session_id,
+                    {"job_id": captured_job_id, "experiment_id": exp.experiment_id})
 
-                res = task_runner.execute_network_summary(
-                    session_id=session_id,
-                    task_id=exp.experiment_id,
-                    keep_visible_seconds=keep_visible,
-                )
+                def check_terminal_dispatch() -> None:
+                    from .viewer_visibility import required_and_inactive
+                    if required_and_inactive(service._settings.db_path, session_id):
+                        raise RuntimeError("Viewer is no longer displaying a recent Kali frame.")
+                    current = SessionMachine.load(service._conn, service._settings, session_id)
+                    if current.state is not SessionState.RUNNING or current.kill_switch_engaged():
+                        raise RuntimeError("Session stopped before terminal dispatch.")
+
+                kwargs = {"session_id": session_id, "task_id": exp.experiment_id,
+                          "keep_visible_seconds": keep_visible}
+                if isinstance(task_runner, TerminalTaskRunner):
+                    kwargs["pre_dispatch_check"] = check_terminal_dispatch
+                try:
+                    res = task_runner.execute_network_summary(**kwargs)
+                except Exception as exc:
+                    service._conn.execute("UPDATE remote_execution_jobs SET state='FAILED',updated_at=? WHERE job_id=? AND state='RUNNING'",
+                        (utc_now_iso(), captured_job_id))
+                    service._conn.commit()
+                    AuditLog(service._conn).record(Actor.SYSTEM, "terminal.dispatch_failed", session_id,
+                        {"job_id": captured_job_id, "experiment_id": exp.experiment_id,
+                         "reason": ("viewer_unavailable" if "Viewer is no longer" in str(exc) else
+                                    "session_stopped" if "Session stopped before" in str(exc) else
+                                    "launch_failed" if "Failed to spawn qterminal" in str(exc) else
+                                    "dispatch_error"), "error_type": type(exc).__name__})
+                    raise
+                AuditLog(service._conn).record(Actor.SYSTEM, "terminal.result_collected", session_id,
+                    {"job_id": captured_job_id, "experiment_id": exp.experiment_id, "status": res.status})
                 from ..tools.terminal_task_runner import parse_ip_brief_output
                 res = replace(res, interfaces=parse_ip_brief_output(res.stdout))
                 from ..tools.task_plan import assess_network_result

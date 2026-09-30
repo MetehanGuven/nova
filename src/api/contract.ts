@@ -103,7 +103,7 @@ export interface CreateResearchInput {
 }
 
 export interface ResearchApi {
-  onTaskProgress?(callback: (event: { proposal_id: string; stage: string }) => void): Promise<() => void>;
+  onTaskProgress?(callback: (event: { proposal_id: string; session_id?: string; stage: string; at_ms?: number }) => void): Promise<() => void>;
   aiStatus?(): Promise<AIBrainStatus>;
   loadChatArchive?(): Promise<ChatArchive | null>;
   saveChatArchive?(archive: ChatArchive): Promise<void>;
@@ -126,6 +126,7 @@ export interface ResearchApi {
     proposalId?: string,
     conversationId?: string,
     messageId?: string,
+    kaliViewer?: boolean,
   ): Promise<TaskExecuteResultView>;
 }
 
