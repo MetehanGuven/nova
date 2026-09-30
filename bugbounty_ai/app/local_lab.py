@@ -10,13 +10,30 @@ from ..scope.rules_acquisition import RulesAcquisitionClient, SSRFGuard
 
 
 class LocalResearchLab:
-    def __init__(self, *, auth_boundary: str = "off"):
+    def __init__(self, *, auth_boundary: str = "off", layout: str = "classic"):
         if auth_boundary not in {"off", "vulnerable", "fixed"}:
             raise ValueError("Unsupported owned fixture variant")
+        if layout not in {"classic", "portal", "vault"}:
+            raise ValueError("Unsupported owned fixture layout")
         self.auth_boundary = auth_boundary
-        # Synthetic fixture marker, never a credential or real user record.
-        self.private_marker = "NOVA_PRIVATE_FIXTURE_" + uuid.uuid4().hex
+        self.layout = layout
+        route_nonce = uuid.uuid4().hex[:12]
+        self.private_path, self.public_path = {
+            "classic": ("/protected", "/public"),
+            "portal": (f"/accounts/{route_nonce}/export", f"/help/{route_nonce}/overview"),
+            "vault": (f"/teams/{route_nonce}/archive/ledger", f"/guides/{route_nonce}/start"),
+        }[layout]
+        # Different local applications and response shapes; never real user data.
+        self.private_record = uuid.uuid4().hex
+        self.private_body = ({
+            "classic": lambda: f'<html><body>Private fixture record: {self.private_record}</body></html>',
+            "portal": lambda: f'{{"account_export":{{"record":"{self.private_record}"}}}}',
+            "vault": lambda: f'<html><main><table><tr><td>{self.private_record}</td></tr></table></main></html>',
+        }[layout])()
+        self.public_body = '<!doctype html><html><body>Public documentation, intentionally anonymous.</body></html>'
+        self.private_redirect = None  # isolated tests can alter a later response
         self.hits = []
+        self.credentialed_requests = []
         self.document_override = None  # isolated tests can exercise changed/conflicting policy
         self.document_pages = None  # optional linked, test-owned rule pages
         self.document_hits = []
@@ -48,14 +65,21 @@ class LocalResearchLab:
                     status, kind = 200, "text/html; charset=utf-8" if "<html" in body.lower() else "text/plain; charset=utf-8"
                 else:
                     owner.hits.append(self.path)
+                    if self.headers.get("Cookie") or self.headers.get("Authorization") or self.headers.get("Proxy-Authorization"):
+                        owner.credentialed_requests.append(self.path)
                     kind = "text/html; charset=utf-8"
                     if self.path == "/":
-                        status, body = 200, '<!doctype html><html><head><title>Nova local target</title></head><body>Public landing page. No private data.<a href="/public">Public help</a><a href="/protected">Protected data</a><a href="/excluded">Excluded</a></body></html>'
-                    elif self.path == "/public":
-                        status, body = 200, '<!doctype html><html><body>Public documentation, intentionally anonymous.</body></html>'
-                    elif self.path == "/protected":
+                        status, body = 200, f'<html><body>Public landing.<a href="{owner.public_path}">Public help</a><a href="{owner.private_path}">Private record</a><a href="/excluded">Excluded</a></body></html>'
+                    elif self.path == owner.public_path:
+                        status, body = 200, owner.public_body
+                    elif self.path == owner.private_path:
+                        if owner.private_redirect:
+                            self.send_response(302)
+                            self.send_header("Location", owner.private_redirect)
+                            self.end_headers()
+                            return
                         if owner.auth_boundary == "vulnerable":
-                            status, body = 200, f'<!doctype html><html><body>Private fixture record: {owner.private_marker}</body></html>'
+                            status, body = 200, owner.private_body
                         else:
                             status, body = 403, '<!doctype html><html><body>Access denied. Authentication required.</body></html>'
                     elif self.path == "/excluded":
@@ -80,7 +104,8 @@ class LocalResearchLab:
         return self
 
     def document(self):
-        boundary = "Owner designates /protected as a private synthetic record. Expected anonymous response: access denied status 403, without the private record.\n" if self.auth_boundary != "off" else ""
+        boundary = (f"Owner designates {self.private_path} as a private synthetic record. Expected anonymous response: access denied status 403, without the private record.\n"
+                    f"Owner designates {self.public_path} as an anonymous public control.\n") if self.auth_boundary != "off" else ""
         return f"""Nova local research fixture
 Safe harbor: owner authorizes read-only research on this local fixture.
 {boundary}In scope

@@ -1,5 +1,6 @@
 """Approved local program task, routed through the existing worker and gates."""
 from dataclasses import replace
+import hashlib
 import uuid
 
 from ..core.actors import utc_now_iso
@@ -58,9 +59,17 @@ def execute_local_campaign(entry, body, service):
         from .local_burp_campaign import validate_local_target
         validate_local_target(target)
     if summary_sid is None:
+        fixture_oracle = None
+        if entry.get("local_auth_boundary") in ("vulnerable", "fixed"):
+            lab = getattr(worker, "_local_lab", None)
+            if lab is None or lab.target_url != target or lab.auth_boundary != entry["local_auth_boundary"]:
+                raise ValueError("Owned fixture identity changed before approval")
+            fixture_oracle = {"private_path": lab.private_path, "public_path": lab.public_path,
+                "record_sha256": hashlib.sha256(lab.private_record.encode()).hexdigest()}
         policy = replace(policy, metadata={**(policy.metadata or {}), "local_browser_task": not burp,
         "local_burp_task": burp, "production_burp_task": production_burp,
         "local_auth_boundary": entry.get("local_auth_boundary", "off"),
+        "local_fixture_oracle": fixture_oracle,
         **({"guest_job_root": "/tmp/nova-campaign-" + uuid.uuid4().hex} if production_burp else {}),
         "source_rules": candidate.to_dict(), "source_documents": list(candidate.source_documents)})
         if ScopeGuard().check(Target.from_url(target), policy).verdict is not ScopeVerdict.ALLOWED:

@@ -4,7 +4,7 @@ Covers:
 - Section A: Strict Contract Tests (Command allowlist, argument bounds, path traversal, PID reuse protection, boot ID mismatch).
 - Section B: Remote Job State Machine & Transitions (Full lifecycle, terminal state immutability, idempotent cancel).
 - Section C: Operational Controls (PAUSE keeps alive, STOP terminates, EMERGENCY STOP terminates, kill switch non-blocking for cancel, isolation).
-- Section D: Persistence, Host Restart Reconciliation & Audit Integrity (25 tables, schema v15, DB reopen, zero secrets).
+- Section D: Persistence, Host Restart Reconciliation & Audit Integrity (current v17 contract, DB reopen, zero secrets).
 - Section E: Live Kali Integration & Verification (Readiness, artifact deployment & SHA-256, noop-wait launch, STOP process absence, EMERGENCY STOP process absence, reconnect/reconcile/cancel, VM power hygiene).
 """
 from __future__ import annotations
@@ -670,7 +670,7 @@ class TestSectionCOperationalControls:
 # ==============================================================================
 
 class TestSectionDPersistenceAndAudit:
-    """Database schema v15, 25 tables, reopen durability, audit hash chains."""
+    """Database schema v17, 32 tables, reopen durability, audit hash chains."""
 
     def test_schema_has_32_tables_and_version_17(self, tmp_path):
         conn = db.connect(str(tmp_path / "schema_check.db"))

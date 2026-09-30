@@ -158,7 +158,7 @@ class TaskService:
                 if local_tool != "browser" or local_auth_boundary not in ("vulnerable", "fixed"):
                     raise TaskValidationError("Unsupported local auth-boundary fixture")
                 proposal = replace(proposal,
-                    explanation="Plan: kaynakta özel olduğu belirtilen /protected kaydını anonim ve salt okunur GET ile gözlemle; ayrı bir yeni gated GET ile tekrarla; yanıtı beklenen 403 sınırı ve açık public kontrolüyle karşılaştır. Sentetik özel kayıt görünürse yalnız yerel fixture için etki kanıtı değerlendirilecek. Her gönderim kapsam/bütçe/STOP kontrolünden geçer.")
+                    explanation="Plan: kaynakta özel olduğu belirtilen yerel kaynağı anonim ve salt okunur GET ile gözlemle; ayrı bir yeni gated GET ile tekrarla; yanıtı beklenen 403 sınırı ve kaynakta belirtilen açık kontrolle karşılaştır. Yalnız sahip olunan yerel fixture için özel veri oracle'ı eşleşirse etki kanıtı değerlendirilecek. Her gönderim kapsam/bütçe/STOP kontrolünden geçer.")
             if local_tool == "burp" and proposal.capability == "program.research_campaign" and local_target:
                 task_plan = replace(task_plan, environment="KALI")
                 proposal = replace(proposal, executable="Controlled Kali Burp / read-only observation",

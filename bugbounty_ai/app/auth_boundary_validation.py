@@ -3,11 +3,12 @@
 This does not grant the human-only FindingGate independent-reproduction flag.
 The separate owned-fixture proof is rechecked by FindingStore at confirmation.
 """
+import hashlib
 from ..budget.store import BudgetScope
 from ..core.actors import Actor
 from ..research.artifact import KIND_RESPONSE, WebArtifactStore
 from ..research.evidence import EvidenceStore
-from ..research.finding import Finding, FindingGate, FindingStatus, FindingStore, finding_id_for
+from ..research.finding import Finding, FindingGate, FindingStatus, FindingStore, contains_owned_record, finding_id_for
 from ..research.hypothesis import Hypothesis, HypothesisStore, hypothesis_id_for
 from ..research.observation import ObservationStore
 from ..research.runner import RunOutcome
@@ -22,19 +23,29 @@ def validate_owned_auth_boundary(conn, settings, session_id, policy, lab, runner
     mode = (policy.metadata or {}).get("local_auth_boundary")
     if mode not in ("vulnerable", "fixed") or mode != lab.auth_boundary:
         raise ValueError("Owned fixture validation mode mismatch")
-    target = lab.target_url + "protected"
+    oracle = (policy.metadata or {}).get("local_fixture_oracle") or {}
+    if oracle.get("private_path") != lab.private_path or oracle.get("public_path") != lab.public_path or \
+            oracle.get("record_sha256") != hashlib.sha256(lab.private_record.encode()).hexdigest():
+        raise ValueError("Owned fixture privacy oracle mismatch")
+    target = lab.target_url + lab.private_path.lstrip("/")
+    public_target = lab.target_url + lab.public_path.lstrip("/")
     if conn.execute("SELECT target FROM research_sessions WHERE session_id=?", (session_id,)).fetchone()[0] != lab.target_url:
         raise ValueError("Owned fixture target mismatch")
     boundary_rules = ((policy.metadata or {}).get("source_rules") or {}).get("testing_rules") or []
     if not any(r.get("category") == "private_resource_expectation" and
-               r.get("action_or_condition") == "/protected:anonymous:403" and
+               r.get("action_or_condition") == f"{lab.private_path}:anonymous:403" and
                (r.get("provenance") or {}).get("source_id") == (policy.metadata or {}).get("source_url")
                for r in boundary_rules):
         raise ValueError("Source-backed private resource expectation is missing")
+    if not any(r.get("category") == "public_control_expectation" and
+               r.get("action_or_condition") == lab.public_path and
+               (r.get("provenance") or {}).get("source_id") == (policy.metadata or {}).get("source_url")
+               for r in boundary_rules):
+        raise ValueError("Source-backed public control expectation is missing")
     NetworkRequestGuard(settings, session_id).validate_live_sources()
     artifacts = WebArtifactStore(conn, session_id)
     first = next((a for a in artifacts.all() if a.kind == KIND_RESPONSE and a.source_url == target), None)
-    public = next((a for a in artifacts.all() if a.kind == KIND_RESPONSE and a.source_url == lab.target_url + "public"), None)
+    public = next((a for a in artifacts.all() if a.kind == KIND_RESPONSE and a.source_url == public_target), None)
     if first is None or public is None:
         _record(conn, session_id, "INCONCLUSIVE", (), "initial_or_control_missing")
         return
@@ -46,7 +57,7 @@ def validate_owned_auth_boundary(conn, settings, session_id, policy, lab, runner
     hid = hypothesis_id_for(session_id, target, "PUBLIC_RESOURCE", statement)
     hypothesis = Hypothesis(hypothesis_id=hid, session_id=session_id,
         vuln_class="PUBLIC_RESOURCE", statement=statement, target_ref=target,
-        expected_behavior="Anonymous GET returns 403 without the private fixture record")
+        expected_behavior="Anonymous GET returns 403 without the source-designated private fixture record")
     HypothesisStore(conn, session_id).create(hypothesis)
     adapter = ToolAdapter(registry, conn, session_id)
     binding = adapter.resolve(tool_id_for("browser", "1.0"), "observe.response")
@@ -67,20 +78,34 @@ def validate_owned_auth_boundary(conn, settings, session_id, policy, lab, runner
     if repeat is None or first.truncated or repeat.truncated:
         _record(conn, session_id, "INCONCLUSIVE", (first.artifact_id,), "response_missing_or_truncated")
         return
-    marker = lab.private_marker
-    exposed = (first.status == repeat.status == 200 and
-        marker in (first.body or "") and marker in (repeat.body or "") and
-        public.status == 200 and marker not in (public.body or ""))
-    blocked = (first.status == repeat.status == 403 and
-        marker not in (first.body or "") and marker not in (repeat.body or ""))
+    private_hash = oracle["record_sha256"]
+    direct_control = (public.status == 200 and public.final_url == public_target and
+        not public.truncated and not contains_owned_record(public.body, private_hash))
+    direct_private = first.final_url == repeat.final_url == target
+    exposed = (first.status == repeat.status == 200 and direct_private and direct_control and
+        contains_owned_record(first.body, private_hash) and
+        contains_owned_record(repeat.body, private_hash) and
+        not lab.credentialed_requests)
+    blocked = (first.status == repeat.status == 403 and direct_private and direct_control and
+        lab.private_record not in (first.body or "") and lab.private_record not in (repeat.body or "") and
+        not lab.credentialed_requests)
     if not exposed:
         _record(conn, session_id, "NO_FINDING" if blocked else "INCONCLUSIVE",
             (first.artifact_id, repeat.artifact_id, public.artifact_id),
             "anonymous_private_record_not_exposed" if blocked else "inconsistent_boundary_evidence")
         return
+    if lab.hits.count(lab.private_path) < 2 or lab.hits.count(lab.public_path) < 1:
+        _record(conn, session_id, "INCONCLUSIVE", (first.artifact_id, repeat.artifact_id), "receiver_receipt_missing")
+        return
     # An approval/source change between the second send and the conclusion
     # invalidates the claim even though it cannot retract the sent request.
     NetworkRequestGuard(settings, session_id).validate_live_sources()
+    from ..persistence.audit import AuditLog
+    AuditLog(conn).record(Actor.SYSTEM, "fixture.anonymous_receipt", session_id, {
+        "artifact_ids": [first.artifact_id, repeat.artifact_id, public.artifact_id],
+        "private_path": lab.private_path, "public_path": lab.public_path,
+        "private_hits": lab.hits.count(lab.private_path),
+        "public_hits": lab.hits.count(lab.public_path), "credentialed_hits": len(lab.credentialed_requests)})
 
     observations = ObservationStore(conn, session_id)
     evidence_store = EvidenceStore(conn, session_id)
@@ -106,11 +131,11 @@ def validate_owned_auth_boundary(conn, settings, session_id, policy, lab, runner
         evidence_sufficient=True, fp_challenged=True), actor=Actor.SYSTEM)
     findings.attest_owned_fixture_reproduction(fid,
         artifact_ids=(first.artifact_id, repeat.artifact_id, public.artifact_id),
-        evidence_ids=(evidence_ids[0], evidence_ids[1]), marker=marker)
+        evidence_ids=(evidence_ids[0], evidence_ids[1]), anonymous=True)
     findings.transition(fid, FindingStatus.CONFIRMED)
     _record(conn, session_id, "MACHINE_REPRODUCED",
         (first.artifact_id, repeat.artifact_id, public.artifact_id),
-        "two_anonymous_gets_exposed_owner_private_marker",
+        "two_anonymous_gets_matched_owner_private_record_oracle",
         finding_id=fid, evidence_ids=evidence_ids)
 
 

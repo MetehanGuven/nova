@@ -400,6 +400,16 @@ class DeterministicRulesExtractor:
                         normalized_value=f"{boundary.group(1)}:anonymous:{boundary.group(2)}",
                         source_id=source_id, source_location=f"line:{idx}",
                         bounded_supporting_excerpt=line[:256])))
+            public_control = re.fullmatch(
+                r"Owner designates (/[A-Za-z0-9_/-]+) as an anonymous public control\.", line)
+            if public_control:
+                testing_rules.append(CandidateTestingRule(
+                    category="public_control_expectation",
+                    action_or_condition=public_control.group(1),
+                    allowed=False, status=CandidateStatus.EXPLICIT,
+                    provenance=RuleProvenance(field="expected_public_control",
+                        normalized_value=public_control.group(1), source_id=source_id,
+                        source_location=f"line:{idx}", bounded_supporting_excerpt=line[:256])))
         for idx, line in prohibited_lines:
             line_lower = line.lower()
             if "data modification" in line_lower:

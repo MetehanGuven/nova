@@ -62,7 +62,9 @@ def finish_campaign(conn, settings, session_id, status):
         lines.append(f"- Yöntem alıntısı: {provenance.get('source_id')} {provenance.get('source_location')}: {provenance.get('bounded_supporting_excerpt')}")
     for rule in policy.rules:
         lines.append(f"- {'In scope' if rule.in_scope else 'Out of scope'}: {rule.value}")
-    page_limit = "Üç sayfa ve bir bağımsız /protected tekrarı" if policy.metadata.get("local_auth_boundary") in ("vulnerable", "fixed") else "En çok üç sayfa"
+    oracle = policy.metadata.get("local_fixture_oracle") or {}
+    private_path, public_path = oracle.get("private_path", "özel kaynak"), oracle.get("public_path", "açık kaynak")
+    page_limit = f"Üç sayfa ve bir bağımsız {private_path} tekrarı" if policy.metadata.get("local_auth_boundary") in ("vulnerable", "fixed") else "En çok üç sayfa"
     lines.extend(["", "## Plan ve gözlemler", ("Tek HTTP gözlemi" if policy.metadata.get("local_burp_task") else page_limit) + "; yalnız observe.response. Form, credential, tarama veya veri değişikliği yok."])
     for obs in observations:
         lines.extend([f"- {obs['observation_id']} / {obs['target_ref']} / {obs['outcome']}", f"  {obs['detail']}",
@@ -78,13 +80,13 @@ def finish_campaign(conn, settings, session_id, status):
         lines.extend(["", "## Yerel anonim erişim sınırı değerlendirmesi",
             f"Makine değerlendirmesi: {assessment['status']} ({assessment['reason']}).",
             (f"Bulgu: {assessment['vuln_class']} / {assessment['finding_id']} (CONFIRMED, yalnız sahip olunan yerel fikstür)."
-             if assessment.get("finding_id") and assessment["status"] == "MACHINE_REPRODUCED"
+             if assessment.get("finding_id") in {v["finding_id"] for v in verified} and assessment["status"] == "MACHINE_REPRODUCED"
              else "Bu karşılaştırmada doğrulanmış erişim aşımı bulgusu yok."),
-            "Kaynakta özel olduğu belirtilen sentetik /protected kaydı iki ayrı anonim GET ile karşılaştırıldı; /public açık kontrolü kullanıldı.",
-            "Yeniden üretim: 1) Onaylı yerel program kaynağını ve /protected kapsamını inceleyin. 2) Kimlik bilgisi göndermeden GET /protected yapın. 3) Ayrı bir yeni GET ile tekrarlayın. 4) Yanıtların durumunu ve sentetik özel kayıt işaretinin varlığını /public kontrolüyle karşılaştırın.",
+            f"Kaynakta özel olduğu belirtilen sentetik {private_path} kaydı iki ayrı anonim GET ile karşılaştırıldı; {public_path} açık kontrolü kullanıldı.",
+            f"Yeniden üretim: 1) Onaylı yerel program kaynağını ve {private_path} kapsamını inceleyin. 2) Kimlik bilgisi göndermeden GET {private_path} yapın. 3) Ayrı bir yeni GET ile tekrarlayın. 4) Yanıtları {public_path} kontrolüyle ve sahip olunan özel kayıt oracle'ıyla karşılaştırın.",
             "Etki sınırı: yalnız Nova'nın sahip olduğu sentetik yerel kayıt; gerçek kullanıcı verisi, başka roller veya dış programlar üzerinde etki kanıtı değildir.",
             "Kanıt bağlantıları: " + ", ".join(assessment.get("artifact_ids", [])),
-            "CONFIRMED yalnız Nova'nın sahip olduğu sentetik özel kayıt fikstüründe iki ayrı gated deneyin kanıtları yeniden doğrulandığında mümkündür; gerçek programlara bu makine istisnası uygulanmaz."])
+            "CONFIRMED yalnız sahip olunan sentetik özel kayıt fikstüründe iki ayrı gated deney, gerçek anonim alıcı makbuzu ve özel veri oracle'ı yeniden doğrulandığında mümkündür; gerçek programlara bu makine istisnası uygulanmaz."])
     lines.extend(["", "## Doğrulanmamış olasılıklar"])
     if hypotheses:
         for hypothesis in hypotheses:

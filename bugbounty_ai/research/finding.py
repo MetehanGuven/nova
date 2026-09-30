@@ -27,6 +27,16 @@ from ..persistence.audit import AuditLog
 _NS = uuid.UUID("c1d2e3f4-5a6b-4c7d-8e9f-0a1b2c3d4e5f")
 
 
+def contains_owned_record(body: str | None, expected_sha256: str) -> bool:
+    """Match an owner-provided random record token in a bounded response body.
+
+    Token contents and URLs are not baked into the detector. The oracle remains
+    restricted to the owned local fixture; a source document alone cannot mint it.
+    """
+    return bool(body) and any(hashlib.sha256(token.encode()).hexdigest() == expected_sha256
+                              for token in re.findall(r"[A-Za-z0-9_]+", body))
+
+
 class FindingStatus(str, Enum):
     OBSERVED = "OBSERVED"
     HYPOTHESIS = "HYPOTHESIS"
@@ -330,19 +340,19 @@ class FindingStore:
     def attest_owned_fixture_reproduction(self, finding_id: str, *,
                                           artifact_ids: tuple[str, str, str],
                                           evidence_ids: tuple[str, str],
-                                          marker: str) -> None:
+                                          anonymous: bool) -> None:
         """Mint a machine proof only for the owned synthetic fixture.
 
         The proof is rechecked at CONFIRMED; callers cannot set it via set_gate.
         No real program or arbitrary 2xx response can use this route.
         """
-        if not re.fullmatch(r"NOVA_PRIVATE_FIXTURE_[a-f0-9]{32}", marker):
-            raise FindingGateError("invalid owned fixture marker")
+        if anonymous is not True:
+            raise FindingGateError("anonymous fixture observation was not verified")
         f = self.get(finding_id)
         if f is None or f.status is not FindingStatus.VALIDATING or f.vuln_class != "UNAUTHORIZED_DATA_EXPOSURE":
             raise FindingGateError("owned fixture finding is not validating")
-        proof = {"scheme": "owned-private-record-v1", "artifacts": list(artifact_ids),
-                 "evidence": list(evidence_ids), "marker_sha256": hashlib.sha256(marker.encode()).hexdigest()}
+        proof = {"scheme": "owned-private-record-v2", "artifacts": list(artifact_ids),
+                 "evidence": list(evidence_ids), "anonymous": True}
         if not self._verify_owned_fixture_proof(f, proof):
             raise FindingGateError("owned fixture reproduction proof failed")
         gate = f.gate
@@ -357,7 +367,7 @@ class FindingStore:
         from .artifact import KIND_RESPONSE, WebArtifactStore
         from .evidence import EvidenceStore, effective_quality, verify_integrity, EvidenceQuality
         from ..scope.program import ProgramStore
-        if not isinstance(proof, dict) or proof.get("scheme") != "owned-private-record-v1":
+        if not isinstance(proof, dict) or proof.get("scheme") != "owned-private-record-v2" or proof.get("anonymous") is not True:
             return False
         ids, evidence_ids = proof.get("artifacts"), proof.get("evidence")
         if not isinstance(ids, list) or len(ids) != 3 or len(set(ids)) != 3:
@@ -366,26 +376,56 @@ class FindingStore:
             return False
         if not all(x in finding.evidence_refs for x in evidence_ids):
             return False
+        if not AuditLog(self._conn).verify_chain()[0]:
+            return False
+        receipt_rows = self._conn.execute(
+            "SELECT details FROM audit_events WHERE session_id=? AND action='fixture.anonymous_receipt' ORDER BY seq DESC",
+            (self._sid,)).fetchall()
+        if not any((receipt := json.loads(r[0])).get("artifact_ids") == ids and
+                   receipt.get("credentialed_hits") == 0 and
+                   receipt.get("private_hits", 0) >= 2 and receipt.get("public_hits", 0) >= 1
+                   for r in receipt_rows):
+            return False
         row = self._conn.execute("SELECT program,policy_version,target FROM research_sessions WHERE session_id=?", (self._sid,)).fetchone()
         if row is None:
             return False
         policy = ProgramStore(self._conn).load(row["program"], row["policy_version"])
-        if policy is None or (policy.metadata or {}).get("local_auth_boundary") != "vulnerable":
+        if policy is None or (policy.metadata or {}).get("local_auth_boundary") != "vulnerable" or \
+                (policy.metadata or {}).get("lifecycle_state") != "ACTIVE":
+            return False
+        oracle = (policy.metadata or {}).get("local_fixture_oracle") or {}
+        private_path, public_path = oracle.get("private_path"), oracle.get("public_path")
+        expected_hash = oracle.get("record_sha256")
+        if not isinstance(private_path, str) or not private_path.startswith("/") or \
+                not isinstance(public_path, str) or not public_path.startswith("/") or \
+                not isinstance(expected_hash, str) or re.fullmatch(r"[a-f0-9]{64}", expected_hash) is None:
             return False
         source_rules = ((policy.metadata or {}).get("source_rules") or {}).get("testing_rules") or []
         if not any(r.get("category") == "private_resource_expectation" and
-                   r.get("action_or_condition") == "/protected:anonymous:403" for r in source_rules):
+                   r.get("action_or_condition") == f"{private_path}:anonymous:403" and
+                   (r.get("provenance") or {}).get("source_id") == (policy.metadata or {}).get("source_url")
+                   for r in source_rules):
             return False
-        target = row["target"] + "protected"
+        if not any(r.get("category") == "public_control_expectation" and
+                   r.get("action_or_condition") == public_path and
+                   (r.get("provenance") or {}).get("source_id") == (policy.metadata or {}).get("source_url")
+                   for r in source_rules):
+            return False
+        target = row["target"] + private_path.lstrip("/")
+        control_target = row["target"] + public_path.lstrip("/")
+        if not any((receipt := json.loads(r[0])).get("artifact_ids") == ids and
+                   receipt.get("private_path") == private_path and receipt.get("public_path") == public_path
+                   for r in receipt_rows):
+            return False
         if finding.target_ref != target:
             return False
         store = WebArtifactStore(self._conn, self._sid)
         first, repeat, control = (store.get(x) for x in ids)
         if any(a is None or a.kind != KIND_RESPONSE or a.truncated for a in (first, repeat, control)):
             return False
-        if first.source_url != target or repeat.source_url != target or control.source_url != row["target"] + "public":
+        if first.source_url != target or repeat.source_url != target or control.source_url != control_target:
             return False
-        if first.final_url != target or repeat.final_url != target or control.final_url != row["target"] + "public":
+        if first.final_url != target or repeat.final_url != target or control.final_url != control_target:
             return False
         if first.status != 200 or repeat.status != 200 or control.status != 200:
             return False
@@ -396,14 +436,11 @@ class FindingStore:
             (self._sid, artifact.experiment_id)).fetchone()) is None or state[0] != "COMPLETED"
                for artifact in (first, repeat, control)):
             return False
-        marker_matches = []
-        for a in (first, repeat):
-            markers = set(re.findall(r"NOVA_PRIVATE_FIXTURE_[a-f0-9]{32}", a.body or ""))
-            marker_matches.append({hashlib.sha256(m.encode()).hexdigest() for m in markers})
-        marker_hash = proof.get("marker_sha256")
-        if not isinstance(marker_hash, str) or marker_hash not in marker_matches[0] or marker_hash not in marker_matches[1]:
+        if not first.body or not repeat.body or not control.body:
             return False
-        if marker_hash in {hashlib.sha256(m.encode()).hexdigest() for m in re.findall(r"NOVA_PRIVATE_FIXTURE_[a-f0-9]{32}", control.body or "")}:
+        if not all(contains_owned_record(a.body, expected_hash) for a in (first, repeat)):
+            return False
+        if contains_owned_record(control.body, expected_hash):
             return False
         evidence_store = EvidenceStore(self._conn, self._sid)
         for eid, artifact in zip(evidence_ids, (first, repeat)):

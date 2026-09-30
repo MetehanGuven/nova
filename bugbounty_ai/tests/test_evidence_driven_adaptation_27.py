@@ -726,12 +726,13 @@ def test_16_canonical_id_integrity(tmp_path):
 
 
 # ==============================================================================
-# Test 17 — Zero Database Schema Modifications
+# Test 17 — Current v17 Database Schema Contract
 # ==============================================================================
 
 def test_17_zero_database_schema_modifications(tmp_path):
-    """Verify that Step 27 introduces ZERO new database tables, columns, indexes, or FKs."""
-    conn = db.connect(str(tmp_path / "schema_check_27.db"))
+    """The historic Step 27 path opens the current v17 schema without altering it."""
+    path = str(tmp_path / "schema_check_27.db")
+    conn = db.connect(path)
     tables = [
         row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall()
     ]
@@ -741,12 +742,17 @@ def test_17_zero_database_schema_modifications(tmp_path):
         'findings', 'gate_clearances', 'graph_edges', 'graph_nodes', 'hypotheses',
         'model_calls', 'observations', 'operations', 'program_policies',
         'remote_execution_jobs', 'research_sessions', 'schema_meta', 'scope_rules',
-        'sessions', 'sqlite_sequence', 'web_artifacts'
+        'sessions', 'sqlite_sequence', 'web_artifacts',
+        'chat_meta', 'chat_projects', 'chat_conversations', 'chat_messages',
+        'chat_tasks', 'network_authority_epochs', 'network_send_permits',
     ]
-    for tbl in expected_tables:
-        assert tbl in tables, f"Expected table {tbl} missing"
-    assert len(tables) == len(expected_tables), f"Unexpected tables found: {set(tables) - set(expected_tables)}"
+    assert set(tables) == set(expected_tables)
+    assert len(tables) == 32
+    assert conn.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()[0] == "17"
     conn.close()
+    reopened = db.connect(path)
+    assert {row[0] for row in reopened.execute("SELECT name FROM sqlite_master WHERE type='table'")} == set(expected_tables)
+    reopened.close()
 
 
 # ==============================================================================
