@@ -1,0 +1,123 @@
+"""Owned-fixture anonymous private-record check through the normal Browser gates.
+
+This does not grant the human-only FindingGate independent-reproduction flag.
+The separate owned-fixture proof is rechecked by FindingStore at confirmation.
+"""
+from ..budget.store import BudgetScope
+from ..core.actors import Actor
+from ..research.artifact import KIND_RESPONSE, WebArtifactStore
+from ..research.evidence import EvidenceStore
+from ..research.finding import Finding, FindingGate, FindingStatus, FindingStore, finding_id_for
+from ..research.hypothesis import Hypothesis, HypothesisStore, hypothesis_id_for
+from ..research.observation import ObservationStore
+from ..research.runner import RunOutcome
+from ..scope.guard import Target
+from ..tools.adapter import ToolAdapter
+from ..tools.execution import ExecutionBoundary, ExecutionRequest
+from ..tools.network_request_guard import NetworkRequestGuard
+from ..tools.registry import tool_id_for
+
+
+def validate_owned_auth_boundary(conn, settings, session_id, policy, lab, runner, registry):
+    mode = (policy.metadata or {}).get("local_auth_boundary")
+    if mode not in ("vulnerable", "fixed") or mode != lab.auth_boundary:
+        raise ValueError("Owned fixture validation mode mismatch")
+    target = lab.target_url + "protected"
+    if conn.execute("SELECT target FROM research_sessions WHERE session_id=?", (session_id,)).fetchone()[0] != lab.target_url:
+        raise ValueError("Owned fixture target mismatch")
+    boundary_rules = ((policy.metadata or {}).get("source_rules") or {}).get("testing_rules") or []
+    if not any(r.get("category") == "private_resource_expectation" and
+               r.get("action_or_condition") == "/protected:anonymous:403" and
+               (r.get("provenance") or {}).get("source_id") == (policy.metadata or {}).get("source_url")
+               for r in boundary_rules):
+        raise ValueError("Source-backed private resource expectation is missing")
+    NetworkRequestGuard(settings, session_id).validate_live_sources()
+    artifacts = WebArtifactStore(conn, session_id)
+    first = next((a for a in artifacts.all() if a.kind == KIND_RESPONSE and a.source_url == target), None)
+    public = next((a for a in artifacts.all() if a.kind == KIND_RESPONSE and a.source_url == lab.target_url + "public"), None)
+    if first is None or public is None:
+        _record(conn, session_id, "INCONCLUSIVE", (), "initial_or_control_missing")
+        return
+
+    # A new hypothesis yields a new idempotency key and a second real HTTP GET.
+    # ToolAdapter, ExecutionBoundary, Gates 0-6 and the Browser wire guard all
+    # remain in the path; the first result or an old clearance is never replayed.
+    statement = "Independently repeat anonymous private-record boundary observation"
+    hid = hypothesis_id_for(session_id, target, "PUBLIC_RESOURCE", statement)
+    hypothesis = Hypothesis(hypothesis_id=hid, session_id=session_id,
+        vuln_class="PUBLIC_RESOURCE", statement=statement, target_ref=target,
+        expected_behavior="Anonymous GET returns 403 without the private fixture record")
+    HypothesisStore(conn, session_id).create(hypothesis)
+    adapter = ToolAdapter(registry, conn, session_id)
+    binding = adapter.resolve(tool_id_for("browser", "1.0"), "observe.response")
+    experiment = adapter.prepare_experiment(binding, hypothesis=hypothesis,
+        target_ref=target, auth=policy.authorization(), action_type="observe.response")
+    adapter.record_binding(binding, experiment)
+    request = ExecutionRequest(session_id=session_id, experiment_id=experiment.experiment_id,
+        tool_id=binding.tool_id, action_type="observe.response", target_ref=target)
+    result = ExecutionBoundary(conn, session_id, registry).submit(request,
+        runner=runner, target=Target.from_url(target), policy=policy,
+        scopes=[(BudgetScope.PROGRAM, policy.program), (BudgetScope.SESSION, session_id)])
+    if result.outcome is not RunOutcome.EXECUTED:
+        _record(conn, session_id, "INCONCLUSIVE", (first.artifact_id,),
+            "independent_recheck_not_executed")
+        return
+    repeat = next((a for a in artifacts.by_experiment(experiment.experiment_id)
+                   if a.kind == KIND_RESPONSE and a.source_url == target), None)
+    if repeat is None or first.truncated or repeat.truncated:
+        _record(conn, session_id, "INCONCLUSIVE", (first.artifact_id,), "response_missing_or_truncated")
+        return
+    marker = lab.private_marker
+    exposed = (first.status == repeat.status == 200 and
+        marker in (first.body or "") and marker in (repeat.body or "") and
+        public.status == 200 and marker not in (public.body or ""))
+    blocked = (first.status == repeat.status == 403 and
+        marker not in (first.body or "") and marker not in (repeat.body or ""))
+    if not exposed:
+        _record(conn, session_id, "NO_FINDING" if blocked else "INCONCLUSIVE",
+            (first.artifact_id, repeat.artifact_id, public.artifact_id),
+            "anonymous_private_record_not_exposed" if blocked else "inconsistent_boundary_evidence")
+        return
+    # An approval/source change between the second send and the conclusion
+    # invalidates the claim even though it cannot retract the sent request.
+    NetworkRequestGuard(settings, session_id).validate_live_sources()
+
+    observations = ObservationStore(conn, session_id)
+    evidence_store = EvidenceStore(conn, session_id)
+    evidence_ids = []
+    for artifact in (first, repeat):
+        row = observations.by_experiment(artifact.experiment_id)
+        if len(row) != 1:
+            _record(conn, session_id, "INCONCLUSIVE", (first.artifact_id, repeat.artifact_id), "observation_link_missing")
+            return
+        evidence = evidence_store.create_from_observation(row[0])
+        evidence_ids.append(evidence.evidence_id)
+    title = "Anonymous access to owner-designated private fixture record"
+    fid = finding_id_for(session_id, "UNAUTHORIZED_DATA_EXPOSURE", target, title)
+    findings = FindingStore(conn, session_id)
+    findings.create(Finding(finding_id=fid, session_id=session_id, title=title,
+        vuln_class="UNAUTHORIZED_DATA_EXPOSURE", target_ref=target, hypothesis_ref=hid))
+    for evidence_id in evidence_ids:
+        findings.add_evidence(fid, evidence_id)
+    for state in (FindingStatus.HYPOTHESIS, FindingStatus.POSSIBLE,
+                  FindingStatus.INVESTIGATING, FindingStatus.VALIDATING):
+        findings.transition(fid, state)
+    findings.set_gate(fid, FindingGate(scope_verified=True, impact_demonstrated=True,
+        evidence_sufficient=True, fp_challenged=True), actor=Actor.SYSTEM)
+    findings.attest_owned_fixture_reproduction(fid,
+        artifact_ids=(first.artifact_id, repeat.artifact_id, public.artifact_id),
+        evidence_ids=(evidence_ids[0], evidence_ids[1]), marker=marker)
+    findings.transition(fid, FindingStatus.CONFIRMED)
+    _record(conn, session_id, "MACHINE_REPRODUCED",
+        (first.artifact_id, repeat.artifact_id, public.artifact_id),
+        "two_anonymous_gets_exposed_owner_private_marker",
+        finding_id=fid, evidence_ids=evidence_ids)
+
+
+def _record(conn, session_id, status, artifact_ids, reason, *, finding_id=None, evidence_ids=()):
+    from ..persistence.audit import AuditLog
+    AuditLog(conn).record(Actor.SYSTEM, "fixture.auth_boundary_assessment", session_id, {
+        "status": status, "reason": reason, "artifact_ids": list(artifact_ids),
+        "finding_id": finding_id, "evidence_ids": list(evidence_ids),
+        "vuln_class": "UNAUTHORIZED_DATA_EXPOSURE",
+    })

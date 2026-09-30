@@ -202,6 +202,7 @@ export class NovaApp {
       onClearTask: () => this.onClearTask(),
       onLocalLab: () => void this.localLab(),
       onKaliLab: () => void this.localLab("burp"),
+      onAuthBoundaryLab: (variant) => void this.localLab("browser", variant),
     };
     mount(this.navHost, renderNav(
       this.state.view, (id) => this.navigate(id), this.archive,
@@ -583,11 +584,11 @@ export class NovaApp {
 
   // --- connection ---------------------------------------------------------
 
-  private async localLab(tool: "browser" | "burp" = "browser"): Promise<void> {
+  private async localLab(tool: "browser" | "burp" = "browser", authBoundary: "off" | "vulnerable" | "fixed" = "off"): Promise<void> {
     if (!this.historyReady || !this.api.startLocalLab || this.state.taskState?.isExecuting || this.localLabPreparing) return;
     this.localLabPreparing = true;
     try {
-      const lab = await this.api.startLocalLab(tool);
+      const lab = await this.api.startLocalLab(tool, authBoundary);
       this.createProject(`Yerel araştırma ${new Date().toLocaleTimeString("tr-TR")}`);
       await this.onInterpretTask(`Programı incele ve yerel araştırma raporu hazırla: ${lab.program_url}`);
     } catch (error) { this.update({ notice: this.noticeFor(error, "Local lab") }); }

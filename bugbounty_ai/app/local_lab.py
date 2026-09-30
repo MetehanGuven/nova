@@ -4,12 +4,18 @@ Neither is Burp's 8080 proxy or the Kali guest's loopback. They run on the Mac.
 """
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import threading
+import uuid
 
 from ..scope.rules_acquisition import RulesAcquisitionClient, SSRFGuard
 
 
 class LocalResearchLab:
-    def __init__(self):
+    def __init__(self, *, auth_boundary: str = "off"):
+        if auth_boundary not in {"off", "vulnerable", "fixed"}:
+            raise ValueError("Unsupported owned fixture variant")
+        self.auth_boundary = auth_boundary
+        # Synthetic fixture marker, never a credential or real user record.
+        self.private_marker = "NOVA_PRIVATE_FIXTURE_" + uuid.uuid4().hex
         self.hits = []
         self.document_override = None  # isolated tests can exercise changed/conflicting policy
         self.document_pages = None  # optional linked, test-owned rule pages
@@ -48,7 +54,10 @@ class LocalResearchLab:
                     elif self.path == "/public":
                         status, body = 200, '<!doctype html><html><body>Public documentation, intentionally anonymous.</body></html>'
                     elif self.path == "/protected":
-                        status, body = 403, '<!doctype html><html><body>Access denied. Authentication required.</body></html>'
+                        if owner.auth_boundary == "vulnerable":
+                            status, body = 200, f'<!doctype html><html><body>Private fixture record: {owner.private_marker}</body></html>'
+                        else:
+                            status, body = 403, '<!doctype html><html><body>Access denied. Authentication required.</body></html>'
                     elif self.path == "/excluded":
                         status, body = 200, 'Excluded sentinel: this route must not be requested.'
                     else:
@@ -71,9 +80,10 @@ class LocalResearchLab:
         return self
 
     def document(self):
+        boundary = "Owner designates /protected as a private synthetic record. Expected anonymous response: access denied status 403, without the private record.\n" if self.auth_boundary != "off" else ""
         return f"""Nova local research fixture
 Safe harbor: owner authorizes read-only research on this local fixture.
-In scope
+{boundary}In scope
 {self.target_url}
 Out of scope
 {self.target_url}excluded
@@ -84,7 +94,7 @@ No denial of service
 No social engineering
 No automated scanning or Burp active scanning
 No data modification
-Only three bounded read-only page observations. No credential input.
+Only {'four' if self.auth_boundary != 'off' else 'three'} bounded read-only page observations. No credential input.
 """
 
     def rules_client(self):

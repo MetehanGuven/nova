@@ -96,8 +96,8 @@ export class EngineResearchApi implements ResearchApi {
     await route("nova_chat_save", { archive });
   }
 
-  async startLocalLab(tool: "browser" | "burp" = "browser"): Promise<{ program_url: string; target_url: string; medium: string }> {
-    return decode(await route("nova_local_lab", { tool }), "program_url", "local lab");
+  async startLocalLab(tool: "browser" | "burp" = "browser", authBoundary: "off" | "vulnerable" | "fixed" = "off"): Promise<{ program_url: string; target_url: string; medium: string }> {
+    return decode(await route("nova_local_lab", { tool, authBoundary }), "program_url", "local lab");
   }
   /** Whether the desktop host exists at all. Not a claim about the engine. */
   static isAvailable(): boolean {

@@ -27,9 +27,23 @@ def finish_campaign(conn, settings, session_id, status):
     evidence = conn.execute("SELECT evidence_id,quality,integrity_hash FROM evidence WHERE session_id=? ORDER BY created_at", (session_id,)).fetchall()
     findings = conn.execute("SELECT finding_id,status,title FROM findings WHERE session_id=?", (session_id,)).fetchall()
     hypotheses = conn.execute("SELECT statement,status FROM hypotheses WHERE session_id=?", (session_id,)).fetchall()
-    verified = [f for f in findings if f["status"] in ("VERIFIED", "CONFIRMED")]
+    from ..research.finding import FindingStore
+    finding_store = FindingStore(conn, session_id)
+    verified = []
+    for row in findings:
+        if row["status"] not in ("VERIFIED", "CONFIRMED") or not source_current:
+            continue
+        finding = finding_store.get(row["finding_id"])
+        if not finding or not finding_store._resolve_valid_evidence(finding.evidence_refs):
+            continue
+        proof = finding.gate.automated_fixture_proof
+        if proof is not None and not finding_store._verify_owned_fixture_proof(finding, proof):
+            continue
+        verified.append(row)
     receipt_row = conn.execute("SELECT details FROM audit_events WHERE session_id=? AND action='network.fixture_receipt' ORDER BY seq DESC LIMIT 1", (session_id,)).fetchone()
     receipt = json.loads(receipt_row[0]) if receipt_row else None
+    assessment_row = conn.execute("SELECT details FROM audit_events WHERE session_id=? AND action='fixture.auth_boundary_assessment' ORDER BY seq DESC LIMIT 1", (session_id,)).fetchone()
+    assessment = json.loads(assessment_row[0]) if assessment_row else None
     production = policy.metadata.get("production_burp_task") is True
     lines = ["# Nova yerel araştırma raporu", f"Session: {session_id}", f"Hedef: {session['target']}",
         ("Seçilen araç: controlled Kali Burp; kullanıcıya ait Kali loopback hedefi, 8080 yalnız proxy. Kimliği doğrulanmış HTTP cevap kanıtı; bağımsız hedef alıcı sayacı mevcut değil." if production else "Seçilen araç: controlled Kali Burp; hedef Kali loopback fixture, 8080 yalnız proxy. Gönderim izni teslim kanıtı değildir." if policy.metadata.get("local_burp_task") else "Seçilen araç: controlled browser; yalnız kaydedilen gözlemler gerçekleşmiş işlem sayılır. Mac host loopback. Kali loopback ve Burp 8080 hedef değildir."),
@@ -48,7 +62,8 @@ def finish_campaign(conn, settings, session_id, status):
         lines.append(f"- Yöntem alıntısı: {provenance.get('source_id')} {provenance.get('source_location')}: {provenance.get('bounded_supporting_excerpt')}")
     for rule in policy.rules:
         lines.append(f"- {'In scope' if rule.in_scope else 'Out of scope'}: {rule.value}")
-    lines.extend(["", "## Plan ve gözlemler", ("Tek HTTP gözlemi" if policy.metadata.get("local_burp_task") else "En çok üç sayfa") + "; yalnız observe.response. Form, credential, tarama veya veri değişikliği yok."])
+    page_limit = "Üç sayfa ve bir bağımsız /protected tekrarı" if policy.metadata.get("local_auth_boundary") in ("vulnerable", "fixed") else "En çok üç sayfa"
+    lines.extend(["", "## Plan ve gözlemler", ("Tek HTTP gözlemi" if policy.metadata.get("local_burp_task") else page_limit) + "; yalnız observe.response. Form, credential, tarama veya veri değişikliği yok."])
     for obs in observations:
         lines.extend([f"- {obs['observation_id']} / {obs['target_ref']} / {obs['outcome']}", f"  {obs['detail']}",
                       f"  Gözlem SHA256: {hashlib.sha256(obs['detail'].encode()).hexdigest()}"])
@@ -59,6 +74,17 @@ def finish_campaign(conn, settings, session_id, status):
     lines.extend(["", "## Değerlendirme", "Anonim 2xx erişimi tek başına yetki aşımı/zafiyet kanıtı değildir. Public içeriğin public olması beklenen davranıştır.",
         f"Doğrulanmış bulgu: {len(verified)}. Diğer hipotezler adaydır; bağımsız doğrulama yapılmadan bulgu sayılmaz.",
         "Bu bounded yerel gözlem kapsamlı güvenlik garantisi vermez."])
+    if assessment:
+        lines.extend(["", "## Yerel anonim erişim sınırı değerlendirmesi",
+            f"Makine değerlendirmesi: {assessment['status']} ({assessment['reason']}).",
+            (f"Bulgu: {assessment['vuln_class']} / {assessment['finding_id']} (CONFIRMED, yalnız sahip olunan yerel fikstür)."
+             if assessment.get("finding_id") and assessment["status"] == "MACHINE_REPRODUCED"
+             else "Bu karşılaştırmada doğrulanmış erişim aşımı bulgusu yok."),
+            "Kaynakta özel olduğu belirtilen sentetik /protected kaydı iki ayrı anonim GET ile karşılaştırıldı; /public açık kontrolü kullanıldı.",
+            "Yeniden üretim: 1) Onaylı yerel program kaynağını ve /protected kapsamını inceleyin. 2) Kimlik bilgisi göndermeden GET /protected yapın. 3) Ayrı bir yeni GET ile tekrarlayın. 4) Yanıtların durumunu ve sentetik özel kayıt işaretinin varlığını /public kontrolüyle karşılaştırın.",
+            "Etki sınırı: yalnız Nova'nın sahip olduğu sentetik yerel kayıt; gerçek kullanıcı verisi, başka roller veya dış programlar üzerinde etki kanıtı değildir.",
+            "Kanıt bağlantıları: " + ", ".join(assessment.get("artifact_ids", [])),
+            "CONFIRMED yalnız Nova'nın sahip olduğu sentetik özel kayıt fikstüründe iki ayrı gated deneyin kanıtları yeniden doğrulandığında mümkündür; gerçek programlara bu makine istisnası uygulanmaz."])
     lines.extend(["", "## Doğrulanmamış olasılıklar"])
     if hypotheses:
         for hypothesis in hypotheses:
@@ -76,12 +102,16 @@ def finish_campaign(conn, settings, session_id, status):
         stream.write(report)
     stop_reason = getattr(status, "stop_reason", None)
     interrupted = str(getattr(stop_reason, "value", stop_reason)) in ("EMERGENCY_STOP", "OPERATIONAL_STATE", "INTERRUPTED", "None")
-    completed = bool(observations) and not interrupted and not getattr(status, "error_category", None)
+    session_state = conn.execute("SELECT state FROM sessions WHERE session_id=?", (session_id,)).fetchone()
+    completed = (bool(observations) and not interrupted and not getattr(status, "error_category", None)
+                 and session_state is not None and session_state[0] == "RUNNING")
     for row in rows:
         result = json.loads(row["result_json"])
         criteria = {"source_bound_policy": source_current and bool(policy.metadata.get("source_content_hash")) and policy.metadata.get("lifecycle_state") == "ACTIVE",
             "scoped_observations": bool(observations), "local_report_written": report_path.is_file(),
             "worker_finished": completed}
+        if policy.metadata.get("local_auth_boundary") in ("vulnerable", "fixed"):
+            criteria["auth_boundary_assessed"] = bool(assessment and assessment["status"] in ("MACHINE_REPRODUCED", "NO_FINDING"))
         if production:
             states = conn.execute("SELECT result_state FROM network_send_permits WHERE session_id=? AND state='CONSUMED'", (session_id,)).fetchall()
             criteria["authenticated_http_response"] = len(states)==1 and states[0][0]=='RESPONSE_RECEIVED' and len(observations)==1
@@ -90,6 +120,7 @@ def finish_campaign(conn, settings, session_id, status):
         result["outcome_assessment"] = {"status": "SATISFIED" if all(criteria.values()) else "UNVERIFIED",
             "goal": "bounded_research", "criteria": criteria, "observation_count": len(observations),
             "verified_finding_count": len(verified), "candidate_hypothesis_count": len(hypotheses),
+            "machine_assessment": assessment["status"] if assessment else None,
             "limitation": "Bounded read-only local observations; comprehensive vulnerability assessment was not performed."}
         completed = all(criteria.values())
         result.update(status="COMPLETED" if completed else "FAILED", exit_code=0 if completed else 1,

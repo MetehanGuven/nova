@@ -2,8 +2,9 @@
 
 Deterministic finding lifecycle. Crucially, CONFIRMED and REPORT_READY can NEVER
 be reached on model confidence alone (spec section 19; 3c/14): the transition to
-CONFIRMED requires at least one referenced piece of evidence AND an independent
-reproduction flag; REPORT_READY requires the full quality gate; HUMAN_VALIDATED
+CONFIRMED requires referenced evidence AND independent reproduction: a HUMAN
+flag, or a separately validated proof restricted to Nova's owned synthetic
+fixture. REPORT_READY requires the full quality gate; HUMAN_VALIDATED
 requires an explicit human action. model_confidence has no field here at all.
 
 Fingerprint infrastructure is provided (3c/16) but the novelty/dedup engine is
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 import uuid
 from dataclasses import asdict, dataclass
@@ -75,6 +77,9 @@ class FindingGate:
     novelty_checked: bool = False            # set by future novelty engine
     severity_justified: bool = False
     human_validated: bool = False            # set only by a human action
+    # Narrow alternative to human reproduction: a persisted, independently
+    # rechecked proof from Nova's owned synthetic private-record fixture only.
+    automated_fixture_proof: dict | None = None
 
     def report_ready_ok(self) -> bool:
         return all([
@@ -163,6 +168,8 @@ class FindingStore:
                 "create() cannot assert independent_reproduction; only "
                 "set_gate(..., actor=Actor.HUMAN) may"
             )
+        if f.gate.automated_fixture_proof:
+            raise FindingGateError("create() cannot seed an automated fixture proof")
         if f.gate.human_validated:
             raise FindingGateError(
                 "create() cannot assert human_validated; it is reached only "
@@ -273,6 +280,8 @@ class FindingStore:
                 "only a HUMAN may assert independent_reproduction; "
                 f"actor was {actor.value}"
             )
+        if gate.automated_fixture_proof != current.gate.automated_fixture_proof:
+            raise FindingGateError("automated fixture proof requires validated attestation")
 
         self._conn.execute(
             "UPDATE findings SET gate=?, updated_at=? WHERE finding_id=? AND session_id=?",
@@ -318,6 +327,91 @@ class FindingStore:
             valid.append(ref)
         return valid
 
+    def attest_owned_fixture_reproduction(self, finding_id: str, *,
+                                          artifact_ids: tuple[str, str, str],
+                                          evidence_ids: tuple[str, str],
+                                          marker: str) -> None:
+        """Mint a machine proof only for the owned synthetic fixture.
+
+        The proof is rechecked at CONFIRMED; callers cannot set it via set_gate.
+        No real program or arbitrary 2xx response can use this route.
+        """
+        if not re.fullmatch(r"NOVA_PRIVATE_FIXTURE_[a-f0-9]{32}", marker):
+            raise FindingGateError("invalid owned fixture marker")
+        f = self.get(finding_id)
+        if f is None or f.status is not FindingStatus.VALIDATING or f.vuln_class != "UNAUTHORIZED_DATA_EXPOSURE":
+            raise FindingGateError("owned fixture finding is not validating")
+        proof = {"scheme": "owned-private-record-v1", "artifacts": list(artifact_ids),
+                 "evidence": list(evidence_ids), "marker_sha256": hashlib.sha256(marker.encode()).hexdigest()}
+        if not self._verify_owned_fixture_proof(f, proof):
+            raise FindingGateError("owned fixture reproduction proof failed")
+        gate = f.gate
+        gate.automated_fixture_proof = proof
+        self._conn.execute("UPDATE findings SET gate=?,updated_at=? WHERE finding_id=? AND session_id=?",
+                           (json.dumps(asdict(gate)), utc_now_iso(), finding_id, self._sid))
+        self._conn.commit()
+        AuditLog(self._conn).record(Actor.SYSTEM, "finding.automated_fixture_reproduction", self._sid,
+            {"finding_id": finding_id, "artifact_ids": list(artifact_ids), "evidence_ids": list(evidence_ids)})
+
+    def _verify_owned_fixture_proof(self, finding: Finding, proof: dict) -> bool:
+        from .artifact import KIND_RESPONSE, WebArtifactStore
+        from .evidence import EvidenceStore, effective_quality, verify_integrity, EvidenceQuality
+        from ..scope.program import ProgramStore
+        if not isinstance(proof, dict) or proof.get("scheme") != "owned-private-record-v1":
+            return False
+        ids, evidence_ids = proof.get("artifacts"), proof.get("evidence")
+        if not isinstance(ids, list) or len(ids) != 3 or len(set(ids)) != 3:
+            return False
+        if not isinstance(evidence_ids, list) or len(evidence_ids) != 2 or len(set(evidence_ids)) != 2:
+            return False
+        if not all(x in finding.evidence_refs for x in evidence_ids):
+            return False
+        row = self._conn.execute("SELECT program,policy_version,target FROM research_sessions WHERE session_id=?", (self._sid,)).fetchone()
+        if row is None:
+            return False
+        policy = ProgramStore(self._conn).load(row["program"], row["policy_version"])
+        if policy is None or (policy.metadata or {}).get("local_auth_boundary") != "vulnerable":
+            return False
+        source_rules = ((policy.metadata or {}).get("source_rules") or {}).get("testing_rules") or []
+        if not any(r.get("category") == "private_resource_expectation" and
+                   r.get("action_or_condition") == "/protected:anonymous:403" for r in source_rules):
+            return False
+        target = row["target"] + "protected"
+        if finding.target_ref != target:
+            return False
+        store = WebArtifactStore(self._conn, self._sid)
+        first, repeat, control = (store.get(x) for x in ids)
+        if any(a is None or a.kind != KIND_RESPONSE or a.truncated for a in (first, repeat, control)):
+            return False
+        if first.source_url != target or repeat.source_url != target or control.source_url != row["target"] + "public":
+            return False
+        if first.final_url != target or repeat.final_url != target or control.final_url != row["target"] + "public":
+            return False
+        if first.status != 200 or repeat.status != 200 or control.status != 200:
+            return False
+        if first.experiment_id == repeat.experiment_id:
+            return False
+        if any((state := self._conn.execute(
+            "SELECT status FROM experiments WHERE session_id=? AND experiment_id=?",
+            (self._sid, artifact.experiment_id)).fetchone()) is None or state[0] != "COMPLETED"
+               for artifact in (first, repeat, control)):
+            return False
+        marker_matches = []
+        for a in (first, repeat):
+            markers = set(re.findall(r"NOVA_PRIVATE_FIXTURE_[a-f0-9]{32}", a.body or ""))
+            marker_matches.append({hashlib.sha256(m.encode()).hexdigest() for m in markers})
+        marker_hash = proof.get("marker_sha256")
+        if not isinstance(marker_hash, str) or marker_hash not in marker_matches[0] or marker_hash not in marker_matches[1]:
+            return False
+        if marker_hash in {hashlib.sha256(m.encode()).hexdigest() for m in re.findall(r"NOVA_PRIVATE_FIXTURE_[a-f0-9]{32}", control.body or "")}:
+            return False
+        evidence_store = EvidenceStore(self._conn, self._sid)
+        for eid, artifact in zip(evidence_ids, (first, repeat)):
+            e = evidence_store.get(eid)
+            if e is None or e.experiment_id != artifact.experiment_id or not verify_integrity(e) or effective_quality(e) is EvidenceQuality.INVALID:
+                return False
+        return True
+
     def transition(
         self, finding_id: str, dst: FindingStatus, *, actor: Actor = Actor.SYSTEM,
     ) -> FindingStatus:
@@ -329,7 +423,7 @@ class FindingStore:
 
         # --- gating (never model confidence) ---
         if dst is FindingStatus.CONFIRMED:
-            if not f.gate.independent_reproduction:
+            if not f.gate.independent_reproduction and not (f.gate.automated_fixture_proof and self._verify_owned_fixture_proof(f, f.gate.automated_fixture_proof)):
                 raise FindingGateError("CONFIRMED requires independent_reproduction")
             if len(f.evidence_refs) < 1:
                 raise FindingGateError("CONFIRMED requires at least one evidence reference")

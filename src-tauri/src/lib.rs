@@ -140,8 +140,9 @@ fn nova_ai_status(state: tauri::State<'_, EngineState>) -> Result<ApiReply, Stri
 }
 
 #[tauri::command]
-async fn nova_local_lab(app: tauri::AppHandle, tool: Option<String>) -> Result<ApiReply, String> {
-    let payload = serde_json::json!({"tool": tool.unwrap_or_else(|| "browser".to_string())});
+async fn nova_local_lab(app: tauri::AppHandle, tool: Option<String>, auth_boundary: Option<String>) -> Result<ApiReply, String> {
+    let payload = serde_json::json!({"tool": tool.unwrap_or_else(|| "browser".to_string()),
+        "auth_boundary": auth_boundary.unwrap_or_else(|| "off".to_string())});
     tauri::async_runtime::spawn_blocking(move || {
         call(&app.state::<EngineState>(), "POST", "/api/lab/local", Some(payload.to_string()))
     }).await.map_err(|_| "Local fixture bridge interrupted".to_string())?

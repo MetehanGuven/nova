@@ -81,7 +81,7 @@ class TaskService:
     """Orchestrates natural language task interpretation and execution."""
 
     @staticmethod
-    def interpret(task_text: str, session_id: str | None, service: Any, *, conversation_id=None, rules_client=None, local_target=None, local_tool="browser") -> dict[str, Any]:
+    def interpret(task_text: str, session_id: str | None, service: Any, *, conversation_id=None, rules_client=None, local_target=None, local_tool="browser", local_auth_boundary="off") -> dict[str, Any]:
         """Interpret a natural language task into a structured proposal without executing or starting sessions."""
         ai_brain = getattr(service, "_ai_brain", None)
         from ..tools.task_plan import plan_request, resolve_environment_reply
@@ -154,6 +154,11 @@ class TaskService:
                 proposal = replace(proposal, status=ProposalStatus.CLARIFICATION_REQUIRED, clarification_prompt=problem)
 
         with _PROPOSAL_LOCK:
+            if local_auth_boundary != "off" and proposal.capability == "program.research_campaign" and local_target:
+                if local_tool != "browser" or local_auth_boundary not in ("vulnerable", "fixed"):
+                    raise TaskValidationError("Unsupported local auth-boundary fixture")
+                proposal = replace(proposal,
+                    explanation="Plan: kaynakta özel olduğu belirtilen /protected kaydını anonim ve salt okunur GET ile gözlemle; ayrı bir yeni gated GET ile tekrarla; yanıtı beklenen 403 sınırı ve açık public kontrolüyle karşılaştır. Sentetik özel kayıt görünürse yalnız yerel fixture için etki kanıtı değerlendirilecek. Her gönderim kapsam/bütçe/STOP kontrolünden geçer.")
             if local_tool == "burp" and proposal.capability == "program.research_campaign" and local_target:
                 task_plan = replace(task_plan, environment="KALI")
                 proposal = replace(proposal, executable="Controlled Kali Burp / read-only observation",
@@ -165,6 +170,7 @@ class TaskService:
             _PROPOSAL_REGISTRY[proposal.proposal_id] = {
                 "production_burp": production_burp,
                 "local_tool": local_tool,
+                "local_auth_boundary": local_auth_boundary,
                 "state": "INTERPRETED",
                 "conversation_id": conversation_id,
                 "project_id": project_id,

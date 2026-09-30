@@ -155,9 +155,11 @@ class NovaHttpServer:
         if self._local_burp_lab is not None:
             self._local_burp_lab.stop()
 
-    def local_lab(self, tool="browser", settings=None):
+    def local_lab(self, tool="browser", settings=None, auth_boundary="off"):
         with self._lab_lock:
             if tool == "burp":
+                if auth_boundary != "off":
+                    raise ValueError("Auth-boundary fixture is Browser-only")
                 if self._local_burp_lab is None or self._local_burp_lab._stopped:
                     from .kali_lab import KaliBurpLab
                     self._local_burp_lab = KaliBurpLab(settings).start()
@@ -167,7 +169,10 @@ class NovaHttpServer:
                 raise ValueError("Unsupported local fixture tool")
             if self._local_lab is None:
                 from .local_lab import LocalResearchLab
-                self._local_lab = LocalResearchLab().start()
+                self._local_lab = LocalResearchLab(auth_boundary=auth_boundary).start()
+                self._worker._local_lab = self._local_lab
+            elif self._local_lab.auth_boundary != auth_boundary:
+                raise ValueError("Owned fixture variant is already fixed for this backend")
             return self._local_lab
 
     @property
@@ -411,8 +416,9 @@ class _Handler(BaseHTTPRequestHandler):
                 self._send_json(200, _asdict(status) if status else {"provider": "none", "model": "", "status": "DISABLED", "enabled": False})
                 return
             if method == "POST" and segments == ["api", "lab", "local"]:
-                tool = self._read_json_body().get("tool", "browser")
-                lab = self._nova.local_lab(tool, app.service._settings)
+                body = self._read_json_body()
+                tool = body.get("tool", "browser")
+                lab = self._nova.local_lab(tool, app.service._settings, body.get("auth_boundary", "off"))
                 self._send_json(200, {"program_url": lab.program_url, "target_url": lab.target_url,
                     "medium": "Kali loopback via existing Burp; host program document" if tool=="burp" else "Mac host loopback; separate from Kali loopback and Burp 8080"})
                 return
@@ -635,7 +641,8 @@ class _Handler(BaseHTTPRequestHandler):
         proposal_dict = TaskService.interpret(task_text, session_id, app.service,
             conversation_id=body.get("conversation_id"), rules_client=client,
             local_target=lab.target_url if client else None,
-            local_tool=getattr(lab, "tool", "browser") if client else "browser")
+            local_tool=getattr(lab, "tool", "browser") if client else "browser",
+            local_auth_boundary=getattr(lab, "auth_boundary", "off") if client else "off")
         self._send_json(200, proposal_dict)
 
     def _task_execute(self, app: RequestApp) -> None:

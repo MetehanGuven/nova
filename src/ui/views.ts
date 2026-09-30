@@ -84,6 +84,7 @@ export interface AppState {
 export interface ViewActions {
   readonly onLocalLab?: () => void;
   readonly onKaliLab?: () => void;
+  readonly onAuthBoundaryLab?: (variant: "vulnerable" | "fixed") => void;
   readonly onCreate: (input: CreateResearchInput) => void;
   /** Records a keystroke without re-rendering, so the caret is never moved. */
   readonly onDraftChange: (draft: Draft) => void;
@@ -897,6 +898,10 @@ export function renderSettings(state: AppState, actions?: ViewActions): HTMLElem
   const aiContainer = el("div", {}, [aiFacts, aiNotes]);
   const burpAcceptance = el("button", { className: "btn btn-secondary", text: "İzole Kali/Burp yerel kabulü" });
   burpAcceptance.addEventListener("click", () => actions?.onKaliLab?.());
+  const vulnerableFixture = el("button", { className: "btn btn-secondary", text: "Özel kayıt erişimi: kusurlu yerel fikstür" });
+  vulnerableFixture.addEventListener("click", () => actions?.onAuthBoundaryLab?.("vulnerable"));
+  const fixedFixture = el("button", { className: "btn btn-secondary", text: "Özel kayıt erişimi: düzeltilmiş yerel fikstür" });
+  fixedFixture.addEventListener("click", () => actions?.onAuthBoundaryLab?.("fixed"));
 
   return el("div", { className: "view view-narrow" }, [
     el("div", { className: "view-head" }, [
@@ -906,6 +911,8 @@ export function renderSettings(state: AppState, actions?: ViewActions): HTMLElem
     panel("Runtime", null, facts),
     panel("Authoritative Capability Status", "Step 34C", capTable),
     burpAcceptance,
+    vulnerableFixture,
+    fixedFixture,
     panel("Local AI Copilot (Ollama)", "Optional / Fallback Ready", aiContainer),
     panel("Boundaries", null, notes),
   ]);

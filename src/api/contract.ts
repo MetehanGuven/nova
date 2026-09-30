@@ -108,7 +108,7 @@ export interface ResearchApi {
   loadChatArchive?(): Promise<ChatArchive | null>;
   saveChatArchive?(archive: ChatArchive): Promise<void>;
   taskStatus?(taskId: string): Promise<TaskExecuteResultView>;
-  startLocalLab?(tool?: "browser" | "burp"): Promise<{ program_url: string; target_url: string; medium: string }>;
+  startLocalLab?(tool?: "browser" | "burp", authBoundary?: "off" | "vulnerable" | "fixed"): Promise<{ program_url: string; target_url: string; medium: string }>;
   createResearch(input: CreateResearchInput): Promise<ResearchSummary>;
   getSnapshot(sessionId: string): Promise<ResearchSnapshot>;
   readActivity(sessionId: string, afterSeq: number, limit: number): Promise<readonly ActivityEvent[]>;

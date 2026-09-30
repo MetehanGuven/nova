@@ -386,6 +386,20 @@ class DeterministicRulesExtractor:
                     allowed=True, status=CandidateStatus.EXPLICIT,
                     provenance=RuleProvenance(field="allowed_actions", normalized_value=action, source_id=source_id,
                         source_location=f"line:{idx}", bounded_supporting_excerpt=line)))
+            # A bounded privacy expectation is evidence about the owned lab's
+            # intended behavior, never authorization to send a request.
+            boundary = re.fullmatch(
+                r"Owner designates (/[A-Za-z0-9_/-]+) as a private synthetic record\. Expected anonymous response: access denied status (403), without the private record\.",
+                line)
+            if boundary:
+                testing_rules.append(CandidateTestingRule(
+                    category="private_resource_expectation",
+                    action_or_condition=f"{boundary.group(1)}:anonymous:{boundary.group(2)}",
+                    allowed=False, status=CandidateStatus.EXPLICIT,
+                    provenance=RuleProvenance(field="expected_access_boundary",
+                        normalized_value=f"{boundary.group(1)}:anonymous:{boundary.group(2)}",
+                        source_id=source_id, source_location=f"line:{idx}",
+                        bounded_supporting_excerpt=line[:256])))
         for idx, line in prohibited_lines:
             line_lower = line.lower()
             if "data modification" in line_lower:
@@ -464,7 +478,7 @@ class DeterministicRulesExtractor:
                      "resource exhaustion", "automated scan", "mass scan", "vulnerability scanner",
                      "burp active", "social engineering", "phishing", "spam", "calling employees",
                      "physical", "facility", "datacenter access", "no credential input")
-            bounded_fixture = re.fullmatch(r"Only three bounded read-only page observations\.?(?: No credential input\.?)?", line, re.I)
+            bounded_fixture = re.fullmatch(r"Only (?:three|four) bounded read-only page observations\.?(?: No credential input\.?)?", line, re.I)
             if not any(term in line_lower for term in known) and not bounded_fixture and not self.RATE_LIMIT_PATTERN.search(line):
                 testing_rules.append(CandidateTestingRule(category="uninterpreted_engagement_rule",
                     action_or_condition=line[:256], allowed=False, status=CandidateStatus.UNSUPPORTED,
@@ -481,7 +495,7 @@ class DeterministicRulesExtractor:
             if (re.search(r"(?i)(?<!read-)\bonly\b|\b(?:except|unless|must|may|prohibited|forbidden)\b", line)
                     and not any(header.match(line) for header in (self.IN_SCOPE_HEADERS, self.OUT_OF_SCOPE_HEADERS, self.PROHIBITED_HEADERS))
                     and not any(r.provenance.source_location == f"line:{idx}" for r in testing_rules)
-                    and not re.fullmatch(r"Only three bounded read-only page observations\.?(?: No credential input\.?)?", line, re.I)):
+                    and not re.fullmatch(r"Only (?:three|four) bounded read-only page observations\.?(?: No credential input\.?)?", line, re.I)):
                 testing_rules.append(CandidateTestingRule(category="uninterpreted_condition",
                     action_or_condition=line[:256], allowed=False, status=CandidateStatus.UNSUPPORTED,
                     provenance=RuleProvenance(field="testing_conditions", normalized_value="uninterpreted_condition",

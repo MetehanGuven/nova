@@ -433,10 +433,17 @@ class ResearchWorker:
                 approval_gate=rs.approval_gate(), budget_store=BudgetStore(self._settings.db_path),
                 resource_governor=self._resource_governor, executor=executor)
             registry = default_browser_registry()
-            return ResearchLoop(rs, runner, policy, registry=registry, scope_guard=guard,
+            report = ResearchLoop(rs, runner, policy, registry=registry, scope_guard=guard,
                 orchestrator=ResearchOrchestrator(ToolSelector(registry, backend=ExecutionBackend.BROWSER)),
                 config=LoopConfig(max_iterations=3, max_pages=3, max_depth=1, vuln_classes=("PUBLIC_RESOURCE",), max_ai_consultations=1),
                 ai_brain=self._ai_brain).run(spec)
+            if (policy.metadata or {}).get("local_auth_boundary") in ("vulnerable", "fixed"):
+                lab = getattr(self, "_local_lab", None)
+                if lab is None:
+                    raise WorkerError("Owned auth-boundary fixture unavailable")
+                from .auth_boundary_validation import validate_owned_auth_boundary
+                validate_owned_auth_boundary(conn, self._settings, sid, policy, lab, runner, registry)
+            return report
         finally:
             bridge.stop()  # only the Chrome/profile owned by this bridge
 
