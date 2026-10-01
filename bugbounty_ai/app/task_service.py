@@ -93,6 +93,16 @@ class TaskService:
                 resolved_text = resolve_environment_reply(task_text, json.loads(row[0]))
         task_plan = plan_request(resolved_text)
         production_burp = task_plan.goal == "bounded_research" and task_plan.environment == "KALI" and not local_target
+        owned_host_browser = (task_plan.goal == "bounded_research" and task_plan.environment == "MACOS"
+                              and not local_target and not production_burp)
+        if owned_host_browser and rules_client is None:
+            from urllib.parse import urlsplit
+            from .local_burp_campaign import local_source_client
+            if urlsplit(task_plan.source_url).hostname == "127.0.0.1":
+                try:
+                    rules_client = local_source_client(task_plan.source_url)
+                except ValueError:
+                    pass  # The normal acquisition guard still rejects invalid URLs.
         if production_burp and rules_client is None:
             from urllib.parse import urlsplit
             from .local_burp_campaign import local_source_client
@@ -106,7 +116,13 @@ class TaskService:
                 rules_client = RulesAcquisitionClient()
         interpreter = IntentInterpreter(ai_brain=ai_brain, rules_client=rules_client)
         proposal = replace(interpreter.interpret(resolved_text, context={"session_id": session_id}), task_text=task_text.strip(), task_plan=task_plan.to_dict())
-        if production_burp and proposal.candidate_policy is not None:
+        if owned_host_browser and proposal.candidate_policy is not None and proposal.target:
+            from .local_burp_campaign import validate_local_target
+            try:
+                local_target = validate_local_target(proposal.target)
+            except ValueError:
+                pass  # Unapproved/non-loopback targets remain non-executable.
+        if (production_burp or owned_host_browser) and proposal.candidate_policy is not None:
             # Review/approve this version in the proposal, before compilation.
             # A later campaign must never overwrite an older job's namespace or
             # resurrect a revoked policy version with identical source content.
@@ -228,14 +244,22 @@ class TaskService:
             classify_for_card, operator_draft_asset, reconcile_against_index,
             source_asset_index)
         from ..scope.rules_extractor import ConflictAnalyzer
+        from ..scope.rules_model import CandidateStatus
 
         proposal_id = body.get("proposal_id")
-        entry = _PROPOSAL_REGISTRY.get(proposal_id)
-        if entry is None:
-            raise TaskValidationError("Unknown or expired proposal.")
-        candidate = entry.get("candidate_policy")
-        if candidate is None:
-            raise TaskValidationError("This proposal has no program policy to amend.")
+        with _PROPOSAL_LOCK:
+            entry = _PROPOSAL_REGISTRY.get(proposal_id)
+            if entry is None:
+                raise TaskValidationError("Unknown or expired proposal.")
+            if (entry.get("store_path") != service._settings.db_path
+                    or entry.get("conversation_id") != body.get("conversation_id")):
+                raise TaskValidationError("Proposal store or conversation binding mismatch.")
+            if (entry.get("state") != "INTERPRETED" or entry.get("command_executed")
+                    or time.time() > entry.get("expires_at_ts", 0)):
+                raise TaskValidationError("Proposal is no longer pending; request a new review.")
+            candidate = entry.get("candidate_policy")
+            if candidate is None:
+                raise TaskValidationError("This proposal has no program policy to amend.")
 
         operator_id = str(body.get("operator_id") or "operator")
         drafts = []
@@ -247,7 +271,16 @@ class TaskService:
                 raw, in_scope=bool(e.get("in_scope", True)),
                 operator_id=operator_id, note=str(e.get("note") or "")))
 
-        reconciled = reconcile_against_index(drafts, source_asset_index(candidate.candidate_assets))
+        source_index = source_asset_index(candidate.candidate_assets)
+        if any(d.in_scope and (match := source_index.get(d.normalized_value)) is not None
+               and match.status is CandidateStatus.EXPLICIT and not match.in_scope
+               for d in drafts):
+            with _PROPOSAL_LOCK:
+                if _PROPOSAL_REGISTRY.get(proposal_id) is entry and entry.get("state") == "INTERPRETED":
+                    entry["state"] = "REJECTED"
+                    entry["status"] = "CLARIFICATION_REQUIRED"
+            raise TaskValidationError("The official source excludes this asset. Request a new proposal after correcting the scope claim.")
+        reconciled = reconcile_against_index(drafts, source_index)
         seen = {(a.normalized_value, a.in_scope) for a in candidate.candidate_assets}
         merged = list(candidate.candidate_assets)
         for a in reconciled:
@@ -260,11 +293,17 @@ class TaskService:
         amended = ConflictAnalyzer.analyze(_replace(
             candidate, candidate_assets=tuple(merged),
             parser_version=candidate.parser_version + "+operator"))
-        entry["candidate_policy"] = amended
+        with _PROPOSAL_LOCK:
+            # Recheck after preparation so execution cannot race this amendment.
+            if (_PROPOSAL_REGISTRY.get(proposal_id) is not entry
+                    or entry.get("state") != "INTERPRETED" or entry.get("command_executed")
+                    or entry.get("candidate_policy") is not candidate):
+                raise TaskValidationError("Proposal changed during scope review.")
+            entry["candidate_policy"] = amended
 
         try:
             AuditLog(service._conn).record(
-                Actor.OPERATOR, "task.operator_scope", body.get("session_id"),
+                Actor.OPERATOR, "task.operator_scope", entry.get("session_id"),
                 {"proposal_id": proposal_id, "entries": len(drafts),
                  "policy_hash": amended.policy_hash,
                  "lifecycle_state": amended.lifecycle_state.value})
@@ -331,6 +370,8 @@ class TaskService:
                         f"Proposal {proposal_id!r} is currently executing.",
                         correlation_id=f"err-{uuid.uuid4().hex[:12]}",
                     )
+                if prop_entry.get("state") != "INTERPRETED":
+                    raise TaskValidationError("Proposal is no longer pending; request a new review.")
                 # Check expiration (15-minute TTL)
                 if prop_entry.get("expires_at_ts") and now_ts > prop_entry["expires_at_ts"]:
                     raise TaskValidationError(

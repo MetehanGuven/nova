@@ -5,9 +5,10 @@
   "description": "Nova desktop shell (Tauri). The Python engine remains the brain.",
   "scripts": {
     "build:ts": "tsc",
+    "build:engine": ".venv/bin/python tools/build_engine.py",
     "tauri": "tauri",
     "dev": "tauri dev",
-    "build": "tauri build"
+    "build": "npm run build:engine && tauri build"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",

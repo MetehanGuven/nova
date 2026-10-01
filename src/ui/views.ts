@@ -597,7 +597,7 @@ function scopeCompletion(
     el("option", { text: "Kapsam dışında", attrs: { value: "out" } }),
   ]) as HTMLSelectElement;
   const add = el("button", { className: "btn btn-secondary", text: "Kapsama ekle ve yeniden incele", attrs: { type: "button" } }) as HTMLButtonElement;
-  add.disabled = busy || !connected || !p.proposal_id;
+  add.disabled = busy || !connected || !p.proposal_id || !msg.proposalActionable || !!msg.result;
   add.addEventListener("click", () => {
     const v = value.value.trim();
     if (!v || !p.proposal_id) return;

@@ -152,7 +152,7 @@ def test_rust_shell_runs_no_shell_and_serves_nothing():
     What it still must not have: a shell, an arbitrary command, a file it
     writes, a listening socket, or an HTTP stack. `Command::new` appears
     exactly once in the whole crate -- starting the engine -- and its program
-    is a resolved interpreter, never a string from the web view.
+    is the bundled engine, never a string from the web view.
     """
     rust = "".join(strip_rust_comments((_TAURI / "src" / name).read_text().split("#[cfg(test)]")[0])
                    for name in ("lib.rs", "main.rs", "backend.rs", "loopback.rs"))
@@ -162,9 +162,13 @@ def test_rust_shell_runs_no_shell_and_serves_nothing():
     assert rust.count("Command::new") == 1, "exactly one child process is started"
 
 
-def test_rust_shell_starts_only_the_known_engine_module():
+def test_rust_shell_starts_only_the_bundled_known_engine():
     backend = (_TAURI / "src" / "backend.rs").read_text()
-    assert 'const MODULE: &str = "bugbounty_ai.app.desktop_backend";' in backend
+    assert 'resources.join("nova-engine/nova-engine")' in backend
+    assert 'Command::new(engine)' in backend
+    assert 'BUILD_REPO' not in backend and 'NOVA_PYTHON' not in backend
+    assert (_REPO / "tools" / "nova_engine_entry.py").read_text().find(
+        "bugbounty_ai.app.desktop_backend") >= 0
     assert (_REPO / "bugbounty_ai" / "app" / "desktop_backend.py").is_file()
 
 

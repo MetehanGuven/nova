@@ -121,7 +121,7 @@ export interface ResearchApi {
     proposalId: string,
     entries: readonly { value: string; in_scope: boolean; note?: string }[],
     operatorId?: string,
-    sessionId?: string,
+    conversationId?: string,
   ): Promise<ScopeCardView>;
   executeTask?(
     taskText: string,

@@ -358,12 +358,14 @@ class ControlledBrowserBridge:
         # Chrome publishes the port only after its listener is ready. Startup
         # may exceed ten seconds under a concurrent release build/test load.
         port_file = Path(self._temp_dir) / "DevToolsActivePort"
+        local_opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         ws_url = None
         failure = "cdp_timeout"
         deadline = time.monotonic() + 20.0
         while time.monotonic() < deadline:
-            if self._chrome_proc.poll() is not None:
-                failure = "chrome_exited"
+            exit_code = self._chrome_proc.poll()
+            if exit_code is not None:
+                failure = f"chrome_exited_{exit_code}"
                 break
             try:
                 published = port_file.read_text(encoding="ascii").splitlines()
@@ -371,14 +373,14 @@ class ControlledBrowserBridge:
                 if not 1 <= port <= 65535:
                     raise ValueError("invalid Chrome CDP port")
                 version_url = f"http://127.0.0.1:{port}/json/version"
-                with urllib.request.urlopen(version_url, timeout=0.5) as resp:
+                with local_opener.open(version_url, timeout=0.5) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                     ws_url = data.get("webSocketDebuggerUrl")
                     if ws_url:
                         self._cdp_port = port
                         break
-            except Exception:
-                pass
+            except Exception as exc:
+                failure = f"cdp_probe_{type(exc).__name__}"
             time.sleep(0.1)
 
         if not ws_url:
@@ -403,7 +405,7 @@ class ControlledBrowserBridge:
         self._initial_target_ids: set[str] = set()
         for _ in range(20):
             try:
-                with urllib.request.urlopen(list_url, timeout=1.0) as resp:
+                with local_opener.open(list_url, timeout=1.0) as resp:
                     targets = json.loads(resp.read().decode("utf-8"))
                     self._initial_target_ids = {t.get("id") for t in targets if t.get("id")}
                     for t in targets:

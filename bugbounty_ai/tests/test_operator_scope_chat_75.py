@@ -38,11 +38,10 @@ def test_operator_scope_endpoint_differentiates_and_sends_no_target_request(tmp_
 
         target = doc.target_url
         code, resp = _http_call(srv, "POST", "/api/task/operator-scope", {
-            "proposal_id": pid, "operator_id": "alice", "session_id": None,
+            "proposal_id": pid, "operator_id": "alice", "conversation_id": "c-local",
             "entries": [
                 {"value": target, "in_scope": True},                 # corroborated by source
                 {"value": "http://198.51.100.9/app", "in_scope": True},  # not in source -> draft
-                {"value": target + "excluded", "in_scope": True},    # source excludes -> rejected
             ]})
         assert code == 200, resp
         card = resp["scope_card"]
@@ -53,10 +52,26 @@ def test_operator_scope_endpoint_differentiates_and_sends_no_target_request(tmp_
         assert any(target in v for v in auto)                 # source-verified in scope
         assert any("198.51.100.9" in v for v in draft)        # operator claim, not authority
         assert not any("198.51.100.9" in v for v in auto)     # never auto-verified by typing it
-        assert any("excluded" in v for v in excluded)         # in-scope claim rejected
+        assert any("excluded" in v for v in excluded)         # official exclusion remains
         # Amending scope changes the policy identity.
         assert resp["policy_hash"]
         # Reviewing/filling scope sent ZERO requests to the target application.
+        assert doc.hits == []
+        code, denied = _http_call(srv, "POST", "/api/task/operator-scope", {
+            "proposal_id": pid, "conversation_id": "another-conversation",
+            "entries": [{"value": target, "in_scope": True}]})
+        assert code == 400 and denied["error"]["code"] == "VALIDATION_ERROR"
+        assert doc.hits == []
+        rejected = _interpret(srv, doc.program_url)
+        code, denied = _http_call(srv, "POST", "/api/task/operator-scope", {
+            "proposal_id": rejected["proposal_id"], "conversation_id": "c-local",
+            "entries": [{"value": target + "excluded", "in_scope": True}]})
+        assert code == 400 and denied["error"]["code"] == "VALIDATION_ERROR"
+        code, denied = _http_call(srv, "POST", "/api/task/execute", {
+            "proposal_id": rejected["proposal_id"], "conversation_id": "c-local",
+            "task_text": rejected["task_text"], "capability": rejected["capability"],
+            "approval_granted": True})
+        assert code == 400 and denied["error"]["code"] == "VALIDATION_ERROR"
         assert doc.hits == []
     finally:
         srv.stop(); doc.stop()

@@ -29,6 +29,9 @@
   },
   "bundle": {
     "active": true,
+    "resources": {
+      "engine_dist/nova-engine/": "nova-engine/"
+    },
     "targets": [
       "app",
       "dmg"

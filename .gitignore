@@ -1,6 +1,7 @@
 # Node / Tauri
 node_modules/
 src-tauri/target/
+src-tauri/engine_dist/
 src-tauri/gen/
 dist/
 build/

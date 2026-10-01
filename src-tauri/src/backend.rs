@@ -1,19 +1,17 @@
 //! Lifecycle of the local Python engine process.
 //!
 //! Nothing here is a generic process runner. It starts ONE known module --
-//! `bugbounty_ai.app.desktop_backend` -- with a Python interpreter resolved
-//! from a short, explicit list, and it passes no argument that came from the
+//! a frozen `nova-engine` executable inside this application bundle. It
+//! passes no argument that came from the
 //! web view. There is no command string, no shell, and no `sh -c`.
 //!
 //! The launch token lives in this struct and in the request headers built by
 //! `loopback`. It is never sent to the web view, never written to a file,
 //! never logged and never included in an error returned to the frontend.
 //!
-//! DEVELOPMENT ONLY. The interpreter and the engine source are located
-//! relative to the repository this binary was compiled in. A distributed
-//! `Nova.app` on another machine has neither, so `start()` fails cleanly and
-//! the UI stays honestly disconnected. Shipping a Python runtime inside the
-//! bundle is a separate packaging problem and is not solved here.
+//! The engine and Python runtime are bundled in Contents/Resources. Release
+//! startup fails closed if they are missing; it never falls back to a build
+//! repository, a virtual environment, or system Python.
 
 use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
@@ -22,12 +20,6 @@ use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-/// The repository this binary was built from. Present in development; on a
-/// machine that only has the bundled app it simply will not exist.
-const BUILD_REPO: &str = env!("CARGO_MANIFEST_DIR");
-
-const MODULE: &str = "bugbounty_ai.app.desktop_backend";
-const ENGINE_MARKER: &str = "bugbounty_ai/app/desktop_backend.py";
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(30);
 // Upper bound on the diagnostic tail captured from the engine's stderr.
 // The launcher never writes the launch token to stderr (see
@@ -75,25 +67,15 @@ impl Drop for Backend {
     }
 }
 
-fn repo_root() -> Option<PathBuf> {
-    let root = Path::new(BUILD_REPO).parent()?.to_path_buf();
-    root.join(ENGINE_MARKER).is_file().then_some(root)
-}
-
-/// Resolve an interpreter: an explicit override, then the repository venv,
-/// then whatever `python3` the environment provides.
-fn python_for(root: &Path) -> PathBuf {
-    if let Some(explicit) = std::env::var_os("NOVA_PYTHON") {
-        let path = PathBuf::from(explicit);
-        if path.is_file() {
-            return path;
-        }
+fn bundled_engine(exe: &Path) -> Result<(PathBuf, PathBuf), String> {
+    let contents = exe.parent().and_then(Path::parent)
+        .ok_or("Cannot resolve application bundle")?;
+    let resources = contents.join("Resources");
+    let engine = resources.join("nova-engine/nova-engine");
+    if !engine.is_file() {
+        return Err("The bundled Nova engine is missing; no system Python fallback is allowed.".into());
     }
-    let venv = root.join(".venv/bin/python3");
-    if venv.is_file() {
-        return venv;
-    }
-    PathBuf::from("python3")
+    Ok((engine, resources))
 }
 
 /// An acceptance copy carries its paths in the bundle, not transient launcher
@@ -128,22 +110,15 @@ fn acceptance_paths(exe: &Path) -> Result<Option<(PathBuf, PathBuf)>, String> {
 /// Start the engine and complete the handshake, or fail with a message that
 /// is safe to show the operator.
 pub fn start() -> Result<Backend, String> {
-    let root = repo_root().ok_or_else(|| {
-        "No local Nova engine was found. This build starts the engine from the \
-         repository it was compiled in; a packaged Python runtime is not included yet."
-            .to_string()
-    })?;
-
-    let isolation = acceptance_paths(&std::env::current_exe().map_err(|_| "Cannot resolve application path")?)?;
-    let mut command = Command::new(python_for(&root));
+    let exe = std::env::current_exe().map_err(|_| "Cannot resolve application path")?;
+    let (engine, resources) = bundled_engine(&exe)?;
+    let isolation = acceptance_paths(&exe)?;
+    let mut command = Command::new(engine);
     if let Some((db, control)) = isolation {
         command.env("NOVA_DB_PATH", db).env("NOVA_CONTROL_DIR", control);
     }
     let mut child = command
-        .arg("-u")           // unbuffered: the handshake line arrives immediately
-        .arg("-m")
-        .arg(MODULE)
-        .current_dir(&root)
+        .current_dir(&resources)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         // Captured, not discarded: when the engine fails to start (an import

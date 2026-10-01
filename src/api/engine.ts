@@ -209,9 +209,9 @@ export class EngineResearchApi implements ResearchApi {
     proposalId: string,
     entries: readonly OperatorScopeEntry[],
     operatorId?: string,
-    sessionId?: string,
+    conversationId?: string,
   ): Promise<ScopeCardView> {
-    const reply = await bridgeTaskOperatorScope(proposalId, entries, operatorId, sessionId);
+    const reply = await bridgeTaskOperatorScope(proposalId, entries, operatorId, conversationId);
     if (reply.status < 200 || reply.status >= 300) {
       throw errorFrom(reply);
     }
