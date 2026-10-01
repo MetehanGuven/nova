@@ -55,16 +55,36 @@ def test_operator_draft_authorizes_nothing_until_promoted():
     assert all(r.value != "api.acme.com" or not r.in_scope for r in policy.rules)
 
 
-def test_reconciliation_promotes_only_corroborated_entries():
-    source = _snapshot("Program scope\napi.acme.com is in scope for testing.\n")
+def test_reconciliation_promotes_only_structured_in_scope_entries():
+    source = _snapshot("In scope\napi.acme.com\nOut of scope\nlegacy.acme.com\n")
     good = operator_draft_asset("api.acme.com", in_scope=True, operator_id="alice")
     bogus = operator_draft_asset("secret.acme.com", in_scope=True, operator_id="alice")
     resolved = reconcile_with_source([good, bogus], [source])
     by_val = {a.normalized_value: a for a in resolved}
-    assert by_val["api.acme.com"].status is CandidateStatus.EXPLICIT
-    assert by_val["api.acme.com"].provenance.source_id == source.final_url
+    assert by_val["api.acme.com"].status is CandidateStatus.EXPLICIT      # under In scope
     assert by_val["api.acme.com"].provenance.source_location.startswith("line:")
-    assert by_val["secret.acme.com"].status is CandidateStatus.OPERATOR_DRAFT  # unverified
+    assert by_val["secret.acme.com"].status is CandidateStatus.OPERATOR_DRAFT  # absent -> unverified
+
+
+def test_mere_text_presence_is_not_corroboration():
+    # The domain appears in prose but NOT under the source's in/out-of-scope
+    # grammar -> it must NOT be promoted to EXPLICIT (the old text-match bug).
+    source = _snapshot("<html><body><p>Our product runs at api.acme.com and is "
+                       "great.</p></body></html>")
+    draft = operator_draft_asset("api.acme.com", in_scope=True, operator_id="alice")
+    (resolved,) = reconcile_with_source([draft], [source])
+    assert resolved.status is CandidateStatus.OPERATOR_DRAFT
+    assert resolved.in_scope is True  # unchanged claim, but NOT authority
+
+
+def test_source_excluded_asset_rejects_operator_in_scope_claim():
+    # Operator claims in-scope, but the source explicitly lists it out of scope:
+    # the exclusion wins and the claim is rejected (never ALLOWED).
+    source = _snapshot("In scope\napi.acme.com\nOut of scope\nadmin.acme.com\n")
+    draft = operator_draft_asset("admin.acme.com", in_scope=True, operator_id="alice")
+    (resolved,) = reconcile_with_source([draft], [source])
+    assert resolved.in_scope is False
+    assert resolved.status is CandidateStatus.EXPLICIT   # explicit exclusion
 
 
 def test_promoted_and_approved_entry_authorizes_but_draft_sibling_does_not():

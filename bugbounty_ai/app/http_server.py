@@ -438,6 +438,8 @@ class _Handler(BaseHTTPRequestHandler):
                 rest = segments[2:]
                 if method == "POST" and rest == ["interpret"]:
                     self._task_interpret(app)
+                elif method == "POST" and rest == ["operator-scope"]:
+                    self._task_operator_scope(app)
                 elif method == "POST" and rest == ["status"]:
                     from ..persistence.chat import ChatStore
                     try:
@@ -644,6 +646,16 @@ class _Handler(BaseHTTPRequestHandler):
             local_tool=getattr(lab, "tool", "browser") if client else "browser",
             local_auth_boundary=getattr(lab, "auth_boundary", "off") if client else "off")
         self._send_json(200, proposal_dict)
+
+    def _task_operator_scope(self, app: RequestApp) -> None:
+        body = self._read_json_body()
+        from .task_service import TaskService, TaskValidationError
+        try:
+            resp = TaskService.operator_scope(body, app.service)
+        except TaskValidationError as exc:
+            self._fail("VALIDATION_ERROR", str(exc))
+            return
+        self._send_json(200, resp)
 
     def _task_execute(self, app: RequestApp) -> None:
         body = self._read_json_body()

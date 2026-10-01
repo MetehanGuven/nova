@@ -211,6 +211,76 @@ class TaskService:
         return proposal.to_dict()
 
     @staticmethod
+    def operator_scope(body: dict[str, Any], service: Any) -> dict[str, Any]:
+        """Amend a pending proposal's candidate scope with OPERATOR-entered assets.
+
+        The operator completes missing scope in the same conversation. Entries are
+        reconciled against the source's OWN structured assets (never raw text):
+        an entry is promoted to EXPLICIT only if an official source document
+        already yielded the same asset in-scope; a source-excluded value rejects
+        the claim; everything else stays an OPERATOR_DRAFT (visible, not authority).
+        The compiler maps only EXPLICIT in-scope assets, so drafts authorize
+        nothing. Amending changes the policy hash, so any prior approval lapses.
+        This method runs NO network and sends NO target request.
+        """
+        from dataclasses import replace as _replace
+        from ..scope.operator_draft import (
+            classify_for_card, operator_draft_asset, reconcile_against_index,
+            source_asset_index)
+        from ..scope.rules_extractor import ConflictAnalyzer
+
+        proposal_id = body.get("proposal_id")
+        entry = _PROPOSAL_REGISTRY.get(proposal_id)
+        if entry is None:
+            raise TaskValidationError("Unknown or expired proposal.")
+        candidate = entry.get("candidate_policy")
+        if candidate is None:
+            raise TaskValidationError("This proposal has no program policy to amend.")
+
+        operator_id = str(body.get("operator_id") or "operator")
+        drafts = []
+        for e in (body.get("entries") or []):
+            raw = str((e or {}).get("value") or "").strip()
+            if not raw:
+                continue
+            drafts.append(operator_draft_asset(
+                raw, in_scope=bool(e.get("in_scope", True)),
+                operator_id=operator_id, note=str(e.get("note") or "")))
+
+        reconciled = reconcile_against_index(drafts, source_asset_index(candidate.candidate_assets))
+        seen = {(a.normalized_value, a.in_scope) for a in candidate.candidate_assets}
+        merged = list(candidate.candidate_assets)
+        for a in reconciled:
+            key = (a.normalized_value, a.in_scope)
+            if not a.normalized_value or key in seen:
+                continue
+            seen.add(key)
+            merged.append(a)
+
+        amended = ConflictAnalyzer.analyze(_replace(
+            candidate, candidate_assets=tuple(merged),
+            parser_version=candidate.parser_version + "+operator"))
+        entry["candidate_policy"] = amended
+
+        try:
+            AuditLog(service._conn).record(
+                Actor.OPERATOR, "task.operator_scope", body.get("session_id"),
+                {"proposal_id": proposal_id, "entries": len(drafts),
+                 "policy_hash": amended.policy_hash,
+                 "lifecycle_state": amended.lifecycle_state.value})
+        except Exception:
+            pass
+
+        return {
+            "proposal_id": proposal_id,
+            "policy_hash": amended.policy_hash,
+            "lifecycle_state": amended.lifecycle_state.value,
+            "scope_card": classify_for_card(amended.candidate_assets),
+            "ambiguities": list(amended.ambiguities),
+            "conflicts": list(amended.conflicts),
+        }
+
+    @staticmethod
     def execute(body: dict[str, Any], service: Any, runner: TerminalTaskRunner | None = None) -> dict[str, Any]:
         """Execute an approved proposal through Gates 0-6 in Kali Linux."""
         task_text = body.get("task_text", "")

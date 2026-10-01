@@ -1,5 +1,27 @@
 # Nova devir notu — 2026-09-30
 
+## `0a03022` sonrası — operatör-taslak güvenlik düzeltmesi + sohbet API bağlama (2026-10-01)
+
+### Öncelik 1 — operatör-taslak gerçekten kullanılabilir (güvenli)
+- **Güvenlik düzeltmesi (kritik):** Önceki `reconcile_with_source` bir operatör girdisini kaynak metninde SALT substring eşleşmesiyle `EXPLICIT`'e terfi ettiriyordu — bir alan adının belgede geçmesi in-scope kanıtı değildir. Artık korroborasyon kaynağın YAPISAL okumasına karşı yapılıyor: operatör girdisi yalnız deterministik extractor'ın resmî belgeden BAĞIMSIZ olarak türettiği, AYNI normalized_value + AYNI üyelikteki EXPLICIT varlıkla eşleşirse `EXPLICIT`'e terfi eder (yani kaynağın kendi in/out-of-scope grameri/tablosu altında geçtiyse). Kaynak onu OUT-of-scope listeliyorsa operatörün in-scope iddiası reddedilir (dışlama kazanır); kaynak belirsiz/çelişkili ya da hiç listelemiyorsa `OPERATOR_DRAFT`/`AMBIGUOUS` kalır — hiçbiri aktif kapsam olmaz (compiler yalnız EXPLICIT in-scope'u map eder). Yeni API: `source_asset_index` + `reconcile_against_index` (kaynağın önceden ayrıştırılmış varlıklarına karşı, yeniden fetch yok).
+- **Sohbet API bağlama (yeni, test edildi):** `POST /api/task/operator-scope` (+ `TaskService.operator_scope`). Aynı konuşmada operatör eksik kapsamı tamamlar; endpoint girdileri proposal'ın MEVCUT `candidate_policy.candidate_assets`'ine (kaynak-türevli) karşı reconcile eder, birleştirir, ConflictAnalyzer'dan geçirir, registry'deki candidate'ı günceller (sonraki execute onu kullanır) ve farklılaştırılmış kart döndürür: `auto_verified / operator_draft / ambiguous / excluded` + `policy_hash` + `conflicts`/`ambiguities`. **Ağ yok, hedefe 0 istek.** Amendment `parser_version`'a `+operator` ekler → `policy_hash` değişir → önceki onay geçersiz (STALE).
+- **Durum ayrımı:** taslak (operatör iddiası) / kaynak-doğrulaması (EXPLICIT, kaynak provenance'ı) / insan onayı (compile) ayrı; `OPERATOR_DRAFT` asla "resmî kaynaktan doğrulandı" diye sunulmaz (`source_id="operator:<id>"`, confidence=0.0). Gates 0–6, yöntem/hız/bütçe/STOP/EMERGENCY değişmedi.
+- **Yeni genel parser YAZILMADI.** Gerçek SPA/platform sayfası güvenilir okunamadığında eksik resmî kapsam kullanıcıdan operatör-taslak yoluyla istenir; belirsizlik "çözülmüş" sayılmaz.
+
+### Öncelik 2 — paketli NovaAcceptance tam akış
+- **Yapılmadı (dürüst):** uçtan uca paketli GUI kabulü (bağlantı→kart→operatör tamamlama→onay→Browser/Kali/Burp→rapor→kapat/aç geçmiş) bu turda GERÇEKLEŞTİRİLMEDİ; frontend (TS/UI) kart render'ı ve GUI sürücüsü bağlanmadı. Endpoint yapısal `scope_card` döndürüyor; UI render'ı + paketli görsel kabul bir sonraki adım. Yarım işi "tamam" diye sunmuyorum.
+
+### Öncelik 3 — teslim edilebilirlik (paketleme) — somut engel
+- `.app` motoru derlendiği REPO'dan başlatıyor: `backend.rs` Python'u `NOVA_PYTHON` → `<repo>/.venv/bin/python3` → sistem `python3` sırasıyla çözüyor; `root = repo_root()` bulunamazsa uygulama "a packaged Python runtime is not included yet" hatası veriyor. `.venv/bin/python3` sistem Python 3.13'e symlink (taşınabilir değil). Dolayısıyla başka makinede çalışmaz: **taşınabilir Python runtime paketlenmemiş**. DMG hedefi tanımlı ama bu hostta `bundle_dmg.sh` (Finder/AppleScript) geçici olarak başarısız oldu — ayrı bir ortam sorunu. Taşınabilir paket/DMG bu turda ÜRETİLMEDİ ve temiz ortamda doğrulanMADI; paketlenmiş gibi sunmuyorum. Gereken: gömülü relocatable Python (python-build-standalone/py2app) + `bugbounty_ai` paketini bundle resource olarak taşımak.
+
+### Doğrulama ve güvenlik
+- Hedefli: operatör-taslak birim 8/8 (salt-text terfi artık YOK, kaynak-dışlama reddi, yalnız yapısal in-scope terfi); operatör-scope endpoint e2e 2/2 (kart ayrımı + hedefe 0 istek + bilinmeyen proposal reddi). Task/program regresyonu 116 passed, 5 skipped. Tam çevrimdışı suite: 3131 passed, 83 skipped, 0 failed. Aralıklı STOP düzeltmesi (`254c600`) korunuyor (bu suite'te 0 başarısız).
+- Dış hedefe aktif trafik yok. Kullanıcı DB/control/emergency, Burp süreci, pencereler korundu. GitGuardian olayı hâlâ açık/doğrulanmamış; diff secret-tarandı, yeni gizli değer yok.
+
+### Tek sonraki ürün adımı
+Frontend'de `scope_card`'ı (auto_verified/operator_draft/ambiguous/excluded + kaynak linkleri/hash/tarih) render edip operatör tamamlama formunu `/api/task/operator-scope`'a bağlamak; ardından izole `NovaAcceptance.app`'te bağlantı→kart→tamamlama→onay→rapor akışını görsel doğrulamak.
+
+
 ## `776758d` sonrası — STOP yarışı kök neden + operatör-taslak kapsam akışı (2026-10-01)
 
 ### STOP yarışı (çözüldü, kanıtlı)

@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from .rules_extractor import ScopeNormalizer, html_to_plain_text
+from .rules_extractor import ScopeNormalizer
 from .rules_model import CandidateAsset, CandidateStatus, RuleProvenance
 
 OPERATOR_FIELD = "operator_input"
@@ -50,53 +50,89 @@ def operator_draft_asset(raw: str, *, in_scope: bool, operator_id: str,
                    notes=(note or base.notes))
 
 
-def _source_lines(acquisitions) -> list[tuple[str, str, str]]:
-    """(source_id, location, line) for every non-empty line of each source doc."""
-    out: list[tuple[str, str, str]] = []
-    for acq in acquisitions:
-        content = getattr(acq, "raw_content", None)
-        if not content:
+def source_asset_index(source_assets) -> dict:
+    """Index source-derived assets by normalized_value -> strongest reading.
+
+    An out-of-scope / conflicted reading dominates an in-scope one (exclusions
+    win); otherwise the first reading is kept. `source_assets` are assets the
+    deterministic extractor ITSELF produced from official documents (honoring
+    in/out-of-scope headings, tables and conflicts) -- the structured authority a
+    plain substring match must never substitute for."""
+    found: dict[str, CandidateAsset] = {}
+    for sa in source_assets:
+        if not sa.normalized_value:
             continue
-        src = getattr(acq, "final_url", None) or getattr(acq, "source_url", "")
-        text = html_to_plain_text(content) if ("<html" in content.lower()
-                                                or "<table" in content.lower()) else content
-        for idx, line in enumerate(text.splitlines(), start=1):
-            stripped = line.strip()
-            if stripped:
-                out.append((src, f"line:{idx}", stripped))
-    return out
+        prev = found.get(sa.normalized_value)
+        if prev is None or (prev.in_scope and not sa.in_scope):
+            found[sa.normalized_value] = sa
+    return found
 
 
-def reconcile_with_source(assets, acquisitions) -> list[CandidateAsset]:
-    """Promote OPERATOR_DRAFT assets that are corroborated by an acquired source.
+def _source_assets(acquisitions) -> dict:
+    """Re-parse acquired documents and index what the extractor derives."""
+    from .rules_extractor import DeterministicRulesExtractor
+    extractor = DeterministicRulesExtractor()
+    collected: list[CandidateAsset] = []
+    for acq in acquisitions:
+        if not getattr(acq, "raw_content", None):
+            continue
+        try:
+            candidate = extractor.extract(acq, program_name=getattr(acq, "final_url", "source"))
+        except Exception:
+            continue
+        collected.extend(candidate.candidate_assets)
+    return source_asset_index(collected)
 
-    Deterministic: scans source lines in document/line order and promotes a draft
-    asset to EXPLICIT (with the matching document's provenance) on the first line
-    that contains its normalized value as a token. Un-corroborated drafts stay
-    OPERATOR_DRAFT; non-draft assets are returned unchanged. Corroboration never
-    WIDENS membership: a draft marked in-scope is only promoted from an in-scope
-    reading of the source line context is NOT inferred -- the operator's declared
-    in/out membership is preserved, and the source only confirms the asset exists
-    in the program's own document."""
-    lines = _source_lines(acquisitions)
+
+def reconcile_against_index(assets, source_index: dict) -> list[CandidateAsset]:
+    """Reconcile OPERATOR_DRAFT assets against a prebuilt source-asset index.
+
+    See reconcile_with_source for the fail-closed promotion contract. This
+    variant takes the source's already-parsed structured assets (e.g. a
+    candidate policy's own source-derived candidate_assets), so no document is
+    re-fetched."""
     resolved: list[CandidateAsset] = []
     for asset in assets:
         if asset.status is not CandidateStatus.OPERATOR_DRAFT or not asset.normalized_value:
             resolved.append(asset)
             continue
-        needle = asset.normalized_value.lower()
-        match = next(((src, loc, line) for (src, loc, line) in lines
-                      if needle in line.lower()), None)
+        match = source_index.get(asset.normalized_value)
         if match is None:
-            resolved.append(asset)                       # stays OPERATOR_DRAFT
+            resolved.append(asset)                       # unverified -> stays draft
             continue
-        src, loc, line = match
-        prov = replace(asset.provenance, source_id=src, source_location=loc,
-                       bounded_supporting_excerpt=line[:256], confidence=1.0,
-                       field="in_scope_assets" if asset.in_scope else "out_of_scope_assets")
-        resolved.append(replace(asset, status=CandidateStatus.EXPLICIT, provenance=prov,
-                                notes="promoted: operator entry corroborated by source"))
+        if match.status is CandidateStatus.EXPLICIT and not match.in_scope:
+            resolved.append(replace(asset, in_scope=False, status=CandidateStatus.EXPLICIT,
+                                    provenance=match.provenance,
+                                    notes="operator in-scope claim rejected: source lists this out of scope"))
+            continue
+        if match.status is CandidateStatus.EXPLICIT and match.in_scope == asset.in_scope:
+            resolved.append(replace(asset, status=CandidateStatus.EXPLICIT,
+                                    provenance=match.provenance,
+                                    notes="promoted: corroborated by the source's structured scope"))
+            continue
+        resolved.append(replace(asset, status=CandidateStatus.AMBIGUOUS,
+                                notes="source mentions this but not as an unambiguous in/out-of-scope asset"))
     return resolved
+
+
+def reconcile_with_source(assets, acquisitions) -> list[CandidateAsset]:
+    """Reconcile OPERATOR_DRAFT assets against the source's STRUCTURED reading.
+
+    A plain substring match is NOT corroboration: a domain merely appearing in a
+    page is not proof it is in scope. An operator draft is promoted to EXPLICIT
+    only when the deterministic extractor INDEPENDENTLY derives, from an official
+    source document, an EXPLICIT asset with the SAME normalized value AND the SAME
+    in/out membership -- i.e. it appeared under the source's own in/out-of-scope
+    grammar (section, table or membership column), not just somewhere in the text.
+
+    Fail-closed outcomes for a draft:
+      * source says EXPLICIT, same membership   -> promote to EXPLICIT (source provenance);
+      * source says EXPLICIT out-of-scope        -> the operator's in-scope claim is
+        rejected; the asset becomes an EXPLICIT EXCLUSION (exclusions win);
+      * source says AMBIGUOUS/CONFLICTED         -> stays AMBIGUOUS (never authority);
+      * source does not list it under its scope grammar -> stays OPERATOR_DRAFT.
+    Non-draft assets are returned unchanged."""
+    return reconcile_against_index(assets, _source_assets(acquisitions))
 
 
 def classify_for_card(assets) -> dict:
