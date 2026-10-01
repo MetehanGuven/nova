@@ -1,5 +1,23 @@
 # Nova devir notu — 2026-09-30
 
+## `776758d` sonrası — STOP yarışı kök neden + operatör-taslak kapsam akışı (2026-10-01)
+
+### STOP yarışı (çözüldü, kanıtlı)
+- **Kök neden (tahmin değil, yakalandı):** `stop` (veya PAUSE/EMERGENCY) araştırma döngüsünün `_halted()` sınır kontrolleri ARASINDA, bir iterasyon sürerken operasyonel state'i RUNNING'den çıkarınca, döngünün bir sonraki `ResearchSession.advance()` çağrısı `OperationalStateError` fırlatıyordu; `_run` bunu çökme sayıp `machine.fail()` ile session'ı **FAILED** yapıyordu (gözlenen: substate HYPOTHESIZING, executed=0), `stop()` ile yarışarak. Enstrümante edilmiş koşuda birebir görüldü: `stop` 200 döndü ama snapshot FAILED.
+- **Üretim düzeltmesi:** `ResearchLoop._advance` artık eşzamanlı operasyonel durdurmayı graceful halt sayıyor — `OperationalStateError`'ı yutup bir sonraki `_halted()` kontrolünün döngüyü doğru stop sebebiyle temiz bitirmesine izin veriyor. Yürütme etkilenmez: runner'ın emergency/operational kapısı session RUNNING değilken her dispatch'i bağımsız bloklar. Sabit sleep BÜYÜTÜLMEDİ; assertion gevşetilmedi.
+- **Test senkronizasyonu:** tek-worker launcher'da önceki testin döngüsü slot'u tutabildiği için `start` meşru 409 WORKER_BUSY dönebiliyor; test artık (koşul-temelli) slot boşalıp session RUNNING'e ulaşana kadar bekliyor, sonra STOPPED/STOPPING için yokluyor.
+- **Tekrar sonucu:** modül 25/25 temiz (önce ~%6 flaky); doğrudan start→anında-stop stresi 40/40 STOPPED, 0 FAILED; loop/worker regresyonu (24/25/26/54/mvp_4/27/15) 165 passed. Commit `254c600`.
+
+### Operatör-destekli kapsam taslağı (yeni, backend)
+- **Gerçek kaynak durumu (salt-okunur, aktif hedef trafiği YOK):** erişilebilen gerçek programların hiçbiri doğrulanabilir YAPILANDIRILMIŞ resmî kapsam kaynağı sunmuyor — github/hackerone JS-SPA (0 varlık), gitlab prose (0), mozilla prose (0); bounty.github.com nav metnini OTHER/UNSUPPORTED olarak aşırı-yakaladı (yetki vermez). Dolayısıyla görevin 4. adımı gereği YENİ spekülatif parser EKLENMEDİ; bunun yerine operatör-taslak akışı eklendi.
+- `rules_model.CandidateStatus.OPERATOR_DRAFT` + `scope/operator_draft.py`: operatörün girdiği varlıklar `OPERATOR_DRAFT` + `source_id="operator:<id>"` ile etiketlenir (asla "resmî API'den doğrulandı" diye sunulmaz), tek başına HİÇBİR şeye yetki vermez (compiler yalnız EXPLICIT in-scope varlıkları aktif ScopeRule'a map eder). `reconcile_with_source` her taslağı edinilmiş kaynak metniyle satır-satır karşılaştırır: kaynak belgesinde gerçekten geçen varlık, o belgenin provenance'ıyla (URL + line locator + bounded alıntı) EXPLICIT'e terfi eder; geçmeyen taslak OPERATOR_DRAFT kalır ve dışlanır. Böylece operatör varlığı ancak HEM kaynakla doğrulanıp HEM insan onayından (policy_hash'e bağlı) geçerse aktif kapsam olur. `classify_for_card` kartı auto_verified / operator_draft / ambiguous / excluded olarak ayırır. Terfi policy_hash'i değiştirir → önceki onay taşınamaz (STALE).
+- **Testler:** `test_operator_scope_draft_74.py` (6): draft etiketi/operatör source_id, draft tek başına ALLOWED vermez, yalnız korroborasyonlu terfi, terfi+onay sonrası ALLOWED ama korroborasyonsuz kardeş değil, kart ayrımı, terfi→hash değişimi→eski onay reddedilir. `test_program_rules_33` 54/54 (yeni enum güvenli).
+- **Sınır / yapılmayan:** operatör-taslak akışı bu turda BACKEND (model + reconcile + card projeksiyonu); canlı sohbet/NovaAcceptance UI kartına henüz bağlanmadı → bu yüzden görsel kabul gerekmedi. Bağlama sonraki adım.
+
+### Doğrulama ve güvenlik
+- Tam çevrimdışı suite: 3127 passed, 83 skipped, 0 failed (önceki turdaki aralıklı başarısızlık artık yok — deterministik). Gates 0–6, tek-kullanım send authority, STOP/EMERGENCY, bütçe, Browser/Kali/Burp, IP/Viewer korundu. Dış hedefe aktif trafik yok; yalnız kamuya açık politika sayfaları GET edildi. Kullanıcı DB/control/emergency, Burp süreci, pencereler korundu. GitGuardian olayı hâlâ açık/doğrulanmamış; commit öncesi diff secret-tarandı, yeni gizli değer yok.
+
+
 ## `9ef9320` sonrası — yapılandırılmış HTML tablo kapsamı onboarding (2026-10-01)
 
 - Seçilen gerçek biçim: **server-rendered HTML `<table>` kapsam tablosu** (self-hosted/statik program sayfalarında in/out-of-scope varlıkların en yaygın yapılandırılmış sunumu). Gerekçe: deterministik ayrıştırılabilir, mevcut SSRF/bundle/provenance/ScopeGuard/lifecycle makinesine takılıyor, LLM gerektirmiyor. `rules_extractor.py`'ye izole, additive `_ScopeTableParser` eklendi; `extract()` yalnız `<table>` varsa çalıştırır; satır-grameri yolu değişmedi. PARSER_VERSION 1.0.0→1.1.0.

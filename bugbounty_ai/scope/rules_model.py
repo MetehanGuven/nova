@@ -31,6 +31,11 @@ class CandidateStatus(str, Enum):
     CONFLICTED = "CONFLICTED"
     NOT_STATED = "NOT_STATED"
     UNSUPPORTED = "UNSUPPORTED"
+    # An asset the human OPERATOR typed in, not extracted from a verified source.
+    # It is a claim, never authority: the compiler maps only EXPLICIT in-scope
+    # assets into active scope, so an OPERATOR_DRAFT asset authorizes nothing
+    # until it is corroborated against the acquired source and promoted.
+    OPERATOR_DRAFT = "OPERATOR_DRAFT"
 
 
 class PolicyLifecycleState(str, Enum):
