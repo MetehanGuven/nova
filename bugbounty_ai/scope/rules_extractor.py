@@ -14,6 +14,7 @@ import html.parser
 import ipaddress
 import re
 import urllib.parse
+from dataclasses import replace
 from typing import Any
 
 from ..core.actors import utc_now_iso
@@ -67,6 +68,199 @@ def html_to_plain_text(html_content: str) -> str:
     parser = _HTMLTextExtractor()
     parser.feed(html_content)
     return parser.get_text()
+
+
+# Module-level mirrors of the section-header grammar, so the table parser (which
+# is defined before DeterministicRulesExtractor) shares the exact same contract.
+_IN_SCOPE_HEADERS_RE = re.compile(
+    r"(?i)^#*\s*(?:targets?\s+in\s+scope|in[\s-]scope|scope|eligible\s+targets?)\b")
+_OUT_OF_SCOPE_HEADERS_RE = re.compile(
+    r"(?i)^#*\s*(?:targets?\s+out\s+of\s+scope|out[\s-]of[\s-]scope|exclusions?|ineligible\s+targets?)\b")
+
+# Header-cell / membership grammar for structured scope tables. Deterministic
+# and tight: anything outside it leaves a table AMBIGUOUS (no extraction).
+_TABLE_ASSET_COL = re.compile(
+    r"(?i)\b(?:asset|target|domain|url|host|hostname|endpoint|application|identifier|scope\s+item)\b")
+_TABLE_MEMBER_COL = re.compile(
+    r"(?i)\b(?:in[\s-]?scope|out[\s-]?of[\s-]?scope|eligib(?:le|ility)|scope\s+status|status)\b")
+_TABLE_IN_CELL = re.compile(
+    r"(?i)^\s*(?:in[\s-]?scope|in|yes|eligible|included?|true|✓|✔)\s*$")
+_TABLE_OUT_CELL = re.compile(
+    r"(?i)^\s*(?:out[\s-]?of[\s-]?scope|out|no|ineligible|excluded?|false|✗|✘|x)\s*$")
+
+
+class _ScopeTableParser(html.parser.HTMLParser):
+    """Deterministically extract scope assets from HTML `<table>` layouts.
+
+    A table contributes assets only when an ASSET column is identifiable AND an
+    unambiguous in/out-of-scope signal exists -- either a membership column, the
+    table `<caption>`, or the nearest preceding heading that matches the in/out
+    scope section grammar. Any table that lacks one, or whose membership cell is
+    unrecognized, is recorded as AMBIGUOUS and yields nothing (fail closed). It
+    invents no scope and resolves no ambiguity to in-scope.
+    """
+
+    _SKIP = ("script", "style", "noscript", "svg")
+    _HEADINGS = ("h1", "h2", "h3", "h4", "h5", "h6")
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._ignore = 0
+        self._last_heading = ""
+        self._cap_heading = []          # heading text being captured
+        self._in_heading = False
+        self._tables: list[dict] = []
+        self._tbl: dict | None = None
+        self._row: list[tuple[str, bool]] | None = None
+        self._cell: list[str] | None = None
+        self._cell_is_th = False
+        self._in_caption = False
+        self._caption: list[str] = []
+        # Public outputs.
+        self.assets: list[tuple[str, bool, str, str]] = []   # (raw, in_scope, location, excerpt)
+        self.ambiguities: list[str] = []
+
+    # --- capture ------------------------------------------------------------
+
+    def handle_starttag(self, tag, attrs):
+        tag = tag.lower()
+        if tag in self._SKIP:
+            self._ignore += 1
+        elif tag in self._HEADINGS:
+            self._in_heading = True
+            self._cap_heading = []
+        elif tag == "table":
+            self._tbl = {"rows": [], "caption": "", "heading": self._last_heading,
+                         "index": len(self._tables)}
+        elif tag == "caption" and self._tbl is not None:
+            self._in_caption = True
+            self._caption = []
+        elif tag == "tr" and self._tbl is not None:
+            self._row = []
+        elif tag in ("td", "th") and self._row is not None:
+            self._cell = []
+            self._cell_is_th = (tag == "th")
+
+    def handle_endtag(self, tag):
+        tag = tag.lower()
+        if tag in self._SKIP:
+            self._ignore = max(0, self._ignore - 1)
+        elif tag in self._HEADINGS:
+            self._in_heading = False
+            self._last_heading = " ".join("".join(self._cap_heading).split())
+        elif tag == "caption" and self._tbl is not None:
+            self._in_caption = False
+            self._tbl["caption"] = " ".join("".join(self._caption).split())
+        elif tag in ("td", "th") and self._cell is not None:
+            text = " ".join("".join(self._cell).split())
+            self._row.append((text, self._cell_is_th))
+            self._cell = None
+        elif tag == "tr" and self._row is not None:
+            if self._row:
+                self._tbl["rows"].append(self._row)
+            self._row = None
+        elif tag == "table" and self._tbl is not None:
+            self._finalize(self._tbl)
+            self._tables.append(self._tbl)
+            self._tbl = None
+
+    def handle_data(self, data):
+        if self._ignore:
+            return
+        if self._cell is not None:
+            self._cell.append(data)
+        elif self._in_caption:
+            self._caption.append(data)
+        elif self._in_heading:
+            self._cap_heading.append(data)
+
+    # --- deterministic finalize --------------------------------------------
+
+    def _finalize(self, tbl: dict) -> None:
+        rows = tbl["rows"]
+        if not rows:
+            return
+        # Header row: the first row made entirely of <th> cells, else the first
+        # row if it names an asset column.
+        header = None
+        body_start = 0
+        if all(is_th for _, is_th in rows[0]):
+            header, body_start = [c for c, _ in rows[0]], 1
+        else:
+            first = [c for c, _ in rows[0]]
+            if any(_TABLE_ASSET_COL.search(c) for c in first):
+                header, body_start = first, 1
+
+        caption_or_heading = tbl["caption"] or tbl["heading"] or ""
+        table_hint = None
+        if _IN_SCOPE_HEADERS_RE.match(caption_or_heading):
+            table_hint = True
+        elif _OUT_OF_SCOPE_HEADERS_RE.match(caption_or_heading):
+            table_hint = False
+
+        asset_col = member_col = None
+        if header is not None:
+            for i, cell in enumerate(header):
+                if asset_col is None and _TABLE_ASSET_COL.search(cell):
+                    asset_col = i
+                if _TABLE_MEMBER_COL.search(cell):
+                    member_col = i
+            if asset_col is not None and member_col == asset_col:
+                member_col = None
+
+        # Fall back to detecting the membership column by CELL CONTENT: the very
+        # common "Asset | Scope" table whose header word ("Scope"/"Eligibility")
+        # is itself ambiguous, but whose body cells are all clear in/out labels.
+        body_rows = rows[body_start:]
+        if member_col is None and body_rows:
+            width = max((len(r) for r in body_rows), default=0)
+            for col in range(width):
+                if col == asset_col:
+                    continue
+                vals = [r[col][0] for r in body_rows if col < len(r) and r[col][0].strip()]
+                if vals and all(_TABLE_IN_CELL.match(v) or _TABLE_OUT_CELL.match(v) for v in vals):
+                    member_col = col
+                    break
+
+        if asset_col is None and member_col is not None:
+            # A clear membership column but no header-named asset column: the
+            # asset is the first non-membership column.
+            asset_col = next((c for c in range(max((len(r) for r in body_rows), default=0))
+                              if c != member_col), 0)
+
+        if asset_col is None and table_hint is None:
+            # Can't tell which column is the asset, nor whether the table is in
+            # or out of scope -> ambiguous, extract nothing.
+            self.ambiguities.append(
+                f"Scope table #{tbl['index'] + 1} has no identifiable asset column "
+                f"or in/out-of-scope label; manual review required.")
+            return
+        ac = asset_col if asset_col is not None else 0
+
+        for r_idx in range(body_start, len(rows)):
+            cells = [c for c, _ in rows[r_idx]]
+            if ac >= len(cells):
+                continue
+            raw_asset = cells[ac].strip()
+            if not raw_asset or _TABLE_ASSET_COL.search(raw_asset) and len(cells) == 1:
+                continue
+            in_scope = None
+            if member_col is not None and member_col < len(cells):
+                cell = cells[member_col]
+                if _TABLE_IN_CELL.match(cell):
+                    in_scope = True
+                elif _TABLE_OUT_CELL.match(cell):
+                    in_scope = False
+            if in_scope is None:
+                in_scope = table_hint
+            if in_scope is None:
+                self.ambiguities.append(
+                    f"Scope table #{tbl['index'] + 1} row {r_idx + 1} "
+                    f"({raw_asset!r}) has no clear in/out-of-scope label; manual review required.")
+                continue
+            excerpt = " | ".join(cells)[:256]
+            self.assets.append(
+                (raw_asset, in_scope, f"table:{tbl['index'] + 1}:row:{r_idx + 1}", excerpt))
 
 
 class ScopeNormalizer:
@@ -271,7 +465,7 @@ class ScopeNormalizer:
 class DeterministicRulesExtractor:
     """Deterministic extractor parsing sections and rules from program documentation."""
 
-    PARSER_VERSION = "1.0.0"
+    PARSER_VERSION = "1.1.0"
 
     IN_SCOPE_HEADERS = re.compile(
         r"(?i)^#*\s*(?:targets?\s+in\s+scope|in[\s-]scope|scope|eligible\s+targets?)\b"
@@ -368,6 +562,30 @@ class DeterministicRulesExtractor:
                     excerpt=line,
                 )
                 candidate_assets.append(asset)
+
+        # Structured HTML scope tables (deterministic, fail-closed). Real program
+        # pages often present in/out-of-scope assets in a table rather than the
+        # plain-line grammar above. Table rows feed the SAME normalizer, so the
+        # wildcard/CIDR/URL-prefix distinctions and exclusion precedence still
+        # apply; an unlabelled or unidentifiable table yields nothing and is
+        # recorded as an ambiguity instead.
+        table_ambiguities: list[str] = []
+        if "<table" in raw_text.lower():
+            # Key on (value, in_scope): a true duplicate is skipped, but the SAME
+            # asset listed both in- and out-of-scope is preserved so the conflict
+            # analyzer still sees the collision and exclusion precedence applies.
+            seen_values = {(a.normalized_value, a.in_scope) for a in candidate_assets}
+            table_parser = _ScopeTableParser()
+            table_parser.feed(raw_text)
+            for raw_asset, in_scope, location, excerpt in table_parser.assets:
+                asset = ScopeNormalizer.normalize_asset(
+                    raw=raw_asset, in_scope=in_scope, source_id=source_id,
+                    location=location, excerpt=excerpt)
+                if (asset.normalized_value, asset.in_scope) in seen_values:
+                    continue
+                seen_values.add((asset.normalized_value, asset.in_scope))
+                candidate_assets.append(asset)
+            table_ambiguities = list(table_parser.ambiguities)
 
         # Process testing rules
         testing_rules: list[CandidateTestingRule] = []
@@ -545,7 +763,16 @@ class DeterministicRulesExtractor:
             ambiguities=(),
         )
 
-        return ConflictAnalyzer.analyze(candidate)
+        analyzed = ConflictAnalyzer.analyze(candidate)
+        if table_ambiguities:
+            merged = tuple(dict.fromkeys([*analyzed.ambiguities, *table_ambiguities]))
+            # A table we could not interpret must not leave the policy silently
+            # VALIDATED: surface it as a DRAFT ambiguity for the approval card.
+            state = analyzed.lifecycle_state
+            if state is PolicyLifecycleState.VALIDATED:
+                state = PolicyLifecycleState.DRAFT
+            analyzed = replace(analyzed, ambiguities=merged, lifecycle_state=state)
+        return analyzed
 
 
 class ConflictAnalyzer:
