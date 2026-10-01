@@ -360,12 +360,42 @@ def test_emergency_stop_latches_the_engine_state(engine, session):
     assert snapshot["research"]["session_state"] == "EMERGENCY_STOPPED"
 
 
+def _await_state(client, session, predicate, timeout=15.0):
+    """Poll the snapshot until the operational state satisfies `predicate`.
+
+    Condition-based (not a fixed sleep): returns the last state seen."""
+    deadline = time.monotonic() + timeout
+    state = None
+    while time.monotonic() < deadline:
+        _, snapshot = client.call("GET", f"/api/research/{session}")
+        state = snapshot["research"]["session_state"]
+        if predicate(state):
+            return state
+        time.sleep(0.05)
+    return state
+
+
 def test_stop_moves_a_session_out_of_running(engine, session):
     _, _, client, _ = engine
-    client.call("POST", f"/api/research/{session}/start")
+    # The launcher runs ONE worker. This test was historically flaky for two
+    # reasons, both now addressed: (1) it ignored `start`, so when a previous
+    # test's loop still held the single slot `start` returned 409 WORKER_BUSY and
+    # the session never left CREATED; (2) a STOP landing mid-iteration raced the
+    # background loop into FAILED (fixed in ResearchLoop._advance, which now treats
+    # a concurrent operational stop as a graceful halt, not a crash). Here we wait
+    # (condition-based) for the slot to free and the session to actually reach
+    # RUNNING before asserting that stop moves it out of running.
+    deadline = time.monotonic() + 15.0
+    while time.monotonic() < deadline:
+        if client.call("POST", f"/api/research/{session}/start")[0] == 200:
+            break
+        time.sleep(0.05)
+    assert _await_state(client, session, lambda s: s == "RUNNING") == "RUNNING", \
+        "session never reached RUNNING (worker slot stayed busy)"
+
     assert client.call("POST", f"/api/research/{session}/stop")[0] == 200
-    _, snapshot = client.call("GET", f"/api/research/{session}")
-    assert snapshot["research"]["session_state"] in {"STOPPED", "STOPPING"}
+    assert _await_state(client, session, lambda s: s in {"STOPPED", "STOPPING"}) \
+        in {"STOPPED", "STOPPING"}
 
 
 # ===================== the token stays where it was born ====================

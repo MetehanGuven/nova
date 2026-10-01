@@ -176,9 +176,23 @@ class ResearchLoop:
         return None
 
     def _advance(self, dst: ResearchSubstate) -> None:
-        """Only ever through the existing substate machine."""
+        """Only ever through the existing substate machine.
+
+        A STOP / PAUSE / EMERGENCY can land between this loop's `_halted()`
+        boundary checks, flipping the operational state out of RUNNING while an
+        iteration is mid-flight. `ResearchSession.advance` then raises
+        OperationalStateError. That is a graceful halt, NOT a loop failure:
+        swallow it and let the next `_halted()` check end the run cleanly with
+        the right stop reason. (Execution still cannot happen -- the runner's
+        emergency/operational gate blocks it independently.) Without this, a
+        stop racing an iteration was mis-recorded as a FAILED session.
+        """
+        from .session import OperationalStateError
         if self._rs.substate is not dst:
-            self._rs.advance(dst)
+            try:
+                self._rs.advance(dst)
+            except OperationalStateError:
+                return
 
     # --- setup --------------------------------------------------------------
 
