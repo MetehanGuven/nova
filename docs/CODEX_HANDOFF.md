@@ -1,5 +1,26 @@
 # Nova devir notu — 2026-09-30
 
+## `d17d178` sonrası — operatör-scope sohbet akışı UI'a bağlandı (2026-10-01)
+
+### Bizzat ne çalıştı (doğrulandı)
+- **Dikey akış tamam (Rust→TS→UI):** `POST /api/task/operator-scope` artık uçtan uca bağlı: yeni Rust komutu `task::task_operator_scope` (default-deny allowlist'e eklendi) → `tauri_bridge.taskOperatorScope` → `engine.operatorScope` → `ui/views.scopeCompletion` formu → `app.onOperatorScope`. TypeScript `tsc` ve `cargo check` temiz; release `Nova.app` + `Nova_0.1.0_aarch64.dmg` **derlendi**.
+- **Kaynaklı kapsam kartı (görsel doğrulandı):** Derlenmiş UI'ı gerçek tarayıcıda (http) crafted state ile render ettim; kart dört kovayı ayırıyor: **Kaynakla doğrulanan (kapsam içinde)** / **Operatör taslağı — yetki değil** / **Belirsiz — yürütülemez** / **Kapsam dışı**, her satırda kaynak_id + locator, ayrıca kaynak URL/edinme tarihi/SHA256 (sourceReview) ve **politika sürümü (hash)**. Operatör formu (varlık girişi + dahil/hariç + "Kapsama ekle ve yeniden incele") tıklanınca `onOperatorScope(proposal_id, [{value,in_scope}])` callback'i **tetiklendi** (konsolda doğrulandı). Not metni: "Yazdığınız varlık tek başına yetki değildir; yalnız resmî kaynağın yapısal kapsamıyla doğrulanırsa kapsam olur. Güncelleme sonrası önceki onay geçersizdir." `app.onOperatorScope` kart güncellenince `proposalActionable=false` yapıyor (eski onay geçersiz, yeniden onay şart).
+- **Güvenlik:** operatör girdisi yalnız kaynağın YAPISAL in-scope okumasıyla eşleşirse EXPLICIT olur (geçen tur düzeltildi; salt-metin eşleşmesi terfi ettirmez); kaynak dışladıysa reddedilir; belirsiz/bulunamayan OPERATOR_DRAFT/AMBIGUOUS kalır → compiler yalnız EXPLICIT in-scope'u map eder. Endpoint ağ yapmaz, hedefe 0 istek gönderir. Amendment policy_hash'i değiştirir (STALE).
+
+### Bizzat YAPILMAYAN (dürüst)
+- **Paketli NovaAcceptance.app GUI kabulü GERÇEKLEŞTİRİLMEDİ.** Native Tauri penceresini bu oturumdan sürücüleyemiyorum (tarayıcı araçları web sayfası sürer, native pencereyi değil). UI kodu gerçek tarayıcıda çalıştı ve backend endpoint e2e test edildi; ancak bağlantı→kart→tamamlama→onay→Browser gözlemi→rapor→kapat/aç tam GUI akışını paketli uygulamada BİZZAT çalıştırmadım. "Tamamlandı" demiyorum.
+
+### Taşınabilir paket gerçekten hazır mı? — HAYIR
+- `Nova.app` + `.dmg` derleniyor; önceki DMG hatası geçici bir **stale "Nova" volume / Finder AppleScript** flake'iymiş (bu sefer temiz volume ile sorunsuz derlendi) — kod sorunu değil.
+- Ancak **taşınabilir değil:** `backend.rs` motoru derlendiği REPO'dan başlatıyor (`repo_root()`) ve Python'u `<repo>/.venv/bin/python3`'ten (sistem Python 3.13 symlink) çözüyor. Temiz makinede repo/.venv yoksa uygulama "a packaged Python runtime is not included yet" hatası verir. Bu turda gömülü relocatable Python denemedim (çok adımlı, temiz ortamda doğrulanamaz); taşınabilir olduğunu iddia etmiyorum. Gereken: relocatable Python (python-build-standalone/py2app) + `bugbounty_ai` paketini bundle Resources'a koyup `backend.rs`'i oraya yöneltmek, sonra temiz makinede başlatmayı doğrulamak.
+
+### Doğrulama ve güvenlik
+- Desktop statik invariant testleri (Rust komut seti, TS token/storage taramaları, UI sözleşmeleri) 217 passed; operatör-scope birim 8/8 + endpoint e2e 2/2. Tam çevrimdışı suite: 3131 passed, 83 skipped, 0 failed. Aralıklı STOP düzeltmesi (`254c600`) korunuyor (0 başarısız). Dış hedefe aktif trafik yok; kullanıcı DB/control/emergency, Burp süreci, pencereler korundu. GitGuardian olayı hâlâ açık/doğrulanmamış; diff secret-tarandı.
+
+### Tek sonraki ürün adımı
+Paketli `NovaAcceptance.app` izole profilinde bağlantı→kapsam tamamlama→kaynaklı kart→onay→gerçek Browser gözlemi→rapor→kapat/aç akışını GUI otomasyonuyla bizzat çalıştırıp hedef istek sayaçlarını (kapsam dışı/kaynak değişimi → 0) ölçmek; ardından gömülü Python runtime ile taşınabilir paketi temiz ortamda doğrulamak.
+
+
 ## `0a03022` sonrası — operatör-taslak güvenlik düzeltmesi + sohbet API bağlama (2026-10-01)
 
 ### Öncelik 1 — operatör-taslak gerçekten kullanılabilir (güvenli)

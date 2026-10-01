@@ -244,6 +244,7 @@ pub fn run() {
             viewer::open_kali_view,
             task::task_interpret,
             task::task_execute,
+            task::task_operator_scope,
             task::task_status,
         ])
         .build(tauri::generate_context!())

@@ -180,6 +180,35 @@ export async function taskExecute(
   }
 }
 
+export interface OperatorScopeEntry { readonly value: string; readonly in_scope: boolean; readonly note?: string }
+
+export async function taskOperatorScope(
+  proposalId: string,
+  entries: readonly OperatorScopeEntry[],
+  operatorId?: string,
+  sessionId?: string,
+): Promise<BridgeReply> {
+  const invoke = resolveInvoke();
+  if (invoke === null) {
+    throw new BridgeError("This page is not running inside the Nova desktop window.");
+  }
+  try {
+    const raw = await invoke("task_operator_scope", {
+      proposalId,
+      entries: entries.map(e => ({ value: e.value, in_scope: e.in_scope, note: e.note ?? "" })),
+      operatorId: operatorId ?? null,
+      sessionId: sessionId ?? null,
+    });
+    const value = raw as { status?: unknown; body?: unknown };
+    if (typeof value.status !== "number") {
+      throw new BridgeError("The Nova engine sent an unreadable reply.");
+    }
+    return { status: value.status, body: value.body };
+  } catch (error) {
+    throw new BridgeError(typeof error === "string" ? error : error instanceof Error ? error.message : "The operator scope request failed.");
+  }
+}
+
 export interface TaskProgress { readonly proposal_id: string; readonly session_id?: string; readonly stage: string; readonly at_ms?: number }
 export async function listenTaskProgress(callback: (progress: TaskProgress) => void): Promise<() => void> {
   const host = (globalThis as { __TAURI__?: TauriGlobal }).__TAURI__;

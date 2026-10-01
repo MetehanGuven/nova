@@ -8,7 +8,7 @@
  */
 import type {
   AIBrainStatus, ActivityEvent, ResearchSnapshot, ResearchSummary,
-  TaskExecuteResultView, TaskProposalView, WorkerStatusView,
+  ScopeCardView, TaskExecuteResultView, TaskProposalView, WorkerStatusView,
 } from "../types.js";
 import {
   ApiError, ERROR_MESSAGES, isBackendErrorCode,
@@ -20,7 +20,9 @@ import {
   openKaliView as bridgeOpenKaliView,
   taskExecute as bridgeTaskExecute,
   taskInterpret as bridgeTaskInterpret,
+  taskOperatorScope as bridgeTaskOperatorScope,
 } from "./tauri_bridge.js";
+import type { OperatorScopeEntry } from "./tauri_bridge.js";
 import type { BridgeCommand, BridgeReply, ViewerReply } from "./tauri_bridge.js";
 
 /** Read the engine's own `{"error": {"code", "message", "correlation_id"}}` envelope. */
@@ -201,6 +203,19 @@ export class EngineResearchApi implements ResearchApi {
       throw errorFrom(reply);
     }
     return decode<TaskExecuteResultView>(reply.body, "status", "task execute result");
+  }
+
+  async operatorScope(
+    proposalId: string,
+    entries: readonly OperatorScopeEntry[],
+    operatorId?: string,
+    sessionId?: string,
+  ): Promise<ScopeCardView> {
+    const reply = await bridgeTaskOperatorScope(proposalId, entries, operatorId, sessionId);
+    if (reply.status < 200 || reply.status >= 300) {
+      throw errorFrom(reply);
+    }
+    return decode<ScopeCardView>(reply.body, "proposal_id", "scope card");
   }
 
   async aiStatus(): Promise<AIBrainStatus> {

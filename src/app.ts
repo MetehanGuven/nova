@@ -199,6 +199,7 @@ export class NovaApp {
       onTaskTextChange: (text) => this.onTaskTextChange(text),
       onInterpretTask: (text) => void this.onInterpretTask(text),
       onExecuteTask: (proposal) => void this.onExecuteTask(proposal),
+      onOperatorScope: (proposalId, entries) => void this.onOperatorScope(proposalId, entries),
       onClearTask: () => this.onClearTask(),
       onLocalLab: () => void this.localLab(),
       onKaliLab: () => void this.localLab("burp"),
@@ -288,6 +289,30 @@ export class NovaApp {
         taskText: text,
       },
     };
+  }
+
+  private async onOperatorScope(
+    proposalId: string,
+    entries: readonly { value: string; in_scope: boolean }[],
+  ): Promise<void> {
+    const current = this.state.taskState ?? EMPTY_TASK_STATE;
+    if (current.isInterpreting || current.isExecuting || typeof this.api.operatorScope !== "function") return;
+    try {
+      const card = await this.api.operatorScope(proposalId, entries, undefined, this.archive.activeId);
+      // The scope changed -> the policy hash changed -> any prior approval
+      // lapses. Attach the differentiated card and REVOKE actionability: the
+      // operator must review and approve the updated scope before execution.
+      const messages = (current.messages ?? []).map((m) =>
+        m.proposal?.proposal_id === proposalId
+          ? { ...m, scopeCard: card, proposalActionable: false,
+              text: "Kapsam güncellendi. Güncel kaynaklı kapsamı inceleyip yeniden onaylayın." }
+          : m);
+      this.update({ taskState: { ...current, error: null, messages } });
+      await this.flushHistory();
+    } catch (err: unknown) {
+      const errStr = err instanceof Error ? err.message : String(err);
+      this.update({ taskState: { ...(this.state.taskState ?? current), error: errStr } });
+    }
   }
 
   private onClearTask(): void {

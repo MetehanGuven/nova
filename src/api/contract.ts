@@ -19,7 +19,7 @@
  */
 import type {
   AIBrainStatus, ActivityEvent, Backend, ResearchSnapshot, ResearchSummary,
-  TaskExecuteResultView, TaskProposalView, WorkerStatusView,
+  ScopeCardView, TaskExecuteResultView, TaskProposalView, WorkerStatusView,
 } from "../types.js";
 import type { ChatArchive } from "../chat_history.js";
 
@@ -117,6 +117,12 @@ export interface ResearchApi {
   emergencyStop(sessionId: string): Promise<WorkerStatusView>;
   openKaliView?(sessionId: string): Promise<{ readonly status: string; readonly message: string }>;
   interpretTask?(taskText: string, sessionId?: string, conversationId?: string): Promise<TaskProposalView>;
+  operatorScope?(
+    proposalId: string,
+    entries: readonly { value: string; in_scope: boolean; note?: string }[],
+    operatorId?: string,
+    sessionId?: string,
+  ): Promise<ScopeCardView>;
   executeTask?(
     taskText: string,
     sessionId?: string,

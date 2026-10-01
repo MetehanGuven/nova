@@ -287,6 +287,30 @@ export interface TaskProposalView {
     readonly testing_rules?: readonly { readonly action_or_condition: string; readonly provenance: {readonly source_id: string; readonly source_location: string; readonly bounded_supporting_excerpt: string}; readonly allowed: boolean }[] };
 }
 
+/** One asset row on the sourced scope card. */
+export interface ScopeCardEntry {
+  readonly value: string;
+  readonly asset_type: string;
+  readonly in_scope: boolean;
+  readonly source_id: string;
+  readonly locator: string;
+}
+
+/** The differentiated scope card returned by /api/task/operator-scope. */
+export interface ScopeCardView {
+  readonly proposal_id: string;
+  readonly policy_hash: string;
+  readonly lifecycle_state: string;
+  readonly scope_card: {
+    readonly auto_verified: readonly ScopeCardEntry[];
+    readonly operator_draft: readonly ScopeCardEntry[];
+    readonly ambiguous: readonly ScopeCardEntry[];
+    readonly excluded: readonly ScopeCardEntry[];
+  };
+  readonly ambiguities: readonly string[];
+  readonly conflicts: readonly string[];
+}
+
 /** Network interface info parsed from /bin/ip -brief address. */
 export interface NetworkInterfaceView {
   readonly name: string;
@@ -328,6 +352,7 @@ export interface ChatMessage {
   readonly timestamp: string;
   readonly proposal?: TaskProposalView | null;
   readonly proposalActionable?: boolean;
+  readonly scopeCard?: ScopeCardView | null;
   readonly result?: TaskExecuteResultView | null;
   readonly isExecuting?: boolean;
   readonly isInterpreting?: boolean;

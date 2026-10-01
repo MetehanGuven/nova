@@ -96,6 +96,7 @@ export interface ViewActions {
   readonly onTaskTextChange?: (text: string) => void;
   readonly onInterpretTask?: (text: string) => void;
   readonly onExecuteTask?: (proposal: TaskProposalView) => void;
+  readonly onOperatorScope?: (proposalId: string, entries: readonly { value: string; in_scope: boolean }[]) => void;
   readonly onClearTask?: () => void;
 }
 
@@ -564,6 +565,52 @@ function sourceReview(p: TaskProposalView): HTMLElement {
   ]);
 }
 
+/** Operator scope completion: shows the differentiated card (source-verified /
+ * operator draft / ambiguous / excluded) and lets the operator add missing
+ * scope in the same conversation. Operator entries are claims, not authority. */
+function scopeCompletion(
+  p: TaskProposalView,
+  msg: ChatMessage,
+  actions: ViewActions,
+  busy: boolean,
+  connected: boolean,
+): HTMLElement {
+  const children: Node[] = [];
+  const card = msg.scopeCard;
+  if (card) {
+    const section = (title: string, rows: readonly { value: string; source_id: string; locator: string }[], cls: string) => {
+      if (!rows.length) return;
+      children.push(el("p", { className: `scope-bucket scope-${cls}`, text: title }));
+      for (const r of rows) children.push(el("blockquote", { className: "source-quote",
+        text: `${r.value} — ${r.source_id} ${r.locator}` }));
+    };
+    section("Kaynakla doğrulanan — kapsam içinde", card.scope_card.auto_verified, "ok");
+    section("Operatör taslağı — yetki değil", card.scope_card.operator_draft, "draft");
+    section("Belirsiz — yürütülemez", card.scope_card.ambiguous, "warn");
+    section("Kapsam dışı", card.scope_card.excluded, "excluded");
+    if (card.conflicts.length) children.push(el("p", { className: "clarification", text: `Çelişki: ${card.conflicts.join("; ")}` }));
+    children.push(fact("Politika sürümü (hash)", card.policy_hash));
+  }
+  const value = el("input", { className: "scope-input", attrs: { type: "text", placeholder: "ör. api.example.com", "aria-label": "Kapsam varlığı" } }) as HTMLInputElement;
+  const inOut = el("select", { className: "scope-inout", attrs: { "aria-label": "Dahil/Hariç" } }, [
+    el("option", { text: "Kapsam içinde", attrs: { value: "in" } }),
+    el("option", { text: "Kapsam dışında", attrs: { value: "out" } }),
+  ]) as HTMLSelectElement;
+  const add = el("button", { className: "btn btn-secondary", text: "Kapsama ekle ve yeniden incele", attrs: { type: "button" } }) as HTMLButtonElement;
+  add.disabled = busy || !connected || !p.proposal_id;
+  add.addEventListener("click", () => {
+    const v = value.value.trim();
+    if (!v || !p.proposal_id) return;
+    actions.onOperatorScope?.(p.proposal_id, [{ value: v, in_scope: inOut.value !== "out" }]);
+    value.value = "";
+  });
+  children.push(el("div", { className: "operator-scope-form" }, [value, inOut, add]));
+  return el("details", { className: "operator-scope", attrs: { open: "" } }, [
+    el("summary", { text: "Kapsamı tamamla (operatör)" }), ...children,
+    el("p", { className: "cell-muted", text: "Yazdığınız varlık tek başına yetki değildir; yalnız resmî kaynağın yapısal kapsamıyla doğrulanırsa kapsam olur. Güncelleme sonrası önceki onay geçersizdir ve yeniden onay gerekir." }),
+  ]);
+}
+
 function readableReport(text: string): HTMLElement {
   const body = el("div", { className: "readable-report" });
   for (const line of text.split("\n")) {
@@ -625,6 +672,8 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
         el("summary", { text: "Kayıtlı rapor · yeni test yapılmadı" }), el("p", { text: p.report_reference.summary }), readableReport(p.report_reference.report || "Rapor içeriği kaydedilmemiş."),
       ]));
       if (p.candidate_policy || p.source_acquisition) card.push(sourceReview(p));
+      if (p.capability === "program.research_campaign" && (p.candidate_policy || msg.scopeCard))
+        card.push(scopeCompletion(p, msg, actions, busy, state.connected));
       if (p.clarification_prompt) card.push(el("p", { className: "clarification", text: p.clarification_prompt }));
       card.push(el("details", { className: "technical-details" }, [el("summary", { text: "Planın teknik ayrıntıları" }),
         fact("Araç", p.execution_medium || "Henüz seçilmedi"), fact("Hedef", p.target || "Belirlenmedi"),

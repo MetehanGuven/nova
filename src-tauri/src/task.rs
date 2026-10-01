@@ -100,6 +100,23 @@ pub async fn task_execute(
 }
 
 #[tauri::command]
+pub fn task_operator_scope(
+    state: tauri::State<'_, EngineState>,
+    proposal_id: String,
+    entries: Vec<serde_json::Value>,
+    operator_id: Option<String>,
+    session_id: Option<String>,
+) -> Result<ApiReply, String> {
+    let payload = serde_json::json!({
+        "proposal_id": proposal_id,
+        "entries": entries,
+        "operator_id": operator_id,
+        "session_id": session_id,
+    });
+    call(&state, "POST", "/api/task/operator-scope", Some(payload.to_string()))
+}
+
+#[tauri::command]
 pub fn task_status(state: tauri::State<'_, EngineState>, task_id: String) -> Result<ApiReply, String> {
     call(&state, "POST", "/api/task/status", Some(serde_json::json!({"task_id": task_id}).to_string()))
 }
