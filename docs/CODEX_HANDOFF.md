@@ -1,4 +1,16 @@
-# Nova devir notu — 2026-10-01
+# Nova devir notu — 2026-10-02
+
+## Kaynakta açık yollarla sınırlı yerel Browser araştırması (bu tur)
+
+- `b425605` temiz `main` üzerinden, kaynakta EXPLICIT kapsam içi olarak belirtilen **aynı loopback kökenindeki en çok üç URL** için salt okunur GET planı eklendi. Hedef sayfadan keşfedilen bağlantılar otomatik istek üretmiyor (`max_depth=0`). Her gözlem mevcut Browser wire guard, Gates 0–6, onay/politika sürümü, bütçe ve STOP/EMERGENCY denetiminden geçiyor. Özel kaynak yolu için ayrı yeni deney ve yetkiyle tekrar gözlem var.
+- Fixture oracle/bağımsız kayıt kanıtı olmayan farklı yerel hedeflerde iki gözlem 200 olsa bile `CONFIRMED` bulgu üretilmiyor; rapor `BOUNDARY_OBSERVED` veya `INCONCLUSIVE` ve 0 doğrulanmış bulgu gösteriyor. Eski owned laboratuvarın kayıt oracle/receiver kanıtı varsa anonim özel veri açığının `CONFIRMED` yolu korunuyor.
+- Gerçek Chrome opt-in: harici owned hedef ve auth-boundary testleri **17 passed**; Browser wire negatif alt kümesi **11 passed**. Harici hedeflerde root, açık kaynak yolu ve bağımsız tekrar görüldü; `/excluded` ve sayfadan çıkan `/unlisted` hedefe ulaşmadı. Bu ölçümler doğrudan gerçek Chrome/izole HTTP testidir, paketli GUI değildir. Önceki normal paketli GUI kopyasında sohbetten owned laboratuvar için 4 gözlem/1 doğrulanmış bulgu; farklı yapılı düzeltilmiş hedef için 4 gözlem/0 bulgu ve aynı sohbet raporu görüldü; kapat/aç sonrası raporlar izole SQLite'dan döndü. Bu GUI kanıtı son `max_depth=0` değişikliğinden **önceki** pakettedir.
+- Son kaynakla gömülü motorlu `Nova.app` yeniden derlendi. Repo okumasını reddeden `sandbox-exec` altında **tam GUI sohbetten rapora kabul başarısız**: Browser CDP `Page.enable` aşamasında `ConnectionError`, 0 gözlem. Aynı hata repo kısıtı olmayan `sandbox-exec` tanı kopyasında da oluştu, sandbox dışında CDP hazırdı. Bu nedenle repo/.venv erişimi olmayan GUI kabulüne **HAYIR**; motor health sonucu bunun yerine geçmez. İlk `ChromeStartupError` ve bu başarısız izole kayıtlar silinmedi.
+- Son değişikliklerden sonra tam çevrimdışı regresyon **3131 passed / 0 failed / 85 skipped** (329 saniye). Kullanıcı isteğiyle burada duruluyor; son paket üzerinde yeniden GUI kabul yapılmadı. Kullanıcı DB/control/emergency, Burp ve dış hedefler korunur. GitGuardian olayının resmî eşleşmesi/kapanışı hâlâ doğrulanmadı.
+
+### Sonraki adım
+
+`sandbox-exec` altında CDP `Page.enable` bağlantı kopmasının nedenini izole şekilde çöz; ardından **son** paket kopyasında repo erişimi reddedilerek iki sohbet senaryosu, hedef sayaçları ve kapat/aç geçmişi kabulünü tekrar çalıştır. Dış programa aktif trafik göndermeden gerçek hedeflerde özel veri/anonimlik/etki için güvenilir oracle ve kaynak edinimi sınırlarını genişlet.
 
 ## `c451cc0` sonrası paketli GUI ve gömülü motor kabulü
 

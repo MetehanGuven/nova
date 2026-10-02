@@ -470,11 +470,25 @@ class NovaApplicationService:
         parsed = parse_target(raw_target)
         program = (self._policy.authorization().program
                    if self._policy is not None else row["program"])
+        paths = [parsed.path]
+        if self._policy is not None and (self._policy.metadata or {}).get("local_browser_task"):
+            # This list was derived from explicit source assets at approval and
+            # persisted with the policy version. It is still only a plan: the
+            # attack-surface builder, Gates and wire guard independently decide.
+            for url in (self._policy.metadata or {}).get("source_observation_urls", ()):
+                try:
+                    item = parse_target(url)
+                except (TypeError, ValueError):
+                    continue
+                if (item.scheme, item.host, item.port) == (parsed.scheme, parsed.host, parsed.port) and item.path not in paths:
+                    paths.append(item.path)
+                if len(paths) >= 3:
+                    break
         return TargetSpec(
             program=program, host=parsed.host, application="web",
-            endpoints=(EndpointSpec(
-                path=parsed.path, method="GET", scheme=parsed.scheme,
-                port=parsed.port, behaviors=("authorization",)),))
+            endpoints=tuple(EndpointSpec(
+                path=path, method="GET", scheme=parsed.scheme,
+                port=parsed.port, behaviors=("authorization",)) for path in paths))
 
     def _session_research_row(self, session_id: str):
         from .commands import validate_session_id

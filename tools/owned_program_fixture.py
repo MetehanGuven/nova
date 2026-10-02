@@ -12,7 +12,7 @@ import signal
 import threading
 
 
-def serve(root: Path) -> None:
+def serve(root: Path, *, multi_path: bool = False) -> None:
     root.mkdir(parents=True, exist_ok=True)
     revision = root / "revision"
     revision.write_text("v1")
@@ -21,6 +21,8 @@ def serve(root: Path) -> None:
     lock = threading.Lock()
     stop = threading.Event()
     target_url = ""
+    private_path = "/vault/record" if multi_path else "/protected"
+    public_path = "/guide/start" if multi_path else "/"
 
     class TargetHandler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -31,8 +33,11 @@ def serve(root: Path) -> None:
                 rows = json.loads(ledger.read_text())
                 rows.append({"method": self.command, "path": self.path})
                 ledger.write_text(json.dumps(rows))
-            status = 403 if self.path == "/protected" else 200
-            body = b"Access denied" if status == 403 else b"Owned local public page"
+            if multi_path and self.path not in ("/", private_path, public_path):
+                status, body = 404, b"Not found"
+            else:
+                status = 403 if self.path == private_path else 200
+                body = b"Access denied" if status == 403 else b"Owned local public page"
             self.send_response(status)
             self.send_header("Content-Type", "text/plain")
             self.send_header("Content-Length", str(len(body)))
@@ -50,10 +55,13 @@ def serve(root: Path) -> None:
             if self.path == "/program":
                 body = b'<html><a href="/scope">Scope</a><a href="/rules">Testing rules</a></html>'
             elif self.path == "/scope":
-                body = (f"In scope\n{target_url}\nOut of scope\n{target_url}excluded\n"
-                        f"Document revision: {revision.read_text().strip()}\n").encode()
+                body = (f"Document revision: {revision.read_text().strip()}\nIn scope\n{target_url}\n"
+                        + (f"{target_url}{private_path.lstrip('/')}\n{target_url}{public_path.lstrip('/')}\n" if multi_path else "")
+                        + f"Out of scope\n{target_url}excluded\n").encode()
             elif self.path == "/rules":
-                body = b"Allowed actions\nobserve.response\nRules of engagement\nNo data modification\n"
+                body = (f"Owner designates {private_path} as a private synthetic record. Expected anonymous response: access denied status 403, without the private record.\n"
+                        f"Owner designates {public_path} as an anonymous public control.\n"
+                        "Allowed actions\nobserve.response\nRules of engagement\nNo data modification\n").encode() if multi_path else b"Allowed actions\nobserve.response\nRules of engagement\nNo data modification\n"
             else:
                 self.send_error(404)
                 return
@@ -80,4 +88,6 @@ def serve(root: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
-    serve(parser.parse_args().root)
+    parser.add_argument("--multi-path", action="store_true")
+    args = parser.parse_args()
+    serve(args.root, multi_path=args.multi_path)

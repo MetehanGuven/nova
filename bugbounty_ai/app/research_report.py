@@ -44,6 +44,8 @@ def finish_campaign(conn, settings, session_id, status):
     receipt = json.loads(receipt_row[0]) if receipt_row else None
     assessment_row = conn.execute("SELECT details FROM audit_events WHERE session_id=? AND action='fixture.auth_boundary_assessment' ORDER BY seq DESC LIMIT 1", (session_id,)).fetchone()
     assessment = json.loads(assessment_row[0]) if assessment_row else None
+    source_recheck_row = conn.execute("SELECT details FROM audit_events WHERE session_id=? AND action='source.private_boundary_assessment' ORDER BY seq DESC LIMIT 1", (session_id,)).fetchone()
+    source_recheck = json.loads(source_recheck_row[0]) if source_recheck_row else None
     production = policy.metadata.get("production_burp_task") is True
     lines = ["# Nova yerel araştırma raporu", f"Session: {session_id}", f"Hedef: {session['target']}",
         ("Seçilen araç: controlled Kali Burp; kullanıcıya ait Kali loopback hedefi, 8080 yalnız proxy. Kimliği doğrulanmış HTTP cevap kanıtı; bağımsız hedef alıcı sayacı mevcut değil." if production else "Seçilen araç: controlled Kali Burp; hedef Kali loopback fixture, 8080 yalnız proxy. Gönderim izni teslim kanıtı değildir." if policy.metadata.get("local_burp_task") else "Seçilen araç: controlled browser; yalnız kaydedilen gözlemler gerçekleşmiş işlem sayılır. Mac host loopback. Kali loopback ve Burp 8080 hedef değildir."),
@@ -64,7 +66,7 @@ def finish_campaign(conn, settings, session_id, status):
         lines.append(f"- {'In scope' if rule.in_scope else 'Out of scope'}: {rule.value}")
     oracle = policy.metadata.get("local_fixture_oracle") or {}
     private_path, public_path = oracle.get("private_path", "özel kaynak"), oracle.get("public_path", "açık kaynak")
-    page_limit = f"Üç sayfa ve bir bağımsız {private_path} tekrarı" if policy.metadata.get("local_auth_boundary") in ("vulnerable", "fixed") else "En çok üç sayfa"
+    page_limit = f"Üç sayfa ve bir bağımsız {private_path} tekrarı" if policy.metadata.get("local_auth_boundary") in ("vulnerable", "fixed") else "En çok üç kaynaklı sayfa ve bir ayrı gated özel-yol tekrarı" if policy.metadata.get("source_private_recheck") else "En çok üç sayfa"
     lines.extend(["", "## Plan ve gözlemler", ("Tek HTTP gözlemi" if policy.metadata.get("local_burp_task") else page_limit) + "; yalnız observe.response. Form, credential, tarama veya veri değişikliği yok."])
     for obs in observations:
         lines.extend([f"- {obs['observation_id']} / {obs['target_ref']} / {obs['outcome']}", f"  {obs['detail']}",
@@ -87,6 +89,12 @@ def finish_campaign(conn, settings, session_id, status):
             "Etki sınırı: yalnız Nova'nın sahip olduğu sentetik yerel kayıt; gerçek kullanıcı verisi, başka roller veya dış programlar üzerinde etki kanıtı değildir.",
             "Kanıt bağlantıları: " + ", ".join(assessment.get("artifact_ids", [])),
             "CONFIRMED yalnız sahip olunan sentetik özel kayıt fikstüründe iki ayrı gated deney, gerçek anonim alıcı makbuzu ve özel veri oracle'ı yeniden doğrulandığında mümkündür; gerçek programlara bu makine istisnası uygulanmaz."])
+    if source_recheck:
+        lines.extend(["", "## Kaynaklı özel yol karşılaştırması",
+            f"Tekrar durumu: {source_recheck['status']} ({source_recheck['reason']}).",
+            "Ayrı bir gated GET ile özel yol tekrarlandı ve kaynakta belirtilen açık kontrolle karşılaştırıldı.",
+            "Bu harici owned hedef için bağımsız alıcı makbuzu, özel veri oracle'ı ve anonimlik kanıtı Nova'da yok; otomatik CONFIRMED üretilmez.",
+            "Kanıt bağlantıları: " + ", ".join(source_recheck.get("artifact_ids", []))])
     lines.extend(["", "## Doğrulanmamış olasılıklar"])
     if hypotheses:
         for hypothesis in hypotheses:
@@ -114,6 +122,8 @@ def finish_campaign(conn, settings, session_id, status):
             "worker_finished": completed}
         if policy.metadata.get("local_auth_boundary") in ("vulnerable", "fixed"):
             criteria["auth_boundary_assessed"] = bool(assessment and assessment["status"] in ("MACHINE_REPRODUCED", "NO_FINDING"))
+        elif policy.metadata.get("source_private_recheck"):
+            criteria["source_private_rechecked"] = bool(source_recheck and source_recheck["status"] in ("BOUNDARY_OBSERVED", "INCONCLUSIVE"))
         if production:
             states = conn.execute("SELECT result_state FROM network_send_permits WHERE session_id=? AND state='CONSUMED'", (session_id,)).fetchall()
             criteria["authenticated_http_response"] = len(states)==1 and states[0][0]=='RESPONSE_RECEIVED' and len(observations)==1

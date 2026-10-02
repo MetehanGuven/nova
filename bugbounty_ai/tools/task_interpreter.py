@@ -306,8 +306,13 @@ class IntentInterpreter:
                        if a.in_scope and a.status is CandidateStatus.EXPLICIT and a.asset_type is AssetType.URL_PREFIX]
             problems = list(candidate_policy.conflicts) + list(candidate_policy.ambiguities)
             rules_only = request.goal == "program_rules"
-            if not rules_only and len(targets) != 1:
-                problems.append("Desteklenen tek ve açık bir HTTP hedefi gerekli; kapsamda bulunan hedefi netleştirin.")
+            # Several explicit paths on one owned origin are one bounded
+            # campaign. Different origins or too many paths need a new plan.
+            from urllib.parse import urlsplit
+            origins = {(p.scheme, p.hostname, p.port) for value in targets if (p := urlsplit(value))}
+            if not rules_only and (not targets or len(set(targets)) > 3 or len(origins) != 1):
+                problems.append("Aynı yerel kökende en fazla üç açık HTTP yol gerekli; hedefleri netleştirin.")
+            selected_target = min(targets, key=lambda value: (len(urlsplit(value).path or "/"), value)) if targets else None
             if not rules_only and not any(r.allowed and r.action_or_condition == "observe.response" for r in candidate_policy.testing_rules):
                 problems.append("Kaynakta desteklenen salt okunur gözlem için açık izin bulunmuyor. Resmî test kurallarını ve bu kapsamda yetkinizi netleştirin.")
             if not rules_only and any(r.status is CandidateStatus.UNSUPPORTED for r in candidate_policy.testing_rules):
@@ -325,15 +330,15 @@ class IntentInterpreter:
             if problems:
                 return TaskProposal(status=ProposalStatus.CLARIFICATION_REQUIRED, provider=provider_kind,
                     provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
-                    capability="program.research_campaign", target=targets[0] if len(targets) == 1 else None,
+                    capability="program.research_campaign", target=selected_target if len(origins) == 1 else None,
                     explanation="Kaynak okundu; yetki eksik veya çelişkili.",
                     clarification_prompt="; ".join(problems), candidate_policy=candidate_policy, source_acquisition=source)
             return TaskProposal(status=ProposalStatus.PROPOSED, provider=provider_kind,
                 provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
-                capability="program.research_campaign", target=targets[0], executable="Controlled browser / read-only observation",
+                capability="program.research_campaign", target=selected_target, executable="Controlled browser / read-only observation",
                 args=["observe.response"], execution_medium="Mac browser; host loopback (Kali/Burp proxy değil)",
-                session_draft="Kaynaklı politika yalnız mevcut projeye bağlanır; en çok üç sayfa gözlenir.",
-                explanation="Plan: kaynak kapsamını/onayını bağla → read-only browser gözlemi → kanıt değerlendirmesi → yerel rapor. Bu yönetilen Browser/CDP yolu görünür masaüstü fare/tıklama sürücüsü değildir. "
+                session_draft="Kaynaklı politika yalnız mevcut projeye bağlanır; aynı kökende en çok üç açık yol gözlenir.",
+                explanation="Plan: kaynakta açıkça tanımlanan aynı kökendeki en çok üç HTTP yolu salt okunur GET ile gözle → her istekte kapsam/onay/bütçe denetle → kanıtı değerlendir → yerel rapor. Bu yönetilen Browser/CDP yolu görünür masaüstü fare/tıklama sürücüsü değildir. "
                     "2xx erişim tek başına zafiyet değildir. Onay aynı zamanda kaynak kapsamındaki yerel araştırma yetkinizi doğrular.",
                 candidate_policy=candidate_policy, source_acquisition=source)
 

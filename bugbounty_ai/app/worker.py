@@ -431,6 +431,12 @@ class ResearchWorker:
                 # No target request exists yet; retain the failed task record.
                 rs.audit.record(Actor.SYSTEM, "browser.start_failed", sid, {"reason": str(exc)})
                 raise
+            except ConnectionError:
+                # Record a fixed stage only; CDP handshakes and URLs are never
+                # persisted. The failed session remains available for review.
+                rs.audit.record(Actor.SYSTEM, "browser.start_failed", sid,
+                    {"reason": "cdp_connection_closed", "stage": getattr(bridge, "startup_stage", "unknown")})
+                raise
             connection = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
             executor = build_executor(ExecutionBackend.BROWSER, conn=conn, session_id=sid, machine=machine,
                 browser_config=BrowserExecutionConfig(spec=connection, session_id=sid, enabled=True,
@@ -441,7 +447,9 @@ class ResearchWorker:
             registry = default_browser_registry()
             report = ResearchLoop(rs, runner, policy, registry=registry, scope_guard=guard,
                 orchestrator=ResearchOrchestrator(ToolSelector(registry, backend=ExecutionBackend.BROWSER)),
-                config=LoopConfig(max_iterations=3, max_pages=3, max_depth=1, vuln_classes=("PUBLIC_RESOURCE",), max_ai_consultations=1),
+                # The three endpoints came from the approved source. Do not
+                # turn links discovered in a target page into extra requests.
+                config=LoopConfig(max_iterations=3, max_pages=3, max_depth=0, vuln_classes=("PUBLIC_RESOURCE",), max_ai_consultations=1),
                 ai_brain=self._ai_brain).run(spec)
             if (policy.metadata or {}).get("local_auth_boundary") in ("vulnerable", "fixed"):
                 lab = getattr(self, "_local_lab", None)
@@ -449,6 +457,9 @@ class ResearchWorker:
                     raise WorkerError("Owned auth-boundary fixture unavailable")
                 from .auth_boundary_validation import validate_owned_auth_boundary
                 validate_owned_auth_boundary(conn, self._settings, sid, policy, lab, runner, registry)
+            elif (policy.metadata or {}).get("source_private_recheck"):
+                from .auth_boundary_validation import recheck_source_private_boundary
+                recheck_source_private_boundary(conn, self._settings, sid, policy, runner, registry)
             return report
         finally:
             bridge.stop()  # only the Chrome/profile owned by this bridge

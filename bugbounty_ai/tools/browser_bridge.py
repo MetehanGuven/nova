@@ -324,6 +324,7 @@ class ControlledBrowserBridge:
         if not self.chrome_binary:
             raise RuntimeError("No Chrome/Chromium executable found on system")
 
+        self.startup_stage = "chrome_spawn"
         self._temp_dir = tempfile.mkdtemp(prefix="nova-chrome-bridge-")
         cmd = [
             self.chrome_binary,
@@ -392,14 +393,17 @@ class ControlledBrowserBridge:
                 self._stop_chrome()
 
         # Connect browser-level CDP
+        self.startup_stage = "browser_websocket"
         self._cdp_client = SimpleCDPClient(ws_url, on_close=on_cdp_drop)
         self._cdp_client.connect()
 
         # Create isolated target/page
+        self.startup_stage = "target_create"
         target_info = self._cdp_client.send_command("Target.createTarget", {"url": "about:blank"})
         target_id = target_info["targetId"]
 
         # Discover page WebSocket URL
+        self.startup_stage = "target_discovery"
         list_url = f"http://127.0.0.1:{self._cdp_port}/json/list"
         page_ws = None
         self._initial_target_ids: set[str] = set()
@@ -422,6 +426,7 @@ class ControlledBrowserBridge:
             raise RuntimeError(f"Could not find WebSocket URL for Chrome page {target_id}")
 
         self._target_id = target_id
+        self.startup_stage = "interception_setup"
 
         # Fail-closed policy for auxiliary targets (popups/new tabs/workers/service workers):
         # Target.setAutoAttach with waitForDebuggerOnStart=True guarantees Chrome PAUSES any new
@@ -549,11 +554,14 @@ class ControlledBrowserBridge:
             raise BrowserSecurityError("Target discovery unavailable") from None
 
         # Connect page-level CDP
+        self.startup_stage = "page_websocket"
         self._page_cdp = SimpleCDPClient(page_ws, on_close=on_cdp_drop)
         self._page_cdp.connect()
 
         # Setup CDP Security Interception
+        self.startup_stage = "security_setup"
         self._setup_cdp_security()
+        self.startup_stage = "ready"
 
     def _setup_cdp_security(self) -> None:
         if not self._page_cdp:
@@ -607,6 +615,7 @@ class ControlledBrowserBridge:
         self._page_cdp.on("Fetch.requestPaused", on_request_paused)
 
         # 1. Enable Page domain
+        self.startup_stage = "page_enable"
         self._page_cdp.send_command("Page.enable")
         def document_response(event):
             if event.get("type") == "Document":
@@ -614,6 +623,7 @@ class ControlledBrowserBridge:
                     self._responses[event.get("loaderId")] = event.get("response", {})
                     self._response_condition.notify_all()
         self._page_cdp.on("Network.responseReceived", document_response)
+        self.startup_stage = "network_enable"
         self._page_cdp.send_command("Network.enable")
 
         # 2. Defense-in-depth API neutralization for bypass vectors outside Fetch domain
@@ -635,11 +645,13 @@ class ControlledBrowserBridge:
                 "    }"
                 "}, true);"
             )
+            self.startup_stage = "script_neutralization"
             self._page_cdp.send_command("Page.addScriptToEvaluateOnNewDocument", {
                 "source": neutralize_script
             })
 
         # 3. Enable Fetch domain with wildcard pattern (all URLs, Request stage)
+        self.startup_stage = "fetch_enable"
         self._page_cdp.send_command("Fetch.enable", {
             "patterns": [{"urlPattern": "*", "requestStage": "Request"}]
         })

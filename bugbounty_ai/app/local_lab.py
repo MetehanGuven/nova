@@ -110,6 +110,8 @@ class LocalResearchLab:
 Safe harbor: owner authorizes read-only research on this local fixture.
 {boundary}In scope
 {self.target_url}
+{self.target_url}{self.private_path.lstrip('/')}
+{self.target_url}{self.public_path.lstrip('/')}
 Out of scope
 {self.target_url}excluded
 Allowed actions

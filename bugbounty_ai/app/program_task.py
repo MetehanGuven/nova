@@ -59,6 +59,24 @@ def execute_local_campaign(entry, body, service):
         from .local_burp_campaign import validate_local_target
         validate_local_target(target)
     if summary_sid is None:
+        if not burp:
+            from .source_observation_plan import source_observation_urls
+            from ..scope.rules_model import CandidateStatus
+            observation_urls = source_observation_urls(candidate, policy, target)
+            source_private_recheck = any(r.category == "private_resource_expectation" for r in candidate.testing_rules)
+            if source_private_recheck:
+                private = [r.action_or_condition.split(":anonymous:403")[0] for r in candidate.testing_rules
+                    if r.category == "private_resource_expectation" and r.status is CandidateStatus.EXPLICIT
+                    and r.action_or_condition.endswith(":anonymous:403")]
+                public = [r.action_or_condition for r in candidate.testing_rules
+                    if r.category == "public_control_expectation" and r.status is CandidateStatus.EXPLICIT]
+                if len(private) != 1 or len(public) != 1 or \
+                        target + private[0].lstrip("/") not in observation_urls or \
+                        target + public[0].lstrip("/") not in observation_urls:
+                    raise ValueError("Source-designated private and control paths require one approved local observation each")
+        else:
+            observation_urls = (target,)
+            source_private_recheck = False
         fixture_oracle = None
         if entry.get("local_auth_boundary") in ("vulnerable", "fixed"):
             lab = getattr(worker, "_local_lab", None)
@@ -67,6 +85,8 @@ def execute_local_campaign(entry, body, service):
             fixture_oracle = {"private_path": lab.private_path, "public_path": lab.public_path,
                 "record_sha256": hashlib.sha256(lab.private_record.encode()).hexdigest()}
         policy = replace(policy, metadata={**(policy.metadata or {}), "local_browser_task": not burp,
+        "source_observation_urls": observation_urls,
+        "source_private_recheck": source_private_recheck,
         "local_burp_task": burp, "production_burp_task": production_burp,
         "local_auth_boundary": entry.get("local_auth_boundary", "off"),
         "local_fixture_oracle": fixture_oracle,

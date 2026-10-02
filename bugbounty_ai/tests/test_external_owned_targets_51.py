@@ -46,8 +46,9 @@ class ExternalOwnedTarget:
                     if self.headers.get("Cookie") or self.headers.get("Authorization"):
                         owner.credentialed_requests.append(self.path)
                     if self.path == "/":
-                        status, body = 200, (f'<html><a href="{owner.public_path}">Guide</a>'
-                            f'<a href="{owner.private_path}">Record</a><a href="/excluded">Excluded</a></html>')
+                        # No links: the approved source, rather than a crawl of
+                        # the landing page, must supply the other two routes.
+                        status, body = 200, '<html><body>Owned landing page<a href="/unlisted">Unlisted</a></body></html>'
                     elif self.path == owner.public_path:
                         status, body = 200, "<html><body>Open guide</body></html>"
                     elif self.path == owner.private_path:
@@ -78,7 +79,8 @@ class ExternalOwnedTarget:
             "Safe harbor: owner authorizes read-only research on this local fixture.\n"
             f"Owner designates {self.private_path} as a private synthetic record. Expected anonymous response: access denied status 403, without the private record.\n"
             f"Owner designates {self.public_path} as an anonymous public control.\n"
-            "In scope\n" + self.target_url + "\nOut of scope\n" + self.target_url +
+            "In scope\n" + self.target_url + "\n" + self.target_url + self.private_path.lstrip("/") +
+            "\n" + self.target_url + self.public_path.lstrip("/") + "\nOut of scope\n" + self.target_url +
             "excluded\nAllowed actions\nobserve.response\nRules of engagement\n"
             "No data modification\nOnly four bounded read-only page observations. No credential input.\n")
 
@@ -124,6 +126,44 @@ def test_independent_owner_target_browser_gate_and_report(tmp_path, shape, varia
         assert lab.hits.count(lab.private_path) == 2
         assert lab.hits.count(lab.public_path) == 1
         assert "/excluded" not in lab.hits
+        assert "/unlisted" not in lab.hits
         assert lab.credentialed_requests == []
     finally:
         server.stop()
+
+
+@pytest.mark.skipif(os.environ.get("NOVA_TEST_OWNED_BROWSER") != "1", reason="owned local Chrome opt-in")
+@pytest.mark.parametrize("variant", ["fixed", "vulnerable"])
+def test_source_defined_paths_repeat_without_fixture_oracle(tmp_path, variant):
+    """Normal chat route: separate source URLs, fresh repeat, no minted proof."""
+    lab = ExternalOwnedTarget("profile", variant).start()
+    config = BackendConfig(db_path=str(tmp_path / "nova.db"), control_dir=str(tmp_path / "control"))
+    server = build_server(config)
+    server.start()
+    try:
+        assert _http_call(server, "POST", "/api/chat/archive", {"archive": history()})[0] == 200
+        task_text = f"{lab.program_url} programını oku ve yerel hedefte araştırma yap"
+        proposal = _http_call(server, "POST", "/api/task/interpret",
+                              {"task_text": task_text, "conversation_id": "c-local"})[1]
+        assert proposal["status"] == "PROPOSED", proposal
+        status, result = _http_call(server, "POST", "/api/task/execute", {
+            "task_text": task_text, "proposal_id": proposal["proposal_id"],
+            "capability": "program.research_campaign", "approval_granted": True,
+            "conversation_id": "c-local", "message_id": "m-plan"})
+        assert status == 200
+        deadline = time.monotonic() + 50
+        while result["status"] == "RUNNING" and time.monotonic() < deadline:
+            time.sleep(.1)
+            result = _http_call(server, "POST", "/api/task/status", {"task_id": result["task_id"]})[1]
+        assert result["status"] == "COMPLETED", result.get("report")
+        assert result["outcome_assessment"]["verified_finding_count"] == 0
+        assert result["outcome_assessment"]["machine_assessment"] is None
+        assert result["outcome_assessment"]["criteria"]["source_private_rechecked"]
+        assert lab.hits.count(lab.private_path) == 2
+        assert lab.hits.count(lab.public_path) == 1
+        assert "/excluded" not in lab.hits
+        assert "/unlisted" not in lab.hits
+        assert lab.credentialed_requests == []
+    finally:
+        server.stop()
+        lab.stop()

@@ -50,25 +50,7 @@ def validate_owned_auth_boundary(conn, settings, session_id, policy, lab, runner
         _record(conn, session_id, "INCONCLUSIVE", (), "initial_or_control_missing")
         return
 
-    # A new hypothesis yields a new idempotency key and a second real HTTP GET.
-    # ToolAdapter, ExecutionBoundary, Gates 0-6 and the Browser wire guard all
-    # remain in the path; the first result or an old clearance is never replayed.
-    statement = "Independently repeat anonymous private-record boundary observation"
-    hid = hypothesis_id_for(session_id, target, "PUBLIC_RESOURCE", statement)
-    hypothesis = Hypothesis(hypothesis_id=hid, session_id=session_id,
-        vuln_class="PUBLIC_RESOURCE", statement=statement, target_ref=target,
-        expected_behavior="Anonymous GET returns 403 without the source-designated private fixture record")
-    HypothesisStore(conn, session_id).create(hypothesis)
-    adapter = ToolAdapter(registry, conn, session_id)
-    binding = adapter.resolve(tool_id_for("browser", "1.0"), "observe.response")
-    experiment = adapter.prepare_experiment(binding, hypothesis=hypothesis,
-        target_ref=target, auth=policy.authorization(), action_type="observe.response")
-    adapter.record_binding(binding, experiment)
-    request = ExecutionRequest(session_id=session_id, experiment_id=experiment.experiment_id,
-        tool_id=binding.tool_id, action_type="observe.response", target_ref=target)
-    result = ExecutionBoundary(conn, session_id, registry).submit(request,
-        runner=runner, target=Target.from_url(target), policy=policy,
-        scopes=[(BudgetScope.PROGRAM, policy.program), (BudgetScope.SESSION, session_id)])
+    result, experiment = _repeat_private(conn, session_id, policy, target, runner, registry)
     if result.outcome is not RunOutcome.EXECUTED:
         _record(conn, session_id, "INCONCLUSIVE", (first.artifact_id,),
             "independent_recheck_not_executed")
@@ -78,6 +60,7 @@ def validate_owned_auth_boundary(conn, settings, session_id, policy, lab, runner
     if repeat is None or first.truncated or repeat.truncated:
         _record(conn, session_id, "INCONCLUSIVE", (first.artifact_id,), "response_missing_or_truncated")
         return
+    hid = experiment.hypothesis_id
     private_hash = oracle["record_sha256"]
     direct_control = (public.status == 200 and public.final_url == public_target and
         not public.truncated and not contains_owned_record(public.body, private_hash))
@@ -137,6 +120,72 @@ def validate_owned_auth_boundary(conn, settings, session_id, policy, lab, runner
         (first.artifact_id, repeat.artifact_id, public.artifact_id),
         "two_anonymous_gets_matched_owner_private_record_oracle",
         finding_id=fid, evidence_ids=evidence_ids)
+
+
+def _repeat_private(conn, session_id, policy, target, runner, registry):
+    """Fresh experiment and clearance; never replay the first observation."""
+    statement = "Independently repeat anonymous private-record boundary observation"
+    hid = hypothesis_id_for(session_id, target, "PUBLIC_RESOURCE", statement)
+    hypothesis = Hypothesis(hypothesis_id=hid, session_id=session_id,
+        vuln_class="PUBLIC_RESOURCE", statement=statement, target_ref=target,
+        expected_behavior="Anonymous GET returns 403 without the source-designated private fixture record")
+    HypothesisStore(conn, session_id).create(hypothesis)
+    adapter = ToolAdapter(registry, conn, session_id)
+    binding = adapter.resolve(tool_id_for("browser", "1.0"), "observe.response")
+    experiment = adapter.prepare_experiment(binding, hypothesis=hypothesis,
+        target_ref=target, auth=policy.authorization(), action_type="observe.response")
+    adapter.record_binding(binding, experiment)
+    request = ExecutionRequest(session_id=session_id, experiment_id=experiment.experiment_id,
+        tool_id=binding.tool_id, action_type="observe.response", target_ref=target)
+    result = ExecutionBoundary(conn, session_id, registry).submit(request,
+        runner=runner, target=Target.from_url(target), policy=policy,
+        scopes=[(BudgetScope.PROGRAM, policy.program), (BudgetScope.SESSION, session_id)])
+    return result, experiment
+
+
+def recheck_source_private_boundary(conn, settings, session_id, policy, runner, registry):
+    """Repeat a source-designated local boundary without minting a finding.
+
+    A third-party owned target supplies no trusted private-record oracle or
+    independent receiver receipt to Nova. Even two HTTP 200 responses therefore
+    remain an unverified possibility, never an automated CONFIRMED finding.
+    """
+    from ..persistence.audit import AuditLog
+    rules = ((policy.metadata or {}).get("source_rules") or {}).get("testing_rules") or []
+    private = [r["action_or_condition"].split(":anonymous:403")[0] for r in rules
+        if r.get("category") == "private_resource_expectation" and
+        r.get("status") == "EXPLICIT" and r.get("action_or_condition", "").endswith(":anonymous:403")]
+    public = [r["action_or_condition"] for r in rules
+        if r.get("category") == "public_control_expectation" and r.get("status") == "EXPLICIT"]
+    if len(private) != 1 or len(public) != 1:
+        raise ValueError("One explicit source-designated private path and public control are required")
+    base = conn.execute("SELECT target FROM research_sessions WHERE session_id=?", (session_id,)).fetchone()[0]
+    private_url, public_url = base + private[0].lstrip("/"), base + public[0].lstrip("/")
+    planned = set((policy.metadata or {}).get("source_observation_urls") or ())
+    if private_url not in planned or public_url not in planned:
+        raise ValueError("Source-designated comparison paths are absent from the approved plan")
+    NetworkRequestGuard(settings, session_id).validate_live_sources()
+    artifacts = WebArtifactStore(conn, session_id)
+    first = next((a for a in artifacts.all() if a.kind == KIND_RESPONSE and a.source_url == private_url), None)
+    control = next((a for a in artifacts.all() if a.kind == KIND_RESPONSE and a.source_url == public_url), None)
+    if first is None or control is None:
+        raise ValueError("Source-designated comparison observations are missing")
+    result, experiment = _repeat_private(conn, session_id, policy, private_url, runner, registry)
+    if result.outcome is not RunOutcome.EXECUTED:
+        raise ValueError("Independent source-designated recheck was not executed")
+    repeat = next((a for a in artifacts.by_experiment(experiment.experiment_id)
+                   if a.kind == KIND_RESPONSE and a.source_url == private_url), None)
+    if repeat is None:
+        raise ValueError("Independent source-designated response is missing")
+    NetworkRequestGuard(settings, session_id).validate_live_sources()
+    consistent = (not any(a.truncated for a in (first, repeat, control)) and
+        first.final_url == repeat.final_url == private_url and control.final_url == public_url and
+        first.status == repeat.status == 403 and control.status == 200)
+    status = "BOUNDARY_OBSERVED" if consistent else "INCONCLUSIVE"
+    AuditLog(conn).record(Actor.SYSTEM, "source.private_boundary_assessment", session_id, {
+        "status": status, "artifact_ids": [first.artifact_id, repeat.artifact_id, control.artifact_id],
+        "private_path": private[0], "public_path": public[0],
+        "reason": "repeated_denial_no_private_oracle" if consistent else "inconsistent_or_incomplete_responses"})
 
 
 def _record(conn, session_id, status, artifact_ids, reason, *, finding_id=None, evidence_ids=()):
