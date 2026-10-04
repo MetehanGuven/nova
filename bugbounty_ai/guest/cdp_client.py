@@ -205,4 +205,3 @@ class SimpleCDPClient:
                 self._on_close()
             except Exception:
                 pass
-
