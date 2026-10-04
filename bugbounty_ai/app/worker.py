@@ -406,6 +406,13 @@ class ResearchWorker:
         return report
 
     def _run_local_browser(self, conn, sid, spec, machine, rs, policy):
+        if (policy.metadata or {}).get("account_boundary_contract"):
+            from .account_research import run_account_comparison
+            contract = getattr(self, "_account_contracts", {}).pop(sid, None)
+            if contract is None or contract.public != policy.metadata["account_boundary_contract"]:
+                raise WorkerError("In-memory account authority unavailable; no automatic resume")
+            return run_account_comparison(conn, self._settings, sid, machine, rs, policy,
+                                          contract, self._resource_governor)
         from ..tools.browser_bridge import ChromeStartupError, ControlledBrowserBridge, find_chrome_executable
         from ..tools.browser_executor import BrowserConnectionSpec, BrowserRequestInterceptor, RealBrowserTransport
         from ..tools.browser_adapter import default_browser_registry

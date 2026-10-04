@@ -604,6 +604,12 @@ class DeterministicRulesExtractor:
                     allowed=True, status=CandidateStatus.EXPLICIT,
                     provenance=RuleProvenance(field="allowed_actions", normalized_value=action, source_id=source_id,
                         source_location=f"line:{idx}", bounded_supporting_excerpt=line)))
+            account = re.fullmatch(r"Account boundary contract SHA256: ([0-9a-f]{64})", line)
+            if account:
+                testing_rules.append(CandidateTestingRule(category="account_boundary_contract",
+                    action_or_condition=account.group(1), allowed=False, status=CandidateStatus.EXPLICIT,
+                    provenance=RuleProvenance(field="account_boundary_contract", normalized_value=account.group(1),
+                        source_id=source_id, source_location=f"line:{idx}", bounded_supporting_excerpt=line)))
             # A bounded privacy expectation is evidence about the owned lab's
             # intended behavior, never authorization to send a request.
             boundary = re.fullmatch(

@@ -27,6 +27,13 @@ def execute_local_campaign(entry, body, service):
     if not check_bundle_revision(client, candidate.source_url, candidate.source_content_hash):
         raise ValueError("Program source changed or is unavailable. Re-read and re-approve the program.")
     worker = service._require_worker()
+    account = entry.get("account_contract")
+    if account is not None:
+        from .account_contract import load_contract
+        current = load_contract(service._settings.control_dir, candidate.source_url)
+        if current is None or current.public != account.public or current.credentials != account.credentials:
+            raise ValueError("Account contract changed; review and approve again")
+        account.validate_source(candidate)
     if worker.is_running():
         raise ValueError("Another research session is active.")
     project = service._conn.execute("SELECT p.program FROM chat_projects p JOIN chat_conversations c ON c.project_id=p.project_id WHERE c.conversation_id=? AND p.project_id=?", (cid, pid)).fetchone()
@@ -90,6 +97,7 @@ def execute_local_campaign(entry, body, service):
         "local_burp_task": burp, "production_burp_task": production_burp,
         "local_auth_boundary": entry.get("local_auth_boundary", "off"),
         "local_fixture_oracle": fixture_oracle,
+        "account_boundary_contract": account.public if account else None,
         **({"guest_job_root": "/tmp/nova-campaign-" + uuid.uuid4().hex} if production_burp else {}),
         "source_rules": candidate.to_dict(), "source_documents": list(candidate.source_documents)})
         if ScopeGuard().check(Target.from_url(target), policy).verdict is not ScopeVerdict.ALLOWED:
@@ -113,6 +121,10 @@ def execute_local_campaign(entry, body, service):
         "sources": list(candidate.source_documents), "tool": "burp" if burp else "browser"}
     store = ChatStore(service._conn)
     store.record_result(cid, body.get("message_id"), result)
+    if account is not None:
+        if not hasattr(worker, "_account_contracts"):
+            worker._account_contracts = {}
+        worker._account_contracts[summary_sid] = account
     try:
         service.start_research(StartResearch(session_id=summary_sid))
     except Exception:

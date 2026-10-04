@@ -1,3 +1,30 @@
+# Nova devir notu — 2026-10-04
+
+## Yerel erişim kontrolü / oturum izolasyonu — `07f7622` sonrası
+
+- Önceki çalışma korundu. Yeni keşif, dış hedef veya payload eklenmedi. İki hesabın karşılaştırması yalnız operatörün önceden tanımladığı tek `127.0.0.1` kökeni, üç açık URL ve bir nesne içindir. `docs/ACCOUNT_BOUNDARY.md` sözleşmesi; özel 0600 dosya, kaynak hash'i, insan onayı, Gates 0–6, canlı kaynak/politika kontrolü ve deney başına kalıcı tek-gönderim bütçesi gerekir. Yeni migration yok; v17 korunur.
+- Dört ayrı Chrome profili; sahip/diğer kimliği doğrulanmadan nesne gönderilmez. Gerçek test Chrome'un Fetch header değişiminden sonra cookie yeniden ekleyebildiğini gösterdi: her bacak öncesi owned cookie jar temizlenip doğrulanıyor; bu JSON yeteneğinde script/cache kapalı. Chrome sandbox **kapatılmadı**. Ham kimlik/özel kayıt içeriği ve yansıtılan oturum değerleri executor/persistence/rapora çıkmaz; yalnız seçili digest kanıtı saklanır. HTTP 200 tek başına bulgu değildir. Kaynaklı sahiplik, anonim ret, açık kontrol, iki ayrı kimlik, bağımsız yeni profil tekrarı ve bütünlük birlikte gerekir. Genel dış-program IDOR testi iddiası yok.
+
+### Bu tur toplanan test kanıtı (örtüşen koşular toplanmaz)
+
+- Tam çevrimdışı regresyon: **3140 geçti / 0 başarısız / 101 atlandı**, 379.10 sn. Bu koşu son gizlilik düzeltmesini içerir; daha sonra yalnız başlangıç-hatası audit kaydı ve onun testi eklendi. Ek mock başlangıç-hatası testi **1 geçti / 0 başarısız / 25 deselected**. Tam suite bu audit-only ekten sonra tekrar çalıştırılmadı.
+- `test_account_boundary_73.py`: **25 geçti / 0 başarısız / 0 atlandı** (son gizlilik düzeltmesiyle); 16 gerçek Chrome+üretim HTTP/API senaryosu, 9 yerel API/dosya senaryosu. İki JSON yapısında kusurlu hedef CONFIRMED, iki düzeltilmiş hedef NO_FINDING; paylaşılan/değişken/anonim erişilebilir/geçersiz/karışmış kimlik INCONCLUSIVE. Başarılı tam karşılaştırma 8 hit, geçersiz diğer kimlikte 5 hit ve nesne gönderimi yok; cookie taşıyan hit ve kapsam dışı hit **0**. Yansıtılan oturumlar persist edilmedi; kanıt değiştirildiğinde proof reddedildi.
+- Gerçek Chrome sınır alt kümesi: **11 geçti / 0 başarısız / 29 deselected**. Yeni hesap senaryolarında STOP/session-global EMERGENCY/kaynak değişimi/sözleşme iptalinde ilk 2 hit korunur, sonraki hit **0**; redirect senaryosunda 6 izinli hit, dışlanan hedef **0**. Replay HTTP409, ek hit **0**. Onay öncesi kaynak/sözleşme/kapsam değişiminde toplam hit **0**. Bunlar gerçek localhost/Chrome veya açıkça belirtilen API testidir; Burp testi değildir.
+
+### Native paketli kabul — kısmen tamamlandı
+
+- Gömülü motorlu release `.app` derlendi. Yalnız kalıcı izole marker taşıyan `nova-acceptance-x_iojkts/NovaAcceptance.app` kullanıldı. Native GUI üzerinden proje → gerçek sohbet URL'si → kaynak/kapsam kartı → açık onay → Browser → aynı sohbette **8 gözlem / 1 CONFIRMED** görüldü (2026-10-04, yaklaşık 11:13 Europe/Istanbul). Alıcı: **8 hit, 0 cookie, 0 excluded**; audit: dört profil. Uygulama ve backend'in tamamen kapandığı process listesinde doğrulandı; yeniden açıldığında başarılı rapor ve önceki ChromeStartupError raporu geri geldi, eski Başlat düğmesi yok; alıcı hâlâ 8.
+- İlk paketli ChromeStartupError/0-gözlem kaydı **silinmedi**. Yeni audit'li denemede hata tekrarlanmadı; başarılı ikinci deneme ilk hatanın çözüldüğü anlamına gelmez. Nedeni o ilk kayıttan kesinleşmiyor. Sonraki başlangıç hatası artık sabit kategori/stage ile audit'e kaydedilir.
+- Düzeltilmiş hedefte native mesaj girişi araç engeline takıldı: `Computer Use server error -10005: Timed out waiting for the application to read the clipboard`; ayrıca `Computer Use server error -10005: noWindowsAvailable`. 2026-10-04 yaklaşık 11:20–11:24 Europe/Istanbul; araç `mcp__cua_repl`, model GPT-6 ailesi (kesin sürüm araca açık değil), request ID verilmedi. Sınırlı denemeden sonra duruldu; **paketli negatif kabul tamamlanmadı**, hedef sayacı 0; gerçek Chrome/API negatif kontrolü bunun yerine sunulmaz. İki owned fixture normal sinyalle kapatıldı, kullanıcı süreçleri korunur.
+- Kabul paket kimliği: kaynak `07f7622` + bu commit'in kaynak değişiklikleri; native binary SHA256 `544acaafbd38aa588c7d8a8b4966376f07c11b95e81dcaca0db80cf0fffd3737`, embedded engine SHA256 `5ff45278895c6def88664ed54e332403cee3ceb4469a5371f80798f127e36e38`. Paket hash'i commit hash'inin yerine geçmez; build ürünleri Git dışında.
+
+### Taşınabilirlik, sandbox ve kalan engel
+
+- Repo dışında çalışma **repo bağımsızlığı kanıtı değildir**. Önceki aynı kaynak paketinin blank-page tanısında normal bundled engine CDP-ready; dış `sandbox-exec (allow default)` ve ayrıca repo-okuması yasak profilde `page_enable / chrome_nested_sandbox_denied`. Chrome stderr'de sabit `sandbox initialization failed: Operation not permitted` tanısı ayrıştırıldı. Bu dış sandbox ile Chrome sandbox başlangıç çakışmasıdır; repo deny kuralına özgü değil. Tam GUI temiz/repo erişimsiz ortam kabulü **HAYIR**. Chrome güvenliği düşürülmedi; sandbox aşılmadı.
+- Sonraki dar adım: native giriş aracı erişilebilirken düzeltilmiş hedefin paketli raporunu tamamlamak; aralıklı native Chrome başlangıç hatasını yeni audit ile yakalamak; repo olmayan temiz ortamda ayrıca kabul. Önceki başarısız kayıtlar korunmalı. Kullanıcı DB/control/emergency ve Burp'a dokunulmadı; IP/Viewer yolu değiştirilmedi. GitGuardian resmî olay eşleşmesi/kapanışı **açık/doğrulanmamış**, yeni OAuth yok.
+
+---
+
 # Nova devir notu — 2026-10-02
 
 ## Kaynakta açık yollarla sınırlı yerel Browser araştırması (bu tur)

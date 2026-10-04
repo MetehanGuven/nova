@@ -337,6 +337,21 @@ class FindingStore:
             valid.append(ref)
         return valid
 
+    def attest_account_boundary(self, finding_id, artifacts, evidence_ids):
+        """Machine proof for a source-bound, operator-owned local account contract."""
+        from .account_proof import verify
+        f = self.get(finding_id)
+        proof = {"scheme": "owned-account-boundary-v1", "artifacts": artifacts, "evidence": list(evidence_ids)}
+        if f is None or f.status is not FindingStatus.VALIDATING or not verify(self._conn, self._sid, f, proof):
+            raise FindingGateError("account boundary proof failed")
+        gate = f.gate
+        gate.automated_fixture_proof = proof
+        self._conn.execute("UPDATE findings SET gate=?,updated_at=? WHERE finding_id=? AND session_id=?",
+            (json.dumps(asdict(gate)), utc_now_iso(), finding_id, self._sid))
+        self._conn.commit()
+        AuditLog(self._conn).record(Actor.SYSTEM, "finding.account_boundary_reproduction", self._sid,
+            {"finding_id": finding_id, "artifact_ids": list(artifacts.values())})
+
     def attest_owned_fixture_reproduction(self, finding_id: str, *,
                                           artifact_ids: tuple[str, str, str],
                                           evidence_ids: tuple[str, str],
@@ -367,6 +382,9 @@ class FindingStore:
         from .artifact import KIND_RESPONSE, WebArtifactStore
         from .evidence import EvidenceStore, effective_quality, verify_integrity, EvidenceQuality
         from ..scope.program import ProgramStore
+        if isinstance(proof, dict) and proof.get("scheme") == "owned-account-boundary-v1":
+            from .account_proof import verify
+            return verify(self._conn, self._sid, finding, proof)
         if not isinstance(proof, dict) or proof.get("scheme") != "owned-private-record-v2" or proof.get("anonymous") is not True:
             return False
         ids, evidence_ids = proof.get("artifacts"), proof.get("evidence")

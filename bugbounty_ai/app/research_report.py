@@ -46,6 +46,9 @@ def finish_campaign(conn, settings, session_id, status):
     assessment = json.loads(assessment_row[0]) if assessment_row else None
     source_recheck_row = conn.execute("SELECT details FROM audit_events WHERE session_id=? AND action='source.private_boundary_assessment' ORDER BY seq DESC LIMIT 1", (session_id,)).fetchone()
     source_recheck = json.loads(source_recheck_row[0]) if source_recheck_row else None
+    account_row = conn.execute("SELECT details FROM audit_events WHERE session_id=? AND action='account.boundary_assessment' ORDER BY seq DESC LIMIT 1", (session_id,)).fetchone()
+    account_assessment = json.loads(account_row[0]) if account_row else None
+    account_contract = policy.metadata.get("account_boundary_contract")
     production = policy.metadata.get("production_burp_task") is True
     lines = ["# Nova yerel araştırma raporu", f"Session: {session_id}", f"Hedef: {session['target']}",
         ("Seçilen araç: controlled Kali Burp; kullanıcıya ait Kali loopback hedefi, 8080 yalnız proxy. Kimliği doğrulanmış HTTP cevap kanıtı; bağımsız hedef alıcı sayacı mevcut değil." if production else "Seçilen araç: controlled Kali Burp; hedef Kali loopback fixture, 8080 yalnız proxy. Gönderim izni teslim kanıtı değildir." if policy.metadata.get("local_burp_task") else "Seçilen araç: controlled browser; yalnız kaydedilen gözlemler gerçekleşmiş işlem sayılır. Mac host loopback. Kali loopback ve Burp 8080 hedef değildir."),
@@ -67,7 +70,9 @@ def finish_campaign(conn, settings, session_id, status):
     oracle = policy.metadata.get("local_fixture_oracle") or {}
     private_path, public_path = oracle.get("private_path", "özel kaynak"), oracle.get("public_path", "açık kaynak")
     page_limit = f"Üç sayfa ve bir bağımsız {private_path} tekrarı" if policy.metadata.get("local_auth_boundary") in ("vulnerable", "fixed") else "En çok üç kaynaklı sayfa ve bir ayrı gated özel-yol tekrarı" if policy.metadata.get("source_private_recheck") else "En çok üç sayfa"
-    lines.extend(["", "## Plan ve gözlemler", ("Tek HTTP gözlemi" if policy.metadata.get("local_burp_task") else page_limit) + "; yalnız observe.response. Form, credential, tarama veya veri değişikliği yok."])
+    if account_contract:
+        page_limit = "İki test hesabı, ayrı Browser profilleri: kimlik, nesne, anonim/açık kontrol ve yeni profilde bağımsız tekrar; en çok 8 GET"
+    lines.extend(["", "## Plan ve gözlemler", ("Tek HTTP gözlemi" if policy.metadata.get("local_burp_task") else page_limit) + ("; test oturumları yalnız bellekte, rapora kimlik bilgisi yazılmaz. Veri değişikliği yok." if account_contract else "; yalnız observe.response. Form, credential, tarama veya veri değişikliği yok.")])
     for obs in observations:
         lines.extend([f"- {obs['observation_id']} / {obs['target_ref']} / {obs['outcome']}", f"  {obs['detail']}",
                       f"  Gözlem SHA256: {hashlib.sha256(obs['detail'].encode()).hexdigest()}"])
@@ -95,6 +100,14 @@ def finish_campaign(conn, settings, session_id, status):
             "Ayrı bir gated GET ile özel yol tekrarlandı ve kaynakta belirtilen açık kontrolle karşılaştırıldı.",
             "Bu harici owned hedef için bağımsız alıcı makbuzu, özel veri oracle'ı ve anonimlik kanıtı Nova'da yok; otomatik CONFIRMED üretilmez.",
             "Kanıt bağlantıları: " + ", ".join(source_recheck.get("artifact_ids", []))])
+    if account_assessment:
+        lines.extend(["", "## İki hesaplı nesne erişimi",
+            f"Durum: {account_assessment['status']} ({account_assessment['reason']}).",
+            f"Nesne: {account_contract['object_url']}; kimlik kontrolü: {account_contract['identity_url']}; açık kontrol: {account_contract['public_url']}.",
+            "Kaynak ve operatör sözleşmesindeki sahiplik, iki farklı doğrulanmış hesap kimliği, anonim ret, açık kontrol, kayıt özeti ve ayrı Browser profilindeki tekrar karşılaştırıldı.",
+            "Yeniden üretim: sahip hesabı ve nesnesini doğrula → anonim kontrol → diğer hesabın kimliğini doğrula ve aynı nesneyi oku → yeni profilde diğer kimliği ve nesneyi tekrar doğrula.",
+            "Etki sınırı: yalnız onaylanan yerel test nesnesinin diğer test hesabınca okunması. Nesne sayımı, veri değişikliği, başka roller veya dış program etkisi kanıtlanmadı.",
+            "Kanıt bağlantıları: " + ", ".join(account_assessment['artifact_ids'])])
     lines.extend(["", "## Doğrulanmamış olasılıklar"])
     if hypotheses:
         for hypothesis in hypotheses:
@@ -120,6 +133,8 @@ def finish_campaign(conn, settings, session_id, status):
         criteria = {"source_bound_policy": source_current and bool(policy.metadata.get("source_content_hash")) and policy.metadata.get("lifecycle_state") == "ACTIVE",
             "scoped_observations": bool(observations), "local_report_written": report_path.is_file(),
             "worker_finished": completed}
+        if account_contract:
+            criteria["account_boundary_assessed"] = bool(account_assessment)
         if policy.metadata.get("local_auth_boundary") in ("vulnerable", "fixed"):
             criteria["auth_boundary_assessed"] = bool(assessment and assessment["status"] in ("MACHINE_REPRODUCED", "NO_FINDING"))
         elif policy.metadata.get("source_private_recheck"):
@@ -132,7 +147,7 @@ def finish_campaign(conn, settings, session_id, status):
         result["outcome_assessment"] = {"status": "SATISFIED" if all(criteria.values()) else "UNVERIFIED",
             "goal": "bounded_research", "criteria": criteria, "observation_count": len(observations),
             "verified_finding_count": len(verified), "candidate_hypothesis_count": len(hypotheses),
-            "machine_assessment": assessment["status"] if assessment else None,
+            "machine_assessment": account_assessment["status"] if account_assessment else assessment["status"] if assessment else None,
             "limitation": "Bounded read-only local observations; comprehensive vulnerability assessment was not performed."}
         completed = all(criteria.values())
         result.update(status="COMPLETED" if completed else "FAILED", exit_code=0 if completed else 1,

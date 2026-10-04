@@ -285,12 +285,24 @@ class ControlledBrowserBridge:
         chrome_binary: str | None = None,
         interceptor: BrowserRequestInterceptor | None = None,
         enable_js_neutralization: bool = True,
+        account_mode: bool = False,
+        account_contract: dict | None = None,
+        account_credential: str | None = None,
+        account_secrets: tuple[str, ...] = (),
     ) -> None:
         self.host = host
         self.port = port
         self.chrome_binary = chrome_binary or find_chrome_executable()
         self.interceptor = interceptor or BrowserRequestInterceptor()
         self.enable_js_neutralization = enable_js_neutralization
+        self._account_mode = account_mode
+        self._account_contract = account_contract
+        self._account_credential = account_credential
+        self._account_secrets = account_secrets
+        self._account_target = None
+        self._account_sent = False
+        self._account_lock = threading.Lock()
+        self.startup_diagnostic = None
 
         self._server: http.server.HTTPServer | None = None
         self._server_thread: threading.Thread | None = None
@@ -353,8 +365,17 @@ class ControlledBrowserBridge:
         self._chrome_proc = subprocess.Popen(
             cmd,
             stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
         )
+
+        # Drain stderr without retaining its text (it may contain URLs). Only
+        # a fixed startup diagnosis is kept; no timeout increase or retry.
+        proc = self._chrome_proc
+        def drain_startup_stderr():
+            for line in iter(proc.stderr.readline, b""):
+                if b"sandbox initialization failed: Operation not permitted" in line:
+                    self.startup_diagnostic = "chrome_nested_sandbox_denied"
+        threading.Thread(target=drain_startup_stderr, daemon=True).start()
 
         # Chrome publishes the port only after its listener is ready. Startup
         # may exceed ten seconds under a concurrent release build/test load.
@@ -581,6 +602,12 @@ class ControlledBrowserBridge:
             allowed = False
             error_reason = "AccessDenied"
             try:
+                if self._account_mode:
+                    with self._account_lock:
+                        if (method != "GET" or resource_type != "document" or
+                                req_url != self._account_target or self._account_sent):
+                            raise BrowserSecurityError("Account plan blocks redirect, subresource or duplicate send")
+                        self._account_sent = True
                 self.interceptor.intercept_request(req_url, resource_type=resource_type, action_type="subresource", method=method, wire=True)
                 allowed = True
             except BrowserSecurityError:
@@ -606,9 +633,17 @@ class ControlledBrowserBridge:
             # Continue authorized request
             if self._page_cdp:
                 try:
-                    self._page_cdp.send_command_async("Fetch.continueRequest", {
-                        "requestId": req_id,
-                    })
+                    continuation = {"requestId": req_id}
+                    if self._account_mode:
+                        # Ignore browser-managed authentication, including a
+                        # target's Set-Cookie. A selected identity cannot leak
+                        # into anonymous legs or cross-origin redirects.
+                        headers = [{"name": k, "value": v} for k, v in req.get("headers", {}).items()
+                                   if k.lower() not in ("cookie", "authorization", "proxy-authorization")]
+                        if self._account_credential is not None:
+                            headers.append({"name": "Authorization", "value": "Bearer " + self._account_credential})
+                        continuation["headers"] = headers
+                    self._page_cdp.send_command_async("Fetch.continueRequest", continuation)
                 except Exception:
                     pass
 
@@ -620,11 +655,14 @@ class ControlledBrowserBridge:
         def document_response(event):
             if event.get("type") == "Document":
                 with self._response_condition:
-                    self._responses[event.get("loaderId")] = event.get("response", {})
+                    self._responses[event.get("loaderId")] = {**event.get("response", {}), "_requestId": event.get("requestId")}
                     self._response_condition.notify_all()
         self._page_cdp.on("Network.responseReceived", document_response)
         self.startup_stage = "network_enable"
         self._page_cdp.send_command("Network.enable")
+        if self._account_mode:
+            self._page_cdp.send_command("Network.setCacheDisabled", {"cacheDisabled": True})
+            self._page_cdp.send_command("Emulation.setScriptExecutionDisabled", {"value": True})
 
         # 2. Defense-in-depth API neutralization for bypass vectors outside Fetch domain
         # Neutralizes WebSockets, Web Workers, Shared Workers, and window.open across main frame and all iframes
@@ -843,6 +881,10 @@ class ControlledBrowserBridge:
     def _dispatch_action(self, action: str, target: str, parameters: Mapping[str, Any]) -> dict[str, Any]:
         """Dispatch browser action to Chrome via CDP under fail-closed scope rules."""
         normalized = normalize_and_validate_browser_url(target)
+        if self._account_mode:
+            with self._account_lock:
+                self._account_target = normalized
+                self._account_sent = False
         if self.interceptor.request_guard is None:
             raise BrowserSecurityError("Live request authority unavailable")
         self.interceptor.request_guard.bind(parameters.get("_nova_experiment_id"))
@@ -854,6 +896,13 @@ class ControlledBrowserBridge:
             raise RuntimeError("Chrome CDP session not initialized or disconnected")
 
         if action in ("browser.navigate", "navigate", "browser.observe", "observe"):
+            if self._account_mode:
+                # Cookie headers are reconstructed by Chrome after Fetch on
+                # some versions. Clear the owned profile jar before each leg;
+                # page script is disabled for this read-only JSON capability.
+                self._page_cdp.send_command("Network.clearBrowserCookies")
+                if self._page_cdp.send_command("Network.getCookies", {"urls": [normalized]}).get("cookies"):
+                    raise BrowserSecurityError("Account cookie isolation unavailable")
             navigation = self._page_cdp.send_command("Page.navigate", {"url": normalized})
             if navigation.get("errorText") or not navigation.get("loaderId"):
                 raise RuntimeError("Browser navigation failed or had no document response")
@@ -879,13 +928,27 @@ class ControlledBrowserBridge:
                 "returnByValue": True,
             })
             dom_full = str(dom_eval.get("result", {}).get("value", ""))
+            if self._account_mode:
+                body = self._page_cdp.send_command("Network.getResponseBody", {"requestId": response["_requestId"]})
+                dom_full = base64.b64decode(body["body"]).decode("utf-8") if body.get("base64Encoded") else body["body"]
+            # Known credential values are never returned to the executor, even
+            # if the target reflects them. The public evidence contract will
+            # reject a body altered by redaction.
+            for secret in self._account_secrets:
+                dom_full = dom_full.replace(secret, "[REDACTED]")
+            raw_truncated = len(dom_full) > 2048
+            if self._account_mode:
+                from ..app.account_contract import summarize_body
+                dom_full = summarize_body(dom_full, self._account_contract)
             dom_text = dom_full[:2048]
 
             title_eval = self._page_cdp.send_command("Runtime.evaluate", {
                 "expression": "document.title || ''",
                 "returnByValue": True,
             })
-            title = str(title_eval.get("result", {}).get("value", ""))
+            title = "" if self._account_mode else str(title_eval.get("result", {}).get("value", ""))
+            for secret in self._account_secrets:
+                title = title.replace(secret, "[REDACTED]")
 
             return {
                 "status_code": int(response["status"]),
@@ -894,7 +957,7 @@ class ControlledBrowserBridge:
                 "redirect_url": None,
                 "title": title,
                 "dom_text": dom_text,
-                "truncated": len(dom_full) > 2048,
+                "truncated": raw_truncated,
                 "element_metadata": {},
                 "screenshot_artifact_id": None,
                 "detail": f"{action} completed",
@@ -970,7 +1033,13 @@ class ControlledBrowserBridge:
                 return
 
             if self.chrome_binary:
-                self._start_chrome()
+                try:
+                    self._start_chrome()
+                except Exception:
+                    self._stop_chrome()
+                    if self.startup_diagnostic:
+                        raise ChromeStartupError(self.startup_diagnostic) from None
+                    raise
 
             handler = self._create_http_handler()
             self._server = http.server.HTTPServer((self.host, self.port), handler)

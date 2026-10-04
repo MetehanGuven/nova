@@ -169,6 +169,21 @@ class TaskService:
             if problem:
                 proposal = replace(proposal, status=ProposalStatus.CLARIFICATION_REQUIRED, clarification_prompt=problem)
 
+        account_contract = None
+        if proposal.capability == "program.research_campaign" and proposal.candidate_policy:
+            account_rules = [r for r in proposal.candidate_policy.testing_rules if r.category == "account_boundary_contract"]
+            if account_rules:
+                from .account_contract import load_contract
+                try:
+                    account_contract = load_contract(service._settings.control_dir, proposal.candidate_policy.source_url)
+                    if account_contract is None or local_tool != "browser":
+                        raise ValueError("Operator-owned account contract is required for this Browser plan")
+                    account_contract.validate_source(proposal.candidate_policy)
+                    proposal = replace(proposal, explanation="Plan: iki ayrı test hesabının kimliğini doğrula; sahibi olan hesabın tek özel nesnesini diğer hesap ve anonim kontrolle karşılaştır; diğer hesabı yeni, ayrı bir Browser profilinde tekrar doğrula. En çok 8 salt okunur GET; kaynak/onay/bütçe/STOP her istekte denetlenir. Kimlik bilgileri sohbete veya rapora yazılmaz. Onay, yalnız bu yerel hedefteki iki test hesabı ve kaynak hash'iyle bağlı nesne sahipliği sözleşmesi içindir.")
+                except (ValueError, OSError):
+                    proposal = replace(proposal, status=ProposalStatus.CLARIFICATION_REQUIRED,
+                        clarification_prompt="Kaynak iki hesaplı araştırma istiyor. Bu profile ait özel account-boundary.json sözleşmesini, kaynak hash'ini ve üç açık URL'yi doğrulayın; kimlik bilgilerini sohbete yazmayın.")
+
         with _PROPOSAL_LOCK:
             if local_auth_boundary != "off" and proposal.capability == "program.research_campaign" and local_target:
                 if local_tool != "browser" or local_auth_boundary not in ("vulnerable", "fixed"):
@@ -184,6 +199,7 @@ class TaskService:
                 if production_burp:
                     proposal = replace(proposal, explanation=proposal.explanation + " Onaylayarak kaynağın size ait yerel program belgesi olduğunu ve hedefin Kali içindeki kendi uygulamanız olduğunu doğrularsınız. Nova hedefi başlatmaz veya yönetmez.")
             _PROPOSAL_REGISTRY[proposal.proposal_id] = {
+                "account_contract": account_contract,
                 "production_burp": production_burp,
                 "local_tool": local_tool,
                 "local_auth_boundary": local_auth_boundary,

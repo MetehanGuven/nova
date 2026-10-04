@@ -23,9 +23,10 @@ class NetworkRequestDenied(RuntimeError):
 
 
 class NetworkRequestGuard:
-    def __init__(self, settings, session_id, *, max_requests=30):
+    def __init__(self, settings, session_id, *, max_requests=30, account_contract=None):
         if not isinstance(max_requests, int) or not 1 <= max_requests <= 100:
             raise ValueError("A finite wire request budget is required")
+        self._account_contract = account_contract
         self.settings = settings
         self.session_id = session_id
         self.experiment_id = None
@@ -103,6 +104,19 @@ class NetworkRequestGuard:
         reason = "scope"
         if ScopeGuard().check(Target.from_url(url), policy).verdict is not ScopeVerdict.ALLOWED:
             raise NetworkRequestDenied(reason)
+        account = (policy.metadata or {}).get("account_boundary_contract")
+        if account:
+            from ..app.account_contract import digest, load_contract
+            current_contract = load_contract(self.settings.control_dir, account['source_url'])
+            if (current_contract is None or self._account_contract is None or current_contract.public != account or
+                    current_contract.credentials != self._account_contract.credentials):
+                raise NetworkRequestDenied("account_authority_changed")
+            rules = (policy.metadata or {}).get("source_rules", {}).get("testing_rules", [])
+            if (method != "GET" or url != experiment.target_ref or
+                    url not in {account[k] for k in ("identity_url", "object_url", "public_url")} or
+                    not any(r.get("category") == "account_boundary_contract" and r.get("status") == "EXPLICIT" and
+                            r.get("action_or_condition") == digest(account) for r in rules)):
+                raise NetworkRequestDenied("account_contract")
         return policy, experiment, session
 
     def validate_live_sources(self):
@@ -163,9 +177,15 @@ class NetworkRequestGuard:
                 finally:
                     conn.close()
                 reason = "budget"
-                if not self._budget.reserve([(BudgetScope.PROGRAM, policy.program),
-                                             (BudgetScope.SESSION, self.session_id),
-                                             (BudgetScope.CALL, self._key)]).granted:
+                scopes = [(BudgetScope.PROGRAM, policy.program), (BudgetScope.SESSION, self.session_id),
+                          (BudgetScope.CALL, self._key)]
+                if (policy.metadata or {}).get("account_boundary_contract"):
+                    # Persisted single-send decision per leg, consumed in the
+                    # same budget transaction. Never refunded or auto-retried.
+                    key = "account-send:" + self.session_id + ":" + eid
+                    self._budget.set_limit(BudgetScope.CALL, key, LimitSet(call_limit=1))
+                    scopes.append((BudgetScope.CALL, key))
+                if not self._budget.reserve(scopes).granted:
                     raise NetworkRequestDenied(reason)
                 # Re-read the stop latch after budget I/O, immediately before
                 # returning to the socket/CDP send. Already sent traffic remains sent.
@@ -196,6 +216,8 @@ class NetworkRequestGuard:
                     if any((control / name).exists() for name in
                            ("EMERGENCY_GLOBAL", "EMERGENCY", "EMERGENCY_ALL", "EMERGENCY_" + self.session_id)):
                         raise NetworkRequestDenied("emergency")
+                    if (policy.metadata or {}).get("account_boundary_contract"):
+                        self.validate_current(conn, url, method, eid)
                     from ..app.viewer_visibility import required_and_inactive
                     if required_and_inactive(self.settings.db_path, self.session_id):
                         raise NetworkRequestDenied("viewer_unavailable")
