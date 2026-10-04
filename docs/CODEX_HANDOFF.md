@@ -1,3 +1,36 @@
+# Nova devir notu — 2026-10-04 / `39d7729` sonrası
+
+## Paketli negatif kabul — TAMAMLANDI
+
+- Başlangıç HEAD `39d772948300416e485c171ef079c9cdc7d3b562`, çalışma ağacı temizdi. Önceki kusurlu GUI kabulü tekrarlanmadı.
+- Aynı izole `nova-acceptance-x_iojkts/NovaAcceptance.app` içinde native sohbet → yeni owned program URL'si → kaynak/kapsam → açık onay → **8 gözlem / 0 doğrulanmış bulgu / NO_FINDING** görüldü (11:32 Europe/Istanbul). Alıcı: **8 toplam = sahip 2 + anonim 2 + diğer 4; cookie 0, kapsam dışı 0**. İki diğer-hesap nesne gözlemi HTTP403; yalnız HTTP200 üzerinden karar yok.
+- Uygulama/backend tamamen kapandı (process listesiyle doğrulandı); yeniden açılışta negatif rapor SQLite'dan döndü, eski Başlat düğmesi yok, scope değişimi kapalı; hedef sayacı hâlâ 8. İzole host fixture sonlandırıldı. Son uygulama kapatma GUI çağrısı kullanıcı tarafından kesildi; nihai app kapanışı doğrulanmadı, başka kullanıcı süreçlerine müdahale edilmedi.
+- Bu native kabul **39d7729 paketinde** yapıldı. Son yeni derlemede aşağıdaki gömülü motor başlangıcı doğrulandı; yeni paketle sekiz istekli GUI yeniden koşulmadı.
+
+## Chrome başlangıcı — İLK HATANIN KÖK NEDENİ AÇIK
+
+- Aynı gömülü motorla üç kontrollü blank-page normal başlangıç: 3/3 `ready` (2.85/1.57/1.36 sn). Dış `sandbox-exec (allow default)` başlangıcı: `ChromeStartupError`, `page_enable`, `chrome_nested_sandbox_denied`. Bu dış sandbox çakışması tekrarlanabilir; ilk native aralıklı hatanın aynı neden olduğu kanıtlanmadı. İlk FAILED/0-gözlem kayıtları korundu. Timeout artırılmadı, otomatik retry eklenmedi, Chrome sandbox kapatılmadı.
+- Bu tur negatif native akışta clipboard/noWindowsAvailable hatası yaşanmadı. Araç hatası ve Chrome motor başlangıç hatası ayrı tutulur. Repo erişimsiz/temiz makinede tam GUI taşınabilirliği hâlâ **doğrulanmadı**.
+
+## Kali Browser — GERÇEK TEK GÖNDERİM KANITI; HESAP KAMPANYASI KAPALI
+
+- `guest/browser_client.py` ve `tools/kali_browser_transport.py`: yalnız Kali owned loopback kökeninde tek anonim GET. Mevcut supervisor, kalıcı job-before-start, worker boot/PID/start-time aktivasyonu, TLS pin/HMAC, Gates sonrası clearance/onay/politika/bütçe/STOP ve tek kullanımlık gönderim kararı yeniden kullanılır. Burp'tan yalnız güvenli job/receipt yaşam döngüsü paylaşılır; **Burp proxy kullanılmadı, süreç/ayarları değişmedi**.
+- Ortak standart-kütüphane CDP istemcisi davranışı korunarak `guest/cdp_client.py` içine taşındı; Mac bridge aynı sınıfı yeniden export eder. Guest Chromium sandbox etkin, fresh profil, script/cache kapalı; yalnız tam URL+GET ana belgeye bir izin. Redirect/alt kaynak/tekrar reddedilir; body/kimlik bilgisi taşınmaz. Bir HTTP durum makbuzu güvenlik bulgusu değildir.
+- İlk gerçek Kali denemesi **başarısız**, izinli hedefe 0 istek; host audit `envelope_expired`. Gates ile consume arasında yaklaşık 51 sn seri VMware hazırlığı ölçüldü. Süreyi büyütmeden Browser bootstrap tek özel aktarım ve artifact'ların gerçek baytlarını host'ta hash'leyen tek snapshot ile düzeltildi. Burp'un mevcut aktarım yolu korundu. İlk başarısız izole DB silinmedi (`pytest-583`).
+- Düzeltme sonrası gerçek **Kali Chromium → Kali loopback** sayaç kabulü geçti: izinli **1/RESPONSE_RECEIVED**; kapsam dışı **0/NOT_SENT**; STOP **0/NOT_SENT**; kanal kararı reddi **0/NOT_SENT**; redirect ilk **1**, devamı **0**, tamamlanma `UNKNOWN`; replay ilk **1**, tekrar **0**. Gerçek supervisor/Chromium/TLS/sayaç; politika ve kanal-red hata enjeksiyonu test kontrollüdür. Bu doğrudan Gates/transport kabulüdür, paketli Kali sohbet veya Burp kanıtı değildir. Yalnız owned guest fixture/job'ları iptal edildi.
+- Son izin/CDP devri/ilk bayt arasındaki yarış devam eder; STOP gönderilmiş isteği geri almaz. İzin teslim kanıtı değildir; belirsiz iş otomatik tekrarlanmaz.
+- **Eksik:** guest hesabı/credential teslimi, dört profil/sekiz bacaklı bağımsız kanıt, digest redaksiyonu ve FindingGate/adapter/registry/Viewer bağları. Bu ilk anonymous teslim primitive'i hesap araştırmasına bağlanmadı. Kali Browser sohbet isteği açıkça yürütülemez; Mac Chrome/Burp fallback yok. Mac hesap araştırması çalışmaya devam eder. Ayrıntı: `docs/KALI_BROWSER_DELIVERY.md`.
+
+## Bu tur test/build kanıtı
+
+- Yeni host Chrome/TLS sınırı: **11 geçti / 0 başarısız / 1 deselected** (6 gerçek Mac Chrome, 5 salt sözleşme testi). Ek 3 mock/dosya bütünlüğü-supervisor testi **3 geçti / 0 başarısız / 12 deselected**; altered guest bytes ve job-path uyuşmazlığı reddedildi.
+- Gerçek Kali opt-in: ilk koşu **1 failed / 11 deselected** (yukarıdaki expiry); düzeltme sonrası **1 passed / 0 failed / 11 deselected**, 183.20 sn, altı sayaç senaryosu. Yasak POST yerel sözleşme testinde reddedildi; gerçek Kali POST gönderilmedi.
+- Etkilenen supervisor/izin/Browser/yerel kaynak paketi **154 geçti / 0 başarısız / 29 atlandı**. Tam çevrimdışı regresyon **3146 geçti / 0 başarısız / 108 atlandı**, 323.22 sn. Son üç yalnız test ekinin ayrı koşusu bu toplama dahil değil; örtüşen koşular toplanmaz. Canlı opt-in'ler çevrimdışı koşuda atlanır.
+- Son TypeScript/Tauri + gömülü motor release `.app` build başarılı; son embedded engine blank-page `ready`. Kaynak `39d7729` + bu commit değişiklikleri. Native SHA256 `9f1a0a15af4718a5ecf5f3eec9c462be0528184ff27a1e35e8b70fae09b4a668`; engine SHA256 `b52d899f9a0f44d9d804baf5795117171371ad7c99c8691738f5e5bf6cd43ca9`. `/Applications/Nova.app` değiştirilmedi.
+- Kullanıcı DB/control/emergency/backup korunur; migration yok. Dış hedef trafiği yok. GitGuardian olayının resmî eşleşmesi/kapanışı **açık/doğrulanmamış**. Sonraki iş, tek gönderim primitive'inden ayrı olarak guest hesap kanıtı/oturum sözleşmesini tamamlamaktır; o zamana kadar Kali hesap kampanyası kapalı kalır.
+
+---
+
 # Nova devir notu — 2026-10-04
 
 ## Yerel erişim kontrolü / oturum izolasyonu — `07f7622` sonrası

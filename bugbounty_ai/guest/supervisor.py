@@ -43,6 +43,7 @@ ALLOWED_PROGRAMS = frozenset({
     "nova-noop-wait",
     "nova-burp-client",
     "nova-burp-fixture",
+    "nova-browser-client",
 })
 
 
@@ -297,6 +298,21 @@ class InGuestSupervisor:
                     raise ValueError("Invalid owned fixture path")
                 i += 2
             return [sys.executable, str(executable), *args]
+
+        if norm_prog == "nova-browser-client":
+            expected = ("--request", "--out", "--authority-config")
+            suffixes = (".envelope.json", ".result.json", ".authority.json")
+            if len(args) != 6:
+                raise ValueError("Browser worker requires three bound job files")
+            for index, (flag, suffix) in enumerate(zip(expected, suffixes)):
+                path = Path(args[index * 2 + 1])
+                if (args[index * 2] != flag or path.parent != self.jobs_dir
+                        or not path.name.endswith(suffix) or path.is_symlink()):
+                    raise ValueError("Browser file outside owned jobs")
+            stems = [Path(args[i * 2 + 1]).name.removesuffix(suffixes[i]) for i in range(3)]
+            if len(set(stems)) != 1 or not JOB_ID_PATTERN.fullmatch(stems[0]):
+                raise ValueError("Browser job file binding mismatch")
+            return [sys.executable, str(self.libexec_dir / "nova-browser-client"), *args]
 
         if norm_prog == "nova-burp-client":
             exec_path = str(self.libexec_dir / "nova-burp-client")

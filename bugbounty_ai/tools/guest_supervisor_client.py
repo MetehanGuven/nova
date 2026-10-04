@@ -82,6 +82,10 @@ def get_authoritative_manifests() -> dict[str, GuestArtifactManifest]:
     terminal_hash = file_sha256(terminal_exec_host) if terminal_exec_host.is_file() else ""
 
     return {
+        "nova-browser-client": GuestArtifactManifest(artifact_name="nova-browser-client", artifact_version="74.1",
+            expected_sha256=file_sha256(guest_dir / "browser_client.py"), expected_path=f"{GUEST_LIBEXEC_DIR}/nova-browser-client", command_contract_id="browser-single-v1"),
+        "cdp_client.py": GuestArtifactManifest(artifact_name="cdp_client.py", artifact_version="74.1",
+            expected_sha256=file_sha256(guest_dir / "cdp_client.py"), expected_path=f"{GUEST_LIBEXEC_DIR}/cdp_client.py", command_contract_id="browser-single-v1"),
         "send_authority_client.py": GuestArtifactManifest(artifact_name="send_authority_client.py", artifact_version="45.1",
             expected_sha256=file_sha256(guest_dir / "send_authority_client.py"), expected_path=f"{GUEST_LIBEXEC_DIR}/send_authority_client.py", command_contract_id="step45-v1"),
         "burp_envelope.py": GuestArtifactManifest(artifact_name="burp_envelope.py", artifact_version="45.1",
@@ -189,6 +193,37 @@ class KaliGuestSupervisorClient:
                 raise SupervisorJobError("Guest result oversized")
             return json.loads(Path(tmp.name).read_text())
 
+    def copy_browser_bootstrap(self, root, certificate, bootstrap, envelope):
+        """One private transfer; bounded filenames, no archive path extraction.
+
+        Avoid spending the send envelope lifetime on six serial VMware calls.
+        This does not renew or extend any envelope/decision lifetime.
+        """
+        import base64
+        if Path(root).parent != Path(self._guest_jobs) or not re.fullmatch(r"job-[0-9a-f]{32}", Path(root).name):
+            raise SupervisorJobError("Invalid Browser bootstrap root")
+        contents = {suffix: base64.b64encode(Path(path).read_bytes()).decode('ascii') for suffix, path in
+            ((".pem", certificate), (".authority.json", bootstrap), (".envelope.json", envelope))}
+        if sum(len(v) for v in contents.values()) > 65536:
+            raise SupervisorJobError("Browser bootstrap oversized")
+        with tempfile.NamedTemporaryFile(mode='w') as temporary:
+            json.dump(contents, temporary); temporary.flush()
+            bundle = root + '.bootstrap.json'
+            rc, _, _ = self._exec_vmrun('CopyFileFromHostToGuest', [temporary.name, bundle])
+            if rc:
+                raise SupervisorJobError("Browser bootstrap transfer failed")
+        code = ("import os,json,base64; root=" + repr(root) + "; p=root+'.bootstrap.json'; "
+            "os.chmod(p,0o600); d=json.load(open(p)); "
+            "assert set(d)=={'.pem','.authority.json','.envelope.json'}; "
+            "assert sum(len(v) for v in d.values())<=65536\n"
+            "for suffix,value in d.items():\n"
+            " fd=os.open(root+suffix,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)\n"
+            " with os.fdopen(fd,'wb') as f: f.write(base64.b64decode(value,validate=True)); f.flush(); os.fsync(f.fileno())\n"
+            "os.unlink(p)\n")
+        rc, _, _ = self._exec_vmrun('runProgramInGuest', ['/usr/bin/python3', '-c', code])
+        if rc:
+            raise SupervisorJobError("Browser bootstrap publication failed")
+
     def _exec_vmrun(self, subcommand: str, sub_args: list[str]) -> tuple[int, str, str]:
         """Execute a vmrun command with credentials injected securely."""
         if self._runner is not None and hasattr(self._runner, "run_vmrun"):
@@ -265,6 +300,10 @@ class KaliGuestSupervisorClient:
             rc, _, _ = self._exec_vmrun("CopyFileFromHostToGuest", [str(guest_dir / helper), self._guest_libexec + "/" + helper])
             if rc:
                 raise SupervisorDeploymentError("Authority helper deployment failed")
+        for source, name in (("browser_client.py", "nova-browser-client"), ("cdp_client.py", "cdp_client.py")):
+            rc, _, _ = self._exec_vmrun("CopyFileFromHostToGuest", [str(guest_dir / source), self._guest_libexec + "/" + name])
+            if rc:
+                raise SupervisorDeploymentError("Browser helper deployment failed")
         # Copy burp client, fixture, and envelope helper if present
         burp_client_host = guest_dir / "burp_client.py"
         burp_fixture_host = guest_dir / "burp_fixture.py"
@@ -340,7 +379,7 @@ class KaliGuestSupervisorClient:
             artifacts_to_verify.append("nova-burp-fixture")
         if burp_probe_host.is_file():
             artifacts_to_verify.append("nova-burp-probe")
-        artifacts_to_verify += ["send_authority_client.py", "burp_envelope.py"]
+        artifacts_to_verify += ["send_authority_client.py", "burp_envelope.py", "nova-browser-client", "cdp_client.py"]
         self.verify_runtime_integrity(artifacts_to_verify)
 
         return {
@@ -400,6 +439,32 @@ class KaliGuestSupervisorClient:
                     matched=True,
                     verified_at=now,
                 )
+            return results
+
+        # Browser startup has five pinned artifacts. Copy their exact bytes in
+        # one bounded snapshot, then hash on the host as in the original path.
+        if "nova-browser-client" in names:
+            import base64
+            paths = {name: manifests[name].expected_path for name in names}
+            output = self._guest_jobs + '/integrity-' + uuid.uuid4().hex + '.json'
+            code = ("import os,json,base64,pathlib; paths=" + repr(paths) + "; out=" + repr(output) + "\n"
+                "data={}\nfor name,path in paths.items():\n"
+                " p=pathlib.Path(path); assert not p.is_symlink() and p.stat().st_size<500000\n"
+                " data[name]=base64.b64encode(p.read_bytes()).decode('ascii')\n"
+                "fd=os.open(out,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)\n"
+                "with os.fdopen(fd,'w') as f: json.dump(data,f)\n")
+            rc, _, _ = self._exec_vmrun('runProgramInGuest', ['/usr/bin/python3','-c',code])
+            if rc:
+                raise SupervisorArtifactTamperedError("Browser artifact snapshot unavailable")
+            snapshot = self.read_guest_json(output)
+            if set(snapshot) != set(names):
+                raise SupervisorArtifactTamperedError("Browser artifact snapshot mismatch")
+            for name in names:
+                actual = hashlib.sha256(base64.b64decode(snapshot[name],validate=True)).hexdigest()
+                if actual != manifests[name].expected_sha256:
+                    raise SupervisorArtifactTamperedError("Browser artifact hash mismatch: " + name)
+                results[name] = ArtifactVerificationResult(artifact_name=name, expected_sha256=actual,
+                    actual_sha256=actual, matched=True, verified_at=now)
             return results
 
         # Real VM verification via bounded copy to host
@@ -486,6 +551,8 @@ class KaliGuestSupervisorClient:
             artifacts_to_verify.append("nova-burp-fixture")
         if "burp-client" in program or program == "nova-burp-client":
             artifacts_to_verify += ["nova-burp-client", "send_authority_client.py", "burp_envelope.py"]
+        if program == "nova-browser-client":
+            artifacts_to_verify += ["nova-browser-client", "cdp_client.py", "send_authority_client.py", "burp_envelope.py"]
         self.verify_runtime_integrity(artifacts_to_verify, audit=audit, session_id=session_id)
 
         # Write request file

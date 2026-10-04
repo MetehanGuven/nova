@@ -92,7 +92,8 @@ class TaskService:
                 import json
                 resolved_text = resolve_environment_reply(task_text, json.loads(row[0]))
         task_plan = plan_request(resolved_text)
-        production_burp = task_plan.goal == "bounded_research" and task_plan.environment == "KALI" and not local_target
+        kali_browser = task_plan.goal == "bounded_research" and task_plan.environment == "KALI" and task_plan.preferred_tool == "browser"
+        production_burp = task_plan.goal == "bounded_research" and task_plan.environment == "KALI" and not local_target and not kali_browser
         owned_host_browser = (task_plan.goal == "bounded_research" and task_plan.environment == "MACOS"
                               and not local_target and not production_burp)
         if owned_host_browser and rules_client is None:
@@ -103,7 +104,7 @@ class TaskService:
                     rules_client = local_source_client(task_plan.source_url)
                 except ValueError:
                     pass  # The normal acquisition guard still rejects invalid URLs.
-        if production_burp and rules_client is None:
+        if (production_burp or kali_browser) and rules_client is None:
             from urllib.parse import urlsplit
             from .local_burp_campaign import local_source_client
             if urlsplit(task_plan.source_url).hostname == "127.0.0.1":
@@ -151,6 +152,8 @@ class TaskService:
             problem = None
             if not project_id:
                 problem = "Bu program için soldan bir proje oluşturup bağlantıyı aynı proje sohbetinde gönderin."
+            elif kali_browser:
+                problem = "Kali Browser hesap araştırması henüz kullanıma açık değil. Mac Browser veya Burp'a yönlendirilmedi; ayrı guest kimlik/kanıt kabulü tamamlanmalı."
             elif task_plan.environment == "KALI" and local_target and local_tool != "burp":
                 problem = "Bu kayıtlı kabul hedefi Mac Browser ortamına ait. Kali isteğini Mac'te çalıştırmayacağım; kendi Kali loopback hedefinizin program belgesini paylaşın."
             elif production_burp:

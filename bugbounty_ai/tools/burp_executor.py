@@ -839,15 +839,17 @@ class KaliGuestBurpTransport(BurpTransport):
                 bootstrap.write_text(json.dumps(config)); bootstrap.chmod(0o600)
                 request = owned / "envelope.json"
                 request.write_text(envelope.to_canonical_json(include_hash=True)); request.chmod(0o600)
-                sup.copy_to_guest(broker.cert, config["certificate"])
-                sup.copy_to_guest(bootstrap, root + ".authority.json")
-                sup.copy_to_guest(request, root + ".envelope.json")
+                program, args = self._guest_command(root, output)
+                if program == "nova-browser-client":
+                    sup.copy_browser_bootstrap(root, broker.cert, bootstrap, request)
+                else:
+                    sup.copy_to_guest(broker.cert, config["certificate"])
+                    sup.copy_to_guest(bootstrap, root + ".authority.json")
+                    sup.copy_to_guest(request, root + ".envelope.json")
                 rec = sup.start_job(conn=self._conn, session_id=envelope.session_id,
                     experiment_id=envelope.experiment_id, tool_id=envelope.tool_id,
                     action_type=envelope.action_type, policy_hash=envelope.policy_hash,
-                    program="nova-burp-client", job_id=job_id,
-                    args=["--request", root + ".envelope.json", "--out", output,
-                          "--proxy-port", str(self._proxy_port), "--authority-config", root + ".authority.json"], audit=self._audit)
+                    program=program, job_id=job_id, args=args, audit=self._audit)
                 # A fresh supervisor status verifies boot/PID identity before activation.
                 rec = sup.get_job_status(job_id, conn=self._conn, audit=self._audit)
                 if rec.state.value != "RUNNING" or not rec.guest_boot_id or not rec.process_start_time:
@@ -886,6 +888,10 @@ class KaliGuestBurpTransport(BurpTransport):
             except Exception:
                 if self._audit:
                     self._audit.record(Actor.SYSTEM, "remote_job.termination_unconfirmed", envelope.session_id, {"job_id":job_id})
+
+    def _guest_command(self, root, output):
+        return "nova-burp-client", ["--request", root + ".envelope.json", "--out", output,
+            "--proxy-port", str(self._proxy_port), "--authority-config", root + ".authority.json"]
 
     def _process_response(self, resp_dict: dict[str, Any], max_bytes: int) -> BurpResponse:
         from .burp_envelope import BurpExecutionOutcome
