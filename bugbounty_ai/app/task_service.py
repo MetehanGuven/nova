@@ -123,7 +123,7 @@ class TaskService:
                 local_target = validate_local_target(proposal.target)
             except ValueError:
                 pass  # Unapproved/non-loopback targets remain non-executable.
-        if (production_burp or owned_host_browser) and proposal.candidate_policy is not None:
+        if (production_burp or owned_host_browser or kali_browser) and proposal.candidate_policy is not None:
             # Review/approve this version in the proposal, before compilation.
             # A later campaign must never overwrite an older job's namespace or
             # resurrect a revoked policy version with identical source content.
@@ -153,7 +153,7 @@ class TaskService:
             if not project_id:
                 problem = "Bu program için soldan bir proje oluşturup bağlantıyı aynı proje sohbetinde gönderin."
             elif kali_browser:
-                problem = "Kali Browser hesap araştırması henüz kullanıma açık değil. Mac Browser veya Burp'a yönlendirilmedi; ayrı guest kimlik/kanıt kabulü tamamlanmalı."
+                local_target, local_tool = proposal.target, "kali_browser"
             elif task_plan.environment == "KALI" and local_target and local_tool != "burp":
                 problem = "Bu kayıtlı kabul hedefi Mac Browser ortamına ait. Kali isteğini Mac'te çalıştırmayacağım; kendi Kali loopback hedefinizin program belgesini paylaşın."
             elif production_burp:
@@ -179,13 +179,23 @@ class TaskService:
                 from .account_contract import load_contract
                 try:
                     account_contract = load_contract(service._settings.control_dir, proposal.candidate_policy.source_url)
-                    if account_contract is None or local_tool != "browser":
+                    if account_contract is None or local_tool not in ("browser", "kali_browser"):
                         raise ValueError("Operator-owned account contract is required for this Browser plan")
+                    if (account_contract.public.get("environment") == "KALI") != kali_browser:
+                        raise ValueError("Account environment mismatch; no fallback")
                     account_contract.validate_source(proposal.candidate_policy)
                     proposal = replace(proposal, explanation="Plan: iki ayrı test hesabının kimliğini doğrula; sahibi olan hesabın tek özel nesnesini diğer hesap ve anonim kontrolle karşılaştır; diğer hesabı yeni, ayrı bir Browser profilinde tekrar doğrula. En çok 8 salt okunur GET; kaynak/onay/bütçe/STOP her istekte denetlenir. Kimlik bilgileri sohbete veya rapora yazılmaz. Onay, yalnız bu yerel hedefteki iki test hesabı ve kaynak hash'iyle bağlı nesne sahipliği sözleşmesi içindir.")
                 except (ValueError, OSError):
                     proposal = replace(proposal, status=ProposalStatus.CLARIFICATION_REQUIRED,
                         clarification_prompt="Kaynak iki hesaplı araştırma istiyor. Bu profile ait özel account-boundary.json sözleşmesini, kaynak hash'ini ve üç açık URL'yi doğrulayın; kimlik bilgilerini sohbete yazmayın.")
+
+        if kali_browser:
+            if account_contract is None:
+                proposal = replace(proposal, status=ProposalStatus.CLARIFICATION_REQUIRED,
+                    clarification_prompt="Kali Browser için kaynağa bağlı v2/KALI iki hesap sözleşmesi gerekir; Mac/Burp fallback yok.")
+            else:
+                proposal = replace(proposal, executable="Controlled Kali Chromium / account comparison",
+                    execution_medium="KALI loopback; background Chromium requests, no GUI clicks")
 
         with _PROPOSAL_LOCK:
             if local_auth_boundary != "off" and proposal.capability == "program.research_campaign" and local_target:
@@ -441,7 +451,7 @@ class TaskService:
         if capability == "program.research_campaign":
             if not is_verified_server_proposal:
                 raise TaskValidationError("A current server-generated task proposal is required. Please re-interpret the task.")
-            if prepare_only and prop_entry.get("local_tool") != "burp":
+            if prepare_only and prop_entry.get("local_tool") not in ("burp", "kali_browser"):
                 raise TaskValidationError("Only Kali campaigns support viewer preparation.")
             from .program_task import execute_local_campaign
             try:

@@ -33,6 +33,14 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
     artifacts = {}
     evidence_ids = []
     iterations = []
+    kali = policy.metadata.get('account_environment') == 'KALI'
+    client = None
+    if kali:
+        from .local_burp_campaign import campaign_client
+        client = campaign_client(policy)
+        client.deploy_artifacts()
+        if client._exec_vmrun('fileExistsInGuest',['/usr/bin/chromium'])[0]:
+            raise ValueError('Kali Chromium capability unavailable; no host fallback')
     # Each identity has a fresh process/profile; the independent repeat gets
     # another fresh process and must independently verify the other subject.
     groups = (
@@ -47,7 +55,11 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
         bridge = ControlledBrowserBridge(port=0,
             interceptor=BrowserRequestInterceptor(scope_guard=guard, policy=policy, session_id=sid, request_guard=wire),
             account_mode=True, account_contract=public, account_credential=contract.credentials.get(account),
-            account_secrets=tuple(contract.credentials.values()))
+            account_secrets=tuple(contract.credentials.values())) if not kali else None
+        if kali:
+            from ..tools.kali_account_transport import KaliAccountTransport
+            bridge = KaliAccountTransport(client=client,conn=conn,sid=sid,wire=wire,
+                contract=contract,account=account,profile_id=profile_id)
         try:
             try:
                 bridge.start()
@@ -56,10 +68,10 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
                     'reason': str(exc) if isinstance(exc, ChromeStartupError) else 'cdp_connection_closed',
                     'stage': getattr(bridge, 'startup_stage', 'unknown')})
                 raise
-            spec = BrowserConnectionSpec(host='127.0.0.1', port=bridge.port)
+            spec = BrowserConnectionSpec(host='127.0.0.1', port=bridge.port if not kali else 9222)
             executor = build_executor(ExecutionBackend.BROWSER, conn=conn, session_id=sid, machine=machine,
                 browser_config=BrowserExecutionConfig(spec=spec, session_id=sid, enabled=True,
-                    transport=RealBrowserTransport(spec=spec), scope_guard=guard, policy=policy, timeout_s=10))
+                    transport=bridge if kali else RealBrowserTransport(spec=spec), scope_guard=guard, policy=policy, timeout_s=10))
             runner = ExperimentRunner(conn=conn, session_id=sid, machine=machine, scope_guard=guard,
                 approval_gate=rs.approval_gate(), budget_store=BudgetStore(settings.db_path),
                 resource_governor=governor, executor=executor)
@@ -73,7 +85,8 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
                 adapter = ToolAdapter(registry, conn, sid)
                 binding = adapter.resolve(tool_id_for('browser', '1.0'), 'observe.response')
                 exp = adapter.prepare_experiment(binding, hypothesis=h, target_ref=target,
-                    auth=policy.authorization(), action_type='observe.response')
+                    auth=policy.authorization(), action_type='observe.response',
+                    parameters={'account_role':role,'account_profile':profile_id} if kali else None)
                 adapter.record_binding(binding, exp)
                 req = ExecutionRequest(session_id=sid, experiment_id=exp.experiment_id,
                     tool_id=binding.tool_id, action_type='observe.response', target_ref=target)
@@ -96,7 +109,8 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
                 AuditLog(conn).record(Actor.SYSTEM, 'account.observed', sid, {
                     'role': role, 'profile_id': profile_id, 'contract_sha256': contract.sha256,
                     'artifact_id': artifact.artifact_id, 'artifact_sha256': digest(asdict(artifact)),
-                    'experiment_id': exp.experiment_id})
+                    'experiment_id': exp.experiment_id,
+                    **(bridge.last_receipt if kali else {})})
                 if role.endswith('identity'):
                     expected = public['owner_subject_sha256' if role == 'owner_identity' else 'other_subject_sha256']
                     try:

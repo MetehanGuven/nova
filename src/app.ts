@@ -523,12 +523,10 @@ export class NovaApp {
             messages: currentMessages.map(m => m.proposal?.proposal_id === proposal.proposal_id ? { ...m, result, text: result.summary } : m) } });
           await this.flushHistory();
           if (!this.api.taskStatus) throw new Error("Durable task status is unavailable.");
-          const deadline = Date.now() + 120000;
-          while (result.status === "RUNNING" && Date.now() < deadline) {
+          while (result.status === "RUNNING") {
             await new Promise(resolve => setTimeout(resolve, 600));
             result = await this.api.taskStatus(result.task_id);
           }
-          if (result.status === "RUNNING") throw new Error("Research still running; stored task status remains authoritative. Reopen history to retrieve it.");
         }
         let snapshot = this.state.snapshot;
         if (result.session_id && result.session_id !== this.sessionId) {

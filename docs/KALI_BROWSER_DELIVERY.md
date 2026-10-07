@@ -40,3 +40,11 @@ hesap karşılaştırması Kali'de çalışmış gibi raporlanamaz.
 Testler: `test_kali_browser_74.py`; host Chrome için `NOVA_TEST_OWNED_BROWSER=1`,
 gerçek Kali için ayrıca `NOVA_TEST_REAL_GUEST_BROWSER=1`. İkisi farklı kanıttır.
 Tüm gerçek hedefler owned loopback; hiçbir dış hedef taranmaz.
+
+## Hesap yolu devamı
+
+V2/KALI hesap yolu uygulandı; güncel kabul/engeller `CODEX_HANDOFF.md` başındadır.
+Aynı supervisor/TLS/live-permit sınırı, her bacak için ayrı immutable experiment,
+job, hesap/profil/sözleşmeye bağlı request ID ve tek-gönderim bütçesi kullanılır.
+Envelope hash tek başına yetki değildir. GUI tıklaması iddiası yoktur. Yeni paketli
+kabul yapılmadan eski anonim GET veya API başarısı paketli kabul sayılmaz.

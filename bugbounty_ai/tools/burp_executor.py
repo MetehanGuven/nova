@@ -833,6 +833,7 @@ class KaliGuestBurpTransport(BurpTransport):
         try:
             config = broker.register(envelope, job_id)
             config.update(certificate=root + ".pem", cancel_marker=root + ".cancel", activation=root + ".activate")
+            self._prepare_guest_bootstrap(config, envelope)
             with tempfile.TemporaryDirectory(prefix="nova-guest-send-") as temporary:
                 owned = Path(temporary)
                 bootstrap = owned / "authority.json"
@@ -883,15 +884,24 @@ class KaliGuestBurpTransport(BurpTransport):
         finally:
             broker.close()
             # Only this freshly created, tracked job can be cancelled.
+            terminated = False
             try:
-                sup.cancel_job(job_id, conn=self._conn, reason="owned request finished", audit=self._audit)
+                final_job = sup.cancel_job(job_id, conn=self._conn, reason="owned request finished", audit=self._audit)
+                terminated = final_job.state.value in ("COMPLETED", "TERMINATED", "FAILED")
             except Exception:
                 if self._audit:
                     self._audit.record(Actor.SYSTEM, "remote_job.termination_unconfirmed", envelope.session_id, {"job_id":job_id})
+            self._finish_guest_bootstrap(root, terminated=terminated)
 
     def _guest_command(self, root, output):
         return "nova-burp-client", ["--request", root + ".envelope.json", "--out", output,
             "--proxy-port", str(self._proxy_port), "--authority-config", root + ".authority.json"]
+
+    def _prepare_guest_bootstrap(self, config, envelope):
+        pass
+
+    def _finish_guest_bootstrap(self, root, *, terminated):
+        pass
 
     def _process_response(self, resp_dict: dict[str, Any], max_bytes: int) -> BurpResponse:
         from .burp_envelope import BurpExecutionOutcome

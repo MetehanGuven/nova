@@ -166,14 +166,31 @@ class GuestSendAuthority:
                 if not envelope.validate_content(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))[0]:
                     raise NetworkRequestDenied("envelope_expired")
                 policy, experiment, _ = self.guard.validate_current(conn, envelope.target_url, envelope.method, envelope.experiment_id)
+                if policy.metadata.get('account_environment') == 'KALI':
+                    from ..guest.account_evidence import account_request_id, ROLE_ACCOUNT
+                    contract = self.guard._account_contract
+                    role = experiment.parameters.get('account_role')
+                    profile = experiment.parameters.get('account_profile')
+                    if (role not in ROLE_ACCOUNT or not profile or job['tool_id'] != 'browser_controlled'
+                            or envelope.tool_id != 'browser_controlled'
+                            or envelope.target_url != contract.public['identity_url' if role.endswith('identity') else 'public_url' if role == 'public_control' else 'object_url']
+                            or envelope.request_id != account_request_id(experiment.experiment_id,
+                                contract.public, role, profile, contract.credentials.get(ROLE_ACCOUNT[role]))):
+                        raise NetworkRequestDenied('account_context')
                 if experiment.action_type != envelope.action_type or experiment.policy_hash != envelope.policy_hash:
                     raise NetworkRequestDenied("experiment_binding")
                 clearance = conn.execute("SELECT consumed_at FROM gate_clearances WHERE clearance_id=? AND experiment_id=? AND session_id=?",
                     (envelope.clearance_id,envelope.experiment_id,envelope.session_id)).fetchone()
                 if not clearance or not clearance[0]:
                     raise NetworkRequestDenied("clearance_binding")
-                decision = self.guard._budget.reserve_in_transaction(conn, [(BudgetScope.PROGRAM, policy.program),
-                    (BudgetScope.SESSION, envelope.session_id), (BudgetScope.CALL, self.guard._key)])
+                scopes = [(BudgetScope.PROGRAM, policy.program), (BudgetScope.SESSION, envelope.session_id), (BudgetScope.CALL, self.guard._key)]
+                if policy.metadata.get('account_environment') == 'KALI':
+                    key = 'account-send:' + envelope.session_id + ':' + envelope.experiment_id
+                    conn.execute('INSERT OR IGNORE INTO budgets(scope,scope_key,call_limit,created_at) VALUES(?,?,1,?)',
+                        (BudgetScope.CALL.value,key,utc_now_iso()))
+                    scopes.append((BudgetScope.CALL,key))
+                # Permit and per-experiment budget consumption share this transaction.
+                decision = self.guard._budget.reserve_in_transaction(conn, scopes)
                 if not decision.granted:
                     raise NetworkRequestDenied("budget")
                 self.guard.validate_current(conn, envelope.target_url, envelope.method, envelope.experiment_id)

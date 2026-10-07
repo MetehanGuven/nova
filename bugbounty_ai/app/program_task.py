@@ -61,6 +61,9 @@ def execute_local_campaign(entry, body, service):
         policy = compile_active_policy(candidate, approval, user_attestation=attestation,
             action_allowlist=frozenset({"observe.response"}))
     burp = entry.get("local_tool") == "burp"
+    kali_account = entry.get("local_tool") == "kali_browser"
+    if kali_account and (not account or account.public.get("environment") != "KALI"):
+        raise ValueError("Kali account contract unavailable; no fallback")
     production_burp = entry.get("production_burp") is True
     if production_burp:
         from .local_burp_campaign import validate_local_target
@@ -98,7 +101,8 @@ def execute_local_campaign(entry, body, service):
         "local_auth_boundary": entry.get("local_auth_boundary", "off"),
         "local_fixture_oracle": fixture_oracle,
         "account_boundary_contract": account.public if account else None,
-        **({"guest_job_root": "/tmp/nova-campaign-" + uuid.uuid4().hex} if production_burp else {}),
+        "account_environment": "KALI" if kali_account else "MACOS",
+        **({"guest_job_root": "/tmp/nova-campaign-" + uuid.uuid4().hex} if production_burp or kali_account else {}),
         "source_rules": candidate.to_dict(), "source_documents": list(candidate.source_documents)})
         if ScopeGuard().check(Target.from_url(target), policy).verdict is not ScopeVerdict.ALLOWED:
             raise ValueError("Approved local target is outside source scope.")
@@ -109,12 +113,12 @@ def execute_local_campaign(entry, body, service):
         command = CreateResearch.from_input(target=target, objective=entry["task_text"][:500], scope="127.0.0.1", backend="lab")
         summary_sid = service.create_research(command).session_id
         if body.get("prepare_only"):
-            if not burp:
+            if not (burp or kali_account):
                 raise ValueError("Viewer preparation applies only to Kali capabilities.")
             entry["prepared_session_id"] = summary_sid
             return {"status": "VIEWER_PREPARING", "session_id": summary_sid}
     result = {"task_id": "task-program-" + uuid.uuid4().hex[:12], "session_id": summary_sid,
-        "capability": "program.research_campaign", "task_plan": entry["task_plan"].to_dict(), "status": "RUNNING", "executable": "Controlled Kali Burp" if burp else "Controlled browser",
+        "capability": "program.research_campaign", "task_plan": entry["task_plan"].to_dict(), "status": "RUNNING", "executable": "Controlled Kali Burp" if burp else "Controlled Kali Chromium" if kali_account else "Controlled browser",
         "args": ["observe.response"], "exit_code": 0, "stdout": "", "stderr": "", "duration_ms": 0,
         "presentation_pid": None, "completed_at": "", "interfaces": [], "target": target,
         "summary": "Kaynak onaylandı; yalnız bu projede bounded read-only Kali/Burp gözlemi çalışıyor." if burp else "Kaynak onaylandı; yalnız bu projede bounded read-only browser araştırması çalışıyor.",

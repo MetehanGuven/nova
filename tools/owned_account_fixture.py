@@ -12,7 +12,10 @@ import signal
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from bugbounty_ai.app.account_contract import digest
+try:
+    from bugbounty_ai.app.account_contract import digest
+except ModuleNotFoundError:
+    from account_evidence import digest  # Standalone owned Kali acceptance helper.
 
 
 class OwnedAccountFixture:

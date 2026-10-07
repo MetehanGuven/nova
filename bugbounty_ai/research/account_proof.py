@@ -49,6 +49,13 @@ def verify(conn, sid, finding, proof):
             if len(matches) != 1:
                 return False
             profiles[role] = matches[0]['profile_id']
+            if policy.metadata.get('account_environment') == 'KALI':
+                receipt=matches[0]
+                permit=conn.execute('SELECT state,result_state,experiment_id,job_id FROM network_send_permits WHERE request_id=? AND session_id=?',
+                    (receipt.get('request_id'),sid)).fetchone()
+                if (receipt.get('environment') != 'KALI' or not permit or tuple(permit) !=
+                        ('CONSUMED','RESPONSE_RECEIVED',artifact.experiment_id,receipt.get('job_id'))):
+                    return False
             state = conn.execute('SELECT status FROM experiments WHERE session_id=? AND experiment_id=?', (sid, artifact.experiment_id)).fetchone()
             if not state or state[0] != 'COMPLETED':
                 return False

@@ -132,11 +132,13 @@ def test_normal_chat_actual_burp_counts(tmp_path,monkeypatch,scenario):
 
 def test_explicit_tools_do_not_select_a_nearby_environment():
     from bugbounty_ai.tools.task_plan import plan_request
-    for text in ["Kali browser ile programı araştır: http://127.0.0.1:55000/program",
-                 "Mac Burp ile programı araştır: http://127.0.0.1:55000/program",
+    for text in ["Mac Burp ile programı araştır: http://127.0.0.1:55000/program",
                  "Kali Browser Burp ile programı araştır: http://127.0.0.1:55000/program"]:
         assert not plan_request(text).supported
     assert plan_request("Kali Burp ile programı araştır: http://127.0.0.1:55000/program").supported
+    plan=plan_request("Kali Browser ile programı araştır: http://127.0.0.1:55000/program")
+    assert plan.supported and plan.environment == 'KALI' and plan.preferred_tool == 'browser'
+    # Runtime additionally requires the source-bound v2/KALI account contract.
 
 
 def test_campaign_client_uses_only_persisted_namespace(monkeypatch):

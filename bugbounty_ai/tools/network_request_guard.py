@@ -78,10 +78,13 @@ class NetworkRequestGuard:
         if not clearance or not clearance[0]:
             raise NetworkRequestDenied(reason)
         reason = "approval"
-        if experiment.requires_approval:
-            approval = conn.execute("SELECT status FROM approvals WHERE session_id=? AND experiment_id=?", (self.session_id, eid)).fetchone()
-            if not approval or approval[0] not in ("GRANTED", "CONSUMED"):
-                raise NetworkRequestDenied(reason)
+        approval = conn.execute("SELECT status FROM approvals WHERE session_id=? AND experiment_id=?", (self.session_id, eid)).fetchone()
+        # Initial approval requirement and a later explicit veto are independent.
+        # deny() upserts the same session/experiment key; another leg is unrelated.
+        if approval and approval[0] == "DENIED":
+            raise NetworkRequestDenied("approval_denied")
+        if experiment.requires_approval and (not approval or approval[0] not in ("GRANTED", "CONSUMED")):
+            raise NetworkRequestDenied(reason)
         reason = "policy"
         session = conn.execute("SELECT program,policy_version FROM research_sessions WHERE session_id=?", (self.session_id,)).fetchone()
         policy = ProgramStore(conn).load(session[0], session[1]) if session else None

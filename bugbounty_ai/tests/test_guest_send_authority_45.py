@@ -58,7 +58,7 @@ def signed(config, identity):
     return data
 
 
-@pytest.mark.parametrize('scenario', ['allowed','replay','scope','method','policy_mismatch','clearance_missing','revoked','stale','stop','emergency','global','budget','verification_error','lost_channel','expired','identity','redirect','unknown','two_leg_stop','epoch','concurrent_replay','wrong_key','audit_error','consume_reply_lost','approval_revoked','stop_after_decision','activation_valid','activation_partial','activation_identity','activation_signature','viewer_closed'])
+@pytest.mark.parametrize('scenario', ['allowed','replay','scope','method','policy_mismatch','clearance_missing','revoked','stale','stop','emergency','global','budget','verification_error','lost_channel','expired','identity','redirect','unknown','two_leg_stop','epoch','concurrent_replay','wrong_key','audit_error','consume_reply_lost','approval_revoked','readonly_denied','readonly_missing','readonly_unrelated_denied','stop_after_decision','activation_valid','activation_partial','activation_identity','activation_signature','viewer_closed'])
 def test_live_tls_decision_target_counts(tmp_path, scenario, monkeypatch):
     outside = CounterServer()
     def serve(handler):
@@ -85,8 +85,9 @@ def test_live_tls_decision_target_counts(tmp_path, scenario, monkeypatch):
     ProgramStore(conn).save(policy)
     from bugbounty_ai.approval.gate import ApprovalGate
     from bugbounty_ai.core.actors import Actor
-    experiment=replace(experiment,policy_hash=policy_hash,requires_approval=True)
-    ApprovalGate(conn,machine.session_id).grant(experiment.experiment_id,Actor.HUMAN)
+    experiment=replace(experiment,policy_hash=policy_hash,requires_approval=not scenario.startswith('readonly_'))
+    if scenario != 'readonly_missing':
+        ApprovalGate(conn,machine.session_id).grant(experiment.experiment_id,Actor.HUMAN)
     if scenario == 'two_leg_stop':
         experiment=replace(experiment,action_type='compare.resource_access')
     guard=NetworkRequestGuard(machine.settings,machine.session_id)
@@ -119,7 +120,8 @@ def test_live_tls_decision_target_counts(tmp_path, scenario, monkeypatch):
                 activation['signature']=hmac.new(bytes.fromhex(config['key']),canonical(activation),hashlib.sha256).hexdigest()
                 if scenario=='activation_signature': activation['signature']='invalid'
                 active.write_text('{' if scenario=='activation_partial' else json.dumps(activation))
-            if scenario=='approval_revoked': ApprovalGate(conn,machine.session_id).deny(exp.experiment_id,Actor.HUMAN)
+            if scenario=='readonly_unrelated_denied': ApprovalGate(conn,machine.session_id).deny('unrelated-experiment',Actor.HUMAN)
+            if scenario in ('approval_revoked','readonly_denied'): ApprovalGate(conn,machine.session_id).deny(exp.experiment_id,Actor.HUMAN)
             if scenario in ('revoked','stale','stop','emergency','global'): mutate(machine.settings,machine.session_id,policy,scenario)
             if scenario=='viewer_closed':
                 from bugbounty_ai.app.viewer_visibility import register, close
@@ -190,7 +192,7 @@ def test_live_tls_decision_target_counts(tmp_path, scenario, monkeypatch):
     try:
         outcome=runner.run(experiment,target=Target.from_url(target.url),policy=policy,scopes=[(BudgetScope.SESSION,machine.session_id)])
         assert 'result' in captures, (outcome,captures)
-        expected=1 if scenario in ('allowed','replay','redirect','unknown','two_leg_stop','concurrent_replay','stop_after_decision','activation_valid') else 0
+        expected=1 if scenario in ('allowed','readonly_missing','readonly_unrelated_denied','replay','redirect','unknown','two_leg_stop','concurrent_replay','stop_after_decision','activation_valid') else 0
         assert len(proxy.hits)==len(target.hits)==expected, (scenario,proxy.hits,target.hits,captures)
         assert outside.hits==[]
         if scenario=='unknown': assert captures['result']['delivery_state']=='UNKNOWN'

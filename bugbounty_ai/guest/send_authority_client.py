@@ -44,20 +44,8 @@ class LiveSendDecision:
     def is_fresh(self):
         return clock() <= self.fresh_until and not Path(self.config["cancel_marker"]).exists()
 
-    def __call__(self):
-        if self.used:
-            raise AuthorityUnavailable("Decision cannot be reused")
-        self.used = True
-        # Durable before contacting host; crash/restart must never retry.
-        fd = os.open(str(self.path) + ".attempt", os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-        with os.fdopen(fd, "w") as f:
-            f.write("attempted; outcome may be unknown\n"); f.flush(); os.fsync(f.fileno())
+    def wait_for_activation(self):
         config = self.config
-        if (config["request_id"] != self.envelope.request_id or config["contract_hash"] != self.envelope.contract_hash
-                or config["max_age_ms"] != 500):
-            raise AuthorityUnavailable("Bootstrap binding mismatch")
-        if Path(config["cancel_marker"]).exists():
-            raise AuthorityUnavailable("Job cancelled")
         deadline = clock() + 20
         if config.get("activation"):
             self.failure_stage = "activation"
@@ -78,6 +66,22 @@ class LiveSendDecision:
             if activation != {"job_id": config["job_id"], **worker_identity()}:
                 self.failure_type = "identity_mismatch"
                 raise AuthorityUnavailable("Worker activation mismatch")
+
+    def __call__(self):
+        if self.used:
+            raise AuthorityUnavailable("Decision cannot be reused")
+        self.used = True
+        # Durable before contacting host; crash/restart must never retry.
+        fd = os.open(str(self.path) + ".attempt", os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write("attempted; outcome may be unknown\n"); f.flush(); os.fsync(f.fileno())
+        config = self.config
+        if (config["request_id"] != self.envelope.request_id or config["contract_hash"] != self.envelope.contract_hash
+                or config["max_age_ms"] != 500):
+            raise AuthorityUnavailable("Bootstrap binding mismatch")
+        if Path(config["cancel_marker"]).exists():
+            raise AuthorityUnavailable("Job cancelled")
+        self.wait_for_activation()
         # TLS authentication occurs before the 500ms consume-to-write window.
         context = ssl.create_default_context(cafile=config["certificate"])
         connection = http.client.HTTPSConnection(config["host"], config["port"], context=context, timeout=5)

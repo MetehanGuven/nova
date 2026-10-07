@@ -51,7 +51,7 @@ def finish_campaign(conn, settings, session_id, status):
     account_contract = policy.metadata.get("account_boundary_contract")
     production = policy.metadata.get("production_burp_task") is True
     lines = ["# Nova yerel araştırma raporu", f"Session: {session_id}", f"Hedef: {session['target']}",
-        ("Seçilen araç: controlled Kali Burp; kullanıcıya ait Kali loopback hedefi, 8080 yalnız proxy. Kimliği doğrulanmış HTTP cevap kanıtı; bağımsız hedef alıcı sayacı mevcut değil." if production else "Seçilen araç: controlled Kali Burp; hedef Kali loopback fixture, 8080 yalnız proxy. Gönderim izni teslim kanıtı değildir." if policy.metadata.get("local_burp_task") else "Seçilen araç: controlled browser; yalnız kaydedilen gözlemler gerçekleşmiş işlem sayılır. Mac host loopback. Kali loopback ve Burp 8080 hedef değildir."),
+        ("Seçilen araç: controlled Kali Burp; kullanıcıya ait Kali loopback hedefi, 8080 yalnız proxy. Kimliği doğrulanmış HTTP cevap kanıtı; bağımsız hedef alıcı sayacı mevcut değil." if production else "Seçilen araç: controlled Kali Burp; hedef Kali loopback fixture, 8080 yalnız proxy. Gönderim izni teslim kanıtı değildir." if policy.metadata.get("local_burp_task") else "Seçilen araç: controlled Kali Chromium; hedef Kali loopback, sekiz bağımsız canlı gönderim kararı. Arka plan Browser; GUI tıklaması yok." if policy.metadata.get("account_environment") == "KALI" else "Seçilen araç: controlled browser; yalnız kaydedilen gözlemler gerçekleşmiş işlem sayılır. Mac host loopback. Kali loopback ve Burp 8080 hedef değildir."),
         f"Tamamlanma: {getattr(status, 'stop_reason', None) or getattr(status, 'error_category', None) or 'INTERRUPTED'}",
         "", "## Yetki ve kaynak", f"Kaynak: {policy.metadata.get('source_url')}",
         f"Edinme zamanı: {policy.metadata.get('source_fetched_at')}", f"Kaynak SHA256: {policy.metadata.get('source_content_hash')}", f"Politika: {policy.policy_version}",
@@ -116,6 +116,11 @@ def finish_campaign(conn, settings, session_id, status):
         lines.append("Kaydedilmiş aday hipotez yok. Olasılık veya bulgu uydurulmadı.")
     if not observations:
         lines.append("Gözlem üretilemedi; başarılı araştırma veya bulgusuz tarama iddiası yok.")
+    denied = conn.execute("SELECT details FROM audit_events WHERE session_id=? AND action='network.guest_send_denied' ORDER BY seq DESC LIMIT 1", (session_id,)).fetchone()
+    if denied:
+        control = json.loads(denied[0]).get('control')
+        if control in ('approval_denied','approval','operational_state','emergency','source_changed_or_unavailable','policy','account_authority_changed'):
+            lines.extend(["", "## Kesilen araştırma", f"Yeni gönderim engellendi: {control}. Önceki {len(observations)} gözlem korunur; gönderilmiş istekler geri alınmadı. Tam araştırma sonucu değildir."])
     report = clean("\n".join(lines))
     report_dir = Path(settings.db_path).parent / "reports"
     report_dir.mkdir(mode=0o700, exist_ok=True)
@@ -153,7 +158,7 @@ def finish_campaign(conn, settings, session_id, status):
         result.update(status="COMPLETED" if completed else "FAILED", exit_code=0 if completed else 1,
             stdout=report, report=report, report_path=str(report_path), completed_at=utc_now_iso(),
             summary=f"Yerel araştırma tamamlandı: {len(observations)} gözlem, {len(verified)} doğrulanmış bulgu." if completed else "Yerel araştırma tamamlanamadı; raporda engel ve mevcut kanıtlar var.",
-            error=None if completed else "No completed observation or worker interrupted/failed.")
+            error=None if completed else f"Research incomplete or interrupted; {len(observations)} prior observations retained. No automatic retry.")
         ChatStore(conn).record_result(row["conversation_id"], row["message_id"], result)
         from ..persistence.audit import AuditLog
         from ..core.actors import Actor

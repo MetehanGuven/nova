@@ -917,6 +917,8 @@ class TestSectionFRealKaliAcceptance:
 
     @pytest.fixture(autouse=True)
     def check_live_preconditions(self):
+        if os.environ.get("NOVA_TEST_REAL_GUEST_BROWSER") != "1":
+            pytest.skip("Explicit real Kali desktop opt-in required")
         if not os.path.exists(VMRUN_PATH) or not os.path.exists(VMX_PATH):
             pytest.skip("VMware Fusion or Kali VMX not found on this host")
 
@@ -941,6 +943,7 @@ class TestSectionFRealKaliAcceptance:
         sup_client = KaliGuestSupervisorClient(
             vm_config=vm_config,
             cred_boundary=cred_boundary,
+            guest_root="/tmp/nova-desktop-acceptance-" + __import__("uuid").uuid4().hex,
         )
         machine.supervisor_client = sup_client
 

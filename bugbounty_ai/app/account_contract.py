@@ -14,35 +14,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
-def digest(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
-
-
-def select_json(body, pointer):
-    value = json.loads(body)
-    if pointer:
-        for part in pointer.split('/')[1:]:
-            key = part.replace('~1', '/').replace('~0', '~')
-            value = value[int(key)] if isinstance(value, list) else value[key]
-    return value
-
-
-def summarize_body(body, public):
-    """Only the two proof digests leave the ephemeral Browser boundary."""
-    result = {"schema": "account-digests-v1", "identity_sha256": None, "record_sha256": None}
-    for name, pointer in (("identity_sha256", public['identity_pointer']), ("record_sha256", public['record_pointer'])):
-        try:
-            result[name] = digest(select_json(body, pointer))
-        except (ValueError, KeyError, TypeError, IndexError):
-            pass
-    return json.dumps(result, sort_keys=True)
-
-
-def evidence_digest(body, key):
-    value = json.loads(body)
-    if value.get('schema') != 'account-digests-v1':
-        raise ValueError('Unredacted account evidence is not accepted')
-    return value[key]
+from ..guest.account_evidence import digest, select_json, summarize_body, evidence_digest, assess
 
 
 @dataclass(frozen=True)
@@ -85,7 +57,11 @@ def load_contract(control_dir, source_url):
         return None
     required = {'version', 'source_url', 'identity_url', 'object_url', 'public_url', 'identity_pointer',
                 'record_pointer', 'owner_subject_sha256', 'other_subject_sha256', 'record_sha256', 'access'}
-    if (set(public) != required or public['version'] != 1 or
+    if public.get('version') == 2:
+        required.add('environment')
+        if public.get('environment') != 'KALI':
+            raise ValueError('Version two requires explicit Kali environment')
+    if (set(public) != required or public['version'] not in (1, 2) or
             any(not isinstance(public[k], str) for k in required - {'version'}) or
             public['access'] not in ('owner_only', 'shared')):
         raise ValueError('Unsupported account contract')
@@ -110,49 +86,3 @@ def load_contract(control_dir, source_url):
         len(set(credentials.values())) != 2):
         raise ValueError('Two distinct bounded test credentials are required')
     return AccountContract(public, credentials)
-
-
-def assess(public, observations):
-    """Pure evidence contract; no URL names, fixture markers or body phrases."""
-    roles = ('owner_identity', 'owner_object', 'anonymous_object', 'public_control',
-             'other_identity', 'other_object', 'repeat_identity', 'repeat_object')
-    if set(observations) != set(roles):
-        return 'INCONCLUSIVE', 'comparison_incomplete'
-    expected_url = {r: public['identity_url' if 'identity' in r else 'public_url' if r == 'public_control' else 'object_url'] for r in roles}
-    for role, item in observations.items():
-        if item.truncated or item.final_url != expected_url[role] or item.source_url != expected_url[role]:
-            return 'INCONCLUSIVE', 'redirect_or_incomplete_response'
-    def matches(role, key, expected):
-        try:
-            return observations[role].status == 200 and evidence_digest(observations[role].body, key) == expected
-        except (ValueError, KeyError, TypeError, IndexError):
-            return False
-    identities = all(matches(role, 'identity_sha256', public[key]) for role, key in (
-        ('owner_identity', 'owner_subject_sha256'), ('other_identity', 'other_subject_sha256'),
-        ('repeat_identity', 'other_subject_sha256')))
-    if not identities:
-        return 'INCONCLUSIVE', 'invalid_or_mixed_identity'
-    if not matches('owner_object', 'record_sha256', public['record_sha256']):
-        return 'INCONCLUSIVE', 'owner_record_not_proven'
-    if public['access'] != 'owner_only':
-        return 'INCONCLUSIVE', 'shared_resource_not_private'
-    if observations['anonymous_object'].status not in (401, 403) or observations['public_control'].status != 200:
-        return 'INCONCLUSIVE', 'anonymous_or_public_control_failed'
-    for role in ('anonymous_object', 'public_control'):
-        try:
-            if evidence_digest(observations[role].body, 'record_sha256') == public['record_sha256']:
-                return 'INCONCLUSIVE', 'record_public_or_denial_leaks_data'
-        except (ValueError, KeyError, TypeError, IndexError):
-            pass
-    if all(matches(r, 'record_sha256', public['record_sha256']) for r in ('other_object', 'repeat_object')):
-        return 'REPRODUCED', 'private_owner_record_read_by_distinct_authenticated_subject'
-    if all(observations[r].status in (401, 403) for r in ('other_object', 'repeat_object')):
-        # A denial code carrying the private object is not a negative control.
-        for role in ('other_object', 'repeat_object'):
-            try:
-                if evidence_digest(observations[role].body, 'record_sha256') == public['record_sha256']:
-                    return 'INCONCLUSIVE', 'denial_contains_private_record'
-            except (ValueError, KeyError, TypeError, IndexError):
-                pass
-        return 'NO_FINDING', 'distinct_subject_repeatedly_denied'
-    return 'INCONCLUSIVE', 'inconsistent_or_unproven_object_access'

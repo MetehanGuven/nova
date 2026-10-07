@@ -82,6 +82,8 @@ def get_authoritative_manifests() -> dict[str, GuestArtifactManifest]:
     terminal_hash = file_sha256(terminal_exec_host) if terminal_exec_host.is_file() else ""
 
     return {
+        "account_evidence.py": GuestArtifactManifest(artifact_name="account_evidence.py", artifact_version="75.1",
+            expected_sha256=file_sha256(guest_dir / "account_evidence.py"), expected_path=f"{GUEST_LIBEXEC_DIR}/account_evidence.py", command_contract_id="account-v2"),
         "nova-browser-client": GuestArtifactManifest(artifact_name="nova-browser-client", artifact_version="74.1",
             expected_sha256=file_sha256(guest_dir / "browser_client.py"), expected_path=f"{GUEST_LIBEXEC_DIR}/nova-browser-client", command_contract_id="browser-single-v1"),
         "cdp_client.py": GuestArtifactManifest(artifact_name="cdp_client.py", artifact_version="74.1",
@@ -300,7 +302,7 @@ class KaliGuestSupervisorClient:
             rc, _, _ = self._exec_vmrun("CopyFileFromHostToGuest", [str(guest_dir / helper), self._guest_libexec + "/" + helper])
             if rc:
                 raise SupervisorDeploymentError("Authority helper deployment failed")
-        for source, name in (("browser_client.py", "nova-browser-client"), ("cdp_client.py", "cdp_client.py")):
+        for source, name in (("browser_client.py", "nova-browser-client"), ("cdp_client.py", "cdp_client.py"), ("account_evidence.py", "account_evidence.py")):
             rc, _, _ = self._exec_vmrun("CopyFileFromHostToGuest", [str(guest_dir / source), self._guest_libexec + "/" + name])
             if rc:
                 raise SupervisorDeploymentError("Browser helper deployment failed")
@@ -379,7 +381,7 @@ class KaliGuestSupervisorClient:
             artifacts_to_verify.append("nova-burp-fixture")
         if burp_probe_host.is_file():
             artifacts_to_verify.append("nova-burp-probe")
-        artifacts_to_verify += ["send_authority_client.py", "burp_envelope.py", "nova-browser-client", "cdp_client.py"]
+        artifacts_to_verify += ["send_authority_client.py", "burp_envelope.py", "nova-browser-client", "cdp_client.py", "account_evidence.py"]
         self.verify_runtime_integrity(artifacts_to_verify)
 
         return {
@@ -552,7 +554,7 @@ class KaliGuestSupervisorClient:
         if "burp-client" in program or program == "nova-burp-client":
             artifacts_to_verify += ["nova-burp-client", "send_authority_client.py", "burp_envelope.py"]
         if program == "nova-browser-client":
-            artifacts_to_verify += ["nova-browser-client", "cdp_client.py", "send_authority_client.py", "burp_envelope.py"]
+            artifacts_to_verify += ["nova-browser-client", "cdp_client.py", "send_authority_client.py", "burp_envelope.py", "account_evidence.py"]
         self.verify_runtime_integrity(artifacts_to_verify, audit=audit, session_id=session_id)
 
         # Write request file

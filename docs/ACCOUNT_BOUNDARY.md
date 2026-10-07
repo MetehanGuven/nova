@@ -52,3 +52,32 @@ onay gerekir. Dosyanın kaldırılması veya değişmesi sonraki gönderimleri d
 Ham kimlik/özel kayıt JSON içeriği Browser sınırından çıkmaz; yalnız seçilen
 kimlik ve kayıt digest’leri, HTTP durumu, URL ve bütünlük bağlantıları saklanır.
 Hedefin yansıttığı oturum değerleri ve sayfa başlığı rapora taşınmaz.
+
+## Kali sözleşmesi ve ret semantiği (v2)
+
+Mac v1 korunur. Kali için public sözleşme `version: 2`, `environment: KALI`
+alanlarını içerir; yeni hash resmî owned kaynakta ve insan önerisinde onaylanır.
+Kaynak belgesi Mac loopback'te, üç hedef URL Kali loopback'tedir. V1/KALI veya
+v2/Mac uyuşmazlığında yürütme yok; Mac/Burp fallback yok.
+
+Hesap girdisi güvenilir supervisor kanalıyla yalnız ilgili job'ın 0600 bootstrap
+alanına gider, worker belleğe aldıktan sonra dosyayı siler. Guest ham JSON yerine
+ortak `guest/account_evidence.py` digest sözleşmesini döndürür; aynı `assess` ve
+host FindingGate yeniden kullanılır. Dört ayrı özel profil, sekiz ayrı worker/job;
+her bacak bearer bağlamını yeniden uygular, cookie/cache/script/redirect kapalıdır.
+Chromium incognito kullanır; eski oturumun sayfa/cookie geri yüklemesi istenmez.
+
+Kampanya onayı compiled policy'nin insan onayı, attestation, sürüm ve kaynak
+hash'ine bağlıdır. `approvals` tablosu ayrı session/experiment onaylarıdır.
+`deny()` aynı anahtardaki GRANTED/CONSUMED kaydı DENIED yapar veya kayıt yoksa
+ilgili deney için yeni kalıcı veto oluşturur. Bu veto başlangıçtaki
+`requires_approval` değerinden bağımsızdır. Kayıt yokluğu onay gerekmeyen deneyi
+engellemez; başka deneyin reddi bu deneye uygulanmaz. Tüm kampanyayı iptal etmek
+mevcut politika lifecycle/STOP yoludur; bir bacağın reddi kampanya onay kaydı
+olarak yorumlanmaz. Çalışan hesap döngüsü reddedilen bacakta durur.
+
+İzin, bütçe ve kalıcı tüketim host transaction'ında birlikte karara bağlanır.
+Karar tüketildikten sonra iptalin ilk baytı durdurduğu iddia edilmez. Chrome
+kapanana kadar Fetch bağlantısı korunur; kapanışla geç kararın continuation'ı
+aynı kilitte denetlenir. Gönderim devri başladıysa hata UNKNOWN kalır; otomatik
+retry yok. Aktivasyon beklemesi send izni değildir; TTL/500 ms değiştirilmez.

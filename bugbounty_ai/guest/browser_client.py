@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""First Kali Browser boundary: one anonymous loopback GET, no account execution.
+"""Kali Browser boundary: one source-bound loopback GET per live decision.
 
 All page requests pause in Fetch. Only the exact bound document may consume a
-fresh host permit. Redirects/subresources are denied; no body leaves the guest.
+fresh host permit. Redirects/subresources are denied; only account digests may leave the guest.
 This is a delivery primitive, not evidence of an access-control finding.
 """
 import argparse
@@ -16,6 +16,9 @@ import subprocess
 import tempfile
 import threading
 import time
+import base64
+import re
+from contextlib import nullcontext
 import urllib.request
 from urllib.parse import urlsplit
 
@@ -23,10 +26,12 @@ try:
     from cdp_client import SimpleCDPClient
     from burp_envelope import BurpRequestEnvelope
     from send_authority_client import LiveSendDecision, canonical
+    from account_evidence import account_request_id, summarize_body
 except ImportError:
     from .cdp_client import SimpleCDPClient
     from ..tools.burp_envelope import BurpRequestEnvelope
     from .send_authority_client import LiveSendDecision, canonical
+    from .account_evidence import account_request_id, summarize_body
 
 
 def validate_request(envelope):
@@ -39,7 +44,7 @@ def validate_request(envelope):
         raise ValueError('Unsupported Kali Browser contract')
 
 
-def observe(envelope, authorize, *, chrome='/usr/bin/chromium'):
+def observe(envelope, authorize, *, chrome='/usr/bin/chromium', account=None):
     validate_request(envelope)
     if authorize is None:
         raise ValueError('Authenticated live authority required')
@@ -51,9 +56,29 @@ def observe(envelope, authorize, *, chrome='/usr/bin/chromium'):
     response = threading.Event()
     lock = threading.Lock()
     attempted = False
-    with tempfile.TemporaryDirectory(prefix='nova-browser-') as profile:
+    closing = False
+    finished = set()
+    profile_context = tempfile.TemporaryDirectory(prefix='nova-browser-')
+    if account is not None:
+        if (account['public'].get('environment') != 'KALI' or
+                not re.fullmatch('[0-9a-f]{32}',account['profile_id']) or
+                account_request_id(envelope.experiment_id,account['public'],account['role'],
+                    account['profile_id'],account['credential']) != envelope.request_id):
+            raise ValueError('Account binding mismatch')
+        # Path cannot be supplied by source text or an account credential.
+        profile_path = authorize.path.parent / ('profile-' + account['profile_id'])
+        profile_path.mkdir(mode=0o700,exist_ok=True)
+        if profile_path.is_symlink() or profile_path.stat().st_uid != os.getuid() or profile_path.stat().st_mode & 0o077:
+            raise ValueError('Unsafe account profile')
+        profile_context.cleanup()
+        profile_context = nullcontext(str(profile_path))
+        result.update(profile_id=account['profile_id'], account_role=account['role'])
+    with profile_context as profile:
         try:
-            proc = subprocess.Popen([chrome, '--headless=new', '--remote-debugging-port=0',
+            port_file = Path(profile) / 'DevToolsActivePort'
+            if port_file.exists():
+                port_file.unlink()  # Owned, stopped profile; never use a previous CDP port.
+            proc = subprocess.Popen([chrome, '--headless=new', '--incognito', '--remote-debugging-port=0',
                 '--user-data-dir=' + profile, '--no-first-run', '--no-default-browser-check',
                 '--disable-background-networking', '--disable-component-update', '--disable-sync',
                 '--disable-extensions', '--disable-default-apps', 'about:blank'],
@@ -75,6 +100,8 @@ def observe(envelope, authorize, *, chrome='/usr/bin/chromium'):
             page.send_command('Network.enable')
             page.send_command('Network.setCacheDisabled', {'cacheDisabled': True})
             page.send_command('Network.clearBrowserCookies')
+            if page.send_command('Network.getCookies',{'urls':[envelope.target_url]}).get('cookies'):
+                raise ValueError('Cookie isolation unavailable')
             page.send_command('Emulation.setScriptExecutionDisabled', {'value': True})
 
             def paused(event):
@@ -82,7 +109,7 @@ def observe(envelope, authorize, *, chrome='/usr/bin/chromium'):
                 request = event.get('request', {})
                 try:
                     with lock:
-                        if (attempted or event.get('resourceType') != 'Document'
+                        if (closing or attempted or event.get('resourceType') != 'Document'
                                 or request.get('method') != envelope.method
                                 or request.get('url') != envelope.target_url):
                             raise ValueError('Unbound Browser request')
@@ -91,11 +118,16 @@ def observe(envelope, authorize, *, chrome='/usr/bin/chromium'):
                     authorize()
                     if not authorize.is_fresh():
                         raise ValueError('Send decision expired or cancelled')
-                    # From here delivery can be uncertain, even if CDP disconnects.
-                    result['delivery_state'] = 'UNKNOWN'
-                    result['stage'] = 'dispatch'
-                    page.send_command('Fetch.continueRequest', {'requestId': event['requestId'],
-                        'headers': [{'name': 'Accept', 'value': 'application/json'}]})
+                    headers = [{'name': 'Accept', 'value': 'application/json'}]
+                    if account and account['credential'] is not None:
+                        headers.append({'name':'Authorization','value':'Bearer '+account['credential']})
+                    # No continuation can race the start of owned Chrome shutdown.
+                    with lock:
+                        if closing or not authorize.is_fresh():
+                            raise ValueError('Browser closing or decision expired; no send')
+                        result['delivery_state'] = 'UNKNOWN'
+                        result['stage'] = 'dispatch'
+                        page.send_command('Fetch.continueRequest', {'requestId': event['requestId'], 'headers': headers})
                 except Exception:
                     result['blocked_requests'] += 1
                     try:
@@ -109,25 +141,49 @@ def observe(envelope, authorize, *, chrome='/usr/bin/chromium'):
                 if event.get('type') == 'Document' and item.get('url') == envelope.target_url:
                     result.update(status='EXECUTED', status_code=int(item['status']),
                                   delivery_state='RESPONSE_RECEIVED', stage='response')
-                    response.set()
+                    with lock:
+                        result['_response_id'] = event['requestId']
+                        if not account or event['requestId'] in finished:
+                            response.set()
+
+            def loaded(event):
+                with lock:
+                    finished.add(event.get('requestId'))
+                    if event.get('requestId') == result.get('_response_id'):
+                        response.set()
 
             page.on('Fetch.requestPaused', paused)
             page.on('Network.responseReceived', received)
+            page.on('Network.loadingFinished', loaded)
             page.send_command('Fetch.enable', {'patterns': [{'urlPattern': '*', 'requestStage': 'Request'}]})
             result['stage'] = 'navigate'
             page.send_command('Page.navigate', {'url': envelope.target_url}, timeout=envelope.timeout_s)
             response.wait(envelope.timeout_s)
+            if account and result.get('_response_id') and response.is_set():
+                raw = page.send_command('Network.getResponseBody',{'requestId':result['_response_id']})
+                body = base64.b64decode(raw['body']).decode('utf-8') if raw.get('base64Encoded') else raw['body']
+                if account['credential']:
+                    body = body.replace(account['credential'],'[REDACTED]')
+                result['truncated'] = len(body) > 2048
+                result['body'] = summarize_body(body,account['public'])
+                result['final_url'] = envelope.target_url
         except Exception as exc:
+            result['status'] = 'FAILED'
             result['error_detail'] = type(exc).__name__
         finally:
-            if page:
-                page.close()
+            with lock:
+                closing = True
+            # Keep Fetch attached while Chrome terminates. Disconnecting CDP
+            # first can release paused favicon/navigation requests without a permit.
             if proc and proc.poll() is None:
                 proc.terminate()
                 try:
                     proc.wait(timeout=3)
                 except subprocess.TimeoutExpired:
                     proc.kill(); proc.wait(timeout=3)
+            if page:
+                page.close()
+    result.pop('_response_id',None)
     return result
 
 
@@ -138,7 +194,12 @@ def main():
     args = parser.parse_args()
     envelope = BurpRequestEnvelope(**json.loads(Path(args.request).read_text()))
     authority = LiveSendDecision(args.authority_config, envelope)
-    result = observe(envelope, authority)
+    account = authority.config.get('account')
+    if account is not None:
+        # Secret bootstrap is consumed into this worker's memory, never argv.
+        Path(args.authority_config).unlink()
+    authority.wait_for_activation()  # Signed worker identity, not a send permit.
+    result = observe(envelope, authority, account=account)
     result.update(job_id=authority.config['job_id'], contract_hash=envelope.contract_hash)
     result['signature'] = hmac.new(bytes.fromhex(authority.config['key']), canonical(result), hashlib.sha256).hexdigest()
     fd = os.open(args.out, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)

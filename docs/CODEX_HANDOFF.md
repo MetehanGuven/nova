@@ -1,3 +1,30 @@
+# Kali hesap gönderim güvenliği — 2026-10-07 / başlangıç `374709d`
+
+**Güvenlik düzeltmeleri doğrulandı; paketli Kali hesap kabulü açık.** PRIVATE depo: https://github.com/MetehanGuven/nova. Önceki çalışma korundu; migration yok.
+
+- İki hesaplı Kali taşıyıcısı, v2/KALI kaynak sözleşmesi, dört özel profil/sekiz ayrı job ve canlı izin, ortak digest/assessment/FindingGate, sohbet ortam bağı uygulandı. Mac/Burp fallback yok. Özel girdiler job alanında; guest'ten yalnız digest kanıtı çıkar. Kapsam yalnız önceden tanımlı owned loopback kayıtlarıdır.
+- **Onay iptali kök nedeni ve düzeltme:** guard, `requires_approval=False` bacaklarda kalıcı onay tablosunu okumuyordu. Şimdi tam session/experiment için DENIED başlangıç gereksiniminden bağımsız reddedilir. Onay gerekmeyen işte eksik kayıt veya başka deneyin reddi engel değildir. `ApprovalGate.deny()` mevcut GRANTED/CONSUMED satırını günceller; satır yoksa aynı deterministik anahtarla veto oluşturur. Ayrı kalıcılık testleri var. Kampanya insan onayı policy metadata/source hash'ine bağlıdır; approvals tablosunda kampanya satırı icat edilmedi. Policy lifecycle iptali tüm bağlı bacakları kapatır.
+- **Gerçek Kali iptal kabulü:** önceki 2 owner isteği korunur; kalıcı ret sonrası üçüncü bacak ek hit **0**, toplam **2**, other/anonymous/cookie/excluded **0**. Audit `approval_denied`, kalıcı DENIED/NOT_SENT kararı; sonuç FAILED/kısmi, 2 gözlem/0 bulgu. Rapor kesilme nedenini ve önceki gözlemleri korur. API yeniden başlatıldığında aynı rapor; eski öneri 400/409, ek hit 0. Bu paketli GUI değildir.
+- **CDP kapanış kusuru:** önceki başarısız koşuda NOT_SENT ile alıcı sayacı çelişti; CDP'yi Chrome'dan önce kesmek paused isteği serbest bırakabiliyordu. Interception owned Chrome kapanana kadar tutulur; kapanış ve continue aynı kilitte, geç gelen karar gönderilmez. İmzalı worker aktivasyonu navigasyondan önce beklenir; izin gerçek Fetch isteğinde tüketilir. TTL/500ms değişmedi. Gerçek host Chrome gecikmiş/reddedilmiş yetki ve navigasyon timeout/kapanış testlerinde alıcı **0**. Dispatch öncesi NOT_SENT; CDP continuation öncesinden itibaren belirsizlik UNKNOWN; otomatik retry yok. Son denetim–ilk bayt yarışı sıfırlanmadı; gönderilmiş istek geri alınamaz.
+
+## Bu tur teyit edilen testler (örtüşen koşular toplanmaz)
+
+- Hedefli son koşu: **53 geçti / 0 başarısız / 7 deselected**, 85.18 sn (`/tmp/nova-revocation-targeted.log`). İki gerçek host Chrome kapanış testi; yerel TLS/proxy sayaçları ve enjekte worker kimliği; kalan unit/API sözleşmeleri. Gerçek Burp testi değildir.
+- Son gerçek Kali kalıcı ret koşusu: **1 geçti / 0 başarısız / 20 deselected**, 165.48 sn (`/tmp/nova-kali-revocation-live.log`), yukarıdaki sayaçlar.
+- Önceki gerçek Kali/API matrisi **6 geçti / 1 başarısız / 11 deselected**, 1483.47 sn: kusurlu ledger 8 hit/CONFIRMED1; farklı yapıdaki düzeltilmiş documents 8/NO_FINDING0; paylaşılan 8/INCONCLUSIVE0. STOP/EMERGENCY/kaynak değişimi: önceki 2, devamı0. Cookie/excluded0; geçen senaryolarda API restart/replay ek0; değiştirilmiş kanıt reddedilir. Başarısız onay-ret senaryosu yukarıdaki son ayrı koşuyla düzeltildi; eski başarısız kayıt silinmedi, matris tek koşuda 7/7 diye sunulmaz.
+- Son tam çevrimdışı regresyon: **3163 geçti / 0 başarısız / 118 atlandı**, 311.91 sn (`/tmp/nova-kali-security-final.log`). Eski masaüstü canlı testi artık explicit `NOVA_TEST_REAL_GUEST_BROWSER=1` ve izole guest root gerektirir; güvenlik assertion'ları korunur. Önceki 3157/1/117 koşusunda VM dosyaları var diye opt-in'siz default guest artifact deploy'una giren test hatası bu nedenle düzeltildi. Atlananlar başarı değildir.
+
+## Son paket ve native GUI kabulü — ENGELLİ
+
+- Gömülü motor + Tauri release `.app` build başarılı (`/tmp/nova-kali-security-build.log`), kaynak `374709d` + bu teslimin değişiklikleri. Native SHA256 `81aa685b80f540644e10992c1819891c6c98e3058e670604004696a9b7276095`; engine SHA256 `cb317616cf8757864ec59f1ce6f3b77e66b9f47238a64354e4d8846ab0dc31b9`.
+- Yalnız izole `nova-acceptance-6thmwyhn/NovaAcceptance.app` DB/control kullanıldı. Native sohbetten owned program URL'si → kaynak/kapsam kartı (KALI, 8 GET, kaynak izleri) → açık onay gerçekten çalıştırıldı (2026-10-07 yaklaşık 14:25 Europe/Istanbul). Clipboard araç hatası `Computer Use server error -10005: Timed out waiting for the application to read the clipboard` sonrası native AX alan girişi çalıştı; crafted state veya konsol callback kullanılmadı.
+- Viewer bootstrap/auth/ack ulaştı; `viewer.live_frame_visible` oluşmadı. Sohbet hata kaydı: `VIEWER_LIVE_FRAME_TIMEOUT: no visible live frame; terminal was not started; Kali task was not started`. Ardından Viewer düğmesi `VIEWER_BACKEND_START_FAILED No active research session.` gösterdi. Kök neden kesinleşmedi; capture tanısının kesilen sonucu elde edilemedi, başarılı sayılmaz.
+- Gerçek Kali alıcı sayacı **toplam0/cookie0/excluded0**. İş başlamadı; paketli pozitif/negatif rapor ve kapat/aç Kali rapor kabulü **tamamlanmadı**. Eski öneri UI'da yürütülemez. API/Kali başarıları GUI kabulünün yerine geçmez. Failed kayıt korunur. Owned fixture sona erdiği doğrulandı; izole app menüden normal kapatıldı, app/backend süreçleri yok. `/Applications/Nova.app` güncellenmedi.
+- Sonraki somut adım: aynı izolasyonla Viewer ilk görünür kare engelini teşhis etmek; sonra son pakette pozitif/negatif Kali sohbet raporu ve restart/replay kabulünü tamamlamak. İlk aralıklı ChromeStartupError ve temiz ortam GUI taşınabilirliği hâlâ açık.
+- 25 değişen/yeni kaynak-belge dosyası için yerel credential/private-key/provider-token kalıp taramasında eşleşme yok; bu tam bir secret yokluğu garantisi değildir. Runtime/DB/build ürünleri stage edilmez. Kullanıcı DB/control/emergency/backup ve Burp süreci korunur; dış hedef yok, Chrome sandbox kapatılmadı. GitGuardian **açık/doğrulanmamış**.
+
+---
+
 # Nova devir notu — 2026-10-04 / `39d7729` sonrası
 
 ## Paketli negatif kabul — TAMAMLANDI

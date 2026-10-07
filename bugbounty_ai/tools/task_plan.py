@@ -121,7 +121,7 @@ def plan_request(text):
         target = "kali-guest" if goal == "interface_addresses" and env == "KALI" else url.group(0) if url and goal == "program_rules" else "CURRENT_PROJECT" if goal == "saved_report" else "UNRESOLVED"
         scope = "LOCAL_GUEST_ONLY" if target == "kali-guest" else "READ_ONLY_SOURCE" if goal == "program_rules" else "PROJECT_BOUND" if goal == "saved_report" else "AWAITING_SOURCE_AND_APPROVAL"
         supported = env == contract.environment or (goal == "bounded_research" and env == "KALI")
-        if goal == "bounded_research" and (preferred_tool == "UNRESOLVED" or (env == "KALI" and preferred_tool == "browser") or (env == "MACOS" and preferred_tool == "burp")):
+        if goal == "bounded_research" and (preferred_tool == "UNRESOLVED" or (env == "MACOS" and preferred_tool == "burp")):
             supported = False
         return TaskPlan(goal, target, env, contract.capability, scope, contract.expected_output, supported, url.group(0) if url else "",
                         6 if "ipv6" in words else 4 if "ipv4" in words else None, interface.group(0) if interface else None, preferred_tool)
