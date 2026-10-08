@@ -30,6 +30,7 @@ export type BridgeCommand =
   | "nova_health"
   | "nova_chat_load"
   | "nova_chat_save"
+  | "nova_export_report"
   | "nova_local_lab"
   | "nova_ai_status"
   | "task_status"
@@ -153,6 +154,7 @@ export async function taskExecute(
   conversationId?: string,
   messageId?: string,
   kaliViewer?: boolean,
+  viewingMode?: string,
 ): Promise<BridgeReply> {
   const invoke = resolveInvoke();
   if (invoke === null) {
@@ -169,6 +171,7 @@ export async function taskExecute(
       conversationId: conversationId ?? null,
       messageId: messageId ?? null,
       kaliViewer: kaliViewer ?? false,
+      viewingMode,
     });
     const value = raw as { status?: unknown; body?: unknown };
     if (typeof value.status !== "number") {

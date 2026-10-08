@@ -40,6 +40,7 @@ class TaskPlan:
     expected_ip_family: int | None = None
     expected_interface: str | None = None
     preferred_tool: str | None = None
+    viewing_mode: str | None = None
 
     def to_dict(self):
         return asdict(self)

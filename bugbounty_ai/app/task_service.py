@@ -194,8 +194,9 @@ class TaskService:
                 proposal = replace(proposal, status=ProposalStatus.CLARIFICATION_REQUIRED,
                     clarification_prompt="Kali Browser için kaynağa bağlı v2/KALI iki hesap sözleşmesi gerekir; Mac/Burp fallback yok.")
             else:
-                proposal = replace(proposal, executable="Controlled Kali Chromium / account comparison",
-                    execution_medium="KALI loopback; background Chromium requests, no GUI clicks")
+                task_plan = replace(task_plan, viewing_mode="HEADLESS_RESEARCH_V1")
+                proposal = replace(proposal, task_plan=task_plan.to_dict(), executable="Controlled Kali Chromium / account comparison",
+                    execution_medium="KALI · Görüntüsüz araştırma; canlı Viewer yok, arka plan Chromium istekleri")
 
         with _PROPOSAL_LOCK:
             if local_auth_boundary != "off" and proposal.capability == "program.research_campaign" and local_target:
@@ -424,6 +425,11 @@ class TaskService:
                         f"Proposal {proposal_id!r} capability mismatch: expected {prop_entry['capability']}, got {capability}.",
                         correlation_id=f"err-{uuid.uuid4().hex[:12]}",
                     )
+                if prop_entry.get("local_tool") == "kali_browser":
+                    plan = prop_entry.get("task_plan")
+                    if (not plan or plan.viewing_mode != "HEADLESS_RESEARCH_V1"
+                            or body.get("viewing_mode") != plan.viewing_mode or prepare_only):
+                        raise TaskValidationError("Viewing contract changed or missing; review and approve a new headless Kali proposal.")
                 prepared_sid = prop_entry.get("prepared_session_id")
                 if prepared_sid and session_id != prepared_sid:
                     raise TaskValidationError("Prepared viewer session binding mismatch.")

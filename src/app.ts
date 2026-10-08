@@ -198,6 +198,7 @@ export class NovaApp {
       onOpenKaliView: (sessionId) => void this.openKaliView(sessionId),
       onTaskTextChange: (text) => this.onTaskTextChange(text),
       onInterpretTask: (text) => void this.onInterpretTask(text),
+      onExportReport: (taskId, format) => void this.exportReport(taskId, format),
       onExecuteTask: (proposal) => void this.onExecuteTask(proposal),
       onOperatorScope: (proposalId, entries) => void this.onOperatorScope(proposalId, entries),
       onClearTask: () => this.onClearTask(),
@@ -463,6 +464,17 @@ export class NovaApp {
     }
   }
 
+  private async exportReport(taskId: string, format: "markdown" | "json"): Promise<void> {
+    const conversation = this.archive.conversations.find(c => c.id === this.archive.activeId);
+    try {
+      if (!conversation?.projectId || !this.api.exportReport) throw new Error("Proje raporu dışa aktarımı kullanılamıyor.");
+      const reply = await this.api.exportReport(taskId, conversation.id, conversation.projectId, format);
+      this.update({notice: {kind:"ok", title:"Redakte rapor kaydedildi", detail:reply.path}});
+    } catch (error) {
+      this.update({notice: {kind:"error", title:"Rapor dışa aktarılamadı", detail:error instanceof Error ? error.message : "Export failed"}});
+    }
+  }
+
   private async onExecuteTask(proposal: TaskProposalView): Promise<void> {
     if (!this.historyReady || this.state.taskState?.isExecuting || this.state.taskState?.isInterpreting) return;
     if (!proposal.proposal_id || !this.state.taskState?.messages?.some(
@@ -516,7 +528,8 @@ export class NovaApp {
           proposal.proposal_id,
           this.archive.activeId,
           currentMessages.find(m => m.proposal?.proposal_id === proposal.proposal_id)?.id,
-          proposal.task_plan?.environment === "KALI",
+          proposal.task_plan?.environment === "KALI" && proposal.task_plan?.viewing_mode !== "HEADLESS_RESEARCH_V1",
+          proposal.task_plan?.viewing_mode ?? undefined,
         );
         if (result.status === "RUNNING") {
           this.update({ taskState: { ...this.state.taskState ?? current, result,

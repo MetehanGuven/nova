@@ -34,6 +34,7 @@ def compile_active_policy(
     audit: Any | None = None,
     user_attestation: UserAuthorizationAttestation | None = None,
     action_allowlist: frozenset[str] | None = None,
+    execution_constraints: dict[str, Any] | None = None,
 ) -> ProgramPolicy:
     """Compile an approved candidate policy into an authoritative active ProgramPolicy."""
     # 1. State machine check
@@ -183,6 +184,7 @@ def compile_active_policy(
         allowed_actions=tuple(sorted(allowed_actions)),
         forbidden_actions=tuple(sorted(forbidden_actions)),
         scope_narrowing=approval.scope_narrowing,
+        execution_constraints=execution_constraints,
     )
 
     now = utc_now_iso()
@@ -212,6 +214,7 @@ def compile_active_policy(
             "safe_harbor": candidate.safe_harbor,
         },
         "compiled_at": now,
+        **({"execution_constraints": dict(execution_constraints)} if execution_constraints else {}),
     }
 
     policy = ProgramPolicy(
@@ -283,6 +286,17 @@ def verify_policy_toctou(
     if state != PolicyLifecycleState.ACTIVE.value:
         return False
 
+    constraints = active_policy.metadata.get("execution_constraints")
+    if constraints:
+        approval = active_policy.metadata.get("human_approval") or {}
+        actual = compute_compiled_policy_hash(
+            candidate_hash=active_policy.metadata.get("candidate_hash"),
+            approver_id=approval.get("approver_id"),
+            scope_rules=tuple((r.kind.value,r.value,r.in_scope) for r in active_policy.rules),
+            allowed_actions=tuple(active_policy.allowed_actions), forbidden_actions=tuple(active_policy.forbidden_actions),
+            scope_narrowing=approval.get("scope_narrowing"), execution_constraints=constraints)
+        if actual != active_policy.metadata.get("compiled_policy_hash"):
+            return False
     if expected_hash is not None:
         candidate_h = active_policy.metadata.get("candidate_hash") or active_policy.metadata.get("policy_hash")
         compiled_h = active_policy.metadata.get("compiled_policy_hash")

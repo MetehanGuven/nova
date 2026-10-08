@@ -48,3 +48,12 @@ Aynı supervisor/TLS/live-permit sınırı, her bacak için ayrı immutable expe
 job, hesap/profil/sözleşmeye bağlı request ID ve tek-gönderim bütçesi kullanılır.
 Envelope hash tek başına yetki değildir. GUI tıklaması iddiası yoktur. Yeni paketli
 kabul yapılmadan eski anonim GET veya API başarısı paketli kabul sayılmaz.
+
+## Görüntüleme ve paket kaynakları
+
+Hesap kampanyasında açık `HEADLESS_RESEARCH_V1` onayı Viewer'dan bağımsızdır;
+VM/worker kimliği, güncel kaynak/politika/onay, bütçe ve live permit zorunludur.
+Son guest dosyalarının hash'leri paket içindeki kaynak baytlarından hesaplanır.
+`build_engine.py` gerekli guest Python kaynaklarını veri dosyası olarak ekler
+ve derleme sonunda birebir eşleşmeyi doğrular. Modül bytecode'unun bulunması,
+supervisor'ın Kali'ye aktaracağı kaynak dosyasının bulunduğu anlamına gelmez.

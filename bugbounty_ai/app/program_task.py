@@ -57,9 +57,11 @@ def execute_local_campaign(entry, body, service):
         now = utc_now_iso()
         approval = HumanApprovalRecord(approver_id="operator", approved_at=now, policy_hash=candidate.policy_hash)
         attestation = UserAuthorizationAttestation(user_id="operator", program=candidate.program, policy_hash=candidate.policy_hash,
-        attested_at=now, authorized_actions=("observe.response",), attestation_statement="Operator attests ownership of the source-defined local target and approves bounded read-only observation in the proposed environment.")
+        attested_at=now, authorized_actions=("observe.response",), attestation_statement="Operator attests ownership of the source-defined local target and approves bounded read-only observation in the proposed environment. Viewing mode: " + str(entry["task_plan"].viewing_mode or "existing contract"))
         policy = compile_active_policy(candidate, approval, user_attestation=attestation,
-            action_allowlist=frozenset({"observe.response"}))
+            action_allowlist=frozenset({"observe.response"}),
+            execution_constraints=({"environment":"KALI", "viewing_mode":"HEADLESS_RESEARCH_V1", "capability":"program.research_campaign"}
+                if entry.get("local_tool") == "kali_browser" else None))
     burp = entry.get("local_tool") == "burp"
     kali_account = entry.get("local_tool") == "kali_browser"
     if kali_account and (not account or account.public.get("environment") != "KALI"):
@@ -102,6 +104,7 @@ def execute_local_campaign(entry, body, service):
         "local_fixture_oracle": fixture_oracle,
         "account_boundary_contract": account.public if account else None,
         "account_environment": "KALI" if kali_account else "MACOS",
+        "viewing_mode": entry["task_plan"].viewing_mode,
         **({"guest_job_root": "/tmp/nova-campaign-" + uuid.uuid4().hex} if production_burp or kali_account else {}),
         "source_rules": candidate.to_dict(), "source_documents": list(candidate.source_documents)})
         if ScopeGuard().check(Target.from_url(target), policy).verdict is not ScopeVerdict.ALLOWED:
@@ -120,7 +123,7 @@ def execute_local_campaign(entry, body, service):
     result = {"task_id": "task-program-" + uuid.uuid4().hex[:12], "session_id": summary_sid,
         "capability": "program.research_campaign", "task_plan": entry["task_plan"].to_dict(), "status": "RUNNING", "executable": "Controlled Kali Burp" if burp else "Controlled Kali Chromium" if kali_account else "Controlled browser",
         "args": ["observe.response"], "exit_code": 0, "stdout": "", "stderr": "", "duration_ms": 0,
-        "presentation_pid": None, "completed_at": "", "interfaces": [], "target": target,
+        "presentation_pid": None, "completed_at": "", "started_at": utc_now_iso(), "interfaces": [], "target": target,
         "summary": "Kaynak onaylandı; yalnız bu projede bounded read-only Kali/Burp gözlemi çalışıyor." if burp else "Kaynak onaylandı; yalnız bu projede bounded read-only browser araştırması çalışıyor.",
         "sources": list(candidate.source_documents), "tool": "burp" if burp else "browser"}
     store = ChatStore(service._conn)
@@ -131,8 +134,10 @@ def execute_local_campaign(entry, body, service):
         worker._account_contracts[summary_sid] = account
     try:
         service.start_research(StartResearch(session_id=summary_sid))
-    except Exception:
-        result.update(status="FAILED", exit_code=1, error="Research worker could not start.")
-        store.record_result(cid, body.get("message_id"), result)
-        raise
+    except Exception as exc:
+        from .research_report import finish_campaign
+        from .worker import WorkerStatus
+        finish_campaign(service._conn, service._settings, summary_sid,
+            WorkerStatus(summary_sid, False, error_category=type(exc).__name__))
+        return store.task_result(result["task_id"])
     return result

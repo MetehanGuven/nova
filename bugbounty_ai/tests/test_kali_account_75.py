@@ -47,7 +47,7 @@ def test_real_kali_account_api(tmp_path,monkeypatch,variant,shape,expected):
         assert code==200 and p['status']=='PROPOSED',p.get('clarification_prompt')
         assert p['task_plan']['environment']=='KALI'
         body={'task_text':text,'proposal_id':p['proposal_id'],'capability':'program.research_campaign',
-            'approval_granted':True,'conversation_id':'c-local','message_id':'m-plan'}
+            'viewing_mode':'HEADLESS_RESEARCH_V1','approval_granted':True,'conversation_id':'c-local','message_id':'m-plan'}
         code,r=_http_call(server,'POST','/api/task/execute',body)
         assert code==200
         deadline=time.monotonic()+600

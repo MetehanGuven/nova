@@ -107,6 +107,7 @@ export interface ResearchApi {
   aiStatus?(): Promise<AIBrainStatus>;
   loadChatArchive?(): Promise<ChatArchive | null>;
   saveChatArchive?(archive: ChatArchive): Promise<void>;
+  exportReport?(taskId: string, conversationId: string, projectId: string, format: "markdown" | "json"): Promise<{ path: string }>;
   taskStatus?(taskId: string): Promise<TaskExecuteResultView>;
   startLocalLab?(tool?: "browser" | "burp", authBoundary?: "off" | "vulnerable" | "fixed"): Promise<{ program_url: string; target_url: string; medium: string }>;
   createResearch(input: CreateResearchInput): Promise<ResearchSummary>;
@@ -133,6 +134,7 @@ export interface ResearchApi {
     conversationId?: string,
     messageId?: string,
     kaliViewer?: boolean,
+    viewingMode?: string,
   ): Promise<TaskExecuteResultView>;
 }
 

@@ -440,6 +440,15 @@ class _Handler(BaseHTTPRequestHandler):
                     self._task_interpret(app)
                 elif method == "POST" and rest == ["operator-scope"]:
                     self._task_operator_scope(app)
+                elif method == "POST" and rest == ["export"]:
+                    from .research_report import export_report
+                    body = self._read_json_body()
+                    try:
+                        exported = export_report(app.service._conn, app.service._settings,
+                            **{k: body.get(k) for k in ("task_id", "conversation_id", "project_id", "format")})
+                    except ValueError:
+                        self._fail("VALIDATION_ERROR", "No saved report for this project or invalid export format.")
+                    self._send_json(200, exported)
                 elif method == "POST" and rest == ["status"]:
                     from ..persistence.chat import ChatStore
                     try:

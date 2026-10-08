@@ -1,3 +1,52 @@
+# Görüntüsüz Kali araştırması teslimi — 2026-10-08 / başlangıç `3994d7a`
+
+**EVET:** son gömülü motorlu NovaAcceptance paketinde canlı Viewer olmadan mevcut
+owned Kali hesap araştırması ve aynı sohbette rapor doğrulandı. Bu, genel dış
+bug bounty araştırması veya yeni açık sınıfı kabulü değildir. PRIVATE origin:
+https://github.com/MetehanGuven/nova. Önceki çalışmalar ve başarısız kayıtlar korundu.
+
+## Değişiklikler
+
+- `HEADLESS_RESEARCH_V1`: sunucu önerisi/execute isteği, KALI ortamı, kalıcı insan attestation'ı ve derlenmiş politikanın `execution_constraints` hash'i birlikte bağlı. Eksik/eski/farklı mod reddedilir; her gönderim güncel bağı denetler. Viewer-ready/ack taklidi yok. Viewer kapanması bu modda yetki iptali değildir; IP/terminalin görünürlük sözleşmesi korundu. Kali kimliği, supervisor, Gates 0–6, kaynak/politika/onay, tek kullanım, bütçe, STOP/EMERGENCY ve redaksiyon değişmedi; Mac/Burp fallback yok.
+- Mevcut rapor hattı ortam/mod, süre, kalıcı gönderim sonuçları, kaynak/kanıt/plan/engeller ve tamamlanma ayrımını içerir. Bilinmeyen alıcı toplamı/model maliyeti uydurulmaz. `POST /api/task/export` yalnız task+conversation+project bağındaki kayıtlı bitmiş sonucu okur; Markdown/JSON'u profilin exports dizinine 0600 yazar, yeni araştırma/kaynak edinimi yapmaz. Başlangıç hatası da kalıcı FAILED raporu üretir.
+- Paketli ilk denemede **FileNotFoundError / 0 istek** bulundu: PyInstaller modülleri paketliyor, fakat supervisor'ın guest'e aktaracağı ham Python kaynaklarını içermiyordu. `build_engine.py` gerekli 12 kaynağı artık veri olarak paketler ve byte eşitliğini doğrular. Bu kusur düzeltildi; ilk FAILED/0-gözlem raporu silinmedi, JSON export'u da doğrulandı.
+- Yeni Viewer ayrımının metadata'sız eski politikalarda izinli proxyyi engelleyen uyumluluk hatası regresyonda bulundu ve düzeltildi. Yetki verisi yoksa görünürlük şartı korunur. Typed export komutu allowlist'e yalnız adıyla eklendi; genel shell/path/URL komutu eklenmedi. Migration yok.
+
+## Son paketli native kabul — izole `nova-acceptance-s8hxvixm`
+
+Yalnız bu profilin DB/control dizinleri, üç ayrı sohbet projesi ve owned Kali
+loopback fikstürleri kullanıldı. Kaynak/kapsam ve KALI görüntüsüz açıklaması
+onay kartında görüldü. Pozitif/negatif onaylar native araçla tıklandı. Paylaşılan
+koşu kesinti sırasında tamamlanmış bulundu; tekrar başlatılmadı, native sonuç,
+export ve gerçek sayaç doğrulandı (kesinti içindeki tıklama bağımsız gözlenmedi).
+
+| Koşu | Alıcı sayacı | Aynı sohbet raporu |
+|---|---|---|
+| Kusurlu ledger | 8: owner2/other4/anonymous2; cookie0/excluded0 | 8 gözlem, CONFIRMED1; bağımsız yeni profil tekrarı ve FindingGate |
+| Düzeltilmiş documents | 8: owner2/other4/anonymous2; cookie0/excluded0 | 8 gözlem, NO_FINDING0 |
+| Paylaşılan documents | 8: owner2/other4/anonymous2; cookie0/excluded0 | INCONCLUSIVE/shared_resource_not_private, CONFIRMED0 |
+
+- Üç başarılı görevde toplam 24 RESPONSE_RECEIVED makbuzu, **0 Viewer audit olayı**. Ayrı alıcı sayaçları yukarıdadır; permit tüketimi tek başına teslim diye sunulmaz.
+- Pozitif ve negatifte tam app/backend kapanışı süreç listesinde doğrulandı; yeniden açılışta raporlar SQLite'dan byte-identical döndü, eski Başlat düğmesi yok ve canlı alıcı toplamı 8'de kaldı. Paylaşılan rapor da yeniden açılışta aynı hash ile döndü; fixture kapanış kaydı 8. Eski tekliflerin açık API replay reddi aşağıdaki gerçek Kali/API testlerinde ayrıca ölçüldü; native UI'da olmayan düğmeye tıklama yapılmış gibi sunulmaz.
+- Native düğmelerle pozitif Markdown+JSON, negatif/paylaşılan JSON ve ilk FAILED JSON export edildi. Gerçek geçici credential değerleriyle bellek içi karşılaştırmada export eşleşmesi yok. Kanıt/özel içerik digest sınırı korunur. Tamamlanma süreleri pozitif227687 ms, negatif219335 ms, paylaşılan205873 ms.
+- Owned fixture CLI süreçleri normal sona erdi; son izole app/backend ve test/build süreçleri kapalı. Kullanıcı DB/control/emergency/backup, mevcut Burp ve `/Applications/Nova.app` değiştirilmedi. Dış aktif hedef yok; Chrome sandbox kapatılmadı.
+
+## Test/build kanıtı (örtüşen koşular toplanmaz)
+
+- Son tam çevrimdışı: **3169 geçti / 0 başarısız / 118 atlandı**, 284.99 sn (`/tmp/nova-headless-offline-final.log`). Bunun ardından yalnız paket kaynaklarını ekleyen build değişikliği ve manifest-kaynak testi yapıldı: **1 geçti / 6 deselected**; uygulama mantığı değişmedi. Bu ek sayıyı tam koşuya toplamayın.
+- Rapor/hesap hedefli koşusu: **31 geçti**, 108.26 sn; gerçek host Chrome ve API/unit karışımı, Kali/GUI değil. Mod/hash/export: **5 geçti**, 4.32 sn; worker başlatma mock, hedef trafiği0. Son full suite başlangıç-hatası rapor testini de içerir.
+- Wire/Viewer/typed UI/mod hedefli regresyon: **169 geçti / 11 atlandı**, 32.63 sn; yerel proxy/TLS ve unit, gerçek Burp değil. Önceki 7-failure full kayıt metadata/typed komut hatalarının kanıtı olarak korunur; son full yukarıda temizdir.
+- Bu tur gerçek **Kali/API** paylaşılmış kayıt + STOP/EMERGENCY/kaynak değişimi/kalıcı ret: **5 geçti / 16 deselected**, 726.89 sn (`/tmp/nova-headless-kali-controls.log`). Shared8/INCONCLUSIVE0; dört kesme senaryosunda önceki2 korunur, yeni0, cookie/excluded0. API restart/replay ek0. Koşu mod hash bağının son sıkılaştırmasından önce başladı; son hash bağı hedefli test ve yukarıdaki son paketli yürütmelerle doğrulandı. Bu 5 senaryo GUI veya gerçek Burp testi değildir.
+- Son `.app` + embedded engine build başarılı (`/tmp/nova-headless-build-resources.log`, `/tmp/nova-headless-engine-resources.log`). Kabul kopyası native SHA256 `d84ce517caffb8084274718b6d95b4e3bca2de772a3dbb4c031a758022079b30`; engine SHA256 `8cdb75a17caac5ec52ee3c75c4ee8cb35364d34b8153287f1025d8c867d7a9d9`. Kaynak: `3994d7a` + bu teslim değişiklikleri; paket kimliği dosya hash'leriyle belirlenir.
+
+## Kalan sınırlar / sonraki adım
+
+- [Gereksinim–uygulama–kanıt tablosu](RESEARCH_READINESS.md): genel resmî program kuralları/metot-hız uygulaması, dinamik planlama, çok rol/tenant ve genellenebilir etki doğrulaması henüz bu dar yerel kabulün ötesinde kanıtlanmadı.
+- Viewer ilk kare kusuru ertelendi; ilk aralıklı ChromeStartupError ve repo erişimsiz temiz ortam tam GUI taşınabilirliği açık. Gönderim kararı–ilk bayt yarış aralığı sürer; UNKNOWN otomatik tekrarlanmaz.
+- GitGuardian **açık/doğrulanmamış**. Resmî olay eşleşmesi/kapatma veya yeni OAuth yapılmadı. Çalışma ağacı/diff ve yerel secret taraması sonrası normal PRIVATE push; kullanıcı verisi/build çıktıları commit edilmez.
+
+---
+
 # Kali hesap gönderim güvenliği — 2026-10-07 / başlangıç `374709d`
 
 **Güvenlik düzeltmeleri doğrulandı; paketli Kali hesap kabulü açık.** PRIVATE depo: https://github.com/MetehanGuven/nova. Önceki çalışma korundu; migration yok.

@@ -149,6 +149,12 @@ async fn nova_local_lab(app: tauri::AppHandle, tool: Option<String>, auth_bounda
 }
 
 #[tauri::command]
+fn nova_export_report(state: tauri::State<'_, EngineState>, task_id: String, conversation_id: String, project_id: String, format: String) -> Result<ApiReply, String> {
+    let payload = serde_json::json!({"task_id":task_id,"conversation_id":conversation_id,"project_id":project_id,"format":format});
+    call(&state, "POST", "/api/task/export", Some(payload.to_string()))
+}
+
+#[tauri::command]
 fn nova_chat_save(state: tauri::State<'_, EngineState>, archive: serde_json::Value) -> Result<ApiReply, String> {
     let payload = serde_json::json!({"archive": archive});
     call(&state, "POST", "/api/chat/archive", Some(payload.to_string()))
@@ -235,6 +241,7 @@ pub fn run() {
             nova_local_lab,
             nova_ai_status,
             nova_chat_save,
+            nova_export_report,
             nova_create_research,
             nova_snapshot,
             nova_start,

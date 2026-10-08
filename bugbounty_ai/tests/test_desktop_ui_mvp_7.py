@@ -627,7 +627,7 @@ def test_tauri_shell_exposes_only_the_typed_engine_commands():
     assert registered == {
         "nova_engine_report", "nova_health", "nova_create_research",
         "nova_snapshot", "nova_start", "nova_stop", "nova_emergency_stop",
-        "nova_activity", "nova_chat_load", "nova_chat_save", "nova_local_lab", "nova_ai_status",
+        "nova_activity", "nova_chat_load", "nova_chat_save", "nova_local_lab", "nova_ai_status", "nova_export_report",
     }, registered
     for banned in ("url: String", "path: String", "method: String",
                    "header", "endpoint: String"):

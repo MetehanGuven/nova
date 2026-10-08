@@ -95,6 +95,7 @@ export interface ViewActions {
   readonly onOpenKaliView?: (sessionId?: string) => void;
   readonly onTaskTextChange?: (text: string) => void;
   readonly onInterpretTask?: (text: string) => void;
+  readonly onExportReport?: (taskId: string, format: "markdown" | "json") => void;
   readonly onExecuteTask?: (proposal: TaskProposalView) => void;
   readonly onOperatorScope?: (proposalId: string, entries: readonly { value: string; in_scope: boolean }[]) => void;
   readonly onClearTask?: () => void;
@@ -668,6 +669,7 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
           fact("Gereken yetenek", capabilities[p.task_plan.required_capability] || `${goals[p.task_plan.goal] || "İstenen işlem"} için bağlı araç yok`),
           fact("Beklenen kanıt", p.task_plan.expected_output), fact("Kapsam", msg.result?.status === "COMPLETED" && p.task_plan.scope === "AWAITING_SOURCE_AND_APPROVAL" ? "Onaylanan kaynak politikasına bağlı" : ({ LOCAL_GUEST_ONLY: "Yalnız Kali’nin kendi arayüzleri", READ_ONLY_SOURCE: "Yalnız kaynak okuma; hedef testi yok", PROJECT_BOUND: "Yalnız bu projedeki kayıtlar", AWAITING_SOURCE_AND_APPROVAL: "Kaynak ve insan onayı bekleniyor", UNAPPROVED: "Yetki verilmedi" } as Record<string,string>)[p.task_plan.scope] || p.task_plan.scope)]));
       }
+      if (p.task_plan?.viewing_mode === "HEADLESS_RESEARCH_V1") card.push(el("p", { className: "clarification", text: "KALI · Görüntüsüz araştırma. Canlı ekran izlenmez; Viewer açılması veya kapanması bu işi durdurmaz. Kapsam, onay ve STOP/EMERGENCY denetimleri geçerlidir." }));
       if (p.report_reference) card.push(el("details", { className: "report-review", attrs: { open: "" } }, [
         el("summary", { text: "Kayıtlı rapor · yeni test yapılmadı" }), el("p", { text: p.report_reference.summary }), readableReport(p.report_reference.report || "Rapor içeriği kaydedilmemiş."),
       ]));
@@ -697,6 +699,13 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
         el("p", { text: r.summary })];
       for (const iface of r.interfaces) card.push(el("p", { className: "interface-result", text: `${iface.name} · ${iface.state} · ${iface.addresses.join(", ") || "Adres yok"}` }));
       if (r.capability === "program.research_campaign") card.push(el("details", { className: "report-review", attrs: { open: "" } }, [el("summary", { text: "Gözlemler, doğrulanmış bulgular ve olasılıklar" }), readableReport(r.stdout)]));
+      if (r.capability === "program.research_campaign" && r.status !== "RUNNING") {
+        for (const format of ["markdown", "json"] as const) {
+          const button = el("button", {className:"btn btn-secondary", text: format === "markdown" ? "Redakte Markdown dışa aktar" : "Redakte JSON dışa aktar", attrs:{type:"button"}});
+          button.addEventListener("click", () => actions.onExportReport?.(r.task_id, format));
+          card.push(button);
+        }
+      }
       const details: Node[] = [el("summary", { text: "İşlem kaydı ve ham çıktı" }), fact("Görev", r.task_id), fact("Oturum", r.session_id), fact("Tamamlanma", r.completed_at || "Bekleniyor"),
         el("pre", { className: "code-block", text: r.stdout || "Çıktı yok" })];
       if (r.stderr) details.push(el("pre", { className: "code-block", text: r.stderr }));

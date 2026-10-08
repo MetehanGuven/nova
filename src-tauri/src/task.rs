@@ -34,6 +34,7 @@ pub async fn task_execute(
     conversation_id: Option<String>,
     message_id: Option<String>,
     kali_viewer: Option<bool>,
+    viewing_mode: Option<String>,
 ) -> Result<ApiReply, String> {
     let mut payload = serde_json::json!({
         "session_id": session_id,
@@ -42,6 +43,7 @@ pub async fn task_execute(
         "approval_granted": approval_granted,
         "proposal_id": proposal_id,
         "keep_visible": keep_visible.unwrap_or(120),
+        "viewing_mode": viewing_mode,
         "message_id": message_id,
         "conversation_id": conversation_id,
     });

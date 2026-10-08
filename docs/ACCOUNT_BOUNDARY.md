@@ -81,3 +81,18 @@ Karar tüketildikten sonra iptalin ilk baytı durdurduğu iddia edilmez. Chrome
 kapanana kadar Fetch bağlantısı korunur; kapanışla geç kararın continuation'ı
 aynı kilitte denetlenir. Gönderim devri başladıysa hata UNKNOWN kalır; otomatik
 retry yok. Aktivasyon beklemesi send izni değildir; TTL/500 ms değiştirilmez.
+
+## Görüntüsüz Kali araştırması
+
+`HEADLESS_RESEARCH_V1` yalnız v2/KALI hesap araştırmasının açık çalışma modudur.
+Sunucu önerisi/execute isteği aynı modu taşır; eski, eksik veya farklı mod
+reddedilir. Derlenmiş politika `execution_constraints` hash'ine ortam, mod ve
+capability bağlanır; her gönderimde bu bağ ve kalıcı insan attestation'ı
+kontrol edilir. Viewer-ready/ack üretilmez. Viewer açılması/kapanması bu modun
+gönderim yetkisi değildir; IP/terminal sözleşmesi değiştirilmez.
+
+Rapor `research-report-v1`, export `research-export-v1` sözleşmesidir.
+`POST /api/task/export` task + conversation + project ilişkisini denetleyip
+yalnız kayıtlı, bitmiş raporu okur; kaynak edinimi veya araştırma başlatmaz.
+Markdown/JSON özel profilin exports dizinine 0600 yazılır. CONSUMED sayısı
+alıcı sayısı değildir; bilinmeyen teslim, süre veya model maliyeti uydurulmaz.

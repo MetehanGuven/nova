@@ -253,6 +253,7 @@ export interface WorkerStatusView {
 
 /** Natural-language task interpretation proposal (Step 36). */
 export interface TaskPlanView {
+  readonly viewing_mode?: string | null;
   readonly goal: string; readonly target: string; readonly environment: string;
   readonly required_capability: string; readonly scope: string;
   readonly expected_output: string; readonly supported: boolean; readonly source_url?: string;

@@ -121,6 +121,21 @@ def finish_campaign(conn, settings, session_id, status):
         control = json.loads(denied[0]).get('control')
         if control in ('approval_denied','approval','operational_state','emergency','source_changed_or_unavailable','policy','account_authority_changed'):
             lines.extend(["", "## Kesilen araştırma", f"Yeni gönderim engellendi: {control}. Önceki {len(observations)} gözlem korunur; gönderilmiş istekler geri alınmadı. Tam araştırma sonucu değildir."])
+    from datetime import datetime
+    started = json.loads(rows[0]["result_json"]).get("started_at")
+    ended = utc_now_iso()
+    duration_ms = int((datetime.fromisoformat(ended.replace("Z", "+00:00")) - datetime.fromisoformat(started.replace("Z", "+00:00"))).total_seconds()*1000) if started else None
+    states = dict(conn.execute("SELECT COALESCE(result_state,'UNKNOWN'),count(*) FROM network_send_permits WHERE session_id=? AND state='CONSUMED' GROUP BY result_state", (session_id,)).fetchall())
+    environment = "KALI" if production or policy.metadata.get("local_burp_task") or policy.metadata.get("account_environment") == "KALI" else "MACOS"
+    mode = policy.metadata.get("viewing_mode") or "existing contract / no new visibility claim"
+    lines.extend(["", "## Yürütme ve ölçümler", f"Ortam: {environment}; görüntüleme modu: {mode}.",
+        "HEADLESS_RESEARCH_V1: canlı ekran izlenmedi; Viewer doğrulandığı iddia edilmez." if mode == "HEADLESS_RESEARCH_V1" else "Görüntü durumu bu raporda ayrıca ölçülmedi.",
+        "Uygulama sürümü: 0.1.0; rapor sözleşmesi: research-report-v1.",
+        f"Başlangıç: {started or 'ölçülmedi'}; bitiş: {ended}; süre (ms): {duration_ms if duration_ms is not None else 'ölçülmedi'}.",
+        f"Kalıcı gönderim sonuçları: {json.dumps(states, sort_keys=True)}. RESPONSE_RECEIVED yanıtı kanıtlar; CONSUMED teslim kanıtı değildir; UNKNOWN otomatik tekrarlanmaz.",
+        "Üretim alıcı toplamı ayrıca ölçülmedi; gözlem ve izin sayısı gerçek hedef toplamı diye sunulmaz.",
+        "Model kullanımı/maliyeti: bu rapor hattında ölçülmedi; maliyet uydurulmadı.",
+        "İncelenmeyenler: diğer kayıtlar, roller, dış hedefler, SQLi/XSS ve kapsamlı uygulama güvenliği. Kaynakta çözümlenmeyen kurallar otomatik izin değildir."])
     report = clean("\n".join(lines))
     report_dir = Path(settings.db_path).parent / "reports"
     report_dir.mkdir(mode=0o700, exist_ok=True)
@@ -155,8 +170,15 @@ def finish_campaign(conn, settings, session_id, status):
             "machine_assessment": account_assessment["status"] if account_assessment else assessment["status"] if assessment else None,
             "limitation": "Bounded read-only local observations; comprehensive vulnerability assessment was not performed."}
         completed = all(criteria.values())
+        final_report = report + ("\n\n## Koşu sonucu\nAraştırma tamamlandı; " + str(len(verified)) + " doğrulanmış bulgu." if completed else "\n\n## Koşu sonucu\nAraştırma tamamlanamadı. Bulgusuz tamamlanmış araştırma değildir. Engel: " + str(getattr(status, "error_category", None) or getattr(status, "stop_reason", None) or "eksik kanıt"))
+        final_report = clean(final_report)
+        report_path.write_text(final_report)
+        result["report_data"] = clean({"schema": "research-report-v1", "environment": environment, "viewing_mode": mode,
+            "application_version": "0.1.0", "duration_ms": duration_ms, "send_results": states,
+            "receiver_request_count": None, "model_usage": None, "model_cost": None,
+            "completed": completed, "assessment": result["outcome_assessment"], "markdown": final_report})
         result.update(status="COMPLETED" if completed else "FAILED", exit_code=0 if completed else 1,
-            stdout=report, report=report, report_path=str(report_path), completed_at=utc_now_iso(),
+            stdout=final_report, report=final_report, report_path=str(report_path), completed_at=ended, duration_ms=duration_ms or 0,
             summary=f"Yerel araştırma tamamlandı: {len(observations)} gözlem, {len(verified)} doğrulanmış bulgu." if completed else "Yerel araştırma tamamlanamadı; raporda engel ve mevcut kanıtlar var.",
             error=None if completed else f"Research incomplete or interrupted; {len(observations)} prior observations retained. No automatic retry.")
         ChatStore(conn).record_result(row["conversation_id"], row["message_id"], result)
@@ -165,3 +187,41 @@ def finish_campaign(conn, settings, session_id, status):
         AuditLog(conn).record(Actor.SYSTEM, "campaign.result_recorded", session_id,
             {"task_id": row["task_id"], "status": result["status"], "observation_count": len(observations),
              "verified_finding_count": len(verified)})
+
+
+def export_report(conn, settings, *, task_id, conversation_id, project_id, format):
+    """Export only this project's saved result. Never run tools or refresh sources."""
+    import re
+    from ..persistence.chat import _id
+    if format not in ("markdown", "json"):
+        raise ValueError("Unsupported export format")
+    row = conn.execute("""SELECT t.result_json FROM chat_tasks t
+        JOIN chat_conversations c ON c.conversation_id=t.conversation_id
+        WHERE t.task_id=? AND t.conversation_id=? AND c.project_id=?
+        AND t.capability='program.research_campaign' AND t.status!='RUNNING'""",
+        (_id(task_id), _id(conversation_id), _id(project_id))).fetchone()
+    if not row:
+        raise ValueError("No saved report in this project/conversation")
+    result = json.loads(row[0])
+    report = result.get("report") or result.get("stdout")
+    if not report:
+        raise ValueError("Report unavailable")
+    data = {"schema": "research-export-v1", "project_id": project_id,
+            "conversation_id": conversation_id, "task_id": task_id,
+            "status": result["status"], "report": report,
+            "evaluation": result.get("report_data"), "assessment": result.get("outcome_assessment")}
+    def sanitize(value):
+        if isinstance(value, str):
+            return re.sub(r"(?im)\b(?:set-cookie|cookie|authorization)\s*[:=][^\r\n]*", "[REDACTED HEADER]", clean(value))
+        if isinstance(value, dict):
+            return {k:sanitize(v) for k,v in clean(value).items() if k.lower() not in ("cookie", "authorization", "set-cookie")}
+        if isinstance(value, list): return [sanitize(v) for v in value]
+        return value
+    data = sanitize(data)
+    content = data["report"] if format == "markdown" else json.dumps(data, ensure_ascii=False, indent=2)
+    directory = Path(settings.db_path).parent / "exports"
+    directory.mkdir(mode=0o700, exist_ok=True)
+    path = directory / (task_id + (".md" if format == "markdown" else ".json"))
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd,"w") as stream: stream.write(content)
+    return {"path": str(path), "format": format, "task_id": task_id, "content": content}

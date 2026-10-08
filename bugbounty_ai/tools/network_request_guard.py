@@ -57,10 +57,20 @@ class NetworkRequestGuard:
         finally:
             conn.close()
 
+    def _viewer_required(self, conn):
+        if conn is None:
+            return True  # No durable headless authority can be established.
+        row = conn.execute("SELECT program,policy_version FROM research_sessions WHERE session_id=?", (self.session_id,)).fetchone()
+        policy = ProgramStore(conn).load(*row) if row else None
+        metadata = (policy.metadata or {}) if policy else {}
+        return not (metadata.get("viewing_mode") == "HEADLESS_RESEARCH_V1"
+                    and metadata.get("account_environment") == "KALI"
+                    and metadata.get("account_boundary_contract"))
+
     def validate_current(self, conn, url, method, eid):
         """Read live authority on the caller transaction; no budget or commit."""
         from ..app.viewer_visibility import required_and_inactive
-        if required_and_inactive(self.settings.db_path, self.session_id):
+        if self._viewer_required(conn) and required_and_inactive(self.settings.db_path, self.session_id):
             raise NetworkRequestDenied("viewer_unavailable")
         control = Path(self.settings.control_dir)
         if any((control / n).exists() for n in ("EMERGENCY_GLOBAL", "EMERGENCY", "EMERGENCY_ALL", "EMERGENCY_" + self.session_id)):
@@ -90,6 +100,12 @@ class NetworkRequestGuard:
         policy = ProgramStore(conn).load(session[0], session[1]) if session else None
         if not policy or not verify_policy_toctou(policy, experiment.policy_version, experiment.policy_hash):
             raise NetworkRequestDenied(reason)
+        if (policy.metadata or {}).get("account_environment") == "KALI":
+            attestation = policy.metadata.get("user_attestation") or {}
+            if (policy.metadata.get("execution_constraints") != {"environment":"KALI", "viewing_mode":"HEADLESS_RESEARCH_V1", "capability":"program.research_campaign"}
+                    or policy.metadata.get("viewing_mode") != "HEADLESS_RESEARCH_V1"
+                    or "HEADLESS_RESEARCH_V1" not in str(attestation.get("attestation_statement", ""))):
+                raise NetworkRequestDenied("viewing_contract")
         project = conn.execute("""SELECT p.program,p.policy_version FROM chat_tasks t
             JOIN chat_conversations c ON c.conversation_id=t.conversation_id
             JOIN chat_projects p ON p.project_id=c.project_id WHERE t.session_id=? LIMIT 1""", (self.session_id,)).fetchone()
@@ -222,7 +238,7 @@ class NetworkRequestGuard:
                     if (policy.metadata or {}).get("account_boundary_contract"):
                         self.validate_current(conn, url, method, eid)
                     from ..app.viewer_visibility import required_and_inactive
-                    if required_and_inactive(self.settings.db_path, self.session_id):
+                    if self._viewer_required(conn) and required_and_inactive(self.settings.db_path, self.session_id):
                         raise NetworkRequestDenied("viewer_unavailable")
                 finally:
                     conn.close()

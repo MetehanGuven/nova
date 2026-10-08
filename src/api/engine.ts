@@ -187,6 +187,7 @@ export class EngineResearchApi implements ResearchApi {
     conversationId?: string,
     messageId?: string,
     kaliViewer?: boolean,
+    viewingMode?: string,
   ): Promise<TaskExecuteResultView> {
     const reply = await bridgeTaskExecute(
       taskText,
@@ -198,6 +199,7 @@ export class EngineResearchApi implements ResearchApi {
       conversationId,
       messageId,
       kaliViewer,
+      viewingMode,
     );
     if (reply.status < 200 || reply.status >= 300) {
       throw errorFrom(reply);
@@ -220,6 +222,10 @@ export class EngineResearchApi implements ResearchApi {
 
   async aiStatus(): Promise<AIBrainStatus> {
     return decode(await route("nova_ai_status"), "status", "AI advisor status");
+  }
+
+  async exportReport(taskId: string, conversationId: string, projectId: string, format: "markdown" | "json"): Promise<{ path: string }> {
+    return decode(await route("nova_export_report", {taskId, conversationId, projectId, format}), "path", "report export");
   }
 
   async taskStatus(taskId: string): Promise<TaskExecuteResultView> {
