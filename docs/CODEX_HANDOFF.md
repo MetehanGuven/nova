@@ -1,3 +1,31 @@
+# Devam eden ortak kota aşaması — 2026-10-09 / başlangıç `5ba62f3`
+
+**Kısmi uygulama checkpoint'i; yeni bütünleşik ürün teslimi tamamlanmadı.**
+Kullanıcının ekli talimatındaki operatör sınırları, keşif → aday → yeni onay,
+native paket kabulü ve kurulu uygulamayı güncelleme işleri hâlâ bekliyor.
+Önceki paketli kabul aşağıda tarihli eski kanıttır; bu turun GUI kabulü değildir.
+
+- Sunucu kaynak origin'inden kota binding'i üretir; compiled policy hash'ine girer. Aynı kaynak veya onaylı hedef origin'leri kesişen kalıcı politikalar ihtiyatlı birleşir. Kaynak yolu/query, proje, hesap veya session değiştirmek aynı kotayı sıfırlamaz. Farklı origin aliasları ve genel platform program kimliği otomatik çözümlenmiş değildir.
+- Mevcut `program_policies`, `research_sessions`, `network_send_permits` kullanılır; migration yok. Eski kaynaklı Kali politikaları da ortak kullanıma dahil edilir. Önceki en dar yöntem/bütçe/concurrency ve en uzun aralık korunur; otomatik kota yenileme/yükseltme yok. Bütün hesapları birlikte sınırlamak ayrı hesap kotasından daha ihtiyatlıdır; ayrı hesap kotası konfigürasyonu henüz yok.
+- Sayım ve son karar mevcut GuestSendAuthority BEGIN IMMEDIATE transaction'ında; izin/bütçe/audit transaction'ı korunur. UNKNOWN concurrency slotunu tutar; tüketilmiş NOT_SENT de toplamdan düşülmez. Pacing ön kontrolü izin değildir, gönderim kararı tekrar denetlenir. TTL/500ms ve sandbox değişmedi. Bu hat mevcut Kali hesap bacağında bir experiment/bir permit sözleşmesine dayanır; gelecekte keşif de her gönderime ayrı kayıt kullanmalı.
+- Plan açıklaması ve mevcut rapora ortak kotanın kapsamı, tüketilen karar sayısı ve sınırları eklendi. Bu sayılar alıcıya ulaşmış istek sayısı diye sunulmaz. Yeni keşif veya bulgu sınıfı yok.
+- Yerel sayaç/transaction hedefli son koşu: **23 geçti /11 atlandı**,13.38sn (`/tmp/nova-78-targeted-final.log`). İki eşzamanlı kampanyada bütçe/aralık/UNKNOWN nedeniyle bir gönderim, diğerine ret. Aralık testinde bekleme sonrası ikinci alıcı zamanı >=1sn; yeni session/restart daha yüksek teklif kotayı yükseltmedi. Kaynak origin değişip onaylı hedef aynı kalınca kullanım korundu. Bunlar limit katmanı ve gerçek HTTP alıcısıdır; tam Gates/gerçek Kali kanıtı değildir.
+- **Gerçek Kali/API:1 geçti**,297.56sn (`/tmp/nova-78-kali-quota.log`). Owned fixed notebook, izole DB/control: ilk kampanya8=owner2/other4/anonymous2, cookie0/excluded0, NO_FINDING. Backend restart + yeni politika/session kampanyası FAILED/0 gözlem, hedefe ek0; audit source_request_budget. Replay ek0. Test kaynak-origin ortaklamasıyla başladı; daha sonraki eski-policy ve aynı-hedef/yeni-source sertleştirmeleri ayrıca hedefli test edildi.
+- İlk hedefli sandbox koşusu bind PermissionError nedeniyle9 fail/6 pass/11 skip; dış sandbox izniyle geçti. Yanlış rapor test dosyası adıyla bir komutta test çalışmadı; sonuç sayılmadı. Önceki15/11 ve22/11 koşuları son hedefli sayıyla toplanmaz.
+- Son tam çevrimdışı **3186 geçti /0 başarısız/129 atlandı**,284.04sn (`/tmp/nova-78-offline-final.log`). Önceki3185/129 ile toplanmaz. Son küçük manual-source uyumluluk düzeltmesi bu koşunun importundan sonra geldi; ayrıca **6 geçti/1 atlandı**,4.86sn (`/tmp/nova-78-legacy-targeted.log`) ile doğrulandı. Bu koşular gerçek Kali/native değildir; kalan atlanan testler başarı sayılmaz. Test süreçleri tamamlandı.
+- İlk aralıklı FAILED/0-gözlem kök nedeni açık. Bu Kali koşusu kategori hatası üretmedi; sonraki başarı çözüm sayılmaz. Native araç denenmedi; eski native sorununa yeni teşhis iddiası yok.
+- Diff/secret pattern taraması8 kaynak/test/belge dosyasında temiz; normal PRIVATE main ara commit/push. Ham credential veya kullanıcı çalışma verisi stage edilmez.
+- Henüz yeni .app build/native kabul/kurulum yapılmadı. `/Applications/Nova.app` değişmedi. Kullanıcı DB/control/emergency/backup, Burp ve kullanıcı süreçleri korunur; dış aktif hedef yok. GitGuardian açık/doğrulanmamış.
+
+## Kaldığı yerden devam sırası
+
+1. Son test süreçlerini/loglarını ve Git durumunu kontrol et; mevcut kota çalışmasını yeniden uygulama.
+2. Program izni/önemli çözülemeyen koşul ile operatörün daha dar bütçe/süre/hedef tercihini ayrı sözleşme ve sohbet formuyla tamamla. Eksik sayı otomatik yasak veya sınırsız izin olmasın; değiştirilmiş plan yeni onay istesin.
+3. Mevcut Kali gönderim hattıyla yalnız onaylı yerel giriş/API dokümanından bounded aday çıkarımı; keşif ve hesap planı ayrı hash/onay. Sahiplik tahmin edilmesin. Aday/araştırılmayan alanlar mevcut rapora bağlansın.
+4. İki bağımsız uygulamada yeni native sohbet kabulü, redakte export/restart/replay; sonra son embedded paket build'i kabul edilen binary ile karşılaştırarak eski bundle'ı koruyup kur. Bu işler tamamlanmadan yeni bütünleşik sürümü kurulu/bitmiş gösterme.
+
+---
+
 # Kaynak kısıtları ve bağımsız uygulama kabulü — 2026-10-09 / başlangıç `167d14b`
 
 **EVET:** son gömülü motorlu NovaAcceptance sohbetinden canlı Viewer olmadan

@@ -198,6 +198,7 @@ class TaskService:
                 proposal = replace(proposal, status=ProposalStatus.CLARIFICATION_REQUIRED,
                     clarification_prompt="Kali Browser için kaynağa bağlı v2/KALI iki hesap sözleşmesi gerekir; Mac/Burp fallback yok.")
             else:
+                proposal = replace(proposal, explanation=proposal.explanation + " Kaynaklı trafik kotası aynı kaynak veya onaylanmış hedef origin'indeki kampanya, proje ve hesaplar arasında ortak sayılır; yeni sohbet/session kotayı yenilemez. Önceki daha dar sınır otomatik yükseltilmez.")
                 task_plan = replace(task_plan, viewing_mode="HEADLESS_RESEARCH_V1")
                 proposal = replace(proposal, task_plan=task_plan.to_dict(), executable="Controlled Kali Chromium / account comparison",
                     execution_medium="KALI · Görüntüsüz araştırma; canlı Viewer yok, arka plan Chromium istekleri")

@@ -6,7 +6,7 @@ Aktif kabul yalnız operatörün sahip olduğu loopback hesap/nesne sözleşmesi
 | Gereksinim | Mevcut uygulama | Kanıt ve kalan sınır |
 |---|---|---|
 | Resmî kapsam ve güncellik | Mevcut acquisition/bundle/extractor; URL, zaman, hash, metin konumu ve bağlantı ilişkisi. Desteklenen açık alt-alan prose ifadesi ve istisna listeleri; nav/footer kapsam sayılmaz. | GitHub bounty ana sayfa/scope/targets/rules salt okunur edinildi. 8 alt-alan ifadesi ve 24 istisna belge gözlemidir; bütün hükümler derlenmiş izin değildir. Farklı origin bağlantıları okunmuş/güvenilir sayılmaz. Belirsizlik CLARIFICATION_REQUIRED; dış yürütme kapalı. |
-| Metot/hız/kapsam | Kaynaktaki dört açık alan execution_constraints/policy hash'ine bağlanır. GuestSendAuthority transaction'ında gerçek metot, tüketilen bütçe, gönderim aralığı ve UNKNOWN concurrency slotu denetlenir. | Yalnız GET/HEAD, concurrency1, 1–100 toplam bütçe; mevcut hesap planı GET ve en az8 ister. Kali gerçek alıcı zaman/sayıları ve yerel limit-validator negatif sayaçları ayrı kanıttır. Kotalar kampanya/session bazındadır; genel program/hesap/global rate semantiği çözülmedi. Son karar–ilk bayt yarışı sürer. |
+| Metot/hız/kapsam | Kaynaktaki dört açık alan execution_constraints/policy hash'ine bağlanır. GuestSendAuthority transaction'ında gerçek metot, tüketilen bütçe, gönderim aralığı ve UNKNOWN concurrency slotu denetlenir. | Yalnız GET/HEAD, concurrency1, 1–100 toplam bütçe; mevcut hesap planı GET ve en az8 ister. Kali gerçek alıcı zaman/sayıları ve yerel limit-validator negatif sayaçları ayrı kanıttır. Devam eden ortak kota aşaması, kalıcı kaynak/onaylı hedef origin kesişimleriyle kampanyaları birlikte sayar; yeni session/restart kullanım sıfırlamaz. Genel program aliasları, ayrı hesap kotası ve süre/yenileme semantiği çözülmedi. Son karar–ilk bayt yarışı sürer. |
 | Araştırma planlayıcısı | Mevcut amaç/yetenek eşlemesi; dört ayrı profil, sekiz bağlı bacak; her bacak kaynak/onay/STOP/EMERGENCY ve tek kullanımlık karar gerektirir. | Deterministik dar plan; genel LLM planlayıcı, keşif veya yeni açık sınıfı yok. Model maliyeti ölçülmüyor. |
 | Hesap/rol/etki modeli | İki hesap, tek nesne, kimlik/özel kayıt digest'leri ve anonim/açık kontrol. | Sahiplik ve beklenen erişim uygulama sahibinin depolamadan verdiği sözleşmedir. Dış programda otomatik etki çıkarımı değildir. Çok rol/tenant ve iş akışı genellemesi açık. |
 | Genellenebilir doğrulama | Ortak account_evidence/account_proof/FindingGate; bağımsız tekrar ve bütünlük. Üretim bağımsız uygulama modülünü import etmez. | Nova lab üreticisinden bağımsız SQLite receipts ve WSGI notebook kusurlu/düzeltilmiş çiftleri gerçek Kali'de doğrulandı; shared/ambiguous CONFIRMED üretmedi. Sabit URL/cevap işareti yok; operatör sözleşmesi gerekli. Genel IDOR/SQLi/XSS iddiası yok. |
@@ -20,6 +20,14 @@ laboratuvar belgesinin `HTTP methods: GET`, `Minimum request interval: 100 ms`,
 Eksik/çelişen/desteklenmeyen koşul sessizce varsayılan izne çevrilmez. Gerçek
 GitHub belgelerinde sayısal hız/concurrency ve bu metot sözleşmesi bulunmadı;
 laboratuvar biçiminin desteklenmesi GitHub üzerinde araştırma izni değildir.
+
+## Devam eden aşama (`5ba62f3` sonrası)
+
+Ortak kota gerçek Kali/API testinde ilk kampanya8, restart sonrası yeni kampanya
+0 ek istek; yerel eşzamanlı alıcı testleri de mevcut. Yeni keşif akışı **henüz yok**.
+Program kuralı ile operatör bütçe/süre/hedef formunu ayırma, aday çıkarımı ve ayrı
+araştırma onayı, bunların yeni paketli native kabulü ve kurulu bundle güncellemesi
+bekliyor. Bu çalışma önceki kurulu pakete teslim edildi diye sunulamaz.
 
 ## İlk sınırlı gerçek programa geçmeden önce
 

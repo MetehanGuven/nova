@@ -67,6 +67,11 @@ def compile_active_policy(
             raise ValueError("Source request limits require the durable Kali send protocol")
         execution_constraints = {**execution_constraints, "http": limits}
 
+    if execution_constraints and execution_constraints.get("environment") == "KALI":
+        from .traffic_quota import quota_identity
+        execution_constraints = {**execution_constraints,
+            "traffic_quota": quota_identity(candidate.source_url)}
+
     # 3b. Unsupported testing rules verification (temporal rate limits fail closed)
     for tr in candidate.testing_rules:
         if tr.status == CandidateStatus.UNSUPPORTED:

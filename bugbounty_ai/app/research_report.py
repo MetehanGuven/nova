@@ -137,6 +137,17 @@ def finish_campaign(conn, settings, session_id, status):
         "Model kullanımı/maliyeti: bu rapor hattında ölçülmedi; maliyet uydurulmadı.",
         "İncelenmeyenler: diğer kayıtlar, roller, dış hedefler, SQLi/XSS ve kapsamlı uygulama güvenliği. Kaynakta çözümlenmeyen kurallar otomatik izin değildir."])
     lines.extend(["", "Kaynaklı gönderim sınırları: " + json.dumps((policy.metadata.get("execution_constraints") or {}).get("http"), sort_keys=True), "Hesap/nesne sahipliği ve beklenen erişim: operatörün owned laboratuvar sözleşmesi. Dış programda otomatik çıkarılmış etki kanıtı değildir."])
+    from ..scope.traffic_quota import shared_snapshot
+    try:
+        shared = shared_snapshot(conn, policy)
+        if shared is not None:
+            limits, sends = shared
+            lines.extend(["", "Ortak trafik kotası: kaynak/onaylı hedef origin bağı; tüm bağlı kampanya/proje/hesaplar birlikte.",
+                "Tüketilen ortak gönderim kararı: " + str(len(sends)),
+                "Etkin ortak sınırlar: " + json.dumps(limits, sort_keys=True),
+                "UNKNOWN ve önceden tüketilen kararlar hak iadesi değildir. Kaynak veya onaylı hedef origin kesişimleri ihtiyatlı birleştirilir; farklı origin aliasları otomatik doğrulanmaz."])
+    except (ValueError, TypeError, KeyError):
+        lines.append("Ortak kota durumu doğrulanamadı; yeni yürütme yetkisi olarak kullanılamaz.")
     report = clean("\n".join(lines))
     report_dir = Path(settings.db_path).parent / "reports"
     report_dir.mkdir(mode=0o700, exist_ok=True)

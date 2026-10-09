@@ -157,10 +157,15 @@ class NetworkRequestGuard:
                     raise NetworkRequestDenied('operational_state')
                 if any((Path(self.settings.control_dir)/name).exists() for name in ('EMERGENCY_GLOBAL','EMERGENCY','EMERGENCY_ALL','EMERGENCY_'+self.session_id)):
                     raise NetworkRequestDenied('emergency')
-                pending = conn.execute("SELECT count(*) FROM network_send_permits WHERE session_id=? AND state='CONSUMED' AND COALESCE(result_state,'UNKNOWN') NOT IN ('RESPONSE_RECEIVED','NOT_SENT')", (self.session_id,)).fetchone()[0]
-                if pending:
+                from ..scope.traffic_quota import shared_snapshot
+                snapshot = shared_snapshot(conn, policy)
+                if snapshot is not None:
+                    limits, rows = snapshot
+                else:
+                    rows = conn.execute("SELECT consumed_at,result_state FROM network_send_permits WHERE session_id=? AND state='CONSUMED'", (self.session_id,)).fetchall()
+                if any(r[1] not in ('RESPONSE_RECEIVED', 'NOT_SENT') for r in rows):
                     raise NetworkRequestDenied('source_concurrency')
-                last = conn.execute("SELECT max(consumed_at) FROM network_send_permits WHERE session_id=? AND state='CONSUMED'", (self.session_id,)).fetchone()[0]
+                last = max((r[0] for r in rows), default=None)
             finally:
                 conn.close()
             if not last:
@@ -178,6 +183,13 @@ class NetworkRequestGuard:
         No waiting/retry or refund takes place at this boundary.
         """
         limits = ((policy.metadata or {}).get("execution_constraints") or {}).get("http")
+        from ..scope.traffic_quota import shared_snapshot
+        try:
+            shared = shared_snapshot(conn, policy, eid)
+        except (ValueError, TypeError, KeyError):
+            raise NetworkRequestDenied("traffic_quota_binding") from None
+        if shared is not None:
+            limits, shared_rows = shared
         if limits is None:
             return
         from ..scope.request_constraints import validate_limits
@@ -190,7 +202,7 @@ class NetworkRequestGuard:
             raise NetworkRequestDenied("request_constraints_transport")
         if method not in limits['methods']:
             raise NetworkRequestDenied("source_http_method")
-        rows = conn.execute("SELECT consumed_at,result_state FROM network_send_permits WHERE session_id=? AND state='CONSUMED' AND experiment_id!=?", (self.session_id,eid)).fetchall()
+        rows = shared_rows if shared is not None else conn.execute("SELECT consumed_at,result_state FROM network_send_permits WHERE session_id=? AND state='CONSUMED' AND experiment_id!=?", (self.session_id,eid)).fetchall()
         if len(rows) >= limits['max_requests']:
             raise NetworkRequestDenied("source_request_budget")
         if sum(row[1] not in ('RESPONSE_RECEIVED','NOT_SENT') for row in rows) >= limits['max_concurrent']:
