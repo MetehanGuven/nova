@@ -79,9 +79,14 @@ def acquire_bundle(client, program_url, *, max_documents=4, root_result=None):
                 link, _ = urldefrag(urljoin(result.final_url, href))
                 if link not in seen and link not in pending:
                     pending.append(link)
-    records = tuple({"url": r.source_url, "final_url": r.final_url,
+    from .document_review import review_document
+    records = tuple({"review": review_document(r),"url": r.source_url, "final_url": r.final_url,
                      "content_hash": r.content_hash, "fetched_at": r.fetched_at,
                      "redirect_history": list(r.redirect_history)} for r in fetched)
+    acquired = {r["final_url"] for r in records} | {r["url"] for r in records}
+    for record in records:
+        for reference in record["review"]["references"]:
+            reference["read"] = urldefrag(reference["url"])[0] in acquired
     revision = hashlib.sha256(json.dumps(
         [(r["url"], r["final_url"], r["content_hash"], r["redirect_history"]) for r in records],
         ensure_ascii=True, separators=(",", ":")).encode()).hexdigest()

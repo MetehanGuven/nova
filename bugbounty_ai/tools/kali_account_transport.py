@@ -82,6 +82,11 @@ class KaliAccountTransport(KaliBrowserTransport, BrowserTransport):
         if (result.get('status') != 'EXECUTED' or result.get('delivery_state') != 'RESPONSE_RECEIVED'
                 or result.get('profile_id') != self.profile_id or result.get('account_role') != role
                 or result.get('execution_environment') != 'KALI' or result.get('final_url') != target_ref):
+            from ..persistence.audit import AuditLog
+            from ..core.actors import Actor
+            diagnostic = result.get('failure_diagnostic') or {}
+            AuditLog(self._conn).record(Actor.SYSTEM,'browser.guest_send_failed',self._session_id,
+                {k:diagnostic.get(k,'unknown') for k in ('stage','authority_stage','category')})
             raise BrowserExecutionError('Kali account response incomplete; no retry')
         try:
             summary = json.loads(result['body'])

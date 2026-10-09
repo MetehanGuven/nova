@@ -551,6 +551,16 @@ function sourceReview(p: TaskProposalView): HTMLElement {
   if (source?.revision) children.push(fact("Onaylanacak kaynak sürümü", source.revision));
   for (const document of source?.documents ?? []) children.push(fact("Bağlantılı kural belgesi",
     `${document.url}\nEdinme: ${document.fetched_at}\nSHA256: ${document.content_hash}`));
+  for (const document of source?.documents ?? []) {
+    if (document.review?.facts.length) {
+      const review: Node[] = [el("summary", {text:"Belgeden okunan koşullar · yürütme izni değildir"}), el("p", {text:document.review.notice})];
+      for (const item of document.review.facts) review.push(el("blockquote", {text:`${item.category}: ${item.value ? item.value + " · " : ""}${item.excerpt} — ${document.url} ${item.location}`}));
+      const pending = document.review.references.filter(r => r.relationship === "cross_origin_unverified");
+      for (const ref of pending) review.push(fact("Farklı köken; resmî ilişki/onay doğrulanmadı", ref.url));
+      children.push(el("details", {}, review));
+    }
+  }
+  if (source?.request_constraints) children.push(fact("Kaynaklı gönderim sınırları", JSON.stringify(source.request_constraints)));
   if (rules) {
     if (!source) children.push(fact("Kaynak adresi", rules.source_url), fact("Edinme zamanı", rules.fetch_timestamp || "Kaydedilmemiş"));
     children.push(fact("Kapsam içinde", (rules.in_scope ?? []).join("\n") || "Belirlenemedi"),

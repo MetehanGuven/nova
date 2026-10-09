@@ -76,6 +76,7 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
                 approval_gate=rs.approval_gate(), budget_store=BudgetStore(settings.db_path),
                 resource_governor=governor, executor=executor)
             for role, url_key in legs:
+                wire.await_request_slot(policy)
                 target = public[url_key]
                 statement = 'Observe approved local account boundary leg: ' + role
                 hid = hypothesis_id_for(sid, target, 'PUBLIC_RESOURCE', statement)

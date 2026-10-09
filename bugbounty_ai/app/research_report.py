@@ -136,6 +136,7 @@ def finish_campaign(conn, settings, session_id, status):
         "Üretim alıcı toplamı ayrıca ölçülmedi; gözlem ve izin sayısı gerçek hedef toplamı diye sunulmaz.",
         "Model kullanımı/maliyeti: bu rapor hattında ölçülmedi; maliyet uydurulmadı.",
         "İncelenmeyenler: diğer kayıtlar, roller, dış hedefler, SQLi/XSS ve kapsamlı uygulama güvenliği. Kaynakta çözümlenmeyen kurallar otomatik izin değildir."])
+    lines.extend(["", "Kaynaklı gönderim sınırları: " + json.dumps((policy.metadata.get("execution_constraints") or {}).get("http"), sort_keys=True), "Hesap/nesne sahipliği ve beklenen erişim: operatörün owned laboratuvar sözleşmesi. Dış programda otomatik çıkarılmış etki kanıtı değildir."])
     report = clean("\n".join(lines))
     report_dir = Path(settings.db_path).parent / "reports"
     report_dir.mkdir(mode=0o700, exist_ok=True)

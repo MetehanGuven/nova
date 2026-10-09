@@ -42,7 +42,9 @@ class KaliAccountFixture:
     def start(self):
         self.command('import os; os.makedirs('+repr(self.guest)+',mode=0o700)')
         repo = Path(__file__).resolve().parents[1]
-        for file in (repo/'tools/owned_account_fixture.py', repo/'bugbounty_ai/guest/account_evidence.py'):
+        independent = self.shape in ('receipts', 'notebook')
+        files = (repo/'tools/independent_account_apps.py',) if independent else (repo/'tools/owned_account_fixture.py', repo/'bugbounty_ai/guest/account_evidence.py')
+        for file in files:
             self.client.copy_to_guest(str(file),self.guest+'/'+file.name)
         script = '''import json,os,pathlib,signal,threading
 from owned_account_fixture import OwnedAccountFixture
@@ -60,6 +62,8 @@ finally:
  f.stop()
  p.unlink(missing_ok=True)
 '''.replace('VARIANT',repr(self.variant)).replace('SHAPE',repr(self.shape)).replace('SOURCE',repr(self.program_url))
+        if independent:
+            script = script.replace('from owned_account_fixture import OwnedAccountFixture', 'from independent_account_apps import IndependentAccountApp as OwnedAccountFixture')
         path=self.root/'fixture_runner.py';path.write_text(script)
         self.client.copy_to_guest(str(path),self.guest+'/runner.py')
         self.command("import subprocess; subprocess.Popen(["+repr('/usr/bin/python3')+","+repr(self.guest+'/runner.py')+"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)")
@@ -84,7 +88,7 @@ finally:
     def counts(self):
         hits=self.client.read_guest_json(self.guest+'/requests.json')
         return {'total':len(hits),'cookie':sum(h['cookie'] for h in hits),
-            'excluded':sum(h['path']=='/excluded' for h in hits),
+            'excluded':sum(h.get('excluded', h['path']=='/excluded') for h in hits),
             **{k:sum(h['identity']==k for h in hits) for k in ('owner','other','anonymous')}}
 
     def stop(self):
@@ -101,8 +105,8 @@ if __name__ == '__main__':
     import signal
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root');parser.add_argument('control')
-    parser.add_argument('--variant',choices=('vulnerable','fixed','shared'),default='vulnerable')
-    parser.add_argument('--shape',choices=('ledger','documents'),default='ledger')
+    parser.add_argument('--variant',choices=('vulnerable','fixed','shared','ambiguous'),default='vulnerable')
+    parser.add_argument('--shape',choices=('ledger','documents','receipts','notebook'),default='ledger')
     args=parser.parse_args();done=threading.Event()
     signal.signal(signal.SIGINT,lambda *_:done.set())
     signal.signal(signal.SIGTERM,lambda *_:done.set())

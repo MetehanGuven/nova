@@ -184,6 +184,10 @@ class TaskService:
                     if (account_contract.public.get("environment") == "KALI") != kali_browser:
                         raise ValueError("Account environment mismatch; no fallback")
                     account_contract.validate_source(proposal.candidate_policy)
+                    from ..scope.request_constraints import source_limits
+                    limits = source_limits(proposal.candidate_policy)
+                    if limits and ('GET' not in limits['methods'] or limits['max_requests'] < 8):
+                        raise ValueError("The existing eight-leg GET plan cannot satisfy these source limits")
                     proposal = replace(proposal, explanation="Plan: iki ayrı test hesabının kimliğini doğrula; sahibi olan hesabın tek özel nesnesini diğer hesap ve anonim kontrolle karşılaştır; diğer hesabı yeni, ayrı bir Browser profilinde tekrar doğrula. En çok 8 salt okunur GET; kaynak/onay/bütçe/STOP her istekte denetlenir. Kimlik bilgileri sohbete veya rapora yazılmaz. Onay, yalnız bu yerel hedefteki iki test hesabı ve kaynak hash'iyle bağlı nesne sahipliği sözleşmesi içindir.")
                 except (ValueError, OSError):
                     proposal = replace(proposal, status=ProposalStatus.CLARIFICATION_REQUIRED,

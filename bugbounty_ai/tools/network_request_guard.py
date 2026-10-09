@@ -102,7 +102,8 @@ class NetworkRequestGuard:
             raise NetworkRequestDenied(reason)
         if (policy.metadata or {}).get("account_environment") == "KALI":
             attestation = policy.metadata.get("user_attestation") or {}
-            if (policy.metadata.get("execution_constraints") != {"environment":"KALI", "viewing_mode":"HEADLESS_RESEARCH_V1", "capability":"program.research_campaign"}
+            constraints = policy.metadata.get("execution_constraints") or {}
+            if ({k:constraints.get(k) for k in ("environment", "viewing_mode", "capability")} != {"environment":"KALI", "viewing_mode":"HEADLESS_RESEARCH_V1", "capability":"program.research_campaign"}
                     or policy.metadata.get("viewing_mode") != "HEADLESS_RESEARCH_V1"
                     or "HEADLESS_RESEARCH_V1" not in str(attestation.get("attestation_statement", ""))):
                 raise NetworkRequestDenied("viewing_contract")
@@ -120,6 +121,7 @@ class NetworkRequestGuard:
         # methods need a separately implemented capability contract.
         if method not in ("GET", "HEAD"):
             raise NetworkRequestDenied(reason)
+        self.validate_request_limits(conn, policy, method, eid)
         reason = "scope"
         if ScopeGuard().check(Target.from_url(url), policy).verdict is not ScopeVerdict.ALLOWED:
             raise NetworkRequestDenied(reason)
@@ -137,6 +139,69 @@ class NetworkRequestGuard:
                             r.get("action_or_condition") == digest(account) for r in rules)):
                 raise NetworkRequestDenied("account_contract")
         return policy, experiment, session
+
+    def await_request_slot(self, policy):
+        """Pace BEFORE constructing a new guest job, never retry a denied send."""
+        limits = ((policy.metadata or {}).get("execution_constraints") or {}).get("http")
+        if not limits:
+            return
+        from ..scope.request_constraints import validate_limits
+        from datetime import datetime, timezone
+        import time
+        validate_limits(limits)
+        while True:
+            conn = db.connect(self.settings.db_path)
+            try:
+                state = conn.execute("SELECT state FROM sessions WHERE session_id=?", (self.session_id,)).fetchone()
+                if not state or state[0] != 'RUNNING':
+                    raise NetworkRequestDenied('operational_state')
+                if any((Path(self.settings.control_dir)/name).exists() for name in ('EMERGENCY_GLOBAL','EMERGENCY','EMERGENCY_ALL','EMERGENCY_'+self.session_id)):
+                    raise NetworkRequestDenied('emergency')
+                pending = conn.execute("SELECT count(*) FROM network_send_permits WHERE session_id=? AND state='CONSUMED' AND COALESCE(result_state,'UNKNOWN') NOT IN ('RESPONSE_RECEIVED','NOT_SENT')", (self.session_id,)).fetchone()[0]
+                if pending:
+                    raise NetworkRequestDenied('source_concurrency')
+                last = conn.execute("SELECT max(consumed_at) FROM network_send_permits WHERE session_id=? AND state='CONSUMED'", (self.session_id,)).fetchone()[0]
+            finally:
+                conn.close()
+            if not last:
+                return
+            remaining = (limits['min_interval_ms']+500)/1000 - (datetime.now(timezone.utc)-datetime.fromisoformat(last.replace('Z','+00:00'))).total_seconds()
+            if remaining <= 0:
+                return
+            time.sleep(min(remaining,0.1))
+
+    def validate_request_limits(self, conn, policy, method, eid):
+        """Read within GuestSendAuthority's IMMEDIATE transaction, before consume.
+
+        An UNKNOWN leg retains its concurrency slot. A permit may be written
+        within the 500ms guest window: reserve that window in interval spacing.
+        No waiting/retry or refund takes place at this boundary.
+        """
+        limits = ((policy.metadata or {}).get("execution_constraints") or {}).get("http")
+        if limits is None:
+            return
+        from ..scope.request_constraints import validate_limits
+        from datetime import datetime, timezone
+        try:
+            validate_limits(limits)
+        except ValueError:
+            raise NetworkRequestDenied("request_constraints_invalid") from None
+        if (policy.metadata or {}).get("account_environment") != "KALI":
+            raise NetworkRequestDenied("request_constraints_transport")
+        if method not in limits['methods']:
+            raise NetworkRequestDenied("source_http_method")
+        rows = conn.execute("SELECT consumed_at,result_state FROM network_send_permits WHERE session_id=? AND state='CONSUMED' AND experiment_id!=?", (self.session_id,eid)).fetchall()
+        if len(rows) >= limits['max_requests']:
+            raise NetworkRequestDenied("source_request_budget")
+        if sum(row[1] not in ('RESPONSE_RECEIVED','NOT_SENT') for row in rows) >= limits['max_concurrent']:
+            raise NetworkRequestDenied("source_concurrency")
+        if rows:
+            try:
+                elapsed = (datetime.now(timezone.utc) - max(datetime.fromisoformat(r[0].replace('Z','+00:00')) for r in rows)).total_seconds()*1000
+            except (TypeError,ValueError):
+                raise NetworkRequestDenied("request_timing_unknown") from None
+            if elapsed < limits['min_interval_ms'] + 500:
+                raise NetworkRequestDenied("source_request_interval")
 
     def validate_live_sources(self):
         """Reacquire approved rules before a wire decision, without holding a DB lock.

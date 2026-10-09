@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import html.parser
 import ipaddress
+import json
 import re
 import urllib.parse
 from dataclasses import replace
@@ -43,13 +44,13 @@ class _HTMLTextExtractor(html.parser.HTMLParser):
         self._ignore_depth = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag.lower() in ("script", "style", "noscript", "svg"):
+        if tag.lower() in ("script", "style", "noscript", "svg", "header", "footer", "nav"):
             self._ignore_depth += 1
         elif tag.lower() in ("p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "br"):
             self._pieces.append("\n")
 
     def handle_endtag(self, tag: str) -> None:
-        if tag.lower() in ("script", "style", "noscript", "svg"):
+        if tag.lower() in ("script", "style", "noscript", "svg", "header", "footer", "nav"):
             if self._ignore_depth > 0:
                 self._ignore_depth -= 1
         elif tag.lower() in ("p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr"):
@@ -100,7 +101,7 @@ class _ScopeTableParser(html.parser.HTMLParser):
     invents no scope and resolves no ambiguity to in-scope.
     """
 
-    _SKIP = ("script", "style", "noscript", "svg")
+    _SKIP = ("script", "style", "noscript", "svg", "header", "footer", "nav")
     _HEADINGS = ("h1", "h2", "h3", "h4", "h5", "h6")
 
     def __init__(self) -> None:
@@ -465,7 +466,7 @@ class ScopeNormalizer:
 class DeterministicRulesExtractor:
     """Deterministic extractor parsing sections and rules from program documentation."""
 
-    PARSER_VERSION = "1.1.0"
+    PARSER_VERSION = "1.2.0"
 
     IN_SCOPE_HEADERS = re.compile(
         r"(?i)^#*\s*(?:targets?\s+in\s+scope|in[\s-]scope|scope|eligible\s+targets?)\b"
@@ -587,6 +588,20 @@ class DeterministicRulesExtractor:
                 candidate_assets.append(asset)
             table_ambiguities = list(table_parser.ambiguities)
 
+        from .request_constraints import parse_limit
+        explicit_limits = {idx: parse_limit(line) for idx, line in enumerate(lines, start=1) if parse_limit(line)}
+
+        # Supported prose is a partial read-only interpretation. Preserve its
+        # exclusion list instead of classifying every line under Scope as in.
+        from .document_review import review_document
+        prose = review_document(acquisition)
+        if any(f['category'] == 'in_scope' for f in prose['facts']):
+            candidate_assets = [ScopeNormalizer.normalize_asset(raw=f['value'],
+                in_scope=f['category']=='in_scope', source_id=source_id,
+                location=f['location'], excerpt=f['excerpt'])
+                for f in prose['facts'] if f['category'] in ('in_scope','out_of_scope')]
+            table_ambiguities.append('Partial prose scope: explicit subdomains and exclusions read; product ownership, linked terms and execution conditions require review.')
+
         # Process testing rules
         testing_rules: list[CandidateTestingRule] = []
         # Explicit, bounded action names in source evidence; unknown permission
@@ -634,7 +649,14 @@ class DeterministicRulesExtractor:
                     provenance=RuleProvenance(field="expected_public_control",
                         normalized_value=public_control.group(1), source_id=source_id,
                         source_location=f"line:{idx}", bounded_supporting_excerpt=line[:256])))
+        for idx, (key, value) in explicit_limits.items():
+            testing_rules.append(CandidateTestingRule(category="request_constraint",
+                action_or_condition=json.dumps({key:value}, sort_keys=True), allowed=False, status=CandidateStatus.EXPLICIT,
+                provenance=RuleProvenance(field=key, normalized_value=json.dumps(value), source_id=source_id,
+                    source_location=f"line:{idx}", bounded_supporting_excerpt=lines[idx-1][:256])))
         for idx, line in prohibited_lines:
+            if idx in explicit_limits:
+                continue
             line_lower = line.lower()
             if "data modification" in line_lower:
                 testing_rules.append(CandidateTestingRule(category="data_modification", action_or_condition="data_modification",
@@ -720,6 +742,8 @@ class DeterministicRulesExtractor:
                         source_id=source_id, source_location=f"line:{idx}", bounded_supporting_excerpt=line[:256])))
 
         for idx, line in enumerate(lines, start=1):
+            if idx in explicit_limits:
+                continue
             if re.search(r"(?i)\b(?:GET|HEAD|POST|PUT|PATCH|DELETE)\b", line) and not any(
                 r.provenance.source_location == f"line:{idx}" and r.status is CandidateStatus.UNSUPPORTED for r in testing_rules):
                 testing_rules.append(CandidateTestingRule(category="http_method_rule",
@@ -737,6 +761,8 @@ class DeterministicRulesExtractor:
 
         # Process rate limits (mark temporal rate limits as UNSUPPORTED fail-closed)
         for idx, line in rate_limit_lines:
+            if idx in explicit_limits:
+                continue
             testing_rules.append(
                 CandidateTestingRule(
                     category="rate_limits",

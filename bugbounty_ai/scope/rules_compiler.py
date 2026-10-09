@@ -60,6 +60,13 @@ def compile_active_policy(
             f"Cannot compile candidate policy with unresolved conflicts: {candidate.conflicts}"
         )
 
+    from .request_constraints import source_limits
+    limits = source_limits(candidate)
+    if limits:
+        if not execution_constraints or execution_constraints.get("environment") != "KALI":
+            raise ValueError("Source request limits require the durable Kali send protocol")
+        execution_constraints = {**execution_constraints, "http": limits}
+
     # 3b. Unsupported testing rules verification (temporal rate limits fail closed)
     for tr in candidate.testing_rules:
         if tr.status == CandidateStatus.UNSUPPORTED:
@@ -149,6 +156,8 @@ def compile_active_policy(
     forbidden_actions: set[str] = set()
 
     for tr in candidate.testing_rules:
+        if tr.category == "request_constraint":
+            continue
         if not tr.allowed:
             forbidden_actions.add(tr.action_or_condition)
             allowed_actions.discard(tr.action_or_condition)

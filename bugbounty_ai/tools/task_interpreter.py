@@ -93,8 +93,8 @@ class TaskProposal:
             d["candidate_policy"] = {
                 **self.candidate_policy.to_dict(),
                 "policy_hash": self.candidate_policy.policy_hash,
-                "in_scope": [getattr(a, "raw_text", str(a)) for a in c_assets if getattr(a, "in_scope", False)],
-                "out_of_scope": [getattr(a, "raw_text", str(a)) for a in c_assets if not getattr(a, "in_scope", False)],
+                "in_scope": [getattr(a, "raw_text", str(a)) for a in c_assets if getattr(a, "in_scope", False) and getattr(a.status, "value", "") == "EXPLICIT"],
+                "out_of_scope": [getattr(a, "raw_text", str(a)) for a in c_assets if not getattr(a, "in_scope", False) and getattr(a.status, "value", "") == "EXPLICIT"],
                 "lifecycle_state": getattr(self.candidate_policy.lifecycle_state, "value", str(self.candidate_policy.lifecycle_state)),
             }
         return d
@@ -305,6 +305,11 @@ class IntentInterpreter:
             targets = [a.normalized_value for a in candidate_policy.candidate_assets
                        if a.in_scope and a.status is CandidateStatus.EXPLICIT and a.asset_type is AssetType.URL_PREFIX]
             problems = list(candidate_policy.conflicts) + list(candidate_policy.ambiguities)
+            from ..scope.request_constraints import source_limits
+            try:
+                source["request_constraints"] = source_limits(candidate_policy)
+            except ValueError as exc:
+                problems.append(str(exc))
             rules_only = request.goal == "program_rules"
             # Several explicit paths on one owned origin are one bounded
             # campaign. Different origins or too many paths need a new plan.

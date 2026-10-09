@@ -128,8 +128,9 @@ def observe(envelope, authorize, *, chrome='/usr/bin/chromium', account=None):
                         result['delivery_state'] = 'UNKNOWN'
                         result['stage'] = 'dispatch'
                         page.send_command('Fetch.continueRequest', {'requestId': event['requestId'], 'headers': headers})
-                except Exception:
+                except Exception as exc:
                     result['blocked_requests'] += 1
+                    result['failure_diagnostic'] = safe_failure_diagnostic(result['stage'], authorize, exc)
                     try:
                         page.send_command('Fetch.failRequest', {'requestId': event['requestId'], 'errorReason': 'AccessDenied'})
                     except Exception:
@@ -185,6 +186,19 @@ def observe(envelope, authorize, *, chrome='/usr/bin/chromium', account=None):
                 page.close()
     result.pop('_response_id',None)
     return result
+
+
+def safe_failure_diagnostic(stage, authority, exc):
+    """Only categorical diagnostics; no exception messages, URLs or secrets."""
+    phases = {'startup','navigate','authority','dispatch','response'}
+    channels = {'bootstrap','activation','tls_connect','consume','decision'}
+    categories = {'AuthorityUnavailable','TimeoutError','ConnectionRefusedError','SSLCertVerificationError',
+                  'ValueError','RuntimeError','FileExistsError','RemoteDisconnected','ConnectionResetError'}
+    category = getattr(authority,'failure_type',None) or type(exc).__name__
+    channel = getattr(authority,'failure_stage',None)
+    return {'stage':stage if stage in phases else 'unknown',
+            'authority_stage':channel if channel in channels else 'unknown',
+            'category':category if category in categories else 'verification_error'}
 
 
 def main():

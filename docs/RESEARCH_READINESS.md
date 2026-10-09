@@ -1,18 +1,34 @@
-# Araştırma hazırlığı — 2026-10-08
+# Araştırma hazırlığı — 2026-10-09
 
 Bu tablo dış programlarda aktif test yetkisi veya genel zafiyet tarama iddiası değildir.
-Kabul yalnız operatörün tanımladığı owned loopback kaynak/hesap/nesne sözleşmesidir.
+Aktif kabul yalnız operatörün sahip olduğu loopback hesap/nesne sözleşmesidir.
 
 | Gereksinim | Mevcut uygulama | Kanıt ve kalan sınır |
 |---|---|---|
-| Resmî kapsam ve güncellik | `rules_bundle`, `rules_extractor`, `rules_compiler`; kaynak URL/zaman/konum/hash, linked belgeler ve her gönderim öncesi revizyon kontrolü | Yerel kaynak değişince yeni bacak reddedilir. Kullanıcının linki tek başına yetki değildir. Keyfî platform sayfasındaki tüm doğal dil kuralları otomatik yorumlanmış sayılmaz. |
-| Metot/hız/kapsam | `NetworkRequestGuard`, `GuestSendAuthority`, Gates 0–6; gerçek URL/metot, kaynak/politika/onay, bütçe, STOP/EMERGENCY ve kalıcı tek kullanım | Hesap yolu sekiz ayrı GET ile sınırlı. Platformların bütün hız/concurrency kurallarını genel bir yürütme planına çevirme kanıtı yok. Gönderilmiş paket geri alınamaz; son karar–ilk bayt yarışı sürer. |
-| Araştırma planlayıcısı | `task_plan`, `task_service`, `account_research`; desteklenen amaç/yetenek eşlemesi ve sabit kanıt bacakları | Deterministik ve dar yerel plan. Genel keşif, saldırı zinciri veya yeni açık sınıfı planlaması yok; LLM maliyeti bu hatta ölçülmüyor. |
-| Hesap/rol/etki modeli | `account_contract`, dört ayrı profil, kimlik ve sahiplik digest'leri, anonim/açık kontrol | Önceden tanımlı iki hesap ve tek nesne. Çok rol/tenant modeli, nesne keşfi, iş akışı veya dış program etki kapsamı kanıtlanmadı. |
-| Genellenebilir doğrulama | Ortak `account_evidence.assess`, `account_proof`, `FindingGate`; bağımsız tekrar ve bütünlük | İki JSON yapısındaki yerel kusurlu/düzeltilmiş örnekler; paylaşılan veri CONFIRMED değil. Bu sınırlı sözleşme dışındaki SQLi/XSS/genel IDOR tespiti iddiası yok. |
-| Rapor ve ürün akışı | SQLite rapor, kaynak/kanıt kimlikleri, tamamlanma ayrımı, proje/konuşmaya bağlı salt-okuma Markdown/JSON export | Güncel native/API sayaç kanıtları `CODEX_HANDOFF.md` başındadır. Export yeni araştırma başlatmaz; ölçülmeyen alıcı toplamı/maliyet bilinmiyor olarak kalır. |
+| Resmî kapsam ve güncellik | Mevcut acquisition/bundle/extractor; URL, zaman, hash, metin konumu ve bağlantı ilişkisi. Desteklenen açık alt-alan prose ifadesi ve istisna listeleri; nav/footer kapsam sayılmaz. | GitHub bounty ana sayfa/scope/targets/rules salt okunur edinildi. 8 alt-alan ifadesi ve 24 istisna belge gözlemidir; bütün hükümler derlenmiş izin değildir. Farklı origin bağlantıları okunmuş/güvenilir sayılmaz. Belirsizlik CLARIFICATION_REQUIRED; dış yürütme kapalı. |
+| Metot/hız/kapsam | Kaynaktaki dört açık alan execution_constraints/policy hash'ine bağlanır. GuestSendAuthority transaction'ında gerçek metot, tüketilen bütçe, gönderim aralığı ve UNKNOWN concurrency slotu denetlenir. | Yalnız GET/HEAD, concurrency1, 1–100 toplam bütçe; mevcut hesap planı GET ve en az8 ister. Kali gerçek alıcı zaman/sayıları ve yerel limit-validator negatif sayaçları ayrı kanıttır. Kotalar kampanya/session bazındadır; genel program/hesap/global rate semantiği çözülmedi. Son karar–ilk bayt yarışı sürer. |
+| Araştırma planlayıcısı | Mevcut amaç/yetenek eşlemesi; dört ayrı profil, sekiz bağlı bacak; her bacak kaynak/onay/STOP/EMERGENCY ve tek kullanımlık karar gerektirir. | Deterministik dar plan; genel LLM planlayıcı, keşif veya yeni açık sınıfı yok. Model maliyeti ölçülmüyor. |
+| Hesap/rol/etki modeli | İki hesap, tek nesne, kimlik/özel kayıt digest'leri ve anonim/açık kontrol. | Sahiplik ve beklenen erişim uygulama sahibinin depolamadan verdiği sözleşmedir. Dış programda otomatik etki çıkarımı değildir. Çok rol/tenant ve iş akışı genellemesi açık. |
+| Genellenebilir doğrulama | Ortak account_evidence/account_proof/FindingGate; bağımsız tekrar ve bütünlük. Üretim bağımsız uygulama modülünü import etmez. | Nova lab üreticisinden bağımsız SQLite receipts ve WSGI notebook kusurlu/düzeltilmiş çiftleri gerçek Kali'de doğrulandı; shared/ambiguous CONFIRMED üretmedi. Sabit URL/cevap işareti yok; operatör sözleşmesi gerekli. Genel IDOR/SQLi/XSS iddiası yok. |
+| Rapor ve ürün akışı | Kaynak/kanıt/plan/engeller, ortam/mod, tamamlanma ayrımı; aynı sohbet SQLite kaydı ve salt-okuma redakte Markdown/JSON export. | Güncel paketli/API sayaç ve kalıcılık kanıtları CODEX_HANDOFF.md başındadır. İlk paketli FAILED/0-gözlem korunur; sonraki başarı kök neden çözümü değildir. |
 
-Sonraki araştırma gelişimi: yeni sınıf eklemeden önce gerçek programların makineyle
-uygulanabilir metot/hız/rol sözleşmelerini ve belirsizlikte durma kabulünü genişletmek.
-Viewer yakalama kusuru, ilk aralıklı ChromeStartupError, temiz ortam GUI taşınabilirliği
-ve resmî GitGuardian eşleşmesi ayrı açık işlerdir.
+## Desteklenen açık kaynak alanları
+
+Dördü birlikte ve çelişkisiz gerekir; değerler kaynaktan alınır. Örneğin owned
+laboratuvar belgesinin `HTTP methods: GET`, `Minimum request interval: 100 ms`,
+`Maximum concurrent requests: 1`, `Total request budget: 8` satırları.
+Eksik/çelişen/desteklenmeyen koşul sessizce varsayılan izne çevrilmez. Gerçek
+GitHub belgelerinde sayısal hız/concurrency ve bu metot sözleşmesi bulunmadı;
+laboratuvar biçiminin desteklenmesi GitHub üzerinde araştırma izni değildir.
+
+## İlk sınırlı gerçek programa geçmeden önce
+
+1. Bağlı resmî hükümleri, koşullu metotları ve program/hesap genelindeki kotaları
+   eksiksiz, uygulanabilir ve yeniden onaylanabilir bir yetki sözleşmesine çevirmek.
+2. Gerçek programın izin verdiği hesap/nesne sahipliği ve etki kanıtını sağlamak;
+   laboratuvar beyanını gerçek etki doğrulaması yerine kullanmamak.
+3. Paketli aralıklı gönderim/Chrome başlangıç hatalarının kök nedenini belirlemek;
+   bilinmeyen sonucu tekrar etmeden güvenilir sınırlı araştırma kabulünü tamamlamak.
+
+Viewer ve temiz ortam taşınabilirliği bu tur kapsam dışı kaldı.
+GitGuardian resmî olay eşleşmesi **açık/doğrulanmamış**; OAuth/kapatma yapılmadı.

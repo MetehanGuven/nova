@@ -1,3 +1,70 @@
+# Kaynak kısıtları ve bağımsız uygulama kabulü — 2026-10-09 / başlangıç `167d14b`
+
+**EVET:** son gömülü motorlu NovaAcceptance sohbetinden canlı Viewer olmadan
+bağımsız owned Kali uygulamalarında pozitif ve negatif araştırma/rapor doğrulandı.
+Bu, dış programda aktif araştırma veya genel bug bounty yeteneği kabulü değildir.
+PRIVATE origin: https://github.com/MetehanGuven/nova. Migration yok.
+
+## Kaynak ve ürün değişiklikleri
+
+- GitHub resmî `https://bounty.github.com/` + `/scope`, `/targets`, `/rules` yalnız belge GET'leriyle edinildi; dış aktif hedef yok. Native sohbet 2026-10-08 14:45 UTC'de dört kaynağı URL/zaman/hash ile gösterdi. Bundle SHA256 `5c08c0529cc4a5c851484e1e119e10cb8b0566d5b015d2895a6965902fa02a97`.
+- Desteklenen açık prose içinde 8 alt-alan ifadesi ve 24 istisna; hesap/traffic koşulları kaynak konumuyla belge gözlemi olarak tutulur. Bu sayı bütün ifadelerin derlenmiş izin olduğunu göstermez. Sayısal hız/concurrency/metot sözleşmesi yok; farklı-origin bağlı hükümler okunmuş/güvenilir sayılmaz. Sonuç CLARIFICATION_REQUIRED; link/operatör girişi dış hedef yetkisi değildir.
+- İlk native inceleme nav/footer ve istisnaların yanlış kapsamda görünmesini ortaya çıkardı. Nav/footer atlama, EXPLICIT-only kapsam özeti ve açık prose istisnaları düzeltildi; doğru wildcard/dışlama kartı native doğrulandı. İlk hatalı inceleme silinmedi. Genel doğal dil politika derleyicisi iddiası yok.
+- Dört açık kaynak alanı (`HTTP methods`, `Minimum request interval`, `Maximum concurrent requests`, `Total request budget`) compiler execution_constraints ve politika hash'ine bağlandı. Yalnız GET/HEAD, concurrency1, bounded budget; eksik/çelişen koşullar kapalı. Hesap planı GET ve en az8 ister. Yeni job öncesi pacing ve GuestSendAuthority transaction'ında güncel denetim; UNKNOWN concurrency slotunu tutar. TTL/500ms genişletilmedi, belirsiz işlem tekrar edilmez. Sınırlar kampanya/session bazındadır; dış programın global/hesap kotası çözülmedi.
+- Nova lab üreticisinden bağımsız SQLite `receipts` ve WSGI `notebook`: rastgele yollar/kimlikler, sahiplik uygulama depolamasından operatör sözleşmesine aktarılır. Üretim bu test modülünü import etmez; ortak FindingGate/kanıt algoritması değişmedi. Sahiplik ve beklenen erişim laboratuvar sahibinin beyanıdır; dış programda otomatik etki çıkarımı değildir.
+- İlk paketli guest gönderiminde ayrıntısı kaybolan hata için yalnız allowlisted stage/channel/category audit eklendi; ham hata/credential yazılmaz. Güvenlik, TLS, timeout veya retry gevşetilmedi.
+
+## Son paketli native kabul — yalnız `nova-acceptance-hnkfioiv`
+
+Kaynak/kapsam/GET-100ms-concurrency1-budget8/KALI-headless kartları görüldü;
+açık onaylar native araçla tıklandı. Pozitif çalışma kesinti sırasında tamamlandı;
+yeniden başlatılmadı, sonuç daha sonra native UI/SQLite/alıcıyla doğrulandı.
+
+| Koşu | Gerçek Kali alıcısı | Aynı sohbette rapor |
+|---|---|---|
+| SQLite receipts kusurlu — `task-program-87b875e9fbde` | 8: owner2/other4/anonymous2; cookie0/excluded0; en küçük aralık20648.695ms | 8 gözlem, CONFIRMED1;209706ms |
+| WSGI notebook düzeltilmiş — `task-program-29bf08460b5e` | 8: owner2/other4/anonymous2; cookie0/excluded0; en küçük aralık20350.749ms | 8 gözlem, NO_FINDING0;207082ms |
+
+- Aralıklar alıcı monotonic zamanlarından ölçüldü; bu yavaş seri koşular tek başına saldırgan hız/bütçe sınır testleri değildir. Negatif limit testlerinin kapsamı aşağıdadır.
+- İlk operator `/excluded` ekleme reddedildi ve hedef0 ölçüldü. Eski yanlış/başarısız kayıtlar korundu.
+- İki rapor Markdown+JSON native düğmelerle export edildi. Her koşunun kendi özel test credential değerleriyle bellek içi karşılaştırmada export eşleşmesi0. Ham özel kayıt dışa aktarılmadı.
+- 2026-10-09 yaklaşık07:32 UTC: app ve backend tamamen kapatıldı (süreç listesi boş), aynı izole paket açıldı. İki rapor ve ilk FAILED sonuç byte-identical; eski Başlat düğmesi yok. Canlı negatif alıcı8'de kaldı. Pozitif fikstür daha önce normal kapanmıştı; onun korunmuş alıcı kaydı8, restart sırasında canlı pozitif ölçüm iddiası yok.
+- Açık API replay reddi ayrıca gerçek Kali/API matrisinde ölçüldü; native UI'da olmayan düğmeye tıklanmış gibi sunulmaz. İzole DB'de Viewer audit olayı0; sahte ready yok.
+- Native araç bir kez ScreenCaptureKit -3811/-10005 hatası verdi; durum okuması başarılıydı. Bir typeText girdisi eksik iletildi ve desteklenmeyen mesaj olarak kaldı; tam metin setValue ile doğrulanıp gönderildi. Bunlar araştırma sonucu sayılmadı.
+
+## Korunan başarısızlık / açık kök neden
+
+`task-program-7e843164c2ae` (2026-10-08 14:49–14:50 UTC) FAILED/0 gözlem;
+hedef0, permit REGISTERED/NOT_SENT, guest blocked_requests1 ve BrowserExecutionError.
+Ham istisna kaybolduğu için kök neden kesin değil. Sonraki başarı çözüm sayılmaz.
+Yeni kategorik tanı ile sonraki iki native koşu geçti, tanı hatası üretmedi.
+Public TLS sertifikası strict verify geçti; TLS kök neden iddiası yok. İlk kayıt ve
+rapor korunur. Önceki aralıklı ChromeStartupError da ayrı açık kalır.
+
+## Test/build kanıtı — örtüşen koşular toplanmaz
+
+- **Son tam çevrimdışı:3180 geçti /0 başarısız/128 atlandı**,287.84sn; `/tmp/nova-77-offline-delivery.log`. Son üretim tanı eki dahil. Live opt-in'ler kapalı; suite unit/mock ve yerel transport testleri içerir, gerçek Kali/native kanıtı değildir. Atlananlar başarı sayılmaz.
+- Tanı/hedefli:37 geçti/26 atlandı,10.76sn (`/tmp/nova-77-diagnostic-targeted.log`). Önceki70/9 ve3179/128 koşularıyla toplanmaz.
+- Gerçek yerel HTTP alıcı limit-validator testleri: yasak metot0; interval/budget/UNKNOWN önceki1 korunur, yeni0; izinli2. Bu helper testleri tüm Gates veya Kali negatif metot/bütçe kabulü değildir. Pacing/STOP/UNKNOWN hedefli koşu8 geçti/6 deselected (`/tmp/nova-77-source-pacing.log`).
+- **Gerçek Kali/API bağımsız matris:6 geçti/7 deselected**,1386.22sn (`/tmp/nova-77-kali-independent.log`): receipts/notebook kusurlu-düzeltilmiş çiftleri CONFIRMED/NO_FINDING; notebook shared ve receipts ambiguous INCONCLUSIVE. Her biri8=owner2/other4/anon2, cookie0/excluded0. API restart/replay ek0; değiştirilmiş kanıt reddi. Koşu pacing/son HTML düzeltmesi öncesi başladı; son paket kabulü yukarıda ayrıdır.
+- **Gerçek Kali/API kesme:4 geçti/15 deselected**,487.67sn (`/tmp/nova-77-kali-revocation.log`): STOP/EMERGENCY/source/approval sonrası önceki2owner korunur, yeni0; cookie/excluded0. Son kaynak/kısıt uygulamasıyla, tanı eki öncesinde. Native değildir.
+- Bu tur gerçek Burp yürütmesi veya yeni host Chrome kabulü yapılmadı. Dış hedef aktif trafik yok.
+- Son embedded engine + Tauri release app build başarılı (`/tmp/nova-77-engine-diagnostic.log`, `/tmp/nova-77-build-diagnostic.log`). Kabul paketi kaynak kimliği:167d14b + bu teslim diff'i; native SHA256 `1488241e0944ef04c1dccc7436a159d5da944c8ef58a2565fddc5aa836ef64aa`; engine SHA256 `9a040195e61458cc44325f8c5787b5f2a1f083b3b5bfe1ffab55427b91fa96d2`.
+
+## Teslim sınırları
+
+[RESEARCH_READINESS.md](RESEARCH_READINESS.md) kaynak/kurallar/plan/hesap/kanıt
+uygulama ve açık şartlarını içerir. Eksik resmî hükümler ve global kotalar, gerçek
+program sahiplik/etki kanıtı ve aralıklı başlangıç/gönderim kök nedeni çözülmeden
+bu yerel kabul genel dış araştırma yeteneği diye sunulamaz. Viewer ve temiz ortam
+taşınabilirliği ertelendi. GitGuardian **açık/doğrulanmamış**, OAuth/kapatma yok.
+Kullanıcı DB/control/emergency/backup, Burp ve `/Applications/Nova.app` korunur.
+Owned kabul app/backend ve negatif fikstür normal kapatıldı; kayıtlar silinmedi.
+Diff ve değişen19 dosya secret pattern/özel test credential taraması temiz;
+normal PRIVATE main commit/push için yalnız kaynak/test/belgeler seçilir.
+
+---
+
 # Görüntüsüz Kali araştırması teslimi — 2026-10-08 / başlangıç `3994d7a`
 
 **EVET:** son gömülü motorlu NovaAcceptance paketinde canlı Viewer olmadan mevcut
