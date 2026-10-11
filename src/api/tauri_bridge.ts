@@ -190,6 +190,7 @@ export async function taskOperatorScope(
   entries: readonly OperatorScopeEntry[],
   operatorId?: string,
   conversationId?: string,
+  review?: Record<string, unknown>,
 ): Promise<BridgeReply> {
   const invoke = resolveInvoke();
   if (invoke === null) {
@@ -201,6 +202,7 @@ export async function taskOperatorScope(
       entries: entries.map(e => ({ value: e.value, in_scope: e.in_scope, note: e.note ?? "" })),
       operatorId: operatorId ?? null,
       conversationId: conversationId ?? null,
+      review: review ?? null,
     });
     const value = raw as { status?: unknown; body?: unknown };
     if (typeof value.status !== "number") {

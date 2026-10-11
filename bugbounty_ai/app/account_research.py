@@ -49,6 +49,10 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
         ('other', (('other_identity', 'identity_url'), ('other_object', 'object_url'))),
         ('other', (('repeat_identity', 'identity_url'), ('repeat_object', 'object_url'))),
     )
+    review=(policy.metadata.get('execution_constraints') or {}).get('operator_review') or {}
+    discovery=review.get('phase')=='discovery'
+    if discovery:
+        groups=((None,(('public_control','public_url'),)),)
     for account, legs in groups:
         profile_id = uuid.uuid4().hex
         wire.validate_live_sources()
@@ -87,7 +91,7 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
                 binding = adapter.resolve(tool_id_for('browser', '1.0'), 'observe.response')
                 exp = adapter.prepare_experiment(binding, hypothesis=h, target_ref=target,
                     auth=policy.authorization(), action_type='observe.response',
-                    parameters={'account_role':role,'account_profile':profile_id} if kali else None)
+                    parameters={'account_role':role,'account_profile':profile_id,**({'discovery':True} if discovery else {})} if kali else None)
                 adapter.record_binding(binding, exp)
                 req = ExecutionRequest(session_id=sid, experiment_id=exp.experiment_id,
                     tool_id=binding.tool_id, action_type='observe.response', target_ref=target)
@@ -128,6 +132,16 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
         finally:
             bridge.stop()
     wire.validate_live_sources()
+    if discovery:
+        import json
+        summary=json.loads(artifacts['public_control'].body)
+        if artifacts['public_control'].truncated or artifacts['public_control'].status!=200:
+            raise ValueError('Discovery document incomplete; no candidate plan')
+        AuditLog(conn).record(Actor.SYSTEM,'discovery.candidates',sid,{
+            'candidates':summary['candidates'],'unfollowed_count':summary['unfollowed_count'],
+            'artifact_id':artifacts['public_control'].artifact_id,'source_revision':policy.metadata['source_content_hash'],
+            'reason':'Explicit links in the approved entry; not automatically followed or authorized'})
+        return LoopReport(stop_reason=LoopStop.ALL_ATTEMPTED,substate=ResearchSubstate.CONSOLIDATING,iterations=tuple(iterations))
     state, reason = assess(public, artifacts)
     fid = None
     if state == 'REPRODUCED':

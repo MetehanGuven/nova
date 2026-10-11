@@ -67,7 +67,7 @@ test('bridge preserves named command arguments and engine errors', async () => {
       && error.message === 'Proposal already executed.' && error.correlationId === 'err-test');
   assert.deepEqual(calls[0], { command: 'task_execute', args: {
     taskText: proposal.task_text, sessionId: null, capability: proposal.capability,
-    approvalGranted: true, proposalId: proposal.proposal_id, keepVisible: 120, conversationId: null, messageId: null,
+    approvalGranted: true, proposalId: proposal.proposal_id, keepVisible: 120, conversationId: null, messageId: null, kaliViewer: false, viewingMode: undefined,
   } });
   delete globalThis.__TAURI__;
 });
@@ -157,7 +157,21 @@ test('Viewer wait is labelled as preparation and never as a running terminal', a
   app.taskProgress({ proposal_id: proposal.proposal_id, stage: 'VIEWER_READY' });
   assert.match(app.state.taskState.executionPhase, /Terminal henüz başlatılmadı/);
   app.taskProgress({ proposal_id: proposal.proposal_id, stage: 'TERMINAL_STARTING' });
-  assert.match(app.state.taskState.executionPhase, /Canlı görüntü hazır/);
+  assert.match(app.state.taskState.executionPhase, /canlı görüntü hazır/);
   release(result);
   await execution;
+});
+
+test('text decoding preserves option values and accessible button attributes', async () => {
+  const { el } = await import('../src/ui/dom.js');
+  const oldDocument = globalThis.document;
+  globalThis.document = { createElement: () => ({ attrs: {}, setAttribute(k,v) { this.attrs[k]=v; }, appendChild() {} }) };
+  try {
+    const option = el('option', { text: 'Keşif &amp; sınırlar', attrs: { value: 'discovery' } });
+    assert.equal(option.textContent, 'Keşif & sınırlar');
+    assert.equal(option.attrs.value, 'discovery');
+    const button = el('button', { text: 'İncele', attrs: { type: 'button', 'aria-label': 'Yeni plan' } });
+    assert.equal(button.attrs['aria-label'], 'Yeni plan');
+    assert.equal(button.attrs.type, 'button');
+  } finally { globalThis.document = oldDocument; }
 });

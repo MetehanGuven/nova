@@ -200,7 +200,7 @@ export class NovaApp {
       onInterpretTask: (text) => void this.onInterpretTask(text),
       onExportReport: (taskId, format) => void this.exportReport(taskId, format),
       onExecuteTask: (proposal) => void this.onExecuteTask(proposal),
-      onOperatorScope: (proposalId, entries) => void this.onOperatorScope(proposalId, entries),
+      onOperatorScope: (proposalId, entries, review) => void this.onOperatorScope(proposalId, entries, review),
       onClearTask: () => this.onClearTask(),
       onLocalLab: () => void this.localLab(),
       onKaliLab: () => void this.localLab("burp"),
@@ -295,18 +295,19 @@ export class NovaApp {
   private async onOperatorScope(
     proposalId: string,
     entries: readonly { value: string; in_scope: boolean }[],
+    review?: Record<string, unknown>,
   ): Promise<void> {
     const current = this.state.taskState ?? EMPTY_TASK_STATE;
     if (current.isInterpreting || current.isExecuting || typeof this.api.operatorScope !== "function") return;
     try {
-      const card = await this.api.operatorScope(proposalId, entries, undefined, this.archive.activeId);
+      const card = await this.api.operatorScope(proposalId, entries, undefined, this.archive.activeId, review);
       // The scope changed -> the policy hash changed. This card is the current
       // proposal review; its button requires a fresh explicit click. Historical
       // messages remain non-actionable after a restart.
       const messages = (current.messages ?? []).map((m) =>
         m.proposal?.proposal_id === proposalId
-          ? { ...m, scopeCard: card,
-              proposalActionable: m.proposal.status === "PROPOSED" && !m.result,
+          ? { ...m, scopeCard: card, proposal: card.proposal ?? m.proposal,
+              proposalActionable: (card.proposal ?? m.proposal).status === "PROPOSED" && !m.result,
               text: "Kapsam güncellendi. Güncel kaynaklı kapsamı inceleyip açıkça yeniden onaylayın." }
           : m);
       this.update({ taskState: { ...current, error: null, messages } });

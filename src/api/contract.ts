@@ -123,6 +123,7 @@ export interface ResearchApi {
     entries: readonly { value: string; in_scope: boolean; note?: string }[],
     operatorId?: string,
     conversationId?: string,
+    review?: Record<string, unknown>,
   ): Promise<ScopeCardView>;
   executeTask?(
     taskText: string,

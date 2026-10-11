@@ -61,7 +61,18 @@ def compile_active_policy(
         )
 
     from .request_constraints import source_limits
-    limits = source_limits(candidate)
+    operator = (execution_constraints or {}).get("operator_review")
+    limits = source_limits(candidate, partial=operator is not None)
+    if operator is not None:
+        from .request_constraints import validate_limits
+        chosen = {k:operator[k] for k in ('methods','min_interval_ms','max_concurrent','max_requests')}
+        validate_limits(chosen)
+        source = limits or {}
+        if (not set(chosen['methods']).issubset(source.get('methods',chosen['methods'])) or
+            chosen['min_interval_ms'] < source.get('min_interval_ms',0) or
+            chosen['max_requests'] > source.get('max_requests',100)):
+            raise ValueError('Operator limits relax source policy')
+        limits = chosen
     if limits:
         if not execution_constraints or execution_constraints.get("environment") != "KALI":
             raise ValueError("Source request limits require the durable Kali send protocol")

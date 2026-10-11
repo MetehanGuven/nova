@@ -20,12 +20,14 @@ def digest(value):
 
 
 class IndependentAccountApp:
-    def __init__(self, root, control_dir, *, variant='vulnerable', shape='receipts'):
+    def __init__(self, root, control_dir, *, variant='vulnerable', shape='receipts', discovery=False):
         if shape not in ('receipts','notebook') or variant not in ('vulnerable','fixed','shared','ambiguous'):
             raise ValueError('Unsupported owned application configuration')
         self.root, self.control = Path(root), Path(control_dir)
         self.root.mkdir(parents=True,exist_ok=True)
         self.shape, self.variant = shape,variant
+        self.discovery=discovery
+        self.shared_path='/shared/'+secrets.token_hex(8)
         self.credentials = {k:secrets.token_urlsafe(32) for k in ('owner','other')}
         self.subjects = {k:secrets.token_hex(16) for k in ('owner','other')}
         key = secrets.token_hex(9)
@@ -52,7 +54,10 @@ class IndependentAccountApp:
         if path==self.identity_path:
             if subject=='anonymous': return 401,{'error':'sign in'}
             return 200,({'principal':{'key':self.subjects[subject]}} if self.shape=='receipts' else {'session':[{'subject':self.subjects[subject]}]})
-        if path==self.public_path: return 200,{'help':'owned application'}
+        if path==self.public_path:
+            if self.discovery:return 200,{'links':[{'href':p} for p in (self.object_path,self.shared_path,'/excluded')]}
+            return 200,{'help':'owned application'}
+        if self.discovery and path==self.shared_path:return 200,{'shared':'public content'}
         if path!=self.object_path: return 404,{'error':'unknown resource'}
         if subject=='anonymous':return 403,{'error':'sign in'}
         if self.shape=='receipts':
@@ -100,9 +105,10 @@ class IndependentAccountApp:
 
     def document(self):
         return '\n'.join(['In scope',*(self.public[k] for k in ('identity_url','object_url','public_url')),
+            *([self.target_url+self.shared_path] if self.discovery else []),
             'Out of scope',self.target_url+'/excluded','Allowed actions','Read-only HTTP observation is permitted.',
             'Account boundary contract SHA256: '+digest(self.public),'Prohibited actions','Data modification',
-            'HTTP methods: GET','Minimum request interval: 100 ms','Maximum concurrent requests: 1','Total request budget: 8'])
+            'HTTP methods: GET','Minimum request interval: 100 ms','Maximum concurrent requests: 1','Total request budget: '+('12' if self.discovery else '8')])
 
     def stop(self):
         self.server.shutdown();self.server.server_close();self.thread.join(3)

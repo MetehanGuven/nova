@@ -185,8 +185,8 @@ class TaskService:
                         raise ValueError("Account environment mismatch; no fallback")
                     account_contract.validate_source(proposal.candidate_policy)
                     from ..scope.request_constraints import source_limits
-                    limits = source_limits(proposal.candidate_policy)
-                    if limits and ('GET' not in limits['methods'] or limits['max_requests'] < 8):
+                    limits = source_limits(proposal.candidate_policy, partial=True)
+                    if limits and ('GET' not in limits.get('methods',['GET']) or limits.get('max_requests',100) < 8):
                         raise ValueError("The existing eight-leg GET plan cannot satisfy these source limits")
                     proposal = replace(proposal, explanation="Plan: iki ayrı test hesabının kimliğini doğrula; sahibi olan hesabın tek özel nesnesini diğer hesap ve anonim kontrolle karşılaştır; diğer hesabı yeni, ayrı bir Browser profilinde tekrar doğrula. En çok 8 salt okunur GET; kaynak/onay/bütçe/STOP her istekte denetlenir. Kimlik bilgileri sohbete veya rapora yazılmaz. Onay, yalnız bu yerel hedefteki iki test hesabı ve kaynak hash'iyle bağlı nesne sahipliği sözleşmesi içindir.")
                 except (ValueError, OSError):
@@ -218,6 +218,7 @@ class TaskService:
                 if production_burp:
                     proposal = replace(proposal, explanation=proposal.explanation + " Onaylayarak kaynağın size ait yerel program belgesi olduğunu ve hedefin Kali içindeki kendi uygulamanız olduğunu doğrularsınız. Nova hedefi başlatmaz veya yönetmez.")
             _PROPOSAL_REGISTRY[proposal.proposal_id] = {
+                "proposal_view": proposal.to_dict(),
                 "account_contract": account_contract,
                 "production_burp": production_burp,
                 "local_tool": local_tool,
@@ -259,7 +260,18 @@ class TaskService:
         except Exception:
             pass
 
-        return proposal.to_dict()
+        view = proposal.to_dict()
+        if kali_browser and conversation_id and proposal.candidate_policy:
+            import json
+            rows = service._conn.execute("SELECT task_id,result_json FROM chat_tasks WHERE conversation_id=? AND status='COMPLETED' ORDER BY rowid DESC", (conversation_id,)).fetchall()
+            for row in rows:
+                discovery = json.loads(row[1]).get('discovery') or {}
+                if discovery.get('source_revision') == proposal.candidate_policy.source_content_hash:
+                    view['discovery_context'] = {'task_id':row[0],'candidates':discovery['candidates']}
+                    break
+        with _PROPOSAL_LOCK:
+            _PROPOSAL_REGISTRY[proposal.proposal_id]['proposal_view'] = view
+        return view
 
     @staticmethod
     def operator_scope(body: dict[str, Any], service: Any) -> dict[str, Any]:
@@ -295,6 +307,21 @@ class TaskService:
             candidate = entry.get("candidate_policy")
             if candidate is None:
                 raise TaskValidationError("This proposal has no program policy to amend.")
+
+        if body.get("review") is not None:
+            from .operator_review import review
+            with _PROPOSAL_LOCK:
+                if entry.get("state") != "INTERPRETED":
+                    raise TaskValidationError("Proposal is no longer pending")
+                try:
+                    new_id, updated, view = review(entry, body["review"], service._conn)
+                except ValueError as exc:
+                    raise TaskValidationError(str(exc)) from None
+                entry["state"] = "SUPERSEDED"
+                _PROPOSAL_REGISTRY[new_id] = updated
+            return {"proposal_id":new_id,"proposal":view,"policy_hash":updated["candidate_policy"].policy_hash,
+                "scope_card":{"auto_verified":[],"operator_draft":[],"ambiguous":[],"excluded":[]},
+                "ambiguities":[],"conflicts":[],"lifecycle_state":"AWAITING_HUMAN_APPROVAL"}
 
         operator_id = str(body.get("operator_id") or "operator")
         drafts = []
@@ -390,6 +417,8 @@ class TaskService:
 
         with _PROPOSAL_LOCK:
             prop_entry = _PROPOSAL_REGISTRY.get(proposal_id)
+            if prop_entry and prop_entry.get("state") == "SUPERSEDED":
+                raise TaskValidationError("Proposal superseded; review and explicitly approve the new plan")
             if prop_entry:
                 if prop_entry.get("store_path") and prop_entry["store_path"] != service._settings.db_path:
                     raise TaskValidationError("Proposal belongs to a different Nova store.")

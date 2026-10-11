@@ -86,3 +86,35 @@ def account_request_id(experiment_id, public, role, profile_id, credential):
     binding = digest({'experiment':experiment_id, 'contract':digest(public), 'role':role,
                       'profile':profile_id, 'credential':digest(credential)})
     return str(uuid.uuid5(uuid.NAMESPACE_URL, 'nova-account:'+binding))
+
+
+def summarize_links(body, entry_url, allowed_urls):
+    """Only source-listed public URL candidates leave the guest, never body text.
+
+    Links are observations, not authority; no fetching or relative ID guessing.
+    Supports ordinary HTML anchors and explicit JSON link href/url fields.
+    """
+    from html.parser import HTMLParser
+    from urllib.parse import urljoin
+    links=[]
+    class Anchors(HTMLParser):
+        def handle_starttag(self,tag,attrs):
+            if tag=='a':
+                value=dict(attrs).get('href')
+                if value:links.append(value)
+    parser=Anchors();parser.feed(body[:2048])
+    try:
+        def walk(value,depth=0):
+            if depth>5:return
+            if isinstance(value,dict):
+                for key,item in value.items():
+                    if key in ('href','url') and isinstance(item,str):links.append(item)
+                    elif isinstance(item,(dict,list)):walk(item,depth+1)
+            elif isinstance(value,list):
+                for item in value[:32]:walk(item,depth+1)
+        walk(json.loads(body[:2048]))
+    except (ValueError,TypeError):pass
+    permitted=set(allowed_urls)
+    normalized={urljoin(entry_url,link) for link in links[:32]}
+    return json.dumps({'schema':'discovery-links-v1','candidates':sorted(normalized & permitted)[:8],
+        'unfollowed_count':len(normalized-permitted)},sort_keys=True)

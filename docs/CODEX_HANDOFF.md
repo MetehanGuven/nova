@@ -1,3 +1,33 @@
+# Keşif → ayrı hesap onayı ürün akışı — 2026-10-11 / başlangıç `189571a`
+
+Bu bölüm tamamlanan turun güncel kaydıdır; aşağıdaki kota checkpoint'i tarihsel kalır. PRIVATE depo: https://github.com/MetehanGuven/nova.
+
+- Program kaynak koşulları, daha dar operatör GET/bütçe/aralık/süre/aday tercihleri ayrı. Yeni proposal/policy kimliği önceki öneriyi supersede eder; yeniden açık onay gerekir. Belirsiz/unsupported kaynak koşulları operatör tercihiyle izin olmaz.
+- Kali'de tek anonim giriş GET'i, bounded HTML/JSON açık bağlantı adayları; yalnız kaynakta açıkça listelenen URL'ler döner, bağlantılar takip edilmez. Aynı sohbet/kaynak revizyonundaki aday ve özel source-bound sahiplik sözleşmesiyle ayrı sekiz bacaklı hesap planı. Ortak kalıcı kota, güncel gönderim denetimi ve FindingGate yeniden kullanılır; yeni bulgu algoritması/yeni açık sınıfı yok.
+- Dar sınır: mevcut v2/KALI özel hesap sözleşmesi önceden operatör tarafından sağlanmalıdır. Form bu sözleşmenin sahiplik teyidini alır; bilinmeyen bir adayın sahipliğini/etkisini kendisi çıkarmaz veya yalnız checkbox ile kanıt icat etmez. Arbitrary keşif/crawling/dış hedef yok.
+- İki gerçek kusur kabulde yakalandı ve düzeltildi: ChatStore yeni discovery alanını düşürüyordu; DOM metin decode'u option value/ARIA attrs alanlarını siliyordu. Geçmiş adayları korur ama eski öneriye yürütme yetkisi vermez.
+- Son çevrimdışı regresyon **3196 geçti /0 başarısız/131 atlandı**,284.78s (`/tmp/nova-79-offline-final.log`). Node mock/controller **9 geçti/0 başarısız**; eski bridge parametreleri ve Viewer metni beklentileri güncellendi, option/ARIA davranış testi eklendi. Önceki3195/131 ve10/2 alt kümeleriyle toplanmaz.
+- Gerçek Kali/üretim HTTP **2 geçti/10 deselected**,595.40s (`/tmp/nova-79-kali-final.log`): bağımsız receipts kusurlu + notebook fixed. Her birinde keşif1+araştırma8=9; owner2/other4/anonymous3; cookie0/excluded0. Pozitif CONFIRMED, negatif NO_FINDING. Eksik sahiplik, superseded öneri ve restart/replay ek istek üretmedi. İlk discovery alanı KeyError koşusu korunur, başarı sayılmaz.
+- Son embedded engine + release app build başarılı (`/tmp/nova-79-rebuild.log`). Native izolasyon kökü `nova-acceptance-a69th9u1`. İlk native form kusuru ve süre dolan ilk fixture kaydı korundu; ilk fixture total0. Clipboard timeout(-10005) sonrası native AX setValue çalıştı; bir ScreenCaptureKit -3811 hatasından sonra durum okunarak devam edildi.
+- **Native pozitif doğrulandı:** kaynak/form → tek GET keşif →2 aday →sahiplik teyidi/yeni plan →ayrı onay →Kali8 gözlem/1 CONFIRMED, aynı sohbet. Task `task-program-ba3101b2cb25`; receiver toplam9=owner2/other4/anonymous3, cookie0/excluded0. Kesilmiş onay gerçekten yürümüş; tekrar gönderilmedi. Markdown/JSON export native düğmelerden kaydedildi; private credential eşleşmesi0.
+- **Native negatif doğrulandı:** notebook fixed, keşif1+ayrı onaylı hesap8=9; owner2/other4/anonymous3, cookie0/excluded0; `task-program-109ed50d1722` COMPLETED/8 gözlem/0 bulgu/NO_FINDING. İki projenin toplam dört Markdown/JSON export dosyası native düğmelerden üretildi; mevcut private credential eşleşmesi0. Bu native akışlar API testinden ayrı, gerçek Tauri→embedded engine→Kali Chromium yürütmesidir.
+- **Tam kapat/aç:** app/backend süreçlerinin yokluğu kontrol edildi, aynı paket/profil yeniden açıldı; pozitif ve negatif raporlar native sohbetten geri geldi. Dört kalıcı sonuç hash'i ve18 permit değişmedi; negatif receiver9 kaldı, eski proposal ID/actionability yok, audit zinciri geçerli. `restart-verification.json` ve alıcı ölçümleri yalnız izole kabul kökünde. Native UI'de eski onay düğmesi yok; crafted replay reddi ayrı gerçek Kali/API testindedir.
+- **Kurulum:** normal build'in resource imzası doğrulama hatası, dağıtım kopyasının ad-hoc yeniden imzalanmasıyla giderildi; `codesign --verify --deep --strict` başarılı. `/Applications/Nova.app` güncellendi; önceki bundle `/Applications/Nova.app.previous-20261011-153607` korundu. Kurulu bütün dosyalar son imzalı build ile birebir eşit. İzole kabul farklı bundle kimliği/imzası nedeniyle native dosyanın tüm SHA'sı farklıdır; buna karşılık16 native kod bölümü ve69 motor dosyası eşleşir. İmza farkı byte-identik kabul diye sunulmaz.
+- Kurulu native SHA256 `c12ed5b4275cb66adc969feec776234426bec65a9f5ab68a7bdad8b66db0bd60`; embedded engine SHA256 `64d4c34379add57542b991d5c063bb4ed5a545c030e55254874a42fa1fd5767d`. Binary'ler Git dışında, kaynak başlangıç189571a + bu teslim diff'i. Kullanıcı profili kurulum kabulü için açılmadı; yalnız NovaAcceptance kullanıldı.
+- Diff kontrolü ve değişen26 kaynak/test/belge dosyasında secret-pattern taraması temiz. Normal PRIVATE main commit/push; force push/geçmiş yeniden yazma yok. Kaynak kodun yeniden tam tarama veya dış program yeteneği kazandığı iddiası yok.
+- Kullanıcı DB/control/emergency/backup, Burp ve kullanıcı süreçlerine dokunulmadı. Migration yok. İlk aralıklı startup hatası, temiz ortam taşınabilirliği ve GitGuardian resmî olay eşleşmesi açık/doğrulanmamış kalır.
+
+
+## Kullanım ve gerekli girdiler
+
+1. Soldan proje açıp `http://127.0.0.1:<program-belgesi-portu>/program programını oku ve Kali Browser ile yerel hedefte araştırma yap` mesajını gönderin. Program belgesi Mac'ten okunur; onaylı hedef URL'leri Kali içindeki owned loopback uygulamasına aittir. 8080 Burp proxy'si hedef değildir.
+2. Kaynak açık kapsam/yasaklar/read-only izin ve mevcut hesap sözleşmesi digest'ini içermeli. Hesap/nesne sahipliği, kimlik ve özel kayıt digest'leri, JSON pointer'lar ve iki test hesabının girdileri `docs/ACCOUNT_BOUNDARY.md` / `docs/KALI_BROWSER_DELIVERY.md` sözleşmesiyle önceden özel kontrol alanına sağlanmalı; sohbetten credential alınmaz.
+3. Formda `Sınırlı keşif` + onaylı açık giriş + daha dar toplam kota/aralık/süre → `Sınırları uygula ve yeni planı incele` → ayrı `Başlat`. Kaynakta desteklenmeyen önemli koşul varsa durur.
+4. Keşif raporu geldikten sonra aynı mesajı aynı sohbetten yeniden gönderin. Aday seçin, kaynakla bağlı sahiplik sözleşmesini doğrulayın, yeni planı oluşturup ayrıca onaylayın. Sözleşmesi eksik/farklı aday reddedilir; checkbox yeni sahiplik kanıtı icat etmez. Tek aday için sekiz read-only GET; ortak toplam keşif dahil en az9, kaynak sınırını aşamaz.
+5. Raporun Markdown/JSON düğmeleri yalnız mevcut proje sonucunu dışa aktarır. Dış programlarda aktif araştırma, genel crawling, otomatik sahiplik/etki çıkarımı, SQLi/XSS ve yeni açık sınıfları desteklenmez.
+
+---
+
 # Devam eden ortak kota aşaması — 2026-10-09 / başlangıç `5ba62f3`
 
 **Kısmi uygulama checkpoint'i; yeni bütünleşik ürün teslimi tamamlanmadı.**

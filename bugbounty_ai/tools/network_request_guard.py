@@ -107,6 +107,15 @@ class NetworkRequestGuard:
                     or policy.metadata.get("viewing_mode") != "HEADLESS_RESEARCH_V1"
                     or "HEADLESS_RESEARCH_V1" not in str(attestation.get("attestation_statement", ""))):
                 raise NetworkRequestDenied("viewing_contract")
+        review = ((policy.metadata or {}).get('execution_constraints') or {}).get('operator_review')
+        if review:
+            from datetime import datetime, timezone
+            elapsed = (datetime.now(timezone.utc)-datetime.fromisoformat(policy.metadata['compiled_at'].replace('Z','+00:00'))).total_seconds()
+            is_discovery = experiment.parameters.get('discovery') is True
+            if (review['phase']=='discovery') != is_discovery or (is_discovery and experiment.parameters.get('account_role')!='public_control'):
+                raise NetworkRequestDenied('operator_phase')
+            if elapsed < 0 or elapsed >= review['duration_s']:
+                raise NetworkRequestDenied('operator_duration')
         project = conn.execute("""SELECT p.program,p.policy_version FROM chat_tasks t
             JOIN chat_conversations c ON c.conversation_id=t.conversation_id
             JOIN chat_projects p ON p.project_id=c.project_id WHERE t.session_id=? LIMIT 1""", (self.session_id,)).fetchone()

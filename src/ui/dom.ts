@@ -68,9 +68,9 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   }
   if (options.text !== undefined) {
     const text = decodeHtmlEntities(options.text);
-    options = { text };
+    options = { ...options, text }; // decoding must not discard option values/ARIA attributes
     if (options.text !== undefined) {
-      node.textContent = options.text;      // never innerHTML
+      node.textContent = options.text; // never innerHTML
     }
   }
   if (options.attrs !== undefined) {

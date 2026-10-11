@@ -97,7 +97,7 @@ export interface ViewActions {
   readonly onInterpretTask?: (text: string) => void;
   readonly onExportReport?: (taskId: string, format: "markdown" | "json") => void;
   readonly onExecuteTask?: (proposal: TaskProposalView) => void;
-  readonly onOperatorScope?: (proposalId: string, entries: readonly { value: string; in_scope: boolean }[]) => void;
+  readonly onOperatorScope?: (proposalId: string, entries: readonly { value: string; in_scope: boolean }[], review?: Record<string, unknown>) => void;
   readonly onClearTask?: () => void;
 }
 
@@ -616,6 +616,23 @@ function scopeCompletion(
     value.value = "";
   });
   children.push(el("div", { className: "operator-scope-form" }, [value, inOut, add]));
+  if (p.task_plan?.environment === "KALI" && p.capability === "program.research_campaign") {
+    children.push(el("h4", {text:"Operatör sınırları — program izni değildir"}), el("p", {text:"Bu seçimler kaynak iznini yalnız daraltır; belirsiz kuralları kaldırmaz. Değişiklik yeni öneri ve açık onay gerektirir."}));
+    const phase = el("select", {attrs:{"aria-label":"Plan aşaması"}}, [el("option",{text:"Sınırlı keşif · 1 anonim GET",attrs:{value:"discovery"}}),el("option",{text:"Aday hesap araştırması · 8 GET",attrs:{value:"research"}})]) as HTMLSelectElement;
+    phase.value = p.discovery_context ? "research" : "discovery";
+    const target = el("select",{attrs:{"aria-label":"Seçilen kaynak adayı"}}) as HTMLSelectElement;
+    for (const url of p.discovery_context?.candidates ?? p.candidate_policy?.in_scope ?? []) target.appendChild(el("option",{text:url,attrs:{value:url}}));
+    if (!p.discovery_context && p.target) target.value=p.target;
+    const number = (label:string, val:number) => el("input",{attrs:{type:"number",value:String(val),"aria-label":label}}) as HTMLInputElement;
+    const budget=number("Ortak toplam istek sınırı",12), interval=number("En az gönderim aralığı ms",1000), duration=number("Azami çalışma süresi saniye",600);
+    const ownership=el("input",{attrs:{type:"checkbox","aria-label":"Seçilen nesnenin sahiplik sözleşmesini doğruluyorum"}}) as HTMLInputElement;
+    const review=el("button",{text:"Sınırları uygula ve yeni planı incele",attrs:{type:"button"}}) as HTMLButtonElement;
+    review.disabled=add.disabled;
+    review.addEventListener("click",()=>actions.onOperatorScope?.(p.proposal_id!,[],{phase:phase.value,target:target.value,max_requests:Number(budget.value),min_interval_ms:Number(interval.value),duration_s:Number(duration.value),ownership_confirmed:ownership.checked,discovery_task_id:p.discovery_context?.task_id}));
+    children.push(el("label",{text:"Aşama"},[phase]),el("label",{text:"Kaynak/aday"},[target]),el("label",{text:"Ortak istek üst sınırı"},[budget]),el("label",{text:"En az aralık (ms)"},[interval]),el("label",{text:"Süre (saniye)"},[duration]),el("label",{text:"Seçilen nesnenin kaynakla bağlı özel hesap/sahiplik sözleşmesini doğruluyorum. Kimlik bilgilerini sohbete yazmayın."},[ownership]),review);
+    if(p.operator_review) children.push(fact("Operatör tercihi · program kuralı değil",JSON.stringify(p.operator_review)));
+  }
+
   return el("details", { className: "operator-scope", attrs: { open: "" } }, [
     el("summary", { text: "Kapsamı tamamla (operatör)" }), ...children,
     el("p", { className: "cell-muted", text: "Yazdığınız varlık tek başına yetki değildir; yalnız resmî kaynağın yapısal kapsamıyla doğrulanırsa kapsam olur. Güncelleme sonrası önceki onay geçersizdir ve yeniden onay gerekir." }),

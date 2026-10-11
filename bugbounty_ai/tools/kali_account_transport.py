@@ -70,6 +70,15 @@ class KaliAccountTransport(KaliBrowserTransport, BrowserTransport):
         credential = self.contract.credentials.get(self.account)
         self._payload = {'public': self.contract.public, 'credential': credential,
                          'role': role, 'profile_id': self.profile_id}
+        discovery = exp.parameters.get('discovery') is True
+        if discovery:
+            from ..scope.program import ProgramStore
+            row=self._conn.execute('SELECT program,policy_version FROM research_sessions WHERE session_id=?',(self._session_id,)).fetchone()
+            policy=ProgramStore(self._conn).load(*row)
+            review=(policy.metadata.get('execution_constraints') or {}).get('operator_review') or {}
+            if review.get('phase')!='discovery' or role!='public_control' or credential is not None:
+                raise BrowserExecutionError('Discovery phase binding mismatch')
+            self._payload['discovery']=[r.value for r in policy.rules if r.in_scope and r.kind.value=='URL_PREFIX']
         _,env,_=build_multi_leg_execution_plan(session_id=self._session_id, experiment_id=exp.experiment_id,
             idempotency_key=exp.idempotency_key,compiled_policy_hash=exp.policy_hash,
             action_type='observe.response',leg1_url=target_ref,
@@ -90,9 +99,15 @@ class KaliAccountTransport(KaliBrowserTransport, BrowserTransport):
             raise BrowserExecutionError('Kali account response incomplete; no retry')
         try:
             summary = json.loads(result['body'])
-            if set(summary) != {'schema','identity_sha256','record_sha256'}:
+            if discovery:
+                if (set(summary)!={'schema','candidates','unfollowed_count'} or summary['schema']!='discovery-links-v1'
+                        or not isinstance(summary['candidates'],list) or len(summary['candidates'])>8
+                        or any(url not in self._payload['discovery'] for url in summary['candidates'])
+                        or type(summary['unfollowed_count']) is not int):
+                    raise ValueError('Invalid discovery summary')
+            elif set(summary) != {'schema','identity_sha256','record_sha256'}:
                 raise ValueError('Unexpected evidence field')
-            for name in ('identity_sha256','record_sha256'):
+            for name in (() if discovery else ('identity_sha256','record_sha256')):
                 value = evidence_digest(result['body'],name)
                 if value is not None and (not isinstance(value,str) or not re.fullmatch('[0-9a-f]{64}',value)):
                     raise ValueError('Invalid digest')

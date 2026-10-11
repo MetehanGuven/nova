@@ -15,6 +15,7 @@ def finish_campaign(conn, settings, session_id, status):
         return
     session = conn.execute("SELECT program,policy_version,target FROM research_sessions WHERE session_id=?", (session_id,)).fetchone()
     policy = ProgramStore(conn).load(session["program"], session["policy_version"])
+    review=(policy.metadata.get('execution_constraints') or {}).get('operator_review') or {}
     source_current = bool((policy.metadata or {}).get("source_documents"))
     if (policy.metadata or {}).get("source_documents"):
         from ..tools.network_request_guard import NetworkRequestGuard
@@ -51,7 +52,7 @@ def finish_campaign(conn, settings, session_id, status):
     account_contract = policy.metadata.get("account_boundary_contract")
     production = policy.metadata.get("production_burp_task") is True
     lines = ["# Nova yerel araştırma raporu", f"Session: {session_id}", f"Hedef: {session['target']}",
-        ("Seçilen araç: controlled Kali Burp; kullanıcıya ait Kali loopback hedefi, 8080 yalnız proxy. Kimliği doğrulanmış HTTP cevap kanıtı; bağımsız hedef alıcı sayacı mevcut değil." if production else "Seçilen araç: controlled Kali Burp; hedef Kali loopback fixture, 8080 yalnız proxy. Gönderim izni teslim kanıtı değildir." if policy.metadata.get("local_burp_task") else "Seçilen araç: controlled Kali Chromium; hedef Kali loopback, sekiz bağımsız canlı gönderim kararı. Arka plan Browser; GUI tıklaması yok." if policy.metadata.get("account_environment") == "KALI" else "Seçilen araç: controlled browser; yalnız kaydedilen gözlemler gerçekleşmiş işlem sayılır. Mac host loopback. Kali loopback ve Burp 8080 hedef değildir."),
+        ("Seçilen araç: controlled Kali Burp; kullanıcıya ait Kali loopback hedefi, 8080 yalnız proxy. Kimliği doğrulanmış HTTP cevap kanıtı; bağımsız hedef alıcı sayacı mevcut değil." if production else "Seçilen araç: controlled Kali Burp; hedef Kali loopback fixture, 8080 yalnız proxy. Gönderim izni teslim kanıtı değildir." if policy.metadata.get("local_burp_task") else "Seçilen araç: controlled Kali Chromium; hedef Kali loopback, her gönderim için ayrı canlı karar. Arka plan Browser; GUI tıklaması yok." if policy.metadata.get("account_environment") == "KALI" else "Seçilen araç: controlled browser; yalnız kaydedilen gözlemler gerçekleşmiş işlem sayılır. Mac host loopback. Kali loopback ve Burp 8080 hedef değildir."),
         f"Tamamlanma: {getattr(status, 'stop_reason', None) or getattr(status, 'error_category', None) or 'INTERRUPTED'}",
         "", "## Yetki ve kaynak", f"Kaynak: {policy.metadata.get('source_url')}",
         f"Edinme zamanı: {policy.metadata.get('source_fetched_at')}", f"Kaynak SHA256: {policy.metadata.get('source_content_hash')}", f"Politika: {policy.policy_version}",
@@ -72,6 +73,8 @@ def finish_campaign(conn, settings, session_id, status):
     page_limit = f"Üç sayfa ve bir bağımsız {private_path} tekrarı" if policy.metadata.get("local_auth_boundary") in ("vulnerable", "fixed") else "En çok üç kaynaklı sayfa ve bir ayrı gated özel-yol tekrarı" if policy.metadata.get("source_private_recheck") else "En çok üç sayfa"
     if account_contract:
         page_limit = "İki test hesabı, ayrı Browser profilleri: kimlik, nesne, anonim/açık kontrol ve yeni profilde bağımsız tekrar; en çok 8 GET"
+    if review.get('phase')=='discovery':
+        page_limit='Tek anonim GET ile onaylı giriş belgesinden aday çıkarımı; bağlantı takip edilmez'
     lines.extend(["", "## Plan ve gözlemler", ("Tek HTTP gözlemi" if policy.metadata.get("local_burp_task") else page_limit) + ("; test oturumları yalnız bellekte, rapora kimlik bilgisi yazılmaz. Veri değişikliği yok." if account_contract else "; yalnız observe.response. Form, credential, tarama veya veri değişikliği yok.")])
     for obs in observations:
         lines.extend([f"- {obs['observation_id']} / {obs['target_ref']} / {obs['outcome']}", f"  {obs['detail']}",
@@ -148,6 +151,19 @@ def finish_campaign(conn, settings, session_id, status):
                 "UNKNOWN ve önceden tüketilen kararlar hak iadesi değildir. Kaynak veya onaylı hedef origin kesişimleri ihtiyatlı birleştirilir; farklı origin aliasları otomatik doğrulanmaz."])
     except (ValueError, TypeError, KeyError):
         lines.append("Ortak kota durumu doğrulanamadı; yeni yürütme yetkisi olarak kullanılamaz.")
+    review=(policy.metadata.get('execution_constraints') or {}).get('operator_review') or {}
+    discovery=None
+    if review.get('phase')=='discovery':
+        item=conn.execute("SELECT details FROM audit_events WHERE session_id=? AND action='discovery.candidates' ORDER BY seq DESC LIMIT 1",(session_id,)).fetchone()
+        discovery=json.loads(item[0]) if item else None
+        lines.extend(["", "## Sınırlı keşif — güvenlik bulgusu değildir",
+            "Yalnız onaylı giriş belgesi okundu. Bağlantılar takip edilmedi; adaylar otomatik araştırma yetkisi değildir."])
+        if discovery:
+            lines.extend(['- Aday: '+url+' — girişte açık bağlantı, kaynak kapsamında; sahiplik kanıtı ve ayrı onay gerekli.' for url in discovery['candidates']])
+            lines.append('Kapsamda olmayan/takip edilmeyen bağlantı sayısı: '+str(discovery['unfollowed_count']))
+        lines.append('Hesap araştırması yapılmadı. Aynı proje sohbetinde program bağlantısını yeniden inceleyip aday ve özel sahiplik sözleşmesini seçin; yeni planı ayrıca onaylayın.')
+    if review:
+        lines.append('Operatörün daha dar tercihleri (program izni değil): '+json.dumps(review,sort_keys=True))
     report = clean("\n".join(lines))
     report_dir = Path(settings.db_path).parent / "reports"
     report_dir.mkdir(mode=0o700, exist_ok=True)
@@ -165,7 +181,10 @@ def finish_campaign(conn, settings, session_id, status):
         criteria = {"source_bound_policy": source_current and bool(policy.metadata.get("source_content_hash")) and policy.metadata.get("lifecycle_state") == "ACTIVE",
             "scoped_observations": bool(observations), "local_report_written": report_path.is_file(),
             "worker_finished": completed}
-        if account_contract:
+        if review.get('phase')=='discovery':
+            criteria['discovery_summary_recorded']=discovery is not None
+            result['discovery']=discovery
+        elif account_contract:
             criteria["account_boundary_assessed"] = bool(account_assessment)
         if policy.metadata.get("local_auth_boundary") in ("vulnerable", "fixed"):
             criteria["auth_boundary_assessed"] = bool(assessment and assessment["status"] in ("MACHINE_REPRODUCED", "NO_FINDING"))
@@ -183,6 +202,8 @@ def finish_campaign(conn, settings, session_id, status):
             "limitation": "Bounded read-only local observations; comprehensive vulnerability assessment was not performed."}
         completed = all(criteria.values())
         final_report = report + ("\n\n## Koşu sonucu\nAraştırma tamamlandı; " + str(len(verified)) + " doğrulanmış bulgu." if completed else "\n\n## Koşu sonucu\nAraştırma tamamlanamadı. Bulgusuz tamamlanmış araştırma değildir. Engel: " + str(getattr(status, "error_category", None) or getattr(status, "stop_reason", None) or "eksik kanıt"))
+        if completed and discovery is not None:
+            final_report=report+'\n\n## Koşu sonucu\nSınırlı keşif tamamlandı; hesap araştırması yapılmadı, zafiyet iddiası yok.'
         final_report = clean(final_report)
         report_path.write_text(final_report)
         result["report_data"] = clean({"schema": "research-report-v1", "environment": environment, "viewing_mode": mode,
@@ -193,6 +214,8 @@ def finish_campaign(conn, settings, session_id, status):
             stdout=final_report, report=final_report, report_path=str(report_path), completed_at=ended, duration_ms=duration_ms or 0,
             summary=f"Yerel araştırma tamamlandı: {len(observations)} gözlem, {len(verified)} doğrulanmış bulgu." if completed else "Yerel araştırma tamamlanamadı; raporda engel ve mevcut kanıtlar var.",
             error=None if completed else f"Research incomplete or interrupted; {len(observations)} prior observations retained. No automatic retry.")
+        if completed and discovery is not None:
+            result['summary']='Sınırlı keşif tamamlandı; '+str(len(discovery['candidates']))+' aday. Hesap araştırması için yeni plan/onay gerekli.'
         ChatStore(conn).record_result(row["conversation_id"], row["message_id"], result)
         from ..persistence.audit import AuditLog
         from ..core.actors import Actor

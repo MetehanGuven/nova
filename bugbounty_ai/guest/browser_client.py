@@ -26,12 +26,12 @@ try:
     from cdp_client import SimpleCDPClient
     from burp_envelope import BurpRequestEnvelope
     from send_authority_client import LiveSendDecision, canonical
-    from account_evidence import account_request_id, summarize_body
+    from account_evidence import account_request_id, summarize_body, summarize_links
 except ImportError:
     from .cdp_client import SimpleCDPClient
     from ..tools.burp_envelope import BurpRequestEnvelope
     from .send_authority_client import LiveSendDecision, canonical
-    from .account_evidence import account_request_id, summarize_body
+    from .account_evidence import account_request_id, summarize_body, summarize_links
 
 
 def validate_request(envelope):
@@ -166,7 +166,12 @@ def observe(envelope, authorize, *, chrome='/usr/bin/chromium', account=None):
                 if account['credential']:
                     body = body.replace(account['credential'],'[REDACTED]')
                 result['truncated'] = len(body) > 2048
-                result['body'] = summarize_body(body,account['public'])
+                if account.get('discovery') is not None:
+                    if account['role'] != 'public_control' or account['credential'] is not None:
+                        raise ValueError('Discovery must be anonymous at the approved entry')
+                    result['body'] = summarize_links(body,envelope.target_url,account['discovery'])
+                else:
+                    result['body'] = summarize_body(body,account['public'])
                 result['final_url'] = envelope.target_url
         except Exception as exc:
             result['status'] = 'FAILED'

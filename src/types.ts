@@ -264,6 +264,9 @@ export interface OutcomeAssessment {
 }
 
 export interface TaskProposalView {
+  readonly operator_review?: Record<string, unknown>;
+  readonly discovery_context?: { readonly task_id: string; readonly candidates: readonly string[] };
+
   readonly task_plan?: TaskPlanView;
   readonly report_reference?: { readonly task_id: string; readonly session_id: string; readonly status: string; readonly report: string; readonly summary: string };
   readonly status: string;
@@ -299,6 +302,7 @@ export interface ScopeCardEntry {
 
 /** The differentiated scope card returned by /api/task/operator-scope. */
 export interface ScopeCardView {
+  readonly proposal?: TaskProposalView;
   readonly proposal_id: string;
   readonly policy_hash: string;
   readonly lifecycle_state: string;

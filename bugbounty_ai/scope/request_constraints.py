@@ -24,7 +24,7 @@ def parse_limit(line):
     return None
 
 
-def source_limits(candidate):
+def source_limits(candidate, *, partial=False):
     values = {}
     for rule in candidate.testing_rules:
         if rule.category != 'request_constraint':
@@ -36,6 +36,9 @@ def source_limits(candidate):
             values[key] = value
     if not values:
         return None
+    if partial:
+        validate_limits({'methods':['GET'],'min_interval_ms':0,'max_concurrent':1,'max_requests':100,**values})
+        return values
     if set(values) != set(GRAMMAR):
         raise ValueError('Complete HTTP method, interval, concurrency and total budget constraints are required')
     validate_limits(values)

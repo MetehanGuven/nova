@@ -307,7 +307,7 @@ class IntentInterpreter:
             problems = list(candidate_policy.conflicts) + list(candidate_policy.ambiguities)
             from ..scope.request_constraints import source_limits
             try:
-                source["request_constraints"] = source_limits(candidate_policy)
+                source["request_constraints"] = source_limits(candidate_policy, partial=True)
             except ValueError as exc:
                 problems.append(str(exc))
             rules_only = request.goal == "program_rules"
@@ -315,7 +315,7 @@ class IntentInterpreter:
             # campaign. Different origins or too many paths need a new plan.
             from urllib.parse import urlsplit
             origins = {(p.scheme, p.hostname, p.port) for value in targets if (p := urlsplit(value))}
-            if not rules_only and (not targets or len(set(targets)) > 3 or len(origins) != 1):
+            if not rules_only and (not targets or len(set(targets)) > (8 if request.environment == "KALI" and request.preferred_tool == "browser" else 3) or len(origins) != 1):
                 problems.append("Aynı yerel kökende en fazla üç açık HTTP yol gerekli; hedefleri netleştirin.")
             selected_target = min(targets, key=lambda value: (len(urlsplit(value).path or "/"), value)) if targets else None
             if not rules_only and not any(r.allowed and r.action_or_condition == "observe.response" for r in candidate_policy.testing_rules):

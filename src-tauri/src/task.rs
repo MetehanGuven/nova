@@ -108,12 +108,14 @@ pub fn task_operator_scope(
     entries: Vec<serde_json::Value>,
     operator_id: Option<String>,
     conversation_id: Option<String>,
+    review: Option<serde_json::Value>,
 ) -> Result<ApiReply, String> {
     let payload = serde_json::json!({
         "proposal_id": proposal_id,
         "entries": entries,
         "operator_id": operator_id,
         "conversation_id": conversation_id,
+        "review": review,
     });
     call(&state, "POST", "/api/task/operator-scope", Some(payload.to_string()))
 }

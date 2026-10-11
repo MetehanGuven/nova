@@ -60,7 +60,8 @@ def execute_local_campaign(entry, body, service):
         attested_at=now, authorized_actions=("observe.response",), attestation_statement="Operator attests ownership of the source-defined local target and approves bounded read-only observation in the proposed environment. Viewing mode: " + str(entry["task_plan"].viewing_mode or "existing contract"))
         policy = compile_active_policy(candidate, approval, user_attestation=attestation,
             action_allowlist=frozenset({"observe.response"}),
-            execution_constraints=({"environment":"KALI", "viewing_mode":"HEADLESS_RESEARCH_V1", "capability":"program.research_campaign"}
+            execution_constraints=({"environment":"KALI", "viewing_mode":"HEADLESS_RESEARCH_V1", "capability":"program.research_campaign",
+                **({"operator_review":entry["operator_review"]} if entry.get("operator_review") else {})}
                 if entry.get("local_tool") == "kali_browser" else None))
     burp = entry.get("local_tool") == "burp"
     kali_account = entry.get("local_tool") == "kali_browser"
@@ -74,7 +75,7 @@ def execute_local_campaign(entry, body, service):
         if not burp:
             from .source_observation_plan import source_observation_urls
             from ..scope.rules_model import CandidateStatus
-            observation_urls = source_observation_urls(candidate, policy, target)
+            observation_urls = tuple(account.public[k] for k in ('identity_url','object_url','public_url')) if account else source_observation_urls(candidate, policy, target)
             source_private_recheck = any(r.category == "private_resource_expectation" for r in candidate.testing_rules)
             if source_private_recheck:
                 private = [r.action_or_condition.split(":anonymous:403")[0] for r in candidate.testing_rules
