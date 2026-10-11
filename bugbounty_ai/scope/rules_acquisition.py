@@ -28,12 +28,40 @@ from ..core.actors import utc_now_iso
 
 class AcquisitionStatus(str, Enum):
     SUCCESS = "SUCCESS"
+    DYNAMIC_CONTENT_REQUIRED = "DYNAMIC_CONTENT_REQUIRED"
     SOURCE_UNAVAILABLE = "SOURCE_UNAVAILABLE"
     AUTHENTICATION_REQUIRED = "AUTHENTICATION_REQUIRED"
     UNSUPPORTED_FORMAT = "UNSUPPORTED_FORMAT"
     PARSING_FAILED = "PARSING_FAILED"
     SSRF_BLOCKED = "SSRF_BLOCKED"
     REDIRECT_LIMIT_EXCEEDED = "REDIRECT_LIMIT_EXCEEDED"
+
+
+def is_javascript_shell(text, content_type):
+    """Diagnose a JS-only document, not absence of program scope.
+
+    Only a short visible shell is classified. A substantive rules document
+    containing a JavaScript notice is still read normally. This never executes
+    scripts or turns a rendered page into testing authority.
+    """
+    if 'html' not in content_type.lower():
+        return False
+    from html.parser import HTMLParser
+    import re
+    class Visible(HTMLParser):
+        def __init__(self):
+            super().__init__(); self.hidden=0; self.parts=[]
+        def handle_starttag(self, tag, attrs):
+            if tag in ('script', 'style', 'head'): self.hidden += 1
+        def handle_endtag(self, tag):
+            if tag in ('script', 'style', 'head'): self.hidden=max(0,self.hidden-1)
+        def handle_data(self, data):
+            if not self.hidden: self.parts.append(data)
+    parser=Visible(); parser.feed(text)
+    visible=' '.join(' '.join(parser.parts).split())
+    return len(visible)<600 and bool(re.search(
+        r'(?:enable|requires?|disabled|turn on).{0,60}javascript|javascript.{0,60}(?:disabled|required|enable)',
+        visible, re.I))
 
 
 @dataclass(frozen=True)
@@ -378,7 +406,7 @@ class RulesAcquisitionClient:
                         raw_text = raw_bytes.decode("utf-8", errors="replace")
 
                     return AcquisitionResult(
-                        status=AcquisitionStatus.SUCCESS,
+                        status=AcquisitionStatus.DYNAMIC_CONTENT_REQUIRED if is_javascript_shell(raw_text, content_type) else AcquisitionStatus.SUCCESS,
                         source_url=url,
                         final_url=current_url,
                         raw_content=raw_text,

@@ -264,6 +264,7 @@ export interface OutcomeAssessment {
 }
 
 export interface TaskProposalView {
+  readonly account_setup?: { readonly authentication: string; readonly accounts: readonly string[]; readonly origin: string; readonly status: string; readonly notice: string };
   readonly operator_review?: Record<string, unknown>;
   readonly discovery_context?: { readonly task_id: string; readonly candidates: readonly string[] };
 
@@ -325,6 +326,7 @@ export interface NetworkInterfaceView {
 
 /** Result of executing a visible terminal task in Kali. */
 export interface TaskExecuteResultView {
+  readonly discovery?: { readonly candidates: readonly string[]; readonly source_revision: string; readonly unfollowed_count: number };
   readonly task_plan?: TaskPlanView;
   readonly outcome_assessment?: OutcomeAssessment;
   readonly viewer_ready_at_ms?: number;

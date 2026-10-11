@@ -286,16 +286,26 @@ class IntentInterpreter:
             source = {"source_url": acquisition.source_url, "final_url": acquisition.final_url,
                       "fetched_at": acquisition.fetched_at, "status": acquisition.status.value,
                       "content_hash": acquisition.content_hash, "redirect_history": list(acquisition.redirect_history)}
+            rules_only = request.goal == "program_rules"
             if acquisition.status is not AcquisitionStatus.SUCCESS:
+                detail = ("Sayfa JavaScript ile yüklenen içerik gerektiriyor; statik okuyucu yalnız başlangıç sayfasını aldı. Kapsamın bulunmadığı sonucu çıkarılamaz. Nova'nın güvenli dinamik belge edinimi henüz bağlı değil. Kimlik bilgilerini sohbete yazmayın."
+                    if acquisition.status is AcquisitionStatus.DYNAMIC_CONTENT_REQUIRED else
+                    "Belgeye erişim veya oturum gerekiyor olabilir; giriş/anti-bot engeli aşılmaz. Erişilebilir resmî belge bağlantısı gerekli. Kimlik bilgilerini sohbete yazmayın."
+                    if acquisition.status is AcquisitionStatus.AUTHENTICATION_REQUIRED else
+                    "Erişilebilir resmî kapsam/kural bağlantısı gerekli; okunmayan kaynak yetki sayılmaz.")
                 return TaskProposal(status=ProposalStatus.CLARIFICATION_REQUIRED, provider=provider_kind,
                     provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
+                    capability="program.rules_read" if rules_only else "program.research_campaign",
+                    requires_approval=not rules_only,
                     explanation=f"Program kaynağı okunamadı: {acquisition.status.value}.",
-                    clarification_prompt="Bu bağlantı programın resmî kapsam/kural belgesi mi? Erişilebilir resmî kural bağlantısını paylaşın; okunmayan kaynak yetki sayılmaz.", source_acquisition=source)
+                    clarification_prompt=detail, source_acquisition=source)
             try:
                 bundle = acquire_bundle(self._rules_client or RulesAcquisitionClient(), target_url, root_result=acquisition)
             except ValueError as exc:
                 return TaskProposal(status=ProposalStatus.CLARIFICATION_REQUIRED, provider=provider_kind,
                     provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
+                    capability="program.rules_read" if rules_only else "program.research_campaign",
+                    requires_approval=not rules_only,
                     explanation="Bağlantılı program kaynaklarının tümü güvenle okunamadı.",
                     clarification_prompt=str(exc), source_acquisition=source)
             version = "source-" + bundle.revision[:16]
@@ -326,7 +336,7 @@ class IntentInterpreter:
                 if not candidate_policy.candidate_assets:
                     problems.append("Bu sayfada açık kapsam varlıkları çıkarılamadı; resmî kapsam belgesinin bağlantısı gerekli.")
                 if not candidate_policy.testing_rules:
-                    problems.append("Test kuralları çıkarılamadı; resmî kural kaynağını ve araştırma yetkinizi netleştirin.")
+                    problems.append("Test kuralları bu belgeden çıkarılamadı; resmî kural belgesini netleştirin. Belge okuma araştırma onayı gerektirmez.")
                 return TaskProposal(status=ProposalStatus.CLARIFICATION_REQUIRED if problems else ProposalStatus.INFORMATION,
                     provider=provider_kind, provider_status=provider_status, provider_note=provider_note, task_text=clean_text,
                     capability="program.rules_read", requires_approval=False, task_plan=request.to_dict(),

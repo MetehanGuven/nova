@@ -1,3 +1,88 @@
+# Hesap tanıtımı ve belge edinim teşhisi — ara kayıt / 2026-10-11
+
+Başlangıç `d53c112`; bu bölüm **tam ürün teslimi değildir**. Mevcut özel
+sözleşmesiz sahiplik öğrenme, yeni native Kali kabulü ve HackerOne adaptörü
+bitmedi. Aşağıdaki d53c112 paket kanıtı tarihsel kalır; yeni koşu sayılmaz.
+
+## Uygulanan dar bölüm
+
+- `account_registration.py`: mevcut 0600 v2/KALI Bearer dosyasını, ham değeri
+  UI/bridge'e taşımadan, kaynak doğrulaması sonrası özel control alanında projeye
+  bağlı kopyalar. Kaynak/origin/iki ayrı oturum sözleşmesi korunur. Kalıcı audit
+  kaydı silinen kaydın legacy dosyaya geri düşmesini önler; diğer projeye bu özel
+  kayıt verilmez. Eski global dosya sadece kaydı olmayan projelerde uyumluluk için
+  kalır. Yeni audit olayında path/credential yok. Import gerçek kimlik testi değildir:
+  UI `PENDING_LIVE_IDENTITY` gösterir, credential geçerliliğini uydurmaz.
+- Mevcut operator-scope Tauri/API hattında register_accounts işlemi. İlgili
+  projenin pending önerileri supersede olur, kaynak yeniden okunur, yeni öneri ve
+  ayrı onay gerekir. Import hedefe istek göndermez. Sohbet başka projeye taşınmışsa
+  import reddedilir; wire guard kayıtlı projenin kaybını/değişimini reddeder.
+- Sohbet formunda özel dosya yolu (içerik değil); geçmişe path yazılmaz. Keşif
+  sonucundan aynı konuşmada yeni plana devam düğmesi eklendi; bu sadece yeniden
+  yorumlama, otomatik yürütme değil. Native UI bu tur henüz doğrulanmadı.
+- Mevcut `Actor.OPERATOR` enum'da yoktu; üç TaskService audit çağrısındaki sessiz
+  hatayı gerçek `Actor.HUMAN` ile düzelttim. Gate/onay semantiği değiştirilmedi.
+- Statik JS-only HTML için genel `DYNAMIC_CONTENT_REQUIRED`; program adı/URL'si
+  hardcode edilmedi. Belge okuma hata/bağlı belge hata halinde de
+  `program.rules_read`, requires_approval=false; araştırma yetkisi istemez.
+  Bu bir teşhis düzeltmesidir, dinamik renderer/adaptör değildir.
+
+## Yeniden ölçülen kanıt
+
+- İlk etkilenen hesap/keşif alt kümesi **43 geçti/27 atlandı**,10.79s.
+- İlk tam çevrimdışı **3211 geçti/1 başarısız/131 atlandı**,285.55s. Yeni UI'deki
+  örnek dosya yolu mevcut statik UI kuralına takıldı; placeholder açıklayıcı metne
+  çevrildi, assertion kaldırılmadı. Sonraki tam koşu **3212 geçti/0 başarısız/131
+  atlandı**,279.08s (`/tmp/nova-80-offline-final.log`). Son savunmacı proje-bağı
+  eki bu koşunun modül yüklemesinden sonra geldi; son etkilenen sınır koşusu
+  **87 geçti/0 başarısız/12 atlandı**,43.56s (`/tmp/nova-80-boundary-corrected.log`).
+- Proje taşıma testinin ilk ek koşusu 86 geçti/1 başarısız/12 atlandı: test arşiv
+  API'sinin ilişki taşımayı kabul edeceğini varsaymıştı, oysa mevcut API zaten400
+  veriyor. Assertion400 korunup disposable DB'de out-of-band değişim ayrıca test
+  edildi. Hesap kayıt paketi son **11 geçti**,1.38s. Bunlar dosya/SQLite ve gerçek
+  loopback HTTP API testleri; gerçek Chrome/Kali veya native GUI değildir.
+- TypeScript başarılı; Node mock/controller **10 geçti/0 başarısız**; importun
+  yeni öneri üretmesi, yürütme yapmaması ve path'in geçmişe girmemesi kontrol edildi.
+  UI statik paketi **127 geçti**. Sayılar örtüşür, toplam olarak sunulmaz.
+- İki gerçek dış belge GET'i: `https://hackerone.com/1win_com?type=team` ve
+  `https://hackerone.com/security`,2026-10-11 18:06:54–55 UTC. İkisi JS kabuğu;
+  Nova DYNAMIC_CONTENT_REQUIRED, rules_read, requires_approval=false, aday0.
+  Resmî guidelines Codex in-app Browser'da girişsiz okunabildi; ilk programın
+  scope tablosu6 satır ayrıca görüldü. Bunlar Nova dinamik edinim kabulü değil.
+  Hiçbir program hedefinde aktif istek/login/anti-bot aşma yok.
+- `PROGRAM_DOCUMENT_ACCEPTANCE.md`: üretim çıkarıcısından bağımsız, resmî görünür
+  içerikten seçilmiş A10/B7 madde. İki statik çıktı bu maddeleri edinim eksikliği
+  nedeniyle üretemedi; yanlış dahil aday0, yanlış yorum **değerlendirilemedi**.
+  Başarılı semantik kabul veya bütün hükümlerin incelendiği iddiası yok.
+
+## Açık iş / sonraki sıra
+
+1. Uygulamadan kimlik ve sahiplik edinimini, önceden verilen kayıt/kimlik
+   digest'lerini zorunlu olmaktan çıkararak mevcut ortak kanıt algoritmasına bağla.
+   Alan eşlemesi gerçek yanıtla doğrulansın; kendi nesne listesi/nesne/sahiplik ve
+   özel erişim kanıtı olmadan CONFIRMED yok. Şu an bu özel girdiler hâlâ gerekli.
+2. Mevcut UI import/devam yolunu son embedded NovaAcceptance paketinde, yalnız
+   izole DB/control ve owned Kali uygulamalarında pozitif/fixed/shared,
+   export/restart/replay ile doğrula. Bu ara kayıtta yeni build/native kabul/
+   `/Applications/Nova.app` güncellemesi yapılmadı; önceki kurulu paket korunuyor.
+3. Yeniden kullanılabilir HackerOne/platform acquisition adaptörü, resmî bağlı
+   belgeler ve kullanıcı kontrollü oturum bağlantısı. Yukarıdaki bağımsız beklenti
+   listesini genişletip gerçek çıktıyla omission/false inclusion/misinterpretation
+   ölç. Codex tarayıcısını Nova'nın çalışma zamanı bağımlılığı yapma.
+4. `PRODUCT_REQUIREMENTS.md` kalıcı ürün sözleşmesi ve sıralı backlog. Hesap
+   kalitesi: storage/cache/service worker/logout/expiry/200-error gerçek matris ve
+   opsiyonel ikinci motor henüz yok. Yeni browser/profil yeni kota yaratmaz;
+   hipotez gerektirmeden ek kontrol trafiği eklenmez. Mevcut JSON/Bearer cookie
+   temizliği cookie-login desteği olarak sunulamaz.
+
+Kullanıcı DB/control/emergency/backup, Burp ve kullanıcı süreçleri korunur.
+Migration, model kurulumu, Viewer geliştirmesi veya yeni açık sınıfı yok.
+GitGuardian **açık/doğrulanmamış**. Aralıklı startup ve temiz ortam taşınabilirliği
+çözülmüş sayılmadı. Değişiklikler normal PRIVATE checkpoint commit/push içindir;
+force push yok. Tamamlanmamış işleri teslim edilmiş olarak etiketleme.
+
+---
+
 # Keşif → ayrı hesap onayı ürün akışı — 2026-10-11 / başlangıç `189571a`
 
 Bu bölüm tamamlanan turun güncel kaydıdır; aşağıdaki kota checkpoint'i tarihsel kalır. PRIVATE depo: https://github.com/MetehanGuven/nova.

@@ -176,9 +176,9 @@ class TaskService:
         if proposal.capability == "program.research_campaign" and proposal.candidate_policy:
             account_rules = [r for r in proposal.candidate_policy.testing_rules if r.category == "account_boundary_contract"]
             if account_rules:
-                from .account_contract import load_contract
+                from .account_registration import load_project_contract
                 try:
-                    account_contract = load_contract(service._settings.control_dir, proposal.candidate_policy.source_url)
+                    account_contract = load_project_contract(service._conn, service._settings.control_dir, proposal.candidate_policy.source_url, project_id)
                     if account_contract is None or local_tool not in ("browser", "kali_browser"):
                         raise ValueError("Operator-owned account contract is required for this Browser plan")
                     if (account_contract.public.get("environment") == "KALI") != kali_browser:
@@ -246,7 +246,7 @@ class TaskService:
         try:
             audit = AuditLog(service._conn)
             audit.record(
-                Actor.OPERATOR,
+                Actor.HUMAN,
                 "task.interpreted",
                 session_id,
                 {
@@ -261,6 +261,9 @@ class TaskService:
             pass
 
         view = proposal.to_dict()
+        if kali_browser and account_contract is not None:
+            from .account_registration import safe_status
+            view["account_setup"] = safe_status(account_contract)
         if kali_browser and conversation_id and proposal.candidate_policy:
             import json
             rows = service._conn.execute("SELECT task_id,result_json FROM chat_tasks WHERE conversation_id=? AND status='COMPLETED' ORDER BY rowid DESC", (conversation_id,)).fetchall()
@@ -307,6 +310,32 @@ class TaskService:
             candidate = entry.get("candidate_policy")
             if candidate is None:
                 raise TaskValidationError("This proposal has no program policy to amend.")
+
+        if isinstance(body.get("review"), dict) and body["review"].get("phase") == "register_accounts":
+            from .account_registration import register
+            value = body["review"]
+            if set(value) != {"phase", "private_file"} or entry.get("local_tool") != "kali_browser":
+                raise TaskValidationError("Unsupported account registration request")
+            with _PROPOSAL_LOCK:
+                if entry.get("state") != "INTERPRETED":
+                    raise TaskValidationError("Proposal is no longer pending")
+                project = service._conn.execute("SELECT project_id FROM chat_conversations WHERE conversation_id=?", (entry["conversation_id"],)).fetchone()
+                if not project or project[0] != entry.get("project_id"):
+                    raise TaskValidationError("Project binding changed; review the source again")
+                try:
+                    register(service._conn, service._settings.control_dir, entry.get("project_id"), candidate, value["private_file"])
+                except (ValueError, OSError):
+                    raise TaskValidationError("Account import failed: use an owned 0600 v2/KALI file bound to this source; never paste credentials") from None
+                for pending in _PROPOSAL_REGISTRY.values():
+                    if (pending.get("store_path") == service._settings.db_path and
+                            pending.get("project_id") == entry.get("project_id") and pending.get("state") == "INTERPRETED"):
+                        pending["state"] = "SUPERSEDED"
+            view = TaskService.interpret(entry["task_text"], None, service,
+                conversation_id=entry["conversation_id"], rules_client=entry["rules_client"])
+            return {"proposal_id":view["proposal_id"], "proposal":view,
+                "policy_hash":view.get("candidate_policy", {}).get("policy_hash"),
+                "scope_card":{"auto_verified":[],"operator_draft":[],"ambiguous":[],"excluded":[]},
+                "ambiguities":[],"conflicts":[],"lifecycle_state":"AWAITING_HUMAN_APPROVAL"}
 
         if body.get("review") is not None:
             from .operator_review import review
@@ -365,7 +394,7 @@ class TaskService:
 
         try:
             AuditLog(service._conn).record(
-                Actor.OPERATOR, "task.operator_scope", entry.get("session_id"),
+                Actor.HUMAN, "task.operator_scope", entry.get("session_id"),
                 {"proposal_id": proposal_id, "entries": len(drafts),
                  "policy_hash": amended.policy_hash,
                  "lifecycle_state": amended.lifecycle_state.value})
@@ -748,7 +777,7 @@ class TaskService:
         if not approval_granted:
             try:
                 AuditLog(service._conn).record(
-                    Actor.OPERATOR,
+                    Actor.HUMAN,
                     "task.rejected",
                     session_id,
                     {"experiment_id": experiment_id, "reason": "Gate 3 approval not granted"},

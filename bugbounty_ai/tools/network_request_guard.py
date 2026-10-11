@@ -116,7 +116,7 @@ class NetworkRequestGuard:
                 raise NetworkRequestDenied('operator_phase')
             if elapsed < 0 or elapsed >= review['duration_s']:
                 raise NetworkRequestDenied('operator_duration')
-        project = conn.execute("""SELECT p.program,p.policy_version FROM chat_tasks t
+        project = conn.execute("""SELECT p.program,p.policy_version,p.project_id FROM chat_tasks t
             JOIN chat_conversations c ON c.conversation_id=t.conversation_id
             JOIN chat_projects p ON p.project_id=c.project_id WHERE t.session_id=? LIMIT 1""", (self.session_id,)).fetchone()
         if project and (project[0] != policy.program or project[1] != policy.policy_version):
@@ -136,8 +136,12 @@ class NetworkRequestGuard:
             raise NetworkRequestDenied(reason)
         account = (policy.metadata or {}).get("account_boundary_contract")
         if account:
-            from ..app.account_contract import digest, load_contract
-            current_contract = load_contract(self.settings.control_dir, account['source_url'])
+            from ..app.account_contract import digest
+            from ..app.account_registration import load_project_contract
+            registered_project = getattr(self._account_contract, 'project_id', None)
+            if registered_project is not None and (not project or project[2] != registered_project):
+                raise NetworkRequestDenied('account_project_changed')
+            current_contract = load_project_contract(conn, self.settings.control_dir, account['source_url'], project[2] if project else None)
             if (current_contract is None or self._account_contract is None or current_contract.public != account or
                     current_contract.credentials != self._account_contract.credentials):
                 raise NetworkRequestDenied("account_authority_changed")
@@ -306,7 +310,7 @@ class NetworkRequestGuard:
                     binding = conn.execute("SELECT program,policy_version FROM research_sessions WHERE session_id=?", (self.session_id,)).fetchone()
                     if not binding or tuple(binding) != tuple(session):
                         raise NetworkRequestDenied("policy_changed_during_reservation")
-                    project = conn.execute("""SELECT p.program,p.policy_version FROM chat_tasks t
+                    project = conn.execute("""SELECT p.program,p.policy_version,p.project_id FROM chat_tasks t
                         JOIN chat_conversations c ON c.conversation_id=t.conversation_id
                         JOIN chat_projects p ON p.project_id=c.project_id WHERE t.session_id=? LIMIT 1""", (self.session_id,)).fetchone()
                     if project and (project[0] != policy.program or project[1] != policy.policy_version):

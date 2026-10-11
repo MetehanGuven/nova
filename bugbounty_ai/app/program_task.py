@@ -29,8 +29,8 @@ def execute_local_campaign(entry, body, service):
     worker = service._require_worker()
     account = entry.get("account_contract")
     if account is not None:
-        from .account_contract import load_contract
-        current = load_contract(service._settings.control_dir, candidate.source_url)
+        from .account_registration import load_project_contract
+        current = load_project_contract(service._conn, service._settings.control_dir, candidate.source_url, pid)
         if current is None or current.public != account.public or current.credentials != account.credentials:
             raise ValueError("Account contract changed; review and approve again")
         account.validate_source(candidate)

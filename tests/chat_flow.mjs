@@ -175,3 +175,23 @@ test('text decoding preserves option values and accessible button attributes', a
     assert.equal(button.attrs.type, 'button');
   } finally { globalThis.document = oldDocument; }
 });
+
+test('private file registration replaces the chat plan without execution or path persistence', async () => {
+  const pending = {...proposal, capability:'program.research_campaign', status:'CLARIFICATION_REQUIRED'};
+  const next = {...pending, status:'PROPOSED', proposal_id:'prop-new-import',
+    account_setup:{authentication:'BEARER',accounts:['Owner','Other'],origin:'owned origin',
+      status:'PENDING_LIVE_IDENTITY',notice:'Not verified'}};
+  let executed=0, review;
+  const app=new NovaApp({interpretTask:async()=>pending,
+    operatorScope:async (...args)=>{review=args.at(-1);return {proposal_id:next.proposal_id,proposal:next};},
+    executeTask:async()=>{executed++;throw new Error('Import must never execute');}}, {}, {}, {});
+  app.createProject('Account setup');
+  await app.onInterpretTask('Owned local program');
+  await app.onOperatorScope(pending.proposal_id,[],{phase:'register_accounts',private_file:'/private/test/account-file'});
+  assert.equal(review.phase,'register_accounts');
+  assert.equal(executed,0);
+  assert.equal(app.state.taskState.messages.at(-1).proposal.proposal_id,next.proposal_id);
+  assert.equal(app.state.taskState.messages.at(-1).proposal.account_setup.status,'PENDING_LIVE_IDENTITY');
+  assert.equal(app.state.taskState.messages.at(-1).proposalActionable,true);
+  assert.ok(!JSON.stringify(app.archive).includes('/private/test/account-file'));
+});

@@ -21,6 +21,7 @@ from ..guest.account_evidence import digest, select_json, summarize_body, eviden
 class AccountContract:
     public: dict
     credentials: dict = field(repr=False, compare=False)
+    project_id: str | None = field(default=None, repr=False, compare=False)
 
     @property
     def sha256(self):
@@ -36,17 +37,24 @@ class AccountContract:
 
 
 def load_contract(control_dir, source_url):
-    path = Path(control_dir) / 'account-boundary.json'
+    return read_contract(Path(control_dir) / 'account-boundary.json', source_url)
+
+
+def read_contract(path, source_url):
+    path = Path(path)
     if not path.exists():
         return None
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077 or info.st_size > 16384:
             raise ValueError('Account contract must be an operator-owned private regular file')
         with os.fdopen(fd, 'r') as stream:
             fd = None
-            raw = json.load(stream)
+            content = stream.read(16385)
+            if len(content) > 16384:
+                raise ValueError('Account contract exceeds private input limit')
+            raw = json.loads(content)
     finally:
         if fd is not None:
             os.close(fd)

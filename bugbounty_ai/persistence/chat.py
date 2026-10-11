@@ -20,7 +20,7 @@ _RESULT_FIELDS = frozenset({"task_id", "session_id", "capability", "status", "ex
     "exit_code", "stdout", "stderr", "duration_ms", "presentation_pid", "completed_at", "interfaces",
     "summary", "error", "target"})
 _RESULT_FIELDS = _RESULT_FIELDS | {"report", "report_path", "report_data", "started_at", "sources", "tool", "viewer_ready_at_ms", "terminal_requested_at_ms", "task_plan", "outcome_assessment", "discovery"}
-_PROPOSAL_FIELDS = _PROPOSAL_FIELDS | {"candidate_policy", "source_acquisition", "task_plan", "report_reference", "operator_review", "discovery_context"}
+_PROPOSAL_FIELDS = _PROPOSAL_FIELDS | {"candidate_policy", "source_acquisition", "task_plan", "report_reference", "operator_review", "discovery_context", "account_setup"}
 
 
 def clean(value):

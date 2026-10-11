@@ -617,6 +617,17 @@ function scopeCompletion(
   });
   children.push(el("div", { className: "operator-scope-form" }, [value, inOut, add]));
   if (p.task_plan?.environment === "KALI" && p.capability === "program.research_campaign") {
+    children.push(el("h4", {text:"Test hesaplarını güvenli tanıt"}), el("p", {text:"Desteklenen biçim: iki ayrı Bearer test oturumu. Parola/token/cookie sohbete yazmayın. Mevcut 0600 özel sözleşme dosyasının yalnız yolunu girin; bu adım hedefe istek göndermez ve hesapları doğrulanmış saymaz."}));
+    const accountFile = el("input", {attrs:{type:"text",autocomplete:"off", "aria-label":"Özel hesap dosyasının yolu",placeholder:"Özel dosyanın tam yolu"}}) as HTMLInputElement;
+    const importAccounts = el("button", {text:"Hesap dosyasını bu projeye bağla",attrs:{type:"button"}}) as HTMLButtonElement;
+    importAccounts.disabled=busy || !connected || !p.proposal_id || !!msg.result;
+    importAccounts.addEventListener("click",()=>{
+      const path=accountFile.value.trim();
+      if(path && p.proposal_id) actions.onOperatorScope?.(p.proposal_id,[],{phase:"register_accounts",private_file:path});
+      accountFile.value="";
+    });
+    children.push(accountFile,importAccounts);
+    if(p.account_setup) children.push(fact("Hesaplar",p.account_setup.accounts.join(" / ")),fact("Bağlı origin",p.account_setup.origin),el("p",{text:p.account_setup.notice}));
     children.push(el("h4", {text:"Operatör sınırları — program izni değildir"}), el("p", {text:"Bu seçimler kaynak iznini yalnız daraltır; belirsiz kuralları kaldırmaz. Değişiklik yeni öneri ve açık onay gerektirir."}));
     const phase = el("select", {attrs:{"aria-label":"Plan aşaması"}}, [el("option",{text:"Sınırlı keşif · 1 anonim GET",attrs:{value:"discovery"}}),el("option",{text:"Aday hesap araştırması · 8 GET",attrs:{value:"research"}})]) as HTMLSelectElement;
     phase.value = p.discovery_context ? "research" : "discovery";
@@ -726,6 +737,12 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
         el("p", { text: r.summary })];
       for (const iface of r.interfaces) card.push(el("p", { className: "interface-result", text: `${iface.name} · ${iface.state} · ${iface.addresses.join(", ") || "Adres yok"}` }));
       if (r.capability === "program.research_campaign") card.push(el("details", { className: "report-review", attrs: { open: "" } }, [el("summary", { text: "Gözlemler, doğrulanmış bulgular ve olasılıklar" }), readableReport(r.stdout)]));
+      if (r.capability === "program.research_campaign" && r.status === "COMPLETED" && r.discovery && msg.proposal?.task_text) {
+        const next = el("button", {className:"btn btn-secondary",text:"Adaydan yeni araştırma planına devam et",attrs:{type:"button"}}) as HTMLButtonElement;
+        next.disabled=busy || !state.connected;
+        next.addEventListener("click",()=>actions.onInterpretTask?.(msg.proposal!.task_text));
+        card.push(el("p",{text:"Kaynak yeniden okunur; hesap/nesne sözleşmesi ve ayrı açık onay gerekir. Bu düğme araştırmayı başlatmaz."}),next);
+      }
       if (r.capability === "program.research_campaign" && r.status !== "RUNNING") {
         for (const format of ["markdown", "json"] as const) {
           const button = el("button", {className:"btn btn-secondary", text: format === "markdown" ? "Redakte Markdown dışa aktar" : "Redakte JSON dışa aktar", attrs:{type:"button"}});
