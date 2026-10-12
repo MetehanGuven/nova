@@ -555,16 +555,17 @@ function sourceReview(p: TaskProposalView): HTMLElement {
     if (document.review?.facts.length) {
       const review: Node[] = [el("summary", {text:"Belgeden okunan koşullar · yürütme izni değildir"}), el("p", {text:document.review.notice})];
       for (const item of document.review.facts) review.push(el("blockquote", {text:`${item.category}: ${item.value ? item.value + " · " : ""}${item.excerpt} — ${document.url} ${item.location}`}));
-      const pending = document.review.references.filter(r => r.relationship === "cross_origin_unverified");
-      for (const ref of pending) review.push(fact("Farklı köken; resmî ilişki/onay doğrulanmadı", ref.url));
+      const pending = document.review.references.filter(r => r.relationship === "cross_origin_unverified" || r.relationship === "unread_document");
+      for (const ref of pending) review.push(fact("Bağlı kaynak okunmadı; koşulları ayrıca incelenmeli", ref.url));
       children.push(el("details", {}, review));
     }
   }
   if (source?.request_constraints) children.push(fact("Kaynaklı gönderim sınırları", JSON.stringify(source.request_constraints)));
+  const uncompiledPlatform = source?.documents?.some(d => d.review?.facts.some(f => f.category === "submission_asset" || f.category === "source_clause"));
   if (rules) {
     if (!source) children.push(fact("Kaynak adresi", rules.source_url), fact("Edinme zamanı", rules.fetch_timestamp || "Kaydedilmemiş"));
-    children.push(fact("Kapsam içinde", (rules.in_scope ?? []).join("\n") || "Belirlenemedi"),
-      fact("Kapsam dışında", (rules.out_of_scope ?? []).join("\n") || "Kaynakta belirtilmemiş"));
+    children.push(fact("Kapsam içinde", (rules.in_scope ?? []).join("\n") || (uncompiledPlatform ? "Platform kayıtları yukarıda; yürütülebilir izne çevrilmedi" : "Belirlenemedi")),
+      fact("Kapsam dışında", (rules.out_of_scope ?? []).join("\n") || (uncompiledPlatform ? "İstisnalar kaynak metninde; otomatik yorumlanmadı" : "Kaynakta belirtilmemiş")));
     for (const asset of rules.candidate_assets ?? []) children.push(el("blockquote", { className: "source-quote", text:
       `${asset.provenance.bounded_supporting_excerpt} — ${asset.provenance.source_id} ${asset.provenance.source_location}` }));
     for (const rule of rules.testing_rules ?? []) children.push(el("blockquote", { className: "source-quote", text:
@@ -572,7 +573,7 @@ function sourceReview(p: TaskProposalView): HTMLElement {
   }
   return el("details", { className: "source-review", attrs: { open: "" } }, [
     el("summary", { text: "Kapsam ve kural kaynağı" }), ...children,
-    el("p", { className: "cell-muted", text: "Sayfa içeriği tek başına yetki değildir. Kaynağın resmî olduğunu ve bu kapsamda araştırma yetkinizi doğrulayın." }),
+    el("p", { className: "cell-muted", text: p.capability === "program.rules_read" ? "Bu işlem yalnız belge okumasıdır; araştırma onayı veya hedef testi içermez." : "Sayfa içeriği tek başına yetki değildir. Kaynağın resmî olduğunu ve bu kapsamda araştırma yetkinizi doğrulayın." }),
   ]);
 }
 

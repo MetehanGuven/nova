@@ -20,13 +20,14 @@ def digest(value):
 
 
 class IndependentAccountApp:
-    def __init__(self, root, control_dir, *, variant='vulnerable', shape='receipts', discovery=False):
+    def __init__(self, root, control_dir, *, variant='vulnerable', shape='receipts', discovery=False, learning=False):
         if shape not in ('receipts','notebook') or variant not in ('vulnerable','fixed','shared','ambiguous'):
             raise ValueError('Unsupported owned application configuration')
         self.root, self.control = Path(root), Path(control_dir)
         self.root.mkdir(parents=True,exist_ok=True)
         self.shape, self.variant = shape,variant
         self.discovery=discovery
+        self.learning=learning
         self.shared_path='/shared/'+secrets.token_hex(8)
         self.credentials = {k:secrets.token_urlsafe(32) for k in ('owner','other')}
         self.subjects = {k:secrets.token_hex(16) for k in ('owner','other')}
@@ -53,7 +54,7 @@ class IndependentAccountApp:
         if method!='GET': return 405,{'error':'read only'}
         if path==self.identity_path:
             if subject=='anonymous': return 401,{'error':'sign in'}
-            return 200,({'principal':{'key':self.subjects[subject]}} if self.shape=='receipts' else {'session':[{'subject':self.subjects[subject]}]})
+            return 200,({'principal':{'key':self.subjects[subject]}, **({'authenticated':True} if self.learning else {})} if self.shape=='receipts' else {'session':[{'subject':self.subjects[subject], **({'valid':True} if self.learning else {})}]})
         if path==self.public_path:
             if self.discovery:return 200,{'links':[{'href':p} for p in (self.object_path,self.shared_path,'/excluded')]}
             return 200,{'help':'owned application'}
@@ -67,6 +68,8 @@ class IndependentAccountApp:
         else:
             record=self.documents[self.key]
             owner=record['writer']
+        if self.learning:
+            record = dict(record, **({'private': self.variant != 'shared'} if self.shape=='receipts' else {'restricted': self.variant != 'shared'}))
         if self.variant=='fixed' and self.subjects[subject]!=owner:return 403,{'error':'owner required'}
         if self.variant=='ambiguous' and subject=='other':record={'unverified':'different view'}
         return 200,({'data':{'receipt':record}} if self.shape=='receipts' else {'result':[{'entry':record}]})
@@ -99,6 +102,13 @@ class IndependentAccountApp:
             'record_pointer':'/data/receipt' if self.shape=='receipts' else '/result/0/entry',
             'owner_subject_sha256':digest(self.subjects['owner']),'other_subject_sha256':digest(self.subjects['other']),
             'record_sha256':digest(self.record),'access':'shared' if self.variant=='shared' else 'owner_only'}
+        if self.learning:
+            self.public.update(version=3,
+                authenticated_pointer='/authenticated' if self.shape=='receipts' else '/session/0/valid',
+                record_owner_pointer='/data/receipt/account' if self.shape=='receipts' else '/result/0/entry/writer',
+                record_private_pointer='/data/receipt/private' if self.shape=='receipts' else '/result/0/entry/restricted')
+            for key in ('owner_subject_sha256','other_subject_sha256','record_sha256','access'):
+                self.public.pop(key)
         (self.root/'requests.json').write_text('[]')
         self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start()
         return self

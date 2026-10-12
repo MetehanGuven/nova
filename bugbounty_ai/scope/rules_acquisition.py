@@ -75,6 +75,7 @@ class AcquisitionResult:
     fetched_at: str
     error_message: str | None = None
     redirect_history: tuple[str, ...] = field(default_factory=tuple)
+    document_metadata: dict | None = None
 
 
 class SSRFGuard:
@@ -340,6 +341,10 @@ class RulesAcquisitionClient:
             max_redirects if max_redirects is not None else self.DEFAULT_MAX_REDIRECTS,
             self.HARD_CEILING_REDIRECTS,
         )
+
+        from .platform_documents import match_hackerone, acquire_hackerone
+        if match_hackerone(url):
+            return acquire_hackerone(self, url, max_bytes=effective_max_bytes, timeout_s=effective_timeout)
 
         current_url = url
         redirect_history: list[str] = []

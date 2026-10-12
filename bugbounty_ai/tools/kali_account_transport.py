@@ -105,9 +105,17 @@ class KaliAccountTransport(KaliBrowserTransport, BrowserTransport):
                         or any(url not in self._payload['discovery'] for url in summary['candidates'])
                         or type(summary['unfollowed_count']) is not int):
                     raise ValueError('Invalid discovery summary')
-            elif set(summary) != {'schema','identity_sha256','record_sha256'}:
-                raise ValueError('Unexpected evidence field')
-            for name in (() if discovery else ('identity_sha256','record_sha256')):
+            else:
+                fields = {'schema','identity_sha256','record_sha256'}
+                learned = self.contract.public.get('version') == 3
+                if learned:
+                    fields |= {'owner_sha256','authenticated','private_record'}
+                if set(summary) != fields or summary['schema'] != ('account-digests-v2' if learned else 'account-digests-v1'):
+                    raise ValueError('Unexpected evidence field')
+                if learned and any(type(summary[k]) is not bool for k in ('authenticated','private_record')):
+                    raise ValueError('Invalid relation evidence')
+            names = ('identity_sha256','record_sha256') + (('owner_sha256',) if self.contract.public.get('version') == 3 else ())
+            for name in (() if discovery else names):
                 value = evidence_digest(result['body'],name)
                 if value is not None and (not isinstance(value,str) or not re.fullmatch('[0-9a-f]{64}',value)):
                     raise ValueError('Invalid digest')

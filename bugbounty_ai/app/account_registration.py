@@ -48,7 +48,7 @@ def register(conn, control_dir, project_id, candidate, private_file):
         contract.validate_source(candidate)
     except (ValueError, OSError, TypeError, KeyError):
         # Do not echo the path, malformed document, or provider exception.
-        raise ValueError('Private account file must be owned, mode 0600, v2/KALI and bound to this reviewed source') from None
+        raise ValueError('Private account file must be owned, mode 0600, v2 or v3/KALI and bound to this reviewed source') from None
     root = Path(control_dir)
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     destination = root / ('accounts-' + _binding(project_id) + '.json')
@@ -74,4 +74,5 @@ def safe_status(contract):
     origin = urlsplit(contract.public['identity_url'])
     return {'authentication': 'BEARER', 'accounts': ['Sahip hesabı', 'İkinci test hesabı'],
         'origin': f'{origin.scheme}://{origin.netloc}', 'status': 'PENDING_LIVE_IDENTITY',
-        'notice': 'İçe aktarma kimlik doğrulaması değildir. Oturumlar onaylı araştırmada ayrı gerçek yanıtlarla doğrulanır. Süre/geçerlilik henüz doğrulanmadı.'}
+        'evidence_mode': 'RESPONSE_RELATION_V3' if contract.public.get('version') == 3 else 'OPERATOR_DIGEST_V2',
+        'notice': ('Kimlik ve kayıt hashleri önceden verilmez. Onaylı alan eşlemeleri gerçek kimlik, sahiplik ve özel erişim yanıtlarıyla doğrulanacaktır. ' if contract.public.get('version') == 3 else '') + 'İçe aktarma kimlik doğrulaması değildir. Oturumlar onaylı araştırmada ayrı gerçek yanıtlarla doğrulanır. Süre/geçerlilik henüz doğrulanmadı.'}

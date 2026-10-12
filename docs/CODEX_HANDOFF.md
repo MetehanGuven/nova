@@ -1,3 +1,87 @@
+# Yanıttan hesap kanıtı ve HackerOne belge edinimi — 2026-10-12
+
+Başlangıç `15cf0f8`; aşağıdaki eski kayıtlar tarihsel. Bu teslim dar çalışan
+ürün artışıdır; genel otonom araştırma ve aşağıdaki açık gereksinimler tamamlanmadı.
+
+## Uygulanan ve doğrulanan
+
+- V3/KALI hesap sözleşmesinde önceden hazırlanmış owner/other identity ve record
+  SHA256 girdileri ile operator `access` beyanı kaldırıldı. Özel 0600 Bearer
+  dosyası, üç açık URL, kaynak sözleşme hash'i ve JSON alan eşlemeleri hâlâ gerekir.
+  Import kimlik testi değildir. Gerçek yanıttaki authenticated=true, ayrı hesap
+  kimliği, kaydın owner ilişkisi ve private=true kanıtından ephemeral beklentiler
+  türetilir; mevcut ortak assess/FindingGate kullanılır. Ham kayıt guest'ten çıkmaz.
+- Tek onaylı sekiz bacak/four profile planı, kaynak/politika/onay bağları, kalıcı
+  ortak kota, tek kullanım, STOP/EMERGENCY ve HEADLESS_RESEARCH_V1 korunur.
+  Mac/Burp fallback, TTL uzatma, sandbox kapatma veya yeni açık sınıfı yok.
+- Yeniden kullanılabilir anonim HackerOne adaptörü mevcut edinim hattına bağlandı.
+  Sabit salt-okunur GraphQL sorgusu; program handle'ı değişken. URL/zaman/hash ve
+  policy satırı/scope node konumu var. Hatalı/eksik/paginated/erişim reddi kapalı.
+  Submission eligibility test izni değildir; platform metni executable policy'ye
+  çevrilmez. Belge niyeti research approval istemez. Bağlı dış belgeler okunmadı
+  olarak gösterilir; login/anti-bot aşılmadı.
+
+## Kanıt sınıfları (örtüşen koşular toplanmaz)
+
+- Gerçek Kali/API: ilk koşu 4 geçti (kusurlu receipts, fixed notebook, shared,
+  approval); ikinci koşu 3 geçti (STOP, EMERGENCY, source). Normal her koşu8,
+  owner2/other4/anonymous2, cookie0/excluded0. Veto koşularında önceki owner2
+  korunur, sonraki bacak0. Replay/restart/tampered proof mevcut helper assertions
+  üzerinden kontrol edildi. Bunlar native GUI testi değildir.
+- Son native embedded NovaAcceptance: özel hesap dosyası formdan import → yeni
+  KALI/görüntüsüz öneri → açık onay → gerçek Kali → aynı sohbet raporu/export.
+  Pozitif task `task-program-998de86f1c8b`:8 gözlem/1 CONFIRMED. Fixed task
+  `task-program-4ae68d1beb1c`:8 gözlem/0 bulgu/NO_FINDING. Her alıcı8,
+  owner2/other4/anonymous2, cookie0/excluded0. Dört Markdown/JSON exportta
+  içe aktarılan credentials yok. Kontrol yalnız izole `nova-acceptance-tiouqmpv`.
+- Native tam app/backend kapanışı süreç yokluğuyla doğrulandı. Yeniden açılışta
+  iki rapor geri geldi; result hash'leri,7 mesaj,2task,16observation,16permit aynı.
+  Eski önerilerin çalıştırma düğmesi yok. Fixture süreli kapanmıştı; bu restart
+  kontrolü canlı alıcıya replay denemesi değildir. Canlı replay kanıtı API sınıfındadır.
+- Son geniş offline: **3245 geçti/0 başarısız/138 atlandı**,339.51s
+  (`/tmp/nova-81-offline-confirmed.log`). Son üç malformed platform eki collection
+  sonrasında geldi; bunları içeren platform alt kümesi ayrıca **23 geçti**.
+  UI+platform düzeltme koşusu147; Node mock/controller10 geçti. Atlanan canlı
+  testler başarı değildir. TS/embedded engine/Tauri app release başarılı.
+- Gerçek dış belge edinimi (aktif hedef testi yok): hackerone.com/1win_com?type=team
+  ve hackerone.com/security,12 Ekim07:31 UTC, her biri policy+scope. Bağımsız
+  A10/B7 listesinin **17/17 maddesi alıntıda mevcut, edinim omission0**.
+  Semantik koşul derlemesi/yanlış yorum ölçümü yapılmadı; doğru anladı iddiası yok.
+  Executable aday0 tasarım gereği. Ayrıntı/sürümler PROGRAM_DOCUMENT_ACCEPTANCE.md.
+- Kabul edilen build kuruldu: `/Applications/Nova.app`; önceki bundle
+  `/Applications/Nova.app.previous-20261012-212352` korundu. Build/kurulum bütün
+  dosya içerikleri eşleşiyor. Acceptance ile16 Mach-O section ve69 engine resource
+  eşleşti; app imzası/bundle ID farklı olduğundan tam executable hash eşit değil.
+  Production profil açılmadı. Build native SHA256:
+  `1b49e3df2308320d13ac5cd86152ad0390a617c1c2098fc78754de62c1872ec5`;
+  engine SHA256:`100e9f42fd7d573683e2c43d1a1e14ebaa62e358690a52ff3128a7f3f5e53eac`.
+
+Diff kontrolü ve değişen20 kaynak/test/belge dosyasında secret-pattern ve
+owned fixture credential taraması temiz; bu tam secret yokluğu garantisi değildir.
+Runtime, kullanıcı verisi ve bundle Git dışında.
+
+## Açık gereksinimler / sıradaki iş
+
+1. Öğrenme → aday → ayrı ikinci onay aşaması ve kendi nesne listesi edinimi YOK.
+   Mevcut onay bütün sekiz bacağı kapsar; field mapping/private boolean olmayan
+   uygulamalar desteklenmez. Bunu genel uygulama onboarding'i saymayın.
+2. H1 özel/oturum isteyen program için kullanıcı kontrollü session bağlantısı,
+   dış bağlı belge edinimi ve kaynak hükümlerinin uygulanabilir politika derlemesi
+   YOK. 100 scope üstü pagination desteklenmez; tüm linkleri okur denemez.
+3. localStorage/sessionStorage/SW/logout/expiry tam gerçek matris ve ikinci motor
+   YOK. Dar Bearer/JSON ve ayrı owned profile sınırı sürer. İlk aralıklı Chrome
+   başlangıç hatası ve temiz ortam taşınabilirliği açık. Viewer geliştirilmedi.
+4. Kullanıcı DB/control/emergency/backup ve Burp korunur. GitGuardian
+   **açık/doğrulanmamış**; OAuth/olay kapatma yok. `edit_assets/` ve `output/`
+   devam sırasında başka çalışmadan belirdi; dokunulmadı ve teslim dışında tutuldu.
+
+Kullanım: belge için “https://hackerone.com/security programının kurallarını oku”.
+Owned yerel araştırmada kendi program URL'si → özel v3 dosyasını formdan bağlama
+→ yenilenmiş kapsam/8 GET/KALI/görüntüsüz planı inceleme → açık onay → rapor/export.
+Geçici kabul URL'leri kalıcı demo değildir. Gerçek program aktif testi açılmadı.
+
+---
+
 # Hesap tanıtımı ve belge edinim teşhisi — ara kayıt / 2026-10-11
 
 Başlangıç `d53c112`; bu bölüm **tam ürün teslimi değildir**. Mevcut özel

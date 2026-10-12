@@ -97,9 +97,14 @@ def acquire_bundle(client, program_url, *, max_documents=4, root_result=None):
         candidate_assets=tuple(a for p in parts for a in p.candidate_assets),
         testing_rules=tuple(rule for p in parts for rule in p.testing_rules),
         source_documents=records)
+    if any(r.document_metadata is not None for r in fetched):
+        # Preserve exact source observations without converting platform
+        # submission flags or unparsed prose to executable permissions.
+        candidate = replace(candidate, candidate_assets=(), testing_rules=(),
+            ambiguities=('Platform documents are observations; testing conditions are not compiled or authorized.',))
     analyzed = ConflictAnalyzer.analyze(candidate)
     conflicts = tuple(dict.fromkeys([*analyzed.conflicts, *(c for p in parts for c in p.conflicts)]))
-    ambiguities = tuple(dict.fromkeys([*analyzed.ambiguities, *(a for p in parts for a in p.ambiguities)]))
+    ambiguities = tuple(dict.fromkeys([*candidate.ambiguities, *analyzed.ambiguities, *(a for p in parts for a in p.ambiguities)]))
     candidate = replace(analyzed, conflicts=conflicts, ambiguities=ambiguities,
         lifecycle_state=PolicyLifecycleState.CONFLICTED if conflicts else analyzed.lifecycle_state)
     return RuleBundle(candidate, records, revision)

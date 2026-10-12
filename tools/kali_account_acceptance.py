@@ -10,7 +10,7 @@ import threading
 
 
 class KaliAccountFixture:
-    def __init__(self, root, control, variant='vulnerable', shape='ledger', discovery=False):
+    def __init__(self, root, control, variant='vulnerable', shape='ledger', discovery=False, learning=False):
         from bugbounty_ai.tools.terminal_task_runner import TerminalTaskRunner
         from bugbounty_ai.tools.guest_supervisor_client import KaliGuestSupervisorClient
         base = TerminalTaskRunner._build_default_supervisor_client()
@@ -23,6 +23,7 @@ class KaliAccountFixture:
         (self.root/'owned-guest-root.txt').write_text(self.guest)
         self.variant, self.shape = variant, shape
         self.discovery=discovery
+        self.learning=learning
         self.document = b''
         owner = self
         class Handler(BaseHTTPRequestHandler):
@@ -63,6 +64,11 @@ finally:
  f.stop()
  p.unlink(missing_ok=True)
 '''.replace('VARIANT',repr(self.variant)).replace('SHAPE',repr(self.shape)).replace('SOURCE',repr(self.program_url))
+        if self.learning:
+            if not independent:
+                raise ValueError('Learning acceptance requires an independent application')
+            script=script.replace(').start()', ',learning=True).start()')
+            script=script.replace("f.public.update(version=2,environment='KALI',source_url=", "f.public.update(source_url=")
         if independent and self.discovery:
             script=script.replace(').start()', ',discovery=True).start()')
         if independent:
@@ -111,10 +117,11 @@ if __name__ == '__main__':
     parser.add_argument('--variant',choices=('vulnerable','fixed','shared','ambiguous'),default='vulnerable')
     parser.add_argument('--shape',choices=('ledger','documents','receipts','notebook'),default='ledger')
     parser.add_argument('--discovery',action='store_true')
+    parser.add_argument('--learning',action='store_true')
     args=parser.parse_args();done=threading.Event()
     signal.signal(signal.SIGINT,lambda *_:done.set())
     signal.signal(signal.SIGTERM,lambda *_:done.set())
-    fixture=KaliAccountFixture(args.root,args.control,args.variant,args.shape,args.discovery)
+    fixture=KaliAccountFixture(args.root,args.control,args.variant,args.shape,args.discovery,args.learning)
     try:
         fixture.start()
         print(json.dumps({'program_url':fixture.program_url,'fixture_root':str(fixture.root)}),flush=True)

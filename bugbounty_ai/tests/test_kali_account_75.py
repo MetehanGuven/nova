@@ -10,8 +10,8 @@ from bugbounty_ai.tests.test_natural_language_terminal_task_36 import _http_call
 
 @pytest.mark.skipif(os.environ.get('NOVA_TEST_REAL_GUEST_BROWSER')!='1',reason='owned real Kali account opt-in')
 @pytest.mark.parametrize('variant,shape,expected', [('vulnerable','ledger','CONFIRMED'),('fixed','documents','NO_FINDING'),('shared','documents','INCONCLUSIVE'),('stop','ledger','BLOCKED'),('emergency','ledger','BLOCKED'),('source','ledger','BLOCKED'),('approval','ledger','BLOCKED')])
-def test_real_kali_account_api(tmp_path,monkeypatch,variant,shape,expected):
-    lab=KaliAccountFixture(tmp_path/'fixture',tmp_path/'control',variant if expected!='BLOCKED' else 'vulnerable',shape)
+def test_real_kali_account_api(tmp_path,monkeypatch,variant,shape,expected,learning=False):
+    lab=KaliAccountFixture(tmp_path/'fixture',tmp_path/'control',variant if expected!='BLOCKED' else 'vulnerable',shape,learning=learning)
     server=None
     try:
         lab.start()

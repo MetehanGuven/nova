@@ -333,6 +333,12 @@ class IntentInterpreter:
             if not rules_only and any(r.status is CandidateStatus.UNSUPPORTED for r in candidate_policy.testing_rules):
                 problems.append("Desteklenmeyen test kısıtı bulunuyor; uygulanabilir kuralları netleştirin.")
             if rules_only:
+                if acquisition.document_metadata is not None:
+                    return TaskProposal(status=ProposalStatus.INFORMATION,
+                        provider=provider_kind, provider_status=provider_status, provider_note=provider_note,
+                        task_text=clean_text, capability="program.rules_read", requires_approval=False,
+                        task_plan=request.to_dict(), candidate_policy=candidate_policy, source_acquisition=source,
+                        explanation="Resmî program metni ve kapsam kayıtları kaynak konumlarıyla okundu. Hükümler henüz yürütme iznine çevrilmedi; bağlı dış belgeler ve belirsiz koşullar ayrıca incelenmeli.")
                 if not candidate_policy.candidate_assets:
                     problems.append("Bu sayfada açık kapsam varlıkları çıkarılamadı; resmî kapsam belgesinin bağlantısı gerekli.")
                 if not candidate_policy.testing_rules:

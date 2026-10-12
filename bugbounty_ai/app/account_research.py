@@ -117,10 +117,11 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
                     'experiment_id': exp.experiment_id,
                     **(bridge.last_receipt if kali else {})})
                 if role.endswith('identity'):
-                    expected = public['owner_subject_sha256' if role == 'owner_identity' else 'other_subject_sha256']
                     try:
-                        identity_valid = (artifact.status == 200 and not artifact.truncated and artifact.final_url == target and
-                            evidence_digest(artifact.body, 'identity_sha256') == expected)
+                        from ..guest.account_evidence import learned_identity_valid
+                        matching_identity = (learned_identity_valid(role, artifact, artifacts) if public.get('version') == 3 else
+                            evidence_digest(artifact.body, 'identity_sha256') == public['owner_subject_sha256' if role == 'owner_identity' else 'other_subject_sha256'])
+                        identity_valid = (artifact.status == 200 and not artifact.truncated and artifact.final_url == target and matching_identity)
                     except (ValueError, KeyError, TypeError, IndexError):
                         identity_valid = False
                     if not identity_valid:

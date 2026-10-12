@@ -65,13 +65,16 @@ def read_contract(path, source_url):
         return None
     required = {'version', 'source_url', 'identity_url', 'object_url', 'public_url', 'identity_pointer',
                 'record_pointer', 'owner_subject_sha256', 'other_subject_sha256', 'record_sha256', 'access'}
-    if public.get('version') == 2:
+    if public.get('version') in (2, 3):
         required.add('environment')
         if public.get('environment') != 'KALI':
             raise ValueError('Version two requires explicit Kali environment')
-    if (set(public) != required or public['version'] not in (1, 2) or
+    if public.get('version') == 3:
+        required -= {'owner_subject_sha256', 'other_subject_sha256', 'record_sha256', 'access'}
+        required |= {'authenticated_pointer', 'record_owner_pointer', 'record_private_pointer'}
+    if (set(public) != required or public['version'] not in (1, 2, 3) or
             any(not isinstance(public[k], str) for k in required - {'version'}) or
-            public['access'] not in ('owner_only', 'shared')):
+            (public.get('version') != 3 and public['access'] not in ('owner_only', 'shared'))):
         raise ValueError('Unsupported account contract')
     urls = [urlsplit(public[k]) for k in ('identity_url', 'object_url', 'public_url')]
     if len({(p.scheme, p.hostname, p.port) for p in urls}) != 1 or any(
@@ -80,13 +83,21 @@ def read_contract(path, source_url):
         raise ValueError('Account comparison is restricted to one owned loopback origin')
     if len({public[k] for k in ('identity_url', 'object_url', 'public_url')}) != 3:
         raise ValueError('Account comparison requires three distinct URLs')
-    for key in ('identity_pointer', 'record_pointer'):
+    pointer_keys = ['identity_pointer', 'record_pointer']
+    if public['version'] == 3:
+        pointer_keys += ['authenticated_pointer', 'record_owner_pointer', 'record_private_pointer']
+    for key in pointer_keys:
         if not isinstance(public[key], str) or not re.fullmatch(r'(?:/[A-Za-z0-9_~-]+)*', public[key]):
             raise ValueError('Invalid JSON pointer')
-    for key in ('owner_subject_sha256', 'other_subject_sha256', 'record_sha256'):
+    if public['version'] == 3:
+        if any(not public[k] for k in pointer_keys) or len({public[k] for k in pointer_keys}) != len(pointer_keys):
+            raise ValueError('Learned account fields require distinct non-root mappings')
+        if any(not public[k].startswith(public['record_pointer'] + '/') for k in ('record_owner_pointer', 'record_private_pointer')):
+            raise ValueError('Ownership and privacy fields must belong to the selected record')
+    for key in (() if public['version'] == 3 else ('owner_subject_sha256', 'other_subject_sha256', 'record_sha256')):
         if not re.fullmatch('[0-9a-f]{64}', public[key]):
             raise ValueError('Invalid account proof digest')
-    if public['owner_subject_sha256'] == public['other_subject_sha256']:
+    if public['version'] != 3 and public['owner_subject_sha256'] == public['other_subject_sha256']:
         raise ValueError('Two distinct account subjects are required')
     credentials = raw.get('credentials', {})
     if (not isinstance(credentials, dict) or set(credentials) != {'owner', 'other'} or any(

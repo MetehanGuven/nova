@@ -84,7 +84,7 @@ retry yok. Aktivasyon beklemesi send izni değildir; TTL/500 ms değiştirilmez.
 
 ## Görüntüsüz Kali araştırması
 
-`HEADLESS_RESEARCH_V1` yalnız v2/KALI hesap araştırmasının açık çalışma modudur.
+`HEADLESS_RESEARCH_V1` v2/v3 KALI hesap araştırmasının açık çalışma modudur.
 Sunucu önerisi/execute isteği aynı modu taşır; eski, eksik veya farklı mod
 reddedilir. Derlenmiş politika `execution_constraints` hash'ine ortam, mod ve
 capability bağlanır; her gönderimde bu bağ ve kalıcı insan attestation'ı
@@ -96,3 +96,34 @@ Rapor `research-report-v1`, export `research-export-v1` sözleşmesidir.
 yalnız kayıtlı, bitmiş raporu okur; kaynak edinimi veya araştırma başlatmaz.
 Markdown/JSON özel profilin exports dizinine 0600 yazılır. CONSUMED sayısı
 alıcı sayısı değildir; bilinmeyen teslim, süre veya model maliyeti uydurulmaz.
+
+## Yanıttan öğrenilen dar sahiplik sözleşmesi (v3/KALI)
+
+V1/v2 uyumluluğu korunur. V3 özel dosyada `owner_subject_sha256`,
+`other_subject_sha256`, `record_sha256` ve operatörün `access` beyanını istemez.
+Bunun yerine kaynak/onay hash'ine bağlı şu JSON Pointer eşlemeleri gerekir:
+
+- `identity_pointer`: boş olmayan skaler hesap kimliği.
+- `authenticated_pointer`: kimlik yanıtında gerçek boolean `true`.
+- `record_pointer`: okunacak tek nesne (JSON object).
+- `record_owner_pointer`: seçilen nesnenin içinde hesap kimliğiyle eşleşen sahip.
+- `record_private_pointer`: aynı nesnenin içinde gerçek boolean `true` olan
+  özel erişim alanı. Paylaşılan/eksik/yanlış tipte veri doğrulanmış bulgu olmaz.
+
+Bu anlamları sağlamayan uygulama yanıtına tahmini eşleme uygulanmaz. Alanlar
+farklı, non-root ve sahiplik/özel erişim alanları nesnenin altında olmalıdır.
+Üç açık URL, iki ayrı özel Bearer oturumu, KALI ortamı ve resmî owned kaynakta
+public sözleşmenin hash'i hâlâ gereklidir. Import yine doğrulama değildir.
+
+Sekiz bacağın sahibi/diğer/bağımsız tekrar kimlikleri gerçek yanıttan öğrenilir;
+ikinci hesap sahibiyle aynıysa veya tekrarda değişmişse nesne bacağı başlamaz.
+Sahiplik ve özel erişim ilişkisi, anonim ret, açık kontrol, aynı nesnenin farklı
+hesapla okunması ve bağımsız tekrar birlikte mevcut ortak `assess`/FindingGate'den
+geçer. Guest yalnız digest'ler ve iki boolean döndürür; ham kayıt/kimlik çıkmaz.
+Öğrenilen hash'ler onaylanmış sözleşmeyi değiştirmez veya yeni hedef izni yaratmaz.
+
+Dar sınır: ayrı nesne listesi keşfi ve öğrenme sonrası ikinci bir araştırma
+onayı henüz yok; mevcut açık onay sekiz bacaklı kontrolün tamamını kapsar.
+JSON/Bearer, kapalı script/cache, temiz owned profil sınırı devam eder. Genel
+cookie-login, logout, storage/service-worker davranışı veya ikinci browser
+motoru bu sürümde kanıtlanmış değildir.
