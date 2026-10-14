@@ -107,6 +107,10 @@ class NetworkRequestGuard:
                     or policy.metadata.get("viewing_mode") != "HEADLESS_RESEARCH_V1"
                     or "HEADLESS_RESEARCH_V1" not in str(attestation.get("attestation_statement", ""))):
                 raise NetworkRequestDenied("viewing_contract")
+        from ..scope.rule_meaning import VERSION as meaning_version
+        meaning = ((policy.metadata or {}).get("execution_constraints") or {}).get("source_meaning")
+        if meaning and meaning.get("version") != meaning_version:
+            raise NetworkRequestDenied("source_meaning_changed")
         review = ((policy.metadata or {}).get('execution_constraints') or {}).get('operator_review')
         if review:
             from datetime import datetime, timezone
@@ -136,6 +140,19 @@ class NetworkRequestGuard:
             raise NetworkRequestDenied(reason)
         account = (policy.metadata or {}).get("account_boundary_contract")
         if account:
+            if account.get('version')==3:
+                constraints=policy.metadata.get('execution_constraints') or {}
+                stage=constraints.get('account_stage')
+                role=experiment.parameters.get('account_role')
+                discovery_leg = (role=='public_control' and experiment.parameters.get('discovery') is True and
+                    (constraints.get('operator_review') or {}).get('phase')=='discovery')
+                if stage not in ('learning','research') or (stage=='learning' and role not in ('owner_identity','owner_object','other_identity') and not discovery_leg):
+                    raise NetworkRequestDenied('account_stage')
+                if stage=='research':
+                    from ..app.account_learning import validate_receipt
+                    from ..app.account_contract import digest as contract_digest
+                    try:validate_receipt(conn,constraints.get('learning_receipt'),contract_digest(account),policy.metadata['source_content_hash'],getattr(self._account_contract,'input_revision',None))
+                    except (ValueError,KeyError,TypeError):raise NetworkRequestDenied('learning_authority_changed') from None
             from ..app.account_contract import digest
             from ..app.account_registration import load_project_contract
             registered_project = getattr(self._account_contract, 'project_id', None)
@@ -143,7 +160,8 @@ class NetworkRequestGuard:
                 raise NetworkRequestDenied('account_project_changed')
             current_contract = load_project_contract(conn, self.settings.control_dir, account['source_url'], project[2] if project else None)
             if (current_contract is None or self._account_contract is None or current_contract.public != account or
-                    current_contract.credentials != self._account_contract.credentials):
+                    current_contract.credentials != self._account_contract.credentials or
+                    (account.get("version")==3 and current_contract.input_revision!=self._account_contract.input_revision)):
                 raise NetworkRequestDenied("account_authority_changed")
             rules = (policy.metadata or {}).get("source_rules", {}).get("testing_rules", [])
             if (method != "GET" or url != experiment.target_ref or

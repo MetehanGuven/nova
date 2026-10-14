@@ -265,6 +265,8 @@ export interface OutcomeAssessment {
 
 export interface TaskProposalView {
   readonly account_setup?: { readonly authentication: string; readonly accounts: readonly string[]; readonly origin: string; readonly status: string; readonly notice: string };
+  readonly account_stage?: "learning" | "research";
+  readonly learning_context?: {readonly target: string; readonly source_revision: string; readonly evidence_count: number};
   readonly operator_review?: Record<string, unknown>;
   readonly discovery_context?: { readonly task_id: string; readonly candidates: readonly string[] };
 
@@ -286,7 +288,7 @@ export interface TaskProposalView {
   readonly clarification_prompt: string | null;
   readonly proposal_id?: string;
   readonly session_draft?: string | null;
-  readonly source_acquisition?: { readonly source_url: string; readonly final_url: string; readonly fetched_at: string; readonly status: string; readonly revision?: string; readonly documents?: readonly { readonly url: string; readonly final_url: string; readonly fetched_at: string; readonly content_hash: string; readonly review?: { readonly facts: readonly { readonly category: string; readonly value: string | null; readonly excerpt: string; readonly location: string }[]; readonly references: readonly { readonly url: string; readonly relationship: string }[]; readonly notice: string } }[]; readonly request_constraints?: { readonly methods: readonly string[]; readonly min_interval_ms: number; readonly max_concurrent: number; readonly max_requests: number } };
+  readonly source_acquisition?: { readonly source_url: string; readonly final_url: string; readonly fetched_at: string; readonly status: string; readonly revision?: string; readonly documents?: readonly { readonly url: string; readonly final_url: string; readonly fetched_at: string; readonly content_hash: string; readonly review?: { readonly interpretation?: { readonly version: string; readonly notice: string; readonly clauses: readonly { readonly clause_id: string; readonly kind: string; readonly meaning: string; readonly operation: string; readonly condition: string | null; readonly support: string; readonly location: string; readonly exceptions: readonly string[]; readonly values: Readonly<Record<string, unknown>> }[] }; readonly facts: readonly { readonly category: string; readonly value: string | null; readonly excerpt: string; readonly location: string }[]; readonly references: readonly { readonly url: string; readonly relationship: string }[]; readonly notice: string } }[]; readonly request_constraints?: { readonly methods: readonly string[]; readonly min_interval_ms: number; readonly max_concurrent: number; readonly max_requests: number } };
   readonly candidate_policy?: { readonly fetch_timestamp?: string; readonly candidate_assets?: readonly { readonly provenance: { readonly source_id: string; readonly source_location: string; readonly bounded_supporting_excerpt: string } }[]; readonly source_url: string; readonly source_content_hash: string;
     readonly in_scope?: readonly string[]; readonly out_of_scope?: readonly string[];
     readonly testing_rules?: readonly { readonly action_or_condition: string; readonly provenance: {readonly source_id: string; readonly source_location: string; readonly bounded_supporting_excerpt: string}; readonly allowed: boolean }[] };
@@ -326,6 +328,7 @@ export interface NetworkInterfaceView {
 
 /** Result of executing a visible terminal task in Kali. */
 export interface TaskExecuteResultView {
+  readonly learning?: {readonly target: string; readonly source_revision: string};
   readonly discovery?: { readonly candidates: readonly string[]; readonly source_revision: string; readonly unfollowed_count: number };
   readonly task_plan?: TaskPlanView;
   readonly outcome_assessment?: OutcomeAssessment;

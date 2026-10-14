@@ -173,6 +173,8 @@ class TaskService:
                 proposal = replace(proposal, status=ProposalStatus.CLARIFICATION_REQUIRED, clarification_prompt=problem)
 
         account_contract = None
+        account_stage = None
+        learning_receipt = None
         if proposal.capability == "program.research_campaign" and proposal.candidate_policy:
             account_rules = [r for r in proposal.candidate_policy.testing_rules if r.category == "account_boundary_contract"]
             if account_rules:
@@ -192,6 +194,15 @@ class TaskService:
                 except (ValueError, OSError):
                     proposal = replace(proposal, status=ProposalStatus.CLARIFICATION_REQUIRED,
                         clarification_prompt="Kaynak iki hesaplı araştırma istiyor. Bu profile ait özel account-boundary.json sözleşmesini, kaynak hash'ini ve üç açık URL'yi doğrulayın; kimlik bilgilerini sohbete yazmayın.")
+
+        if kali_browser and account_contract is not None and account_contract.public.get("version") == 3:
+            from .account_learning import latest_receipt
+            learning_receipt = latest_receipt(service._conn, conversation_id, account_contract, proposal.candidate_policy.source_content_hash)
+            account_stage = "research" if learning_receipt else "learning"
+            proposal = replace(proposal, explanation=(
+                "Öğrenme planı: iki hesabın kimliği ve sahibin seçilmiş nesnesi için 3 GET. Karşı hesapla nesne erişimi yapılmaz; bulgu üretilmez. Öğrenilen aday için yeni öneri ve ayrı araştırma onayı gerekir."
+                if account_stage == "learning" else
+                "Araştırma planı: önceki kaynak-bağlı kimlik/sahiplik kanıtına bağlı aday yeniden doğrulanır; ayrı onayla mevcut 8 GET karşılaştırması yapılır. Nesne/kimlik değişirse durur. Öğrenme onayı bu aşamayı kapsamaz."))
 
         if kali_browser:
             if account_contract is None:
@@ -220,6 +231,8 @@ class TaskService:
             _PROPOSAL_REGISTRY[proposal.proposal_id] = {
                 "proposal_view": proposal.to_dict(),
                 "account_contract": account_contract,
+                "account_stage": account_stage,
+                "learning_receipt": learning_receipt,
                 "production_burp": production_burp,
                 "local_tool": local_tool,
                 "local_auth_boundary": local_auth_boundary,
@@ -264,6 +277,9 @@ class TaskService:
         if kali_browser and account_contract is not None:
             from .account_registration import safe_status
             view["account_setup"] = safe_status(account_contract)
+            view["account_stage"] = account_stage
+            if learning_receipt:
+                view["learning_context"] = {"target":learning_receipt["target"], "source_revision":learning_receipt["source_revision"], "evidence_count":len(learning_receipt["artifacts"])}
         if kali_browser and conversation_id and proposal.candidate_policy:
             import json
             rows = service._conn.execute("SELECT task_id,result_json FROM chat_tasks WHERE conversation_id=? AND status='COMPLETED' ORDER BY rowid DESC", (conversation_id,)).fetchall()

@@ -30,6 +30,8 @@ def review(entry, value, conn):
     contract=entry.get('account_contract')
     if contract is None:
         raise ValueError('Private operator account contract required; never paste credentials into chat')
+    if contract.public.get('version')==3 and phase=='research' and entry.get('account_stage')!='research':
+        raise ValueError('V3 identity/ownership learning must complete before a separate research approval')
     target=value.get('target')
     if target not in {a.normalized_value for a in candidate.candidate_assets if a.in_scope and a.status is CandidateStatus.EXPLICIT}:
         raise ValueError('Selected resource lacks explicit source scope')

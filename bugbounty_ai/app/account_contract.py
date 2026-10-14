@@ -23,6 +23,8 @@ class AccountContract:
     credentials: dict = field(repr=False, compare=False)
     project_id: str | None = field(default=None, repr=False, compare=False)
 
+    input_revision: str | None = field(default=None, repr=False, compare=False)
+
     @property
     def sha256(self):
         return digest(self.public)
@@ -104,4 +106,4 @@ def read_contract(path, source_url):
         not isinstance(v, str) or not re.fullmatch(r'[A-Za-z0-9_-]{32,256}', v) for v in credentials.values()) or
         len(set(credentials.values())) != 2):
         raise ValueError('Two distinct bounded test credentials are required')
-    return AccountContract(public, credentials)
+    return AccountContract(public, credentials, input_revision=digest([info.st_ino, info.st_mtime_ns, info.st_size]))

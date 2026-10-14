@@ -73,6 +73,8 @@ def finish_campaign(conn, settings, session_id, status):
     page_limit = f"Üç sayfa ve bir bağımsız {private_path} tekrarı" if policy.metadata.get("local_auth_boundary") in ("vulnerable", "fixed") else "En çok üç kaynaklı sayfa ve bir ayrı gated özel-yol tekrarı" if policy.metadata.get("source_private_recheck") else "En çok üç sayfa"
     if account_contract:
         page_limit = "İki test hesabı, ayrı Browser profilleri: kimlik, nesne, anonim/açık kontrol ve yeni profilde bağımsız tekrar; en çok 8 GET"
+    if (policy.metadata.get('execution_constraints') or {}).get('account_stage')=='learning':
+        page_limit='İki kimlik ve sahibin nesnesi için en çok 3 GET; karşı hesap erişimi yapılmaz'
     if review.get('phase')=='discovery':
         page_limit='Tek anonim GET ile onaylı giriş belgesinden aday çıkarımı; bağlantı takip edilmez'
     lines.extend(["", "## Plan ve gözlemler", ("Tek HTTP gözlemi" if policy.metadata.get("local_burp_task") else page_limit) + ("; test oturumları yalnız bellekte, rapora kimlik bilgisi yazılmaz. Veri değişikliği yok." if account_contract else "; yalnız observe.response. Form, credential, tarama veya veri değişikliği yok.")])
@@ -140,6 +142,14 @@ def finish_campaign(conn, settings, session_id, status):
         "Model kullanımı/maliyeti: bu rapor hattında ölçülmedi; maliyet uydurulmadı.",
         "İncelenmeyenler: diğer kayıtlar, roller, dış hedefler, SQLi/XSS ve kapsamlı uygulama güvenliği. Kaynakta çözümlenmeyen kurallar otomatik izin değildir."])
     lines.extend(["", "Kaynaklı gönderim sınırları: " + json.dumps((policy.metadata.get("execution_constraints") or {}).get("http"), sort_keys=True), "Hesap/nesne sahipliği ve beklenen erişim: operatörün owned laboratuvar sözleşmesi. Dış programda otomatik çıkarılmış etki kanıtı değildir."])
+    lineage=(policy.metadata.get('execution_constraints') or {}).get('source_meaning')
+    if lineage:
+        lines.extend(['', '## Derlenmiş kısıtların kaynak izi',
+            'Yorum sürümü: '+lineage['version']+'; kaynak sürümü: '+lineage['source_revision']])
+        for rule in lineage['rules']:
+            provenance=rule['provenance']
+            lines.append('- '+str(rule['category'])+': '+str(rule['value'])+'; izin='+str(rule['allowed'])+
+                ' — '+provenance['source_id']+' '+provenance['source_location'])
     from ..scope.traffic_quota import shared_snapshot
     try:
         shared = shared_snapshot(conn, policy)
@@ -152,6 +162,9 @@ def finish_campaign(conn, settings, session_id, status):
     except (ValueError, TypeError, KeyError):
         lines.append("Ortak kota durumu doğrulanamadı; yeni yürütme yetkisi olarak kullanılamaz.")
     review=(policy.metadata.get('execution_constraints') or {}).get('operator_review') or {}
+    learning_row=conn.execute("SELECT details FROM audit_events WHERE session_id=? AND action='account.learning_completed' ORDER BY seq DESC LIMIT 1",(session_id,)).fetchone()
+    learning=json.loads(learning_row[0]) if learning_row else None
+    learning_stage=(policy.metadata.get('execution_constraints') or {}).get('account_stage')=='learning' and review.get('phase')!='discovery'
     discovery=None
     if review.get('phase')=='discovery':
         item=conn.execute("SELECT details FROM audit_events WHERE session_id=? AND action='discovery.candidates' ORDER BY seq DESC LIMIT 1",(session_id,)).fetchone()
@@ -162,6 +175,11 @@ def finish_campaign(conn, settings, session_id, status):
             lines.extend(['- Aday: '+url+' — girişte açık bağlantı, kaynak kapsamında; sahiplik kanıtı ve ayrı onay gerekli.' for url in discovery['candidates']])
             lines.append('Kapsamda olmayan/takip edilmeyen bağlantı sayısı: '+str(discovery['unfollowed_count']))
         lines.append('Hesap araştırması yapılmadı. Aynı proje sohbetinde program bağlantısını yeniden inceleyip aday ve özel sahiplik sözleşmesini seçin; yeni planı ayrıca onaylayın.')
+    if learning_stage:
+        lines.extend(['', '## Sınırlı öğrenme — araştırma onayı değildir',
+            'İki kimlik ve sahibin nesne ilişkisi için en çok 3 GET. Karşı hesap nesne erişimi, anonim kontrol ve bulgu doğrulaması yapılmadı.',
+            'Aday için programı aynı sohbette yeniden inceleyin; ayrı araştırma onayı zorunludur.'])
+        if learning:lines.append('Kaynak bağlı aday: '+learning['target'])
     if review:
         lines.append('Operatörün daha dar tercihleri (program izni değil): '+json.dumps(review,sort_keys=True))
     report = clean("\n".join(lines))
@@ -184,6 +202,9 @@ def finish_campaign(conn, settings, session_id, status):
         if review.get('phase')=='discovery':
             criteria['discovery_summary_recorded']=discovery is not None
             result['discovery']=discovery
+        elif learning_stage:
+            criteria['learning_recorded']=learning is not None
+            result['learning']=learning
         elif account_contract:
             criteria["account_boundary_assessed"] = bool(account_assessment)
         if policy.metadata.get("local_auth_boundary") in ("vulnerable", "fixed"):
@@ -204,11 +225,14 @@ def finish_campaign(conn, settings, session_id, status):
         final_report = report + ("\n\n## Koşu sonucu\nAraştırma tamamlandı; " + str(len(verified)) + " doğrulanmış bulgu." if completed else "\n\n## Koşu sonucu\nAraştırma tamamlanamadı. Bulgusuz tamamlanmış araştırma değildir. Engel: " + str(getattr(status, "error_category", None) or getattr(status, "stop_reason", None) or "eksik kanıt"))
         if completed and discovery is not None:
             final_report=report+'\n\n## Koşu sonucu\nSınırlı keşif tamamlandı; hesap araştırması yapılmadı, zafiyet iddiası yok.'
+        if completed and learning_stage:
+            final_report=report+'\n\n## Koşu sonucu\nSınırlı öğrenme tamamlandı; araştırma ve bulgu doğrulaması yapılmadı. Ayrı onay gerekir.'
         final_report = clean(final_report)
         report_path.write_text(final_report)
         result["report_data"] = clean({"schema": "research-report-v1", "environment": environment, "viewing_mode": mode,
             "application_version": "0.1.0", "duration_ms": duration_ms, "send_results": states,
             "receiver_request_count": None, "model_usage": None, "model_cost": None,
+            "source_meaning": lineage,
             "completed": completed, "assessment": result["outcome_assessment"], "markdown": final_report})
         result.update(status="COMPLETED" if completed else "FAILED", exit_code=0 if completed else 1,
             stdout=final_report, report=final_report, report_path=str(report_path), completed_at=ended, duration_ms=duration_ms or 0,
@@ -216,6 +240,8 @@ def finish_campaign(conn, settings, session_id, status):
             error=None if completed else f"Research incomplete or interrupted; {len(observations)} prior observations retained. No automatic retry.")
         if completed and discovery is not None:
             result['summary']='Sınırlı keşif tamamlandı; '+str(len(discovery['candidates']))+' aday. Hesap araştırması için yeni plan/onay gerekli.'
+        if completed and learning_stage:
+            result['summary']='Kimlik/sahiplik öğrenmesi tamamlandı: 3 gözlem. Araştırma yapılmadı; aday için ayrı onay gerekir.'
         ChatStore(conn).record_result(row["conversation_id"], row["message_id"], result)
         from ..persistence.audit import AuditLog
         from ..core.actors import Actor

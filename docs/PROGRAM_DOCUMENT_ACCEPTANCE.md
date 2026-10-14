@@ -97,3 +97,37 @@ parser için değerlendirilmedi; alıntıyı korumak tüm koşulları anlamak de
 Dış bağlı belgeler/raporlar takip edilmedi, okunmamış referanslar UI'de görünür.
 Hiçbir program hedefine aktif araştırma isteği gönderilmedi. Bu kanıt gerçek
 resmî belge API edinimidir; native paket kanıtıyla karıştırılmaz.
+
+## 2026-10-13 anlam karşılaştırması — 82 çalışma kaydı
+
+Bağımsız A10/B7 listesi `tests/fixtures/program_meaning_gold_82.json` içinde
+elle genişletildi: beklenen anlam, hedef/işlem, koşul, istisna, kaynak konumu,
+desteklenme durumu ve denetlenecek normalize alanlar. Üretim çıktısından beklenen
+cevap üretilmedi. Önceki listenin tüm programları kapsadığı iddia edilmez.
+
+Mevcut iki programın resmî anonim verisi tekrar salt okunur edinildi. Yeni
+`rule_meaning` program adına göre dal içermez; bölüm bağlamını koruyan dar
+hüküm yorumlayıcısıdır. Üç ayrı çıktı: programın metinsel kuralı, operatörün
+tercihi ve Nova'nın uygulayamadığı koşul. Hiçbir yorum kendiliğinden izin değildir.
+
+| Karşılaştırma | Maddeler | Ölçüm sınırı |
+|---|---|---|
+| Dar anlam yorumlandı | A9, B4, B5 | DoS yasağı; mümkünse kendi sandbox'ı tavsiyesi; yalnız DoS bağlamında otomasyon yasağı |
+| İnsan incelemesi / uygulanamayan koşul | A1–A8, B1, B6, B7 | Scope submission kaydı test izni değil; sahiplik insan incelemesi; host bazlı bütün araç/thread hız toplamı, header, zaman ve degradation gözlemi mevcut yürütmede uygulanmıyor |
+| Anlam çıkarımı eksik | A10, B2, B3 | Harici ödeme sağlayıcı istisnası, müşteri kapsam istisnası, onaylı PoC rapor listesi yalnız kaynak alıntısında; normalize edilmedi |
+| Denetlenen alanlarda yanlış eşleme | 0 | Yalnız bu alanlar; serbest metindeki tüm koşulların semantik doğruluk oranı değildir |
+
+17 maddede 3 dar yorum / 11 inceleme-uygulanamayan / 3 eksik. Araç
+`tools/compare_program_meaning.py` kaydedilmiş edinim metadata'sını bağımsız
+listeyle karşılaştırır; hedefe trafik üretmez. Source konum/hash her sonuca eklenir.
+Özel header template adı/değer biçimi kaynak gözlemi olarak gösterilir; örnek
+kimlikler operatör credential'ı veya uygulanmış header değildir. Header transport
+bu tur eklenmedi. Owned yerel belgede zorunlu header, mevcut API önerisini
+CLARIFICATION_REQUIRED yapar; açık onay gönderilse de alıcı isteği0 (8 testlik
+semantik/header alt koşu; gerçek loopback HTTP, Browser başlatılmaz).
+
+Mevcut destekli literal HTTP metot/aralık/concurrency/toplam kota ve yasak eylem
+kuralları compiler'da source provenance ile execution_constraints.source_meaning
+altına bağlanır; yorum sürümü politika hash'ine girer. Platformun eksik/belirsiz
+hükümleri nedeniyle gerçek HackerOne hedef yürütmesi kapalı kalır. Bu kayıt
+platform kurallarının tümünün uygulanabilir politikaya derlendiği anlamına gelmez.

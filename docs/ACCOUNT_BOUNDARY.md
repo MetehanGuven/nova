@@ -127,3 +127,22 @@ onayı henüz yok; mevcut açık onay sekiz bacaklı kontrolün tamamını kapsa
 JSON/Bearer, kapalı script/cache, temiz owned profil sınırı devam eder. Genel
 cookie-login, logout, storage/service-worker davranışı veya ikinci browser
 motoru bu sürümde kanıtlanmış değildir.
+
+## V3: ayrı öğrenme ve araştırma onayı (2026-10-13)
+
+V3/KALI ilk önerisi yalnız owner identity/object ve other identity için üç GET
+öğrenmesine izin verir. Kaynak bağlı özel nesne ilişkisi ve ayrı kimlikler
+kurulamazsa araştırma açılmaz; öğrenme bulgu değildir. Aynı sohbette yeni
+öneri ve ayrı onayla mevcut sekiz GET araştırması yapılır. Her iki aşama aynı
+kalıcı program/origin kotasını tüketir (normal toplam 11); yeni onay kota yaratmaz.
+
+Makbuz kaynak/sözleşme ve özel girdi dosyasının sürümüne, kalıcı audit kaydına ve
+üç artifact bütünlüğüne bağlıdır. Öğrenme oturumunun durması veya kalıcı reddi
+makbuzu geçersiz kılar. Araştırmada kimlik/nesne özeti öğrenilen kanıttan saparsa
+durulur; eski onay genişletilmez. Ham kimlik/nesne içeriği ve oturum sırları
+makbuzda yoktur. `research_session_ref` operasyonel DB bağıdır, authentication
+session token değildir; genel secret redactor korunur.
+
+Üç URL ve JSON alan eşlemeleri hâlâ açıkça sağlanır. Bu aşama nesne keşfi, genel
+login onboarding'i veya otonom hipotez planlayıcısı değildir. Native kabul durumu
+ve canlı sayaç kanıtları CODEX_HANDOFF başında tutulur.

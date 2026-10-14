@@ -649,6 +649,14 @@ class DeterministicRulesExtractor:
                     provenance=RuleProvenance(field="expected_public_control",
                         normalized_value=public_control.group(1), source_id=source_id,
                         source_location=f"line:{idx}", bounded_supporting_excerpt=line[:256])))
+        # A required header cannot be implemented by the current Browser contract.
+        # Record the source obligation instead of silently dropping it.
+        for idx, line in enumerate(lines, 1):
+            if re.search(r"(?i)(required HTTP header|HTTP header.*(?:required|must)|custom HTTP header in.*all testing traffic)", line):
+                testing_rules.append(CandidateTestingRule(category="required_header",
+                    action_or_condition="required_header", allowed=False, status=CandidateStatus.UNSUPPORTED,
+                    provenance=RuleProvenance(field="required_header", normalized_value="required_header",
+                        source_id=source_id, source_location=f"line:{idx}", bounded_supporting_excerpt=line[:256])))
         for idx, (key, value) in explicit_limits.items():
             testing_rules.append(CandidateTestingRule(category="request_constraint",
                 action_or_condition=json.dumps({key:value}, sort_keys=True), allowed=False, status=CandidateStatus.EXPLICIT,

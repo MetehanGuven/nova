@@ -19,8 +19,8 @@ _PROPOSAL_FIELDS = frozenset({"status", "provider", "provider_status", "provider
 _RESULT_FIELDS = frozenset({"task_id", "session_id", "capability", "status", "executable", "args",
     "exit_code", "stdout", "stderr", "duration_ms", "presentation_pid", "completed_at", "interfaces",
     "summary", "error", "target"})
-_RESULT_FIELDS = _RESULT_FIELDS | {"report", "report_path", "report_data", "started_at", "sources", "tool", "viewer_ready_at_ms", "terminal_requested_at_ms", "task_plan", "outcome_assessment", "discovery"}
-_PROPOSAL_FIELDS = _PROPOSAL_FIELDS | {"candidate_policy", "source_acquisition", "task_plan", "report_reference", "operator_review", "discovery_context", "account_setup"}
+_RESULT_FIELDS = _RESULT_FIELDS | {"report", "report_path", "report_data", "started_at", "sources", "tool", "viewer_ready_at_ms", "terminal_requested_at_ms", "task_plan", "outcome_assessment", "discovery", "learning"}
+_PROPOSAL_FIELDS = _PROPOSAL_FIELDS | {"candidate_policy", "source_acquisition", "task_plan", "report_reference", "operator_review", "discovery_context", "account_setup", "account_stage", "learning_context"}
 
 
 def clean(value):
@@ -101,7 +101,8 @@ class ChatStore:
                                   (cid, pid, _text(conversation.get("title"), 200), _text(conversation.get("updatedAt"), 80)))
                 state = conversation.get("taskState") or {}
                 messages = state.get("messages") or []
-                if not isinstance(messages, list) or len(messages) > 5000:
+                offset = state.get('messageOffset', 0)
+                if type(offset) is not int or offset < 0 or not isinstance(messages, list) or offset + len(messages) > 5000:
                     raise ValueError("Invalid chat messages.")
                 for position, message in enumerate(messages):
                     mid = _id(message.get("id"))
@@ -111,7 +112,7 @@ class ChatStore:
                     proposal = message.get("proposal")
                     proposal = clean({k: v for k, v in proposal.items() if k in _PROPOSAL_FIELDS}) if isinstance(proposal, dict) else None
                     self.conn.execute("INSERT INTO chat_messages VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(conversation_id,message_id) DO UPDATE SET position=excluded.position,text=excluded.text,proposal_json=excluded.proposal_json,error=excluded.error",
-                                      (cid, mid, position, role, _text(message.get("text")), _text(message.get("timestamp"), 80),
+                                      (cid, mid, offset + position, role, _text(message.get("text")), _text(message.get("timestamp"), 80),
                                        json.dumps(proposal) if proposal else None, _text(message["error"]) if message.get("error") else None))
                     result = message.get("result")
                     if isinstance(result, dict):

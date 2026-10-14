@@ -552,6 +552,11 @@ function sourceReview(p: TaskProposalView): HTMLElement {
   for (const document of source?.documents ?? []) children.push(fact("Bağlantılı kural belgesi",
     `${document.url}\nEdinme: ${document.fetched_at}\nSHA256: ${document.content_hash}`));
   for (const document of source?.documents ?? []) {
+    if (document.review?.interpretation) {
+      const meaning = document.review.interpretation;
+      children.push(el("details", {}, [el("summary", {text:"Kaynaklı yorum · eksikler ve araç sınırları"}), el("p",{text:meaning.notice}),
+        ...meaning.clauses.map(c => el("blockquote",{text:`${c.support} · ${c.kind}: ${c.meaning} İşlem: ${c.operation}; koşul: ${c.condition ?? "belirlenmedi"}; istisnalar: ${c.exceptions.join("; ") || "ayrıca incelenmeli"}; değerler: ${JSON.stringify(c.values)} — ${document.url} ${c.location}`}))]));
+    }
     if (document.review?.facts.length) {
       const review: Node[] = [el("summary", {text:"Belgeden okunan koşullar · yürütme izni değildir"}), el("p", {text:document.review.notice})];
       for (const item of document.review.facts) review.push(el("blockquote", {text:`${item.category}: ${item.value ? item.value + " · " : ""}${item.excerpt} — ${document.url} ${item.location}`}));
@@ -630,6 +635,8 @@ function scopeCompletion(
     children.push(accountFile,importAccounts);
     if(p.account_setup) children.push(fact("Hesaplar",p.account_setup.accounts.join(" / ")),fact("Bağlı origin",p.account_setup.origin),el("p",{text:p.account_setup.notice}));
     children.push(el("h4", {text:"Operatör sınırları — program izni değildir"}), el("p", {text:"Bu seçimler kaynak iznini yalnız daraltır; belirsiz kuralları kaldırmaz. Değişiklik yeni öneri ve açık onay gerektirir."}));
+    if(p.account_stage) children.push(fact("Ayrı onay aşaması",p.account_stage === "learning" ? "Kimlik ve nesne öğrenmesi · en çok 3 GET · araştırma değil" : "Öğrenilen adayın araştırılması · yeni onay · 8 GET"));
+    if(p.learning_context) children.push(fact("Kaynaklı öğrenme adayı",`${p.learning_context.target} · ${p.learning_context.evidence_count} kanıt · ${p.learning_context.source_revision}`));
     const phase = el("select", {attrs:{"aria-label":"Plan aşaması"}}, [el("option",{text:"Sınırlı keşif · 1 anonim GET",attrs:{value:"discovery"}}),el("option",{text:"Aday hesap araştırması · 8 GET",attrs:{value:"research"}})]) as HTMLSelectElement;
     phase.value = p.discovery_context ? "research" : "discovery";
     const target = el("select",{attrs:{"aria-label":"Seçilen kaynak adayı"}}) as HTMLSelectElement;
@@ -738,7 +745,7 @@ function renderNaturalLanguageTaskPanel(state: AppState, actions: ViewActions): 
         el("p", { text: r.summary })];
       for (const iface of r.interfaces) card.push(el("p", { className: "interface-result", text: `${iface.name} · ${iface.state} · ${iface.addresses.join(", ") || "Adres yok"}` }));
       if (r.capability === "program.research_campaign") card.push(el("details", { className: "report-review", attrs: { open: "" } }, [el("summary", { text: "Gözlemler, doğrulanmış bulgular ve olasılıklar" }), readableReport(r.stdout)]));
-      if (r.capability === "program.research_campaign" && r.status === "COMPLETED" && r.discovery && msg.proposal?.task_text) {
+      if (r.capability === "program.research_campaign" && r.status === "COMPLETED" && (r.discovery || r.learning) && msg.proposal?.task_text) {
         const next = el("button", {className:"btn btn-secondary",text:"Adaydan yeni araştırma planına devam et",attrs:{type:"button"}}) as HTMLButtonElement;
         next.disabled=busy || !state.connected;
         next.addEventListener("click",()=>actions.onInterpretTask?.(msg.proposal!.task_text));

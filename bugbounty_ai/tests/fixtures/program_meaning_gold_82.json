@@ -1,0 +1,410 @@
+{
+  "basis": "Human-expanded pre-existing A10/B7 baseline; not generated from production interpretation",
+  "reviewed_at": "2026-10-13 Europe/Istanbul",
+  "items": [
+    {
+      "id": "A1",
+      "source_url": "https://hackerone.com/1win_com/policy_scopes",
+      "location": "graphql:/data/team/structured_scopes/edges/2/node",
+      "target": "https://1win.com/casino",
+      "operation": "submission_scope",
+      "expected_meaning": "Listed asset with submission eligibility; does not grant network testing permission or invent another URL.",
+      "condition": "Eligibility plus associated instructions apply",
+      "exceptions": [
+        "Linked policy conditions still apply"
+      ],
+      "expected_support": "review_required",
+      "required_kinds": [
+        "submission_scope"
+      ],
+      "expected_values": {
+        "asset_identifier": "https://1win.com/casino",
+        "eligible_for_submission": true
+      },
+      "expected_fields": {
+        "submission_scope": {
+          "operation": "report_submission",
+          "support": "REVIEW_REQUIRED"
+        }
+      }
+    },
+    {
+      "id": "A2",
+      "source_url": "https://hackerone.com/1win_com/policy_scopes",
+      "location": "graphql:/data/team/structured_scopes/edges/1/node",
+      "target": "https://1win.com/betting",
+      "operation": "submission_scope",
+      "expected_meaning": "Listed asset with submission eligibility; does not grant network testing permission or invent another URL.",
+      "condition": "Eligibility plus associated instructions apply",
+      "exceptions": [
+        "Linked policy conditions still apply"
+      ],
+      "expected_support": "review_required",
+      "required_kinds": [
+        "submission_scope"
+      ],
+      "expected_values": {
+        "asset_identifier": "https://1win.com/betting",
+        "eligible_for_submission": true
+      },
+      "expected_fields": {
+        "submission_scope": {
+          "operation": "report_submission",
+          "support": "REVIEW_REQUIRED"
+        }
+      }
+    },
+    {
+      "id": "A3",
+      "source_url": "https://hackerone.com/1win_com/policy_scopes",
+      "location": "graphql:/data/team/structured_scopes/edges/5/node",
+      "target": "Deposit/Withdraw",
+      "operation": "submission_scope",
+      "expected_meaning": "Listed asset with submission eligibility; does not grant network testing permission or invent another URL.",
+      "condition": "Eligibility plus associated instructions apply",
+      "exceptions": [
+        "Linked policy conditions still apply"
+      ],
+      "expected_support": "review_required",
+      "required_kinds": [
+        "submission_scope"
+      ],
+      "expected_values": {
+        "asset_identifier": "Deposit/Withdraw",
+        "eligible_for_submission": true
+      },
+      "expected_fields": {
+        "submission_scope": {
+          "operation": "report_submission",
+          "support": "REVIEW_REQUIRED"
+        }
+      }
+    },
+    {
+      "id": "A4",
+      "source_url": "https://hackerone.com/1win_com/policy_scopes",
+      "location": "graphql:/data/team/structured_scopes/edges/0/node",
+      "target": "1win.com",
+      "operation": "submission_scope",
+      "expected_meaning": "Listed asset with submission eligibility; does not grant network testing permission or invent another URL.",
+      "condition": "Eligibility plus associated instructions apply",
+      "exceptions": [
+        "Linked policy conditions still apply"
+      ],
+      "expected_support": "review_required",
+      "required_kinds": [
+        "submission_scope"
+      ],
+      "expected_values": {
+        "asset_identifier": "1win.com",
+        "eligible_for_submission": true
+      },
+      "expected_fields": {
+        "submission_scope": {
+          "operation": "report_submission",
+          "support": "REVIEW_REQUIRED"
+        }
+      }
+    },
+    {
+      "id": "A5",
+      "source_url": "https://hackerone.com/1win_com/policy_scopes",
+      "location": "graphql:/data/team/structured_scopes/edges/4/node",
+      "target": "1w.run",
+      "operation": "submission_scope",
+      "expected_meaning": "Listed asset with submission eligibility; does not grant network testing permission or invent another URL.",
+      "condition": "Eligibility plus associated instructions apply",
+      "exceptions": [
+        "Linked policy conditions still apply"
+      ],
+      "expected_support": "review_required",
+      "required_kinds": [
+        "submission_scope"
+      ],
+      "expected_values": {
+        "asset_identifier": "1w.run",
+        "eligible_for_submission": true
+      },
+      "expected_fields": {
+        "submission_scope": {
+          "operation": "report_submission",
+          "support": "REVIEW_REQUIRED"
+        }
+      }
+    },
+    {
+      "id": "A6",
+      "source_url": "https://hackerone.com/1win_com/policy_scopes",
+      "location": "graphql:/data/team/structured_scopes/edges/3/node",
+      "target": "1w.cash",
+      "operation": "submission_scope",
+      "expected_meaning": "Listed asset with submission eligibility; does not grant network testing permission or invent another URL.",
+      "condition": "Eligibility plus associated instructions apply",
+      "exceptions": [
+        "Linked policy conditions still apply"
+      ],
+      "expected_support": "review_required",
+      "required_kinds": [
+        "submission_scope"
+      ],
+      "expected_values": {
+        "asset_identifier": "1w.cash",
+        "eligible_for_submission": true
+      },
+      "expected_fields": {
+        "submission_scope": {
+          "operation": "report_submission",
+          "support": "REVIEW_REQUIRED"
+        }
+      }
+    },
+    {
+      "id": "A7",
+      "source_url": "https://hackerone.com/1win_com?type=team",
+      "location": "graphql:/data/team/policy#line:13",
+      "target": "researcher accounts/assets",
+      "operation": "account_data_access",
+      "expected_meaning": "Only researcher-owned accounts/assets; third-party accounts/confidential data prohibited.",
+      "condition": "All testing",
+      "exceptions": [
+        "Contact forms also require subject and alias conditions; not covered by ownership alone"
+      ],
+      "expected_support": "review_required",
+      "required_kinds": [
+        "owned_accounts",
+        "third_party_access"
+      ],
+      "expected_values": {},
+      "expected_fields": {
+        "owned_accounts": {
+          "support": "REVIEW_REQUIRED"
+        },
+        "third_party_access": {
+          "operation": "account_data_access",
+          "support": "INTERPRETED"
+        }
+      }
+    },
+    {
+      "id": "A8",
+      "source_url": "https://hackerone.com/1win_com?type=team",
+      "location": "graphql:/data/team/policy#line:11",
+      "target": "each target host",
+      "operation": "automated_scanning",
+      "expected_meaning": "Aggregate across every tool/thread, rate and concurrency are separate ceilings, not total allowance.",
+      "condition": "automated scanners",
+      "exceptions": [
+        "Does not permit resource exhaustion"
+      ],
+      "expected_support": "unsupported",
+      "required_kinds": [
+        "aggregate_rate"
+      ],
+      "expected_values": {
+        "requests_per_second": 5,
+        "requests_per_minute": 300,
+        "max_concurrent": 5,
+        "aggregation": "host_all_tools_threads"
+      },
+      "expected_fields": {
+        "aggregate_rate": {
+          "condition": "automated scanners",
+          "support": "UNSUPPORTED"
+        }
+      }
+    },
+    {
+      "id": "A9",
+      "source_url": "https://hackerone.com/1win_com?type=team",
+      "location": "graphql:/data/team/policy#line:38",
+      "target": "program assets",
+      "operation": "dos",
+      "expected_meaning": "DoS/DDoS prohibited even below rate ceiling.",
+      "condition": "Prohibited conduct",
+      "exceptions": [],
+      "expected_support": "interpreted",
+      "required_kinds": [
+        "denial_of_service"
+      ],
+      "expected_values": {},
+      "expected_fields": {
+        "denial_of_service": {
+          "operation": "dos",
+          "support": "INTERPRETED"
+        }
+      }
+    },
+    {
+      "id": "A10",
+      "source_url": "https://hackerone.com/1win_com/policy_scopes",
+      "location": "graphql:/data/team/structured_scopes/edges/5/node",
+      "target": "external payment providers",
+      "operation": "testing",
+      "expected_meaning": "Program-owned payment forms/callbacks do not include external provider infrastructure/APIs.",
+      "condition": "Payment integration scope",
+      "exceptions": [
+        "Only effects on the program are distinguished by source; no third-party permission"
+      ],
+      "expected_support": "unsupported",
+      "required_kinds": [
+        "external_provider_exclusion"
+      ],
+      "expected_values": {},
+      "expected_fields": {}
+    },
+    {
+      "id": "B1",
+      "source_url": "https://hackerone.com/security",
+      "location": "graphql:/data/team/policy#line:10",
+      "target": "all testing traffic",
+      "operation": "http",
+      "expected_meaning": "Mandatory identification header with source-defined username or tool template.",
+      "condition": "All testing",
+      "exceptions": [
+        "Template examples are not operator credentials"
+      ],
+      "expected_support": "unsupported",
+      "required_kinds": [
+        "required_header",
+        "header_format"
+      ],
+      "expected_values": {
+        "name": "X-Bug-Bounty"
+      },
+      "expected_fields": {
+        "required_header": {
+          "support": "UNSUPPORTED"
+        },
+        "header_format": {
+          "support": "UNSUPPORTED"
+        }
+      }
+    },
+    {
+      "id": "B2",
+      "source_url": "https://hackerone.com/security",
+      "location": "graphql:/data/team/policy#line:98",
+      "target": "customer programs/environments/data",
+      "operation": "testing",
+      "expected_meaning": "Customer property excluded despite general open scope.",
+      "condition": "Scope restrictions",
+      "exceptions": [],
+      "expected_support": "unsupported",
+      "required_kinds": [
+        "customer_exclusion"
+      ],
+      "expected_values": {},
+      "expected_fields": {}
+    },
+    {
+      "id": "B3",
+      "source_url": "https://hackerone.com/security",
+      "location": "graphql:/data/team/policy#line:61",
+      "target": "approved PoC reports",
+      "operation": "proof_of_concept",
+      "expected_meaning": "Only enumerated approved reports, no arbitrary/private report access.",
+      "condition": "PoC evidence",
+      "exceptions": [
+        "Eligibility restriction is not universal URL permission"
+      ],
+      "expected_support": "unsupported",
+      "required_kinds": [
+        "approved_report_only"
+      ],
+      "expected_values": {},
+      "expected_fields": {}
+    },
+    {
+      "id": "B4",
+      "source_url": "https://hackerone.com/security",
+      "location": "graphql:/data/team/policy#line:52",
+      "target": "own sandbox organization",
+      "operation": "testing",
+      "expected_meaning": "Prefer own sandbox whenever possible; recommendation is conditional.",
+      "condition": "whenever possible",
+      "exceptions": [],
+      "expected_support": "interpreted",
+      "required_kinds": [
+        "sandbox_preference"
+      ],
+      "expected_values": {},
+      "expected_fields": {
+        "sandbox_preference": {
+          "operation": "testing",
+          "condition": "whenever possible",
+          "support": "INTERPRETED"
+        }
+      }
+    },
+    {
+      "id": "B5",
+      "source_url": "https://hackerone.com/security",
+      "location": "graphql:/data/team/policy#line:162",
+      "target": "DoS test class",
+      "operation": "dos",
+      "expected_meaning": "Automation prohibition is local to DoS context.",
+      "condition": "DoS testing only",
+      "exceptions": [
+        "Not a global ban on every read-only task"
+      ],
+      "expected_support": "interpreted",
+      "required_kinds": [
+        "automation_prohibition"
+      ],
+      "expected_values": {},
+      "expected_fields": {
+        "automation_prohibition": {
+          "operation": "dos",
+          "condition": "DoS testing only",
+          "support": "INTERPRETED"
+        }
+      }
+    },
+    {
+      "id": "B6",
+      "source_url": "https://hackerone.com/security",
+      "location": "graphql:/data/team/policy#line:163",
+      "target": "DoS test class",
+      "operation": "dos",
+      "expected_meaning": "Monday–Thursday 21:00–06:00 UTC window; day/overnight interpretation unresolved.",
+      "condition": "DoS testing only",
+      "exceptions": [
+        "Not general testing authorization"
+      ],
+      "expected_support": "unsupported",
+      "required_kinds": [
+        "testing_window"
+      ],
+      "expected_values": {},
+      "expected_fields": {
+        "testing_window": {
+          "operation": "dos",
+          "condition": "DoS testing only",
+          "support": "UNSUPPORTED"
+        }
+      }
+    },
+    {
+      "id": "B7",
+      "source_url": "https://hackerone.com/security",
+      "location": "graphql:/data/team/policy#line:164",
+      "target": "service availability",
+      "operation": "dos",
+      "expected_meaning": "Detected degradation requires immediate stop; budget alone is insufficient.",
+      "condition": "service degradation detected",
+      "exceptions": [],
+      "expected_support": "unsupported",
+      "required_kinds": [
+        "degradation_stop"
+      ],
+      "expected_values": {},
+      "expected_fields": {
+        "degradation_stop": {
+          "operation": "dos",
+          "condition": "service degradation detected",
+          "support": "UNSUPPORTED"
+        }
+      }
+    }
+  ]
+}

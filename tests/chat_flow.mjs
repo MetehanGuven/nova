@@ -4,6 +4,28 @@ import { NovaApp } from '../src/app.js';
 import { EngineResearchApi } from '../src/api/engine.js';
 import { ApiError } from '../src/api/contract.js';
 import { taskStatusText } from '../src/ui/views.js';
+import { persistenceBatches } from '../src/chat_history.js';
+
+test('bounded persistence keeps evidence, message order and active project without transient duplicates', () => {
+  const messages = Array.from({length: 4}, (_, i) => ({id: 'm-'+i, role:'nova', text:'a', proposal:{source_acquisition:{document:'ü'.repeat(160000)}}}));
+  const archive={projects:[{id:'p',name:'owned'}],activeId:'other',conversations:[
+    {id:'c',projectId:'p',title:'source',updatedAt:'now',taskState:{messages,proposal:messages[0].proposal,result:{large:'unused'}}},
+    {id:'other',projectId:null,title:'active',updatedAt:'now',taskState:{messages:[]}}]};
+  const batches=persistenceBatches(archive);
+  assert.ok(batches.length>2);
+  const recovered=[];
+  for (const b of batches) {
+    assert.ok(new TextEncoder().encode(JSON.stringify({archive:b})).length <= 900000);
+    assert.equal(b.activeId,'other');
+    assert.ok(b.conversations.some(c=>c.id==='other'));
+    for(const c of b.conversations) {
+      assert.equal(c.taskState.proposal,undefined);
+      c.taskState.messages.forEach((m,i)=>recovered[c.taskState.messageOffset+i]=m);
+    }
+  }
+  assert.deepEqual(recovered,messages);
+  assert.equal(archive.conversations[0].taskState.proposal,messages[0].proposal);
+});
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 NovaApp.prototype.render = function () {};

@@ -34,6 +34,12 @@ def execute_local_campaign(entry, body, service):
         if current is None or current.public != account.public or current.credentials != account.credentials:
             raise ValueError("Account contract changed; review and approve again")
         account.validate_source(candidate)
+        if account.public.get('version') == 3:
+            if entry.get('account_stage') not in ('learning','research'):
+                raise ValueError('A fresh staged V3 approval is required')
+            if entry['account_stage']=='research':
+                from .account_learning import validate_receipt
+                validate_receipt(service._conn,entry.get('learning_receipt'),account.sha256,candidate.source_content_hash,account.input_revision)
     if worker.is_running():
         raise ValueError("Another research session is active.")
     project = service._conn.execute("SELECT p.program FROM chat_projects p JOIN chat_conversations c ON c.project_id=p.project_id WHERE c.conversation_id=? AND p.project_id=?", (cid, pid)).fetchone()
@@ -61,6 +67,7 @@ def execute_local_campaign(entry, body, service):
         policy = compile_active_policy(candidate, approval, user_attestation=attestation,
             action_allowlist=frozenset({"observe.response"}),
             execution_constraints=({"environment":"KALI", "viewing_mode":"HEADLESS_RESEARCH_V1", "capability":"program.research_campaign",
+                **({"account_stage":entry["account_stage"],"learning_receipt":entry.get("learning_receipt")} if entry.get("account_stage") else {}),
                 **({"operator_review":entry["operator_review"]} if entry.get("operator_review") else {})}
                 if entry.get("local_tool") == "kali_browser" else None))
     burp = entry.get("local_tool") == "burp"

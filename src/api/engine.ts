@@ -15,6 +15,7 @@ import {
 } from "./contract.js";
 import type { CreateResearchInput, ResearchApi } from "./contract.js";
 import type { ChatArchive } from "../chat_history.js";
+import { persistenceBatches } from "../chat_history.js";
 import {
   BridgeError, callRoute, engineReport, hasDesktopHost, listenTaskProgress,
   openKaliView as bridgeOpenKaliView,
@@ -95,7 +96,7 @@ export class EngineResearchApi implements ResearchApi {
   onTaskProgress(callback: (event: { proposal_id: string; session_id?: string; stage: string; at_ms?: number }) => void): Promise<() => void> { return listenTaskProgress(callback); }
 
   async saveChatArchive(archive: ChatArchive): Promise<void> {
-    await route("nova_chat_save", { archive });
+    for (const batch of persistenceBatches(archive)) await route("nova_chat_save", { archive: batch });
   }
 
   async startLocalLab(tool: "browser" | "burp" = "browser", authBoundary: "off" | "vulnerable" | "fixed" = "off"): Promise<{ program_url: string; target_url: string; medium: string }> {

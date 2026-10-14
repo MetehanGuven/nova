@@ -55,7 +55,10 @@ class DocumentBlocks(HTMLParser):
 
 def review_document(result):
     if result.document_metadata is not None:
-        return {key:result.document_metadata[key] for key in ('facts','references','notice')}
+        from .rule_meaning import interpret_facts
+        review = {key:result.document_metadata[key] for key in ('facts','references','notice')}
+        review['interpretation'] = interpret_facts(review['facts'])
+        return review
     parser = DocumentBlocks()
     parser.feed(result.raw_content or '')
     parser.flush()

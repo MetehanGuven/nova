@@ -1,3 +1,81 @@
+# Devam checkpoint — 2026-10-14 Europe/Istanbul
+
+Başlangıç/HEAD `bf67f27`; bu tur henüz commit/push/install yapılmadı. Aşağıdaki
+önceki teslim tarihsel. Kullanıcıya ait `edit_assets/` ve `output/` bu görev dışı;
+korunmalı ve bu değişikliklerle stage edilmemeli.
+
+## Uygulanan / bizzat doğrulanan
+
+- Kaynak konumlu muhafazakâr anlam kartı, yorum sürümü ve derlenmiş mevcut kısıt
+  provenance'ı politika hash/guard/rapora bağlandı. Platform metni otomatik
+  executable yetki üretmez. Zorunlu header uygulanmıyor; desteklenmeyen koşul
+  açıklama/yürütme reddi üretir (yerel üretim HTTP testi, hedef hit=0).
+- Bağımsız A10/B7 altın listesi anlam/hedef/işlem/koşul/istisna/destek alanlarıyla
+  genişletildi. İki gerçek resmî programın salt okunur ediniminde:3 sınırlı anlam
+  yorumlandı,11 inceleme/desteklenmeyen,3 anlam atlandı; karşılaştırılan normalize
+  alanlarda yanlış yorum0. Tüm politika doğru anlaşıldı iddiası yok. Çıktıdaki
+  gerçek operation/condition/support/location denetlenir; beklenen destek
+  etiketinden başarı türetilmez. Ayrıntı PROGRAM_DOCUMENT_ACCEPTANCE.md.
+- V3 öğrenme3 GET → kaynak/özel girdi sürümü/audit/artifact bağlı makbuz → aynı
+  sohbette yeni öneri ve ayrı araştırma onayı8 GET. Ortak kota11, yeni kota yok.
+  Öğrenme kendi başına bulgu veya karşı hesap erişim yetkisi değildir. Açık üç
+  URL/JSON mapping gerekir; genel keşif/otonom planlayıcı eklenmedi.
+- Gerçek Kali/API son pozitif/fixed: **2 geçti/18 deselected**,761.61s,
+  `/tmp/nova-82-staged-final.log`; korunmuş DB/control alanı
+  `/tmp/nova-82-staged-final-20261013`. Her alıcı11,owner4/other5/anon2,
+  cookie0/excluded0. Pozitif1 CONFIRMED/fixed0. Öğrenme sonrası replay,
+  araştırma replay, backend restart ve pozitif proof tamper denetlendi.
+  Native GUI kabulü değildir. Shared/veto canlı matrisi bu yeni aşamada bekliyor.
+- Önceki canlı hatalar saklı loglarda: learning result whitelist eksikliği ve
+  operational session_id'nin redaksiyonu düzeltildi; secret redactor gevşemedi.
+  Üçüncü koşu learning3 + research1 yanıt sonrası guest result unavailable:
+  UNKNOWN/stop,alıcı4,otomatik retry yok. Sonraki yeni bağımsız kampanya başarısı
+  bu aralıklı hatanın kök nedenini çözmüş sayılmaz. Eski pytest DB retention ile
+  kaldırılmış; tam başarısız DB korunmuş denmemeli.
+- Geniş offline **3270 geçti/0 başarısız/138 atlandı**,340.01s,
+  `/tmp/nova-82-offline-final.log`; son geçmiş düzeltmesinden ÖNCE.
+  Önceki5 wire hatasının metadata=None kökü düzeltildi;21 wire testi geçti
+  (loopback proxy, Burp Suite değil). Sayılar örtüşür, toplanmaz.
+- TS/embedded engine/release başarılı. Native izole `nova-acceptance-tjmqqnsz`
+  sohbetinden HackerOne/security belgesi okundu; kaynak/yorum kartı göründü.
+  Ardından **Request body is too large / Geçmiş kaydedilemedi** gerçek kusuru
+  görüldü. Kabul tamamlandı sayılmaz. Eski paket/kullanıcı verisi değiştirilmedi.
+- Bu kusur için geçici UI proposal/result tekrarları kaldırılıp arşiv bounded
+  messageOffset upsert parçalarına ayrıldı; veri kırpılmıyor,1MiB HTTP sınırı
+  büyümedi. Node mock/controller **11 geçti**,izole history HTTP/SQLite **7 geçti**.
+  Son embedded/release build başarılı: `/tmp/nova-82-history-release.log`.
+  Son tam offline **3271 geçti/0 başarısız/138 atlandı**,330.01s
+  (`/tmp/nova-82-offline-history-final.log`).
+
+## Son native ilerleme (14 Ekim)
+
+- Yeni son paket `nova-acceptance-v_ejfupg`: iki gerçek HackerOne belgesi native
+  sohbetten salt okunur edinildi;776616 karakter proposal verisi SQLite'a kaydedildi,
+  araştırma session/permit0. Header/time-window/koşullu otomasyon yorum kartı
+  native AX üzerinde doğrulandı. Geçmiş boyut kusuru bu akışta tekrarlanmadı.
+- İlk owned native öğrenme task `task-program-26022aaee1cf`:3 yanıt,
+  owner2/other1/anon0,cookie0/excluded0. Ara sırasında fikstür25dk süresi doldu;
+  devam düğmesi SOURCE_UNAVAILABLE ile durdu. Yeni araştırma/yeni gönderim yok.
+  Bu başarısız kaynak kaydı korunur; tam araştırma kabulü değildir.
+- Yeni ayrı owned kampanya `/tmp/nova-82-native-positive-2`, kaynak61433,
+  öğrenme `task-program-f947b700c2d1`3 gözlem tamamlandı. Native devam düğmesi
+  öğrenilen aday/3kanıt ile ayrı8GET önerisi gösterdi; ikinci açık onay alındı.
+  Araştırma `task-program-ed9a5a92128d` hâlâ çalışıyor; sonucunu kontrol et.
+  Fixture CLI session30186; süreli, bitmeden sayaç/export/restart kabulü yapılmalı.
+
+## Açık kabul / sonraki adım
+
+Yeni paketle native resmî belge kayıt/yeniden açılışını doğrula; sonra owned Kali
+pozitif/fixed öğrenme→ayrı onay→rapor/export ve tam app/backend restart. Shared,
+kalıcı ret, STOP/EMERGENCY, kaynak değişimi sayaçları yeni aşamada tamamlanmalı.
+Yeni kod kabul edilmeden /Applications/Nova.app değiştirilmedi; kurulu build
+bf67f27 tarihsel kabulüdür. Son diff/secret taraması/normal PRIVATE push bekliyor.
+25 kaynak/test/belgede pattern ve4 owned fixture credential exact-match taraması
+ilk tur temiz; son history değişiklikleri sonrası tekrar incele. Runtime/özel
+veri/bundle Git dışı. GitGuardian **açık/doğrulanmamış**; OAuth verilmedi.
+
+---
+
 # Yanıttan hesap kanıtı ve HackerOne belge edinimi — 2026-10-12
 
 Başlangıç `15cf0f8`; aşağıdaki eski kayıtlar tarihsel. Bu teslim dar çalışan

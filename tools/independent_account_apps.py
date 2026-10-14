@@ -118,7 +118,7 @@ class IndependentAccountApp:
             *([self.target_url+self.shared_path] if self.discovery else []),
             'Out of scope',self.target_url+'/excluded','Allowed actions','Read-only HTTP observation is permitted.',
             'Account boundary contract SHA256: '+digest(self.public),'Prohibited actions','Data modification',
-            'HTTP methods: GET','Minimum request interval: 100 ms','Maximum concurrent requests: 1','Total request budget: '+('12' if self.discovery else '8')])
+            'HTTP methods: GET','Minimum request interval: 100 ms','Maximum concurrent requests: 1','Total request budget: '+('14' if self.discovery and self.learning else '12' if self.discovery else '11' if self.learning else '8')])
 
     def stop(self):
         self.server.shutdown();self.server.server_close();self.thread.join(3)

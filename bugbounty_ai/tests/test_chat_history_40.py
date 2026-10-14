@@ -184,3 +184,24 @@ def test_upgrade_reopen_is_idempotent_and_retains_backup(tmp_path):
         assert conn.execute("PRAGMA user_version").fetchone()[0] == db.SCHEMA_VERSION
         conn.close()
         assert backup.read_bytes() == original
+
+
+def test_incremental_archive_preserves_order_and_historical_authority(tmp_path):
+    conn=db.connect(str(tmp_path/'nova.db'))
+    store=ChatStore(conn)
+    original=archive()
+    for m in original['conversations'][0]['taskState']['messages']:
+        m.pop('result',None)
+    for position,message in enumerate(original['conversations'][0]['taskState']['messages']):
+        batch=copy.deepcopy(original)
+        batch['conversations'][0]['taskState']={'messageOffset':position,'messages':[message]}
+        store.save(batch)
+    restored=store.load()['conversations'][0]['taskState']['messages']
+    assert [m['id'] for m in restored]==['m-user','m-nova']
+    assert all(m['proposalActionable'] is False for m in restored)
+    assert 'proposal_id' not in restored[1]['proposal']
+    for offset in (-1, True, 5001):
+        batch['conversations'][0]['taskState']['messageOffset']=offset
+        with pytest.raises(ValueError):store.save(batch)
+    assert len(store.load()['conversations'][0]['taskState']['messages'])==2
+    conn.close()

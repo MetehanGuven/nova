@@ -197,6 +197,10 @@ def compile_active_policy(
             raise ValueError("Action narrowing must select supported source-authorized actions.")
         allowed_actions.intersection_update(action_allowlist)
 
+    if execution_constraints is not None:
+        from .rule_meaning import compiled_lineage
+        execution_constraints = {**execution_constraints, "source_meaning": compiled_lineage(candidate)}
+
     # 8. Compute compiled policy hash
     raw_scope_tuples = tuple(
         (r.kind.value, r.value, r.in_scope)

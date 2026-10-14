@@ -12,6 +12,7 @@ from urllib.parse import urljoin, urlsplit, urldefrag
 from .rules_acquisition import AcquisitionStatus
 from .rules_extractor import ConflictAnalyzer, DeterministicRulesExtractor
 from .rules_model import PolicyLifecycleState
+from .rule_meaning import VERSION as MEANING_VERSION
 
 
 class _RuleLinks(HTMLParser):
@@ -93,7 +94,7 @@ def acquire_bundle(client, program_url, *, max_documents=4, root_result=None):
     extractor = DeterministicRulesExtractor()
     parts = [extractor.extract(r, program_name=program_url) for r in fetched]
     candidate = replace(parts[0], source_content_hash=revision,
-        parser_version=extractor.PARSER_VERSION + "+bundle1",
+        parser_version=extractor.PARSER_VERSION + "+bundle1+" + MEANING_VERSION,
         candidate_assets=tuple(a for p in parts for a in p.candidate_assets),
         testing_rules=tuple(rule for p in parts for rule in p.testing_rules),
         source_documents=records)

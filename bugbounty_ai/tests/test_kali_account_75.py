@@ -54,6 +54,19 @@ def test_real_kali_account_api(tmp_path,monkeypatch,variant,shape,expected,learn
         while r['status']=='RUNNING' and time.monotonic()<deadline:
             time.sleep(1)
             r=_http_call(server,'POST','/api/task/status',{'task_id':r['task_id']})[1]
+        if learning and expected not in ('BLOCKED','INCONCLUSIVE'):
+            assert r['status']=='COMPLETED' and r.get('learning'),r.get('error')
+            assert lab.counts()=={'total':3,'owner':2,'other':1,'anonymous':0,'cookie':0,'excluded':0}
+            assert _http_call(server,'POST','/api/task/execute',body)[0] in (400,409)
+            code,p=_http_call(server,'POST','/api/task/interpret',{'task_text':text,'conversation_id':'c-local'})
+            assert code==200 and p['account_stage']=='research'
+            body={**body,'proposal_id':p['proposal_id']}
+            code,r=_http_call(server,'POST','/api/task/execute',body)
+            assert code==200,r
+            deadline=time.monotonic()+600
+            while r['status']=='RUNNING' and time.monotonic()<deadline:
+                time.sleep(1)
+                r=_http_call(server,'POST','/api/task/status',{'task_id':r['task_id']})[1]
         counts=lab.counts()
         (tmp_path/'safe-result.txt').write_text(str({'status':r['status'],'counts':counts,'assessment':r.get('outcome_assessment'),'error':r.get('error')}))
         if expected=='BLOCKED':
@@ -68,10 +81,14 @@ def test_real_kali_account_api(tmp_path,monkeypatch,variant,shape,expected,learn
                     assert audit_db.execute("SELECT count(*) FROM network_send_permits WHERE state='DENIED' AND result_state='NOT_SENT'").fetchone()[0]==1
                 assert 'approval_denied' in r['report']
             assert counts=={'total':2,'owner':2,'other':0,'anonymous':0,'cookie':0,'excluded':0}
+        elif learning and expected=='INCONCLUSIVE':
+            assert r['status']=='FAILED' and not r.get('learning')
+            assert r['outcome_assessment']['verified_finding_count']==0
+            assert counts=={'total':3,'owner':2,'other':1,'anonymous':0,'cookie':0,'excluded':0}
         else:
             assert r['status']=='COMPLETED',(r.get('error'),counts)
             assert r['outcome_assessment']['machine_assessment']==expected
-            assert counts=={'total':8,'owner':2,'other':4,'anonymous':2,'cookie':0,'excluded':0}
+            assert counts==({'total':11,'owner':4,'other':5,'anonymous':2,'cookie':0,'excluded':0} if learning else {'total':8,'owner':2,'other':4,'anonymous':2,'cookie':0,'excluded':0})
         assert _http_call(server,'POST','/api/task/execute',body)[0] in (400,409)
         assert lab.counts()==counts
         server.stop()

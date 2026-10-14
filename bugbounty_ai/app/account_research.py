@@ -51,6 +51,16 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
     )
     review=(policy.metadata.get('execution_constraints') or {}).get('operator_review') or {}
     discovery=review.get('phase')=='discovery'
+    constraints=policy.metadata.get('execution_constraints') or {}
+    stage=constraints.get('account_stage')
+    learned=constraints.get('learning_receipt')
+    if public.get('version')==3 and stage not in ('learning','research'):
+        raise ValueError('Staged V3 approval missing')
+    if stage=='research':
+        from .account_learning import validate_receipt
+        validate_receipt(conn,learned,contract.sha256,policy.metadata['source_content_hash'],contract.input_revision)
+    if stage=='learning':
+        groups=(groups[0],('other',(('other_identity','identity_url'),)))
     if discovery:
         groups=((None,(('public_control','public_url'),)),)
     for account, legs in groups:
@@ -116,6 +126,11 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
                     'artifact_id': artifact.artifact_id, 'artifact_sha256': digest(asdict(artifact)),
                     'experiment_id': exp.experiment_id,
                     **(bridge.last_receipt if kali else {})})
+                if stage=='research' and role in ('owner_identity','other_identity','repeat_identity','owner_object'):
+                    key='record_sha256' if role=='owner_object' else 'owner_sha256' if role=='owner_identity' else 'other_sha256'
+                    actual=evidence_digest(artifact.body,'record_sha256' if role=='owner_object' else 'identity_sha256')
+                    if actual!=learned[key]:
+                        raise ValueError('Learned identity or object changed; new learning and approval required')
                 if role.endswith('identity'):
                     try:
                         from ..guest.account_evidence import learned_identity_valid
@@ -142,6 +157,11 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
             'candidates':summary['candidates'],'unfollowed_count':summary['unfollowed_count'],
             'artifact_id':artifacts['public_control'].artifact_id,'source_revision':policy.metadata['source_content_hash'],
             'reason':'Explicit links in the approved entry; not automatically followed or authorized'})
+        return LoopReport(stop_reason=LoopStop.ALL_ATTEMPTED,substate=ResearchSubstate.CONSOLIDATING,iterations=tuple(iterations))
+    if stage=='learning':
+        from .account_learning import make_receipt
+        receipt=make_receipt(contract,artifacts,sid,policy.metadata['source_content_hash'])
+        AuditLog(conn).record(Actor.SYSTEM,'account.learning_completed',sid,receipt)
         return LoopReport(stop_reason=LoopStop.ALL_ATTEMPTED,substate=ResearchSubstate.CONSOLIDATING,iterations=tuple(iterations))
     state, reason = assess(public, artifacts)
     fid = None
