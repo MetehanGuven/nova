@@ -180,6 +180,10 @@ class LocalAIBrain:
             return AIBrainStatus.AVAILABLE
         return AIBrainStatus.MODEL_NOT_FOUND if health.detail == "MODEL_NOT_FOUND" else AIBrainStatus.UNAVAILABLE
 
+    def review_account_evidence(self, artifacts, stage, session_id):
+        from .account_review import review
+        return review(self, artifacts, stage, session_id)
+
     def propose(self, rs, policy=None, decision=None, *,
                 last_iteration=None, rejected_proposals=()) -> AIResult:
         """Consult the local model for read-only research suggestions.

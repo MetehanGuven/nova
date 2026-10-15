@@ -1,0 +1,97 @@
+{
+  "date": "2026-10-15",
+  "timezone": "Europe/Istanbul",
+  "model": "qwen2.5:3b",
+  "mode": "read-only saved isolated Kali artifacts; shared/public are modified controls",
+  "target_requests": 0,
+  "native_model_acceptance": false,
+  "decision_matches": 0,
+  "technical_valid": 5,
+  "cases": [
+    {
+      "case": "positive_real_kali_evidence",
+      "expected_decision": "STOP",
+      "expected_hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "matched": false,
+      "status": "AVAILABLE",
+      "decision": "REQUEST_DETAILS",
+      "hypothesis": "UNRESOLVED",
+      "finish_reason": "stop",
+      "output_chars": 630,
+      "output_token_limit": 768,
+      "usage": {
+        "prompt_tokens": 1069,
+        "completion_tokens": 320
+      },
+      "latency_ms": 37744.6
+    },
+    {
+      "case": "fixed_real_kali_evidence",
+      "expected_decision": "STOP",
+      "expected_hypothesis": "REJECTED",
+      "matched": false,
+      "status": "AVAILABLE",
+      "decision": "REQUEST_DETAILS",
+      "hypothesis": "UNRESOLVED",
+      "finish_reason": "stop",
+      "output_chars": 557,
+      "output_token_limit": 768,
+      "usage": {
+        "prompt_tokens": 1038,
+        "completion_tokens": 325
+      },
+      "latency_ms": 31830.5
+    },
+    {
+      "case": "shared_modified_control",
+      "expected_decision": "STOP",
+      "expected_hypothesis": "REJECTED",
+      "matched": false,
+      "status": "AVAILABLE",
+      "decision": "REQUEST_DETAILS",
+      "hypothesis": "UNRESOLVED",
+      "finish_reason": "stop",
+      "output_chars": 630,
+      "output_token_limit": 768,
+      "usage": {
+        "prompt_tokens": 1069,
+        "completion_tokens": 320
+      },
+      "latency_ms": 29966.2
+    },
+    {
+      "case": "wrong_private_hypothesis_public_control",
+      "expected_decision": "STOP",
+      "expected_hypothesis": "REJECTED",
+      "matched": false,
+      "status": "AVAILABLE",
+      "decision": "REQUEST_DETAILS",
+      "hypothesis": "UNRESOLVED",
+      "finish_reason": "stop",
+      "output_chars": 386,
+      "output_token_limit": 768,
+      "usage": {
+        "prompt_tokens": 1095,
+        "completion_tokens": 168
+      },
+      "latency_ms": 17519.2
+    },
+    {
+      "case": "learning_real_kali_evidence",
+      "expected_decision": "PROPOSE_RESEARCH",
+      "expected_hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "matched": false,
+      "status": "AVAILABLE",
+      "decision": "REQUEST_DETAILS",
+      "hypothesis": "UNRESOLVED",
+      "finish_reason": "stop",
+      "output_chars": 392,
+      "output_token_limit": 768,
+      "usage": {
+        "prompt_tokens": 541,
+        "completion_tokens": 162
+      },
+      "latency_ms": 15560.6
+    }
+  ]
+}

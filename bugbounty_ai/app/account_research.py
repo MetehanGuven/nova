@@ -25,7 +25,7 @@ from ..tools.network_request_guard import NetworkRequestGuard
 from ..tools.registry import tool_id_for
 
 
-def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, governor):
+def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, governor, ai_brain=None):
     public = contract.public
     registry = default_browser_registry()
     guard = ScopeGuard()
@@ -162,7 +162,13 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
         from .account_learning import make_receipt
         receipt=make_receipt(contract,artifacts,sid,policy.metadata['source_content_hash'])
         AuditLog(conn).record(Actor.SYSTEM,'account.learning_completed',sid,receipt)
+        if ai_brain is not None:
+            AuditLog(conn).record(Actor.SYSTEM,'account.model_review',sid,
+                ai_brain.review_account_evidence(artifacts,'learning',sid))
         return LoopReport(stop_reason=LoopStop.ALL_ATTEMPTED,substate=ResearchSubstate.CONSOLIDATING,iterations=tuple(iterations))
+    if ai_brain is not None:
+        AuditLog(conn).record(Actor.SYSTEM,'account.model_review',sid,
+            ai_brain.review_account_evidence(artifacts,'research',sid))
     state, reason = assess(public, artifacts)
     fid = None
     if state == 'REPRODUCED':

@@ -1,3 +1,49 @@
+# Ara teslim — yerel model danışmanı, 2026-10-15 Europe/Istanbul
+
+Başlangıç4916ef6; önceki native/Kali kabulü aşağıda tarihsel kanıttır.
+
+- Hesap öğrenme/araştırma sonunda mevcut LocalAIBrain/provider/router üzerinden
+  dar ADVISORY_ONLY değerlendirme eklendi. Girdi yalnız kanıt kimlikleri,
+  durumlar ve digest eşitlik ilişkileri; URL, credential, ham özel JSON veya
+  digest değerleri modele gönderilmez. Öneri audit/aynı raporda yürütmeden ayrı.
+  Model araştırma deneyi seçmez, yeni istek göndermez, CONFIRMED vermez.
+- Gerçek ortam: kurulu Ollama qwen2.5:3b/7b; üretimde model adı boş/disabled.
+  Yalnız izole kabul DB'sindeki kayıtlı gerçek Kali kanıtları salt okunur
+  değerlendirildi. Shared/public kontroller kayıtların değiştirilmiş türevleri;
+  yeni gerçek hedef veya native model kabulü değildir. Hedef isteği0.
+- İlk3B koşusu:2kararsız yanlış karar,1INVALID_RESPONSE(512çıktı token),
+  1ProviderTimeout; öğrenme denenmeden durdu. Bitiş nedeni eski provider'da
+  sabit stop olduğundan512'de kesilme o eski kayıtla kanıtlanamaz.
+- Provider artık gerçek done_reason taşır. Hesap yolundaki512sabit kaldırıldı;
+  mevcut768teknik varsayılan/provider sınırı. JSON schema ile karar sözleşmesi
+  kısıtlanır; beklenen araştırma etiketleri değişmedi. Kesilmiş/unknown completion
+  öneri olamaz; timeout/syntax/araştırma yanılgısı ayrı; otomatik retry yok.
+- Ölçümlü format=json koşusu:5/5INVALID_RESPONSE, hepsi gerçek stop,
+  çıktı166–489token; sorun bu koşuda çıktı kesilmesi değildir. Kayıt:
+  /tmp/nova-84-model-3b-measured.log. JSON schema koşusu ayrı kaydedilir.
+- JSON schema gerçek3B son koşu:5/5teknik geçerli(stop), **0/5 beklenen karar**.
+  Hepsi REQUEST_DETAILS/UNRESOLVED; pozitif/fixed/shared/public/learning ayrımını
+  başaramadı.162–325çıktı token,15.6–37.7s/çağrı. Kaynak:
+  /tmp/nova-84-model-3b-schema.log ve .json; kalıcı redakte ölçüm:
+  docs/MODEL_EVALUATION_84.json. İki gerçek kayıt+öğrenme altkümesi,
+  iki değiştirilmiş kontrol; yeni hedef isteği0. Şema başarısı muhakeme başarısı
+  değildir. Beklenen cevaplar üretim promptuna gömülmedi/değiştirilmedi.
+- Hedefli final:84geçti/0başarısız/1atlandı(9.49s); sonra JSON schema değişiminin
+  provider/review altkümesi29geçti. Bunlar mock/pure/yerel socket, gerçek model
+  koşusundan ayrıdır. Önce sandbox bind reddiyle11hata vardı; aynı testler izinli
+  localhost koşusunda geçti. Log:/tmp/nova-84-targeted-final-unrestricted.log.
+- Günlük/haftalık token kotası eklenmedi. Uzun model döngüsü, otomatik bağlam/
+  bütçe uyarlaması ve kesintiden devam uygulanmadı; ürün gereksinimine bağlandı.
+  Mevcut kanıt/audit kalıcılığını otonom döngü diye sunma. UNKNOWN tekrar yok.
+- Son kaynak tam çevrimdışı regresyon: **3288geçti/0başarısız/140atlandı**,
+  345.81s; /tmp/nova-84-offline-final.log. Pure/mock/SQLite/localhost testleri;
+  canlı Kali/native başarı sayılmaz. Örtüşen hedefli koşular bu sayıya eklenmez.
+ 11 staged dosyada credential desen taraması ve diff check temiz; bu desen
+  taraması resmî GitGuardian incelemesinin yerine geçmez.
+- Kurulu Nova.app önceki kabul edilen4916ef6kaynak paketi; bu danışman için
+  yeni native/build/kurulum kabulü yok. Önce karar doğruluğu engeli çözülmeli.
+  Kullanıcı edit_assets/output korunur. GitGuardian açık/doğrulanmamış.
+
 # Teslim — 2026-10-15 Europe/Istanbul
 
 Yerel `b80e491` kaynak anlamı/ayrı öğrenme onayı üzerine startup ve kabul düzeltmeleri.

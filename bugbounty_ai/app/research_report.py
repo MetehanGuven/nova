@@ -182,6 +182,13 @@ def finish_campaign(conn, settings, session_id, status):
         if learning:lines.append('Kaynak bağlı aday: '+learning['target'])
     if review:
         lines.append('Operatörün daha dar tercihleri (program izni değil): '+json.dumps(review,sort_keys=True))
+    model_reviews=[json.loads(r[0]) for r in conn.execute(
+        "SELECT details FROM audit_events WHERE session_id=? AND action='account.model_review' ORDER BY seq",(session_id,))]
+    if model_reviews:
+        lines=[line for line in lines if not line.startswith('Model kullanımı/maliyeti:')]
+        lines.extend(['','## Yerel model önerisi — yürütme veya bulgu yetkisi değildir',
+            'Bu aşamada model kanıtı değerlendirir; sonraki araç deneyini otomatik seçmez. Mevcut yürütme deterministiktir.'])
+        lines.extend(json.dumps(item,ensure_ascii=False,sort_keys=True) for item in model_reviews)
     report = clean("\n".join(lines))
     report_dir = Path(settings.db_path).parent / "reports"
     report_dir.mkdir(mode=0o700, exist_ok=True)
@@ -231,8 +238,8 @@ def finish_campaign(conn, settings, session_id, status):
         report_path.write_text(final_report)
         result["report_data"] = clean({"schema": "research-report-v1", "environment": environment, "viewing_mode": mode,
             "application_version": "0.1.0", "duration_ms": duration_ms, "send_results": states,
-            "receiver_request_count": None, "model_usage": None, "model_cost": None,
-            "source_meaning": lineage,
+            "receiver_request_count": None, "model_usage": [r.get("usage") for r in model_reviews] or None, "model_cost": None,
+            "source_meaning": lineage, "model_reviews": model_reviews,
             "completed": completed, "assessment": result["outcome_assessment"], "markdown": final_report})
         result.update(status="COMPLETED" if completed else "FAILED", exit_code=0 if completed else 1,
             stdout=final_report, report=final_report, report_path=str(report_path), completed_at=ended, duration_ms=duration_ms or 0,

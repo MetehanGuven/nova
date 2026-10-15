@@ -95,7 +95,10 @@ class OllamaLocalProvider(ModelProvider):
 
     def generate(self, request: ModelRequest) -> ModelResponse:
         prompt = "\n".join(m.content for m in request.messages)
-        payload = {"model": self._model_name, "prompt": prompt, "stream": False}
+        payload = {"model": self._model_name, "prompt": prompt, "stream": False,
+                   "options": {"num_predict": request.max_tokens, "temperature": request.temperature}}
+        if request.metadata.get("response_format") == "json":
+            payload["format"] = request.metadata.get("response_schema") or "json"
         started = time.monotonic()
         resp = self._transport.post_json(f"{self._base}/api/generate", payload, timeout_s=self._timeout)
         latency_ms = (time.monotonic() - started) * 1000.0
@@ -117,7 +120,8 @@ class OllamaLocalProvider(ModelProvider):
             token_usage=usage,
             latency_ms=latency_ms,
             cost_estimate=0.0,
-            finish_reason="stop",
+            finish_reason=(body.get("done_reason") if body.get("done") is True
+                           and body.get("done_reason") in ("stop", "length") else "unknown"),
             output_text=text,
             model_confidence=None,   # never evidence (2e/12)
             usage_known=usage_known,

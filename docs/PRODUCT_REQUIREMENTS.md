@@ -27,7 +27,7 @@ mock, yerel birim testi ve native GUI sonuçları birbirinin yerine geçmez.
 | Resmî programı edinme | **Kısmi** — `scope/rules_acquisition.py`, `rules_bundle.py`, `document_review.py` | URL/zaman/sürüm/metin konumuyla kök ve resmî bağlı kapsam, istisna, hesap, otomasyon, hız ve özel istek koşulları; okunamayan bölüm ayrı | Bounded HTTP/HTML/text/JSON ve aynı-origin bağlı belgeler var. Anonim HackerOne public GraphQL adaptörü iki gerçek programda politika+scope edinir; URL/zaman/hash/konum korunur. Genel JS renderer ve kullanıcı kontrollü platform oturumu yok. Özel program, eksik pagination veya erişim reddi kapalı kalır. |
 | Belge niyeti / anlam doğruluğu | **Kısmi** — `tools/task_plan.py`, `task_interpreter.py`, `scope/rules_extractor.py` | Salt belge okumada araştırma onayı yok. En az iki farklı gerçek program için üretim çıkarıcısından bağımsız beklenen liste; atlanan koşul, yanlış dahil hedef, yanlış yorum ayrı ölçülür | Read-only niyet ve hata hallerinin onay istememesi test edildi. Bağımsız 17 maddenin tamamı iki gerçek programın çıktı alıntılarında mevcut; 0 edinim eksikliği. Yeni bağımsız anlam listesinde 3 sınırlı yorum, 11 inceleme/desteklenmeyen koşul, 3 atlanan anlam var; karşılaştırılan normalize alanlarda yanlış yorum 0. Bu bütün belgeyi anlama iddiası değildir. Kaynak konumu/koşul/işlem/destek denetlenir; platform hükümleri aktif yetki üretmez. |
 | Kuralları her gönderimde uygulama | **Kısmi**, mevcut dar sınırları **tarihsel doğrulanmış** — `scope/rules_compiler.py`, `tools/network_request_guard.py`, `guest_send_authority.py`, `scope/traffic_quota.py` | Kapsam/metot/aralık/bütçe, kaynak/onay ve özel header/hesap koşulu hash bağlı; gerçek alıcı sayaç/header ölçümü | Kali tek kullanım ve ortak kota mevcut; genel özel header/kullanıcı adı koşulları uygulanmış değil. Header adı/değeri tahmin edilmez. Bu koşulu uygulayamayan araç seçilemez. Redirect'e veya kapsam dışına kimlik aktarılmaz. |
-| Nova'nın kendi araştırma döngüsü | **Kısmi** — `research/loop.py`, `planner.py`, `research/ai/brain.py`, `app/account_research.py` | Gözlem → gerekçeli hipotez → uygun araç → deney → değerlendirme → sonraki adım; kayıt dışı eylem yok | Loop/model danışmanı kaynakta var; mevcut hesap ürünü deterministik sekiz bacak. Genel model güdümlü gerçek araştırma kabulü yok. Model bağlılığı bu tur doğrulanmadı; fallback açık kalmalı. |
+| Nova'nın kendi araştırma döngüsü | **Kısmi** — `research/loop.py`, `planner.py`, `research/ai/brain.py`, `app/account_research.py` | Gözlem → gerekçeli hipotez → uygun araç → deney → değerlendirme → sonraki adım; kayıt dışı eylem yok | Loop/model danışmanı kaynakta var; mevcut hesap ürünü deterministik sekiz bacak. Genel model güdümlü gerçek araştırma kabulü yok. Kurulu Ollama 3B/7B doğrulandı; üretim model seçimi boş. Yeni hesap danışmanı yalnız kanıt yorumu yapar; araç seçimi/yürütme veya CONFIRMED yetkisi yok. Gerçek model değerlendirmesi ile deterministik kabul ayrı tutulur. |
 | Gerekçeli alternatif / durma | **Kısmi** — `research/loop.py`, `app/operator_review.py`, `tools/task_plan.py` | Hipotezde beklenen kanıt/elenme koşulu; ilk olumsuz bulgu bütün araştırmayı tamamlamaz; genişleme yeni onay ister | Sabit dar plan, kota/süre ve ayrı keşif/araştırma onayı var. Kanıta göre genellenebilir alternatif plan seçimi gerçek uygulamalarda doğrulanmış değil. Kör retry yok. |
 | Gerçek araç yeteneği | **Kısmi** — tool registry, `terminal_task_runner.py`, `kali_account_transport.py`, `local_burp_campaign.py` | Her işlemde kurulum/sürüm, güvenli ayar, parse/hata sözleşmesi; denetlenemeyen ağ üreten araç reddi | Sabit IP komutu, bounded Browser GET ve Burp üzerinden gönderim mevcut. Bu, sınırsız shell veya tüm Burp özellikleri değildir. Arka plan istekleri GUI tıklaması olarak gösterilmez. |
 | Güvenli hesap tanıtımı | **Kısmi** — `app/account_registration.py`, `account_contract.py`, `task_service.py`, `src/ui/views.ts` | Proje/origin/hesap bağlı, ham değer UI/log/export'ta yok; değişiklik yeni onay; kimlik ancak gerçek yanıtla doğrulanır | Bu tur özel v2/KALI dosyası UI→API importu uygulandı; proje kaydı, 0600, dosya silme/legacy fallback reddi, API hedef0 testleri var. Son native izole kabulde v3 import/yenilenen öneri/onay/gerçek Kali/rapor doğrulandı. V3/KALI ile önceden kimlik/kayıt digest'i gerekmez; kaynak bağlı JSON alan eşlemeleri ve özel dosya hâlâ gerekir. Import kimlik doğrulaması değildir. |
@@ -80,3 +80,29 @@ politika derlemesidir; genel araştırmayı tamamlanmış saymayın.
    mevcut ortamda çalışıyor diye sunulmaz.
 
 GitGuardian resmî eşleşmesi açık/doğrulanmamış kalır.
+
+
+## Yerel model işletimi ve uzun araştırma — 2026-10-15
+
+- Günlük/haftalık kullanıcı token kotası yok. Teknik bağlam/çıktı sınırlarını Nova
+  yönetir; araştırma süresi/istek bütçesi ve ortak kota bundan ayrıdır.
+- Hesap danışmanı mevcut provider/router üzerinden tamamlanmış öğrenme/araştırma
+  kanıtlarını inceler. Yalnız redakte ilişki özetleri ve kanıt kimlikleri gider.
+  Karar, gerekçe ve beklenen kanıt audit/raporda gerçek yürütmeden ayrı saklanır.
+  Bu danışman yeni deney seçmez, ağ isteği göndermez ve bulgu doğrulamaz.
+- Çıktı sınırı artık hesap yolunda512'ye sabitlenmez; mevcut768 varsayılanı ve
+  provider üst sınırı kullanılır. JSON şeması sözdizimini sınırlar, beklenen
+  araştırma cevabını seçmez. done_reason, gerçek çıktı boyu/token sayısı ve süre
+  kaydedilir; TIMEOUT, TRUNCATED, UNVERIFIED_COMPLETION, INVALID_RESPONSE ayrı.
+  Kesilmiş veya bitişi doğrulanamayan yanıt öneri olamaz; otomatik retry yok.
+- **Henüz uygulanmadı:** ölçüme göre otomatik bütçe uyarlaması; uzun süreli model
+  döngüsü/checkpoint ve kesintiden devam. Bunlar tamamlanmış sayılmayacak.
+  Mevcut artifact/audit kalıcılığı bu yeteneklere eşdeğer değildir.
+- Sonraki döngü kalıcı gözlem/kanıt, hipotez, kısa karar gerekçesi, plan ve kalan
+  bütçeyi tutmalı. Yeni çağrı için seçilen bağlam kapsam/yasakları ve kritik
+  kanıtları kaybetmemeli; yetki özetten değil sunucudaki güncel asıl kayıttan
+  doğrulanmalı. Model çağrısını tekrar değerlendirme hedef isteğini tekrar
+  göndermek değildir. UNKNOWN otomatik tekrarlanamaz.
+- Kullanıcıya durma nedeni açık olmalı: onaylı süre/istek bütçesi, kapsam/yetki,
+  teknik hata, yetersiz kanıt veya tamamlanma. Yerel model hatası kullanım hakkı
+  bitmiş olarak sunulmaz. Genel otonom araştırma ve native model kabulü açık.

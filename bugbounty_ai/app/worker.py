@@ -412,7 +412,7 @@ class ResearchWorker:
             if contract is None or contract.public != policy.metadata["account_boundary_contract"]:
                 raise WorkerError("In-memory account authority unavailable; no automatic resume")
             return run_account_comparison(conn, self._settings, sid, machine, rs, policy,
-                                          contract, self._resource_governor)
+                                          contract, self._resource_governor, ai_brain=self._ai_brain)
         from ..tools.browser_bridge import ChromeStartupError, ControlledBrowserBridge, find_chrome_executable
         from ..tools.browser_executor import BrowserConnectionSpec, BrowserRequestInterceptor, RealBrowserTransport
         from ..tools.browser_adapter import default_browser_registry
