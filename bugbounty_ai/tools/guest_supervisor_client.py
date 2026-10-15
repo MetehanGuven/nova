@@ -176,13 +176,20 @@ class KaliGuestSupervisorClient:
         rc, _, _ = self._exec_vmrun("CopyFileFromHostToGuest", [str(host_path), delivered])
         if rc:
             raise SupervisorJobError("Guest file delivery failed")
-        rc, _, _ = self._exec_vmrun("runProgramInGuest", ["/bin/chmod", "0600", delivered])
-        if rc:
-            raise SupervisorJobError("Guest file permissions unavailable")
         if atomic:
-            rc, _, _ = self._exec_vmrun("runProgramInGuest", ["/bin/mv", "-T", delivered, str(guest_path)])
+            # One guest invocation keeps permission hardening before publication
+            # without spending another VMware round trip on activation delivery.
+            code = ("import os,stat; src=" + repr(delivered) + "; dst=" + repr(str(guest_path)) + "; "
+                    "fd=os.open(src,os.O_RDONLY|os.O_NOFOLLOW); s=os.fstat(fd); "
+                    "assert stat.S_ISREG(s.st_mode) and s.st_uid==os.getuid(); "
+                    "os.fchmod(fd,0o600); os.fsync(fd); os.replace(src,dst); os.close(fd)")
+            rc, _, _ = self._exec_vmrun("runProgramInGuest", ["/usr/bin/python3", "-c", code])
             if rc:
                 raise SupervisorJobError("Guest atomic publication unavailable")
+        else:
+            rc, _, _ = self._exec_vmrun("runProgramInGuest", ["/bin/chmod", "0600", delivered])
+            if rc:
+                raise SupervisorJobError("Guest file permissions unavailable")
 
     def read_guest_json(self, guest_path):
         if not str(guest_path).startswith(self._guest_state + "/"):

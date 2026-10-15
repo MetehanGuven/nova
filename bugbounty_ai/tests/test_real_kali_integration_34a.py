@@ -1008,6 +1008,8 @@ class TestSectionECredentialAndAuditTrail:
 class TestSectionFRealEnvironmentPreflight:
     """Verifies real host VMware/Kali pre-flight probe, live /bin/true smoke, and negative control."""
 
+    @pytest.mark.skipif(os.environ.get("NOVA_TEST_REAL_KALI") != "1",
+                        reason="Explicit real VMware/Kali preflight and smoke opt-in")
     def test_real_environment_readiness_reports_ready(self):
         """Probes real environment config against the live powered-on Kali VM."""
         if not os.path.exists(VMRUN_PATH) or not os.path.exists(VMX_PATH):
@@ -1037,6 +1039,8 @@ class TestSectionFRealEnvironmentPreflight:
         assert report.guest_ip == GUEST_IP
         assert report.vmx_path == VMX_PATH
 
+    @pytest.mark.skipif(os.environ.get("NOVA_TEST_REAL_KALI") != "1",
+                        reason="Explicit real VMware/Kali preflight and smoke opt-in")
     def test_real_production_smoke_bin_true(self, tmp_path):
         """Executes /bin/true through the canonical production chain against the real Kali VM."""
         if not os.path.exists(VMRUN_PATH) or not os.path.exists(VMX_PATH):

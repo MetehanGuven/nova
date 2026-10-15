@@ -1,6 +1,55 @@
+# Teslim — 2026-10-15 Europe/Istanbul
+
+Yerel `b80e491` kaynak anlamı/ayrı öğrenme onayı üzerine startup ve kabul düzeltmeleri.
+Aşağıdaki checkpoint kayıtları tarihsel; güncel sonuç bu bölümdür.
+
+- Son gömülü NovaAcceptance (`nova-acceptance-sy9x1htq`) native sohbetten iki
+  bağımsız owned Kali uygulaması: receipts kusurlu1 CONFIRMED; notebook fixed0.
+  Her biri3 GET öğrenme → ayrı açık8 GET araştırma onayı; alıcı11,
+  owner4/other5/anon2,cookie0/excluded0. Pozitif task01a52b9fbe94,
+  negatif task3603db31a154. Kod beklenen URL/cevap içermez.
+- Native dört Markdown/JSON export;4 fixture credential eşleşmesi0. Tam app ve
+  backend kapanışı process listesiyle doğrulandı; yeniden açılınca iki rapor döndü,
+  eski yürütme onay düğmesi yok. Ledger22 yanıt; negatif gerçek alıcı yeniden
+  açılış/export sonrasında11 kaldı. API replay/backend restart ayrı canlı testte
+  reddedildi; native görünmeyen onay düğmesine sahte tıklama yapılmadı.
+- Son full **3275 geçti/0 başarısız/140 atlandı**,292.96s:
+  `/tmp/nova-83-offline-startup-final.log`. Mock/pure/SQLite/yerel socket birleşik
+  koşusudur; atlananlar canlı başarı değildir. Gerçek Kali veto3 geçti/1 erken
+  startup hatası; düzeltmeden sonra yalnız kaynak senaryosu1 geçti/19 deselected.
+  Ret/STOP/EMERGENCY/kaynak değişimi: önceki2,sonraki0,cookie0/excluded0.
+- DevToolsActivePort oluşturulup içeriği tamamlanmadan okunuyordu (IndexError,
+  alıcı0); aynı20s deadline içinde tam port/ws verisi beklenir. Pre-observation
+  aktivasyon reddi artık imzalı NOT_SENT verir; diğer belirsizlik UNKNOWN/no retry.
+  Aktivasyon publication chmod+rename tek guest çağrısında. TTL/500ms değişmedi.
+  Eski tüm aralıklı startup hataları çözüldü iddiası yok; kayıtlar korunuyor.
+- Son build `/tmp/nova-83-release-final.log`. Kabul kopyası yeniden imzalı olduğu
+  için full binary hash build'den farklı; __TEXT text/const/cstring aynı.
+  /Applications/Nova.app kuruldu; önceki bundle
+  `/Applications/Nova.app.previous-20261015-065236Z` korunuyor. Build→kurulu72
+  dosya/link girdisi birebir eşleşti; native SHA256
+  c6b341a25bc5dc8adbdb66e643a64c06914a81cdadb5f6663c619edf3df04ab2.
+  Production kullanıcı profili kabul için açılmadı.
+- Anlam sınırı: bağımsız17 hükümde3 dar yorum/11 review-unsupported/3 eksik;
+  değerlendirilen normalize alanlarda yanlış eşleme0, genel anlama iddiası yok.
+  Kaynaklı literal metot/aralık/concurrency/toplam kota mevcut guard'a bağlı.
+  Mandatory header uygulanmaz ve yürütme engellenir; dış hedef aktif testi yok.
+- Kullanıcı edit_assets/output korunur, stage edilmez. GitGuardian açık/doğrulanmamış.
+
+## Sonraki öncelik: gerçek çalışma zamanı model kararı
+
+15 Ekim salt-okunur kontrol: Ollama localhost11434 çalışıyor; qwen2.5:7b ve
+qwen2.5:3b kurulu,16GiB RAM/8 CPU. Nova'nın mevcut environment model adı boş:
+AIBrainConfig.enabled=False. Hesap kabulü deterministik akıştır; Codex muhakemesi
+Nova yeteneği değildir. Model indirilmedi/ücretli API açılmadı. Genel model güdümlü
+araştırma ve bağlı karar kabulü henüz yapılmadı; yeni kullanıcı önceliğidir.
+
+---
+
 # Devam checkpoint — 2026-10-14 Europe/Istanbul
 
-Başlangıç/HEAD `bf67f27`; bu tur henüz commit/push/install yapılmadı. Aşağıdaki
+Başlangıç `bf67f27`; ürün değişiklikleri yerel `b80e491` commit’inde.
+Aktivasyon düzeltmesi çalışma ağacında; push/install henüz yapılmadı. Aşağıdaki
 önceki teslim tarihsel. Kullanıcıya ait `edit_assets/` ve `output/` bu görev dışı;
 korunmalı ve bu değişikliklerle stage edilmemeli.
 
@@ -60,8 +109,63 @@ korunmalı ve bu değişikliklerle stage edilmemeli.
 - Yeni ayrı owned kampanya `/tmp/nova-82-native-positive-2`, kaynak61433,
   öğrenme `task-program-f947b700c2d1`3 gözlem tamamlandı. Native devam düğmesi
   öğrenilen aday/3kanıt ile ayrı8GET önerisi gösterdi; ikinci açık onay alındı.
-  Araştırma `task-program-ed9a5a92128d` hâlâ çalışıyor; sonucunu kontrol et.
-  Fixture CLI session30186; süreli, bitmeden sayaç/export/restart kabulü yapılmalı.
+  Araştırma `task-program-ed9a5a92128d` FAILED:7 yanıt,son guest sonuçsuz UNKNOWN.
+  Native rapor tamamlanmamış araştırmayı doğru ayırıyor; otomatik tekrar yok.
+  Fikstür son alıcı kaydı10,owner4/other4/anon2,cookie0/excluded0.
+  Son job `job-ba1bb5c694564752857268d3eda6e50b`: Chrome başlamadan
+  wait_for_activation/AuthorityUnavailable; erken hata imzalı sonuca dönüşmüyordu.
+  Önceki başarısız kayıt korunuyor. VMware aktivasyon yayınındaki ek roundtrip
+  gecikmesi olası katkı; tüm aralıklı startup hatalarının kökü çözülmüş değildir.
+- Dar düzeltme: yalnız gözlem başlamadan aktivasyon reddi imzalı FAILED/NOT_SENT
+  üretir. Sonuç yoksa UNKNOWN korunur. chmod+atomic rename tek guest çağrısında,
+  regular-file/owner/no-symlink denetimli;20s activation/TTL/500ms değiştirilmedi.
+  Yeni3 yerel test geçti; bunlar mock authority + gerçek geçici dosya işlemleridir.
+  Birlikte yetki/Browser alt kümesi54 geçti/9 canlı atlandı (yerel TLS/socket;
+  gerçek Kali değildir). İlk sandbox denemesi socket PermissionError ile36
+  başarısızdı; izinli sandbox dışı koşuda54/9. Tam offline/build/canlı veto sürüyor.
+
+## Aktivasyon düzeltmesi sonrası devam (14 Ekim)
+
+- Son kaynakla embedded engine + Tauri release `.app` üretildi. İlk engine
+  sandbox koşusu erken sonlandı; izinli koşu başarılı. İlk Tauri girişimi Cargo
+  PATH eksikliğinde durdu; mevcut ~/.cargo/bin ile başarılı. Kabul kopyası
+  `nova-acceptance-yetpvw0h`; kurulu üretim paketi değiştirilmedi.
+- Önceki `v_ejfupg` app/backend süreçleri tamamen kapandı; native yeniden açılışta
+  öğrenme ve tamamlanmamış araştırma raporları geri geldi. Eski yürütme onayı yok.
+  Native JSON export geçerli;4 fixture credential exact-match0. Ledger13 yanıt+
+  1 REGISTERED/UNKNOWN değişmedi. Bu eski başarısız koşunun persistence kanıtıdır;
+  yeni pozitif/fixed kabulü yerine geçmez.
+- İlk son full3273 geçti/1 başarısız/138 atlandı. Tek hata eski canlı preflight'ın
+  opt-in olmadan VMware Tools READY beklemesi. Gerçek readiness ve /bin/true
+  testleri NOVA_TEST_REAL_KALI=1 gerektiriyor; assertion'lar aynı. Yerel negatif
+  testler açık kaldı; dosya44 geçti/2 canlı atlandı. Nihai full tekrar sürüyor.
+
+## Son teşhis / devam
+
+- İlk nihai offline3272 geçti/140 atlandı,312.78s (`nova-83-offline-final.log`),
+  DevTools readiness düzeltmesinden ÖNCE.
+- Gerçek Kali veto3 geçti/1 başarısız/16 deselected,536.19s. Onay reddi/STOP/
+  EMERGENCY alıcı2(owner2),sonraki bacak0,cookie0/excluded0; replay/restart kontrolü
+  geçti. Kaynak değişimi testi ilk Browser başlangıcında IndexError,alıcı0:
+  kaynağa ilişkin ret henüz sınanmadı. Signed guest NOT_SENT; kayıt korundu.
+- Somut startup kusuru: DevToolsActivePort dosyası varken henüz boş/tek satır
+  olabiliyordu. Aynı20s deadline içinde iki satırlı port/ws verisi bekleniyor;
+  timeout/TTL artmadı,request retry eklenmedi. Genel observe exception'ları da
+  kategorik failure_diagnostic üretiyor; raw exception/log/body taşınmıyor.
+  Üç yeni startup unit testi dahil6 activation/publication testi geçti.
+  Kaynak senaryosu yeni izole kökte1 geçti/19 deselected,132.21s:
+  alıcı2(owner2),sonraki0,cookie0/excluded0; replay/backend restart aynı sayaç.
+  Son full3275 geçti/140 atlandı,292.96s (`nova-83-offline-startup-final.log`).
+  Son embedded/release build başarılı (`nova-83-release-final.log`).
+  Native `nova-acceptance-sy9x1htq`: owned receipts kaynağı sohbetten alındı,
+  özel girdi native formdan bağlandı; KALI/headless ve3GET öğrenme kartı açık
+  onaylandı. Öğrenme3 gözlem tamamlandı; devam düğmesi yeni8GET planı ve ayrı
+  açık onay sundu. Araştırma `task-program-01a52b9fbe94`:8 gözlem/1 CONFIRMED.
+  Native Markdown+JSON export başarılı. Fikstürün son gerçek alıcı kaydı11,
+  owner4/other5/anon2,cookie0/excluded0 (`nova-83-native-positive.log`).
+  Negatif ilk fixture kesintide süresi doldu,alıcı0; kabul sayılmaz. 15 Ekim
+  yeni `/tmp/nova-83-native-fixed-final` notebook fixture native ayrı projede
+  öğrenme onayı aldı; sonuç/araştırma/restart kabulünü tamamla.
 
 ## Açık kabul / sonraki adım
 

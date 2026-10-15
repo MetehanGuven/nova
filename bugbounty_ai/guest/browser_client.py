@@ -25,12 +25,12 @@ from urllib.parse import urlsplit
 try:
     from cdp_client import SimpleCDPClient
     from burp_envelope import BurpRequestEnvelope
-    from send_authority_client import LiveSendDecision, canonical
+    from send_authority_client import AuthorityUnavailable, LiveSendDecision, canonical
     from account_evidence import account_request_id, summarize_body, summarize_links
 except ImportError:
     from .cdp_client import SimpleCDPClient
     from ..tools.burp_envelope import BurpRequestEnvelope
-    from .send_authority_client import LiveSendDecision, canonical
+    from .send_authority_client import AuthorityUnavailable, LiveSendDecision, canonical
     from .account_evidence import account_request_id, summarize_body, summarize_links
 
 
@@ -42,6 +42,22 @@ def validate_request(envelope):
             or not p.port or p.port < 1024 or p.port == 8080 or p.query or p.fragment
             or p.username or p.password or envelope.headers):
         raise ValueError('Unsupported Kali Browser contract')
+
+
+def wait_devtools_port(port_file, proc, deadline):
+    """Chromium creates this file before completing its two-line contents."""
+    while True:
+        if time.monotonic() > deadline or proc.poll() is not None:
+            raise RuntimeError('Browser startup unavailable')
+        try:
+            lines = port_file.read_text().splitlines()
+        except FileNotFoundError:
+            lines = []
+        if (len(lines) >= 2 and lines[0].isdigit()
+                and 0 < int(lines[0]) < 65536
+                and lines[1].startswith('/devtools/browser/')):
+            return int(lines[0])
+        time.sleep(.05)
 
 
 def observe(envelope, authorize, *, chrome='/usr/bin/chromium', account=None):
@@ -86,11 +102,7 @@ def observe(envelope, authorize, *, chrome='/usr/bin/chromium', account=None):
             deadline = time.monotonic() + 20
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             port_file = Path(profile) / 'DevToolsActivePort'
-            while not port_file.exists():
-                if time.monotonic() > deadline or proc.poll() is not None:
-                    raise RuntimeError('Browser startup unavailable')
-                time.sleep(.05)
-            port = int(port_file.read_text().splitlines()[0])
+            port = wait_devtools_port(port_file, proc, deadline)
             with opener.open(f'http://127.0.0.1:{port}/json/list', timeout=2) as r:
                 tabs = json.load(r)
             tab = next(t for t in tabs if t['type'] == 'page' and t['url'] == 'about:blank')
@@ -176,6 +188,7 @@ def observe(envelope, authorize, *, chrome='/usr/bin/chromium', account=None):
         except Exception as exc:
             result['status'] = 'FAILED'
             result['error_detail'] = type(exc).__name__
+            result['failure_diagnostic'] = safe_failure_diagnostic(result['stage'], authorize, exc)
         finally:
             with lock:
                 closing = True
@@ -195,7 +208,7 @@ def observe(envelope, authorize, *, chrome='/usr/bin/chromium', account=None):
 
 def safe_failure_diagnostic(stage, authority, exc):
     """Only categorical diagnostics; no exception messages, URLs or secrets."""
-    phases = {'startup','navigate','authority','dispatch','response'}
+    phases = {'activation','startup','navigate','authority','dispatch','response'}
     channels = {'bootstrap','activation','tls_connect','consume','decision'}
     categories = {'AuthorityUnavailable','TimeoutError','ConnectionRefusedError','SSLCertVerificationError',
                   'ValueError','RuntimeError','FileExistsError','RemoteDisconnected','ConnectionResetError'}
@@ -217,8 +230,19 @@ def main():
     if account is not None:
         # Secret bootstrap is consumed into this worker's memory, never argv.
         Path(args.authority_config).unlink()
-    authority.wait_for_activation()  # Signed worker identity, not a send permit.
-    result = observe(envelope, authority, account=account)
+    try:
+        authority.wait_for_activation()  # Signed worker identity, not a send permit.
+    except AuthorityUnavailable as exc:
+        # No Browser was started and no send decision was requested. Only this
+        # pre-observation failure can positively attest NOT_SENT here.
+        result = {'request_id': envelope.request_id, 'status': 'FAILED',
+                  'status_code': 0, 'delivery_state': 'NOT_SENT',
+                  'blocked_requests': 0, 'body': '', 'headers': {},
+                  'execution_environment': 'KALI', 'stage': 'activation',
+                  'error_detail': 'AuthorityUnavailable',
+                  'failure_diagnostic': safe_failure_diagnostic('activation', authority, exc)}
+    else:
+        result = observe(envelope, authority, account=account)
     result.update(job_id=authority.config['job_id'], contract_hash=envelope.contract_hash)
     result['signature'] = hmac.new(bytes.fromhex(authority.config['key']), canonical(result), hashlib.sha256).hexdigest()
     fd = os.open(args.out, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
