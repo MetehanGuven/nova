@@ -1,3 +1,17 @@
+# Model seçimi: çağrısız karar raporu — 16 Ekim 2026 Europe/Istanbul
+
+Başlangıç54a87cd, private origin/main eşleşti. Kısa karar/kaynaklar:
+[MODEL_SELECTION_90.md](MODEL_SELECTION_90.md). Apple M3/8CPU/16GiB,
+macOS26.5.2 doğrulandı; yüksüz15s örnekte NORMAL, Ollama boş, swap2005.81MiB
+sabit, swap I/O0. Bu yeni deney için60s başlangıç kabulü değildir.
+Tek öneri Phi-4-mini-instruct Q4_K_M/Ollama;≈2.5GB indirme ve tahmini
+3.5–4.5GiB model çalışma belleği. İlk çağrıdan önce yayımlanan template'in
+tools olmayan system kapanışını doğrula; rol kaybını tekrar varsayma.
+Gemma4 E2B QAT ikinci yerel seçenek; GPT-6 Astra yalnız uzak maliyet referansı.
+160karakter/etiketlerin ürün tercihi ile anlamsal gereksinimi ayrıldı;
+eski3B yanlışları ve7B ölçülemez sonucu korunur. Yeni aday kabulü bağımsızdır.
+İndirme/model çağrısı, kod değişimi/build/test, Kali veya ücretli işlem yok.
+
 # 7B karşılaştırması bellek korumasında durdu — 16 Ekim 2026 Europe/Istanbul
 
 Başlangıç16565da; yerel HEAD ve private origin/main eşleşmesi doğrulandı.
