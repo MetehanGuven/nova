@@ -1,0 +1,71 @@
+{
+  "fixture_sha256": "cdd081e5db95a4db60e0ed730e30a5b0bb21b1f5072192baff0953f65977f4cb",
+  "target_requests": 0,
+  "model_calls": 1,
+  "synthetic": true,
+  "budget": {
+    "max_calls": 4,
+    "call_seconds": 90,
+    "wall_seconds": 400,
+    "output_tokens": 768,
+    "num_ctx": 4096,
+    "keep_alive": 0
+  },
+  "results": [],
+  "memory_samples": [
+    {
+      "pressure": 1,
+      "free_percent": 54,
+      "swap_used_mib": 3107.44,
+      "ollama_process_rss_kib": 17312
+    },
+    {
+      "pressure": 1,
+      "free_percent": 54,
+      "swap_used_mib": 3107.44,
+      "ollama_process_rss_kib": 17696
+    },
+    {
+      "pressure": 1,
+      "free_percent": 51,
+      "swap_used_mib": 3107.44,
+      "ollama_process_rss_kib": 1702576
+    },
+    {
+      "pressure": 1,
+      "free_percent": 35,
+      "swap_used_mib": 3107.44,
+      "ollama_process_rss_kib": 2142272
+    },
+    {
+      "pressure": 1,
+      "free_percent": 36,
+      "swap_used_mib": 3107.44,
+      "ollama_process_rss_kib": 2142752
+    },
+    {
+      "pressure": 1,
+      "free_percent": 35,
+      "swap_used_mib": 3107.44,
+      "ollama_process_rss_kib": 2144816
+    },
+    {
+      "pressure": 2,
+      "free_percent": 34,
+      "swap_used_mib": 3107.44,
+      "ollama_process_rss_kib": 2144784
+    }
+  ],
+  "status": "STOPPED_MEMORY_PRESSURE",
+  "server_version": "0.35.0",
+  "inventory_identity": [
+    {
+      "name": "qwen2.5:3b",
+      "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "size": 1929912432,
+      "modified_at": "2026-10-01T15:32:45.350138918+03:00"
+    }
+  ],
+  "cleanup_resident_models": [],
+  "elapsed_seconds": 10.98
+}
