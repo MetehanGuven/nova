@@ -44,6 +44,9 @@ def test_real_provider_contract_is_bounded_and_auditable_with_mock_transport():
     assert r['status']=='AVAILABLE' and r['execution_authority'] is False
     assert r['implemented_as']=='ADVISORY_ONLY' and r['usage']['completion_tokens']==12
     assert len(captured)==1 and captured[0]['options']['num_predict']==768
+    assert captured[0]['system'].startswith('Review authorized local account evidence.')
+    assert json.loads(captured[0]['prompt'])['stage']=='learning'
+    assert 'must-not-leave' not in captured[0]['system']
     assert captured[0]['format']['properties']['decision']['enum']==['PROPOSE_RESEARCH','REQUEST_DETAILS','STOP'] and 'must-not-leave' not in captured[0]['prompt']
 
 
@@ -69,3 +72,19 @@ def test_timeout_is_technical_not_quota_or_decision():
         raise ProviderTimeout('timeout')
     r=LocalAIBrain(AIBrainConfig(model='owned-model'),transport=FakeTransport(handler)).review_account_evidence(artifacts(),'learning','isolated')
     assert r['status']=='TIMEOUT' and r['latency_ms']>=0 and 'proposal' not in r
+
+
+def test_parser_enforces_same_limits_as_advertised_schema():
+    from bugbounty_ai.research.ai.account_review import response_schema
+    context = {"observations": [{"evidence_id": str(i)} for i in range(4)]}
+    schema = response_schema(context)
+    assert schema["properties"]["evidence_ids"]["maxItems"] == 3
+    data = answer(); data["evidence_ids"] = ["0", "1", "2"]
+    data["reason"] = "r" * 160
+    assert parse_review(json.dumps(data), context)["reason"] == data["reason"]
+    data["evidence_ids"].append("3")
+    with pytest.raises(ValueError): parse_review(json.dumps(data), context)
+    data["evidence_ids"] = ["0"]
+    for key in ("reason", "expected_evidence"):
+        bad = dict(data, **{key: "r" * 161})
+        with pytest.raises(ValueError): parse_review(json.dumps(bad), context)

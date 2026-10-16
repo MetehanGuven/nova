@@ -1,3 +1,24 @@
+# Dört kararın teşhisi ve rol sınırı düzeltmesi — 16 Ekim 2026
+
+Başlangıç 8b96987. Ayrıntılı vaka/kanıt: MODEL_DIAGNOSIS_87.md.
+- Provider system/user rollerini tek prompt'a birleştiriyordu. /api/generate
+  system alanı ayrıldı; mevcut system+user(+user) caller korunur. Desteklenmeyen
+  assistant/geç system rolü sessizce düzleşmez, network öncesi hata verir.
+- Prompt'un 3 referans/160 karakter sınırı schema/parser ile eşitlendi.
+  Enum, fixture, benchmark ve beklenen kararlar değişmedi. Dört eski yanıtın
+  yanlış okuması sürüm kaydı olarak korunur; düzeltmenin model etkisi ölçülmedi.
+- 40 hedefli test geçti; caller koşusu sandbox'ta 58geçti/6bindhatası/1atlandı,
+  izinli tekrar64geçti/0başarısız/1atlandı. Mock/yerel HTTP; sayıları toplama.
+- Tekrar başlatan: Claude Desktop/Claude Code, cwd Desktop/Nova,
+  --resume a318979b-cb0e-414a-997e-c59f14c47492; NovaUITests/VisualAuditTests.
+  Kullanıcı bu ayrı oturumu durdurmalı. Salt okunur inceleme, süreç iptali yok.
+- Sonraki öneri: düzeltilmiş rol sınırıyla aynı dört teşhis girdisi, yalnız3B,
+  max4çağrı/90s/çağrı/400s başlatma bütçesi; mevcut bellek eşikleri, unload,
+  tek koşu, retry yok. Bu tur çalıştırılmadı. 7B temiz karşılaştırması açık.
+- Yeni model/Browser kabulü, build, tam regresyon yok. Önceki Browser kanıtı
+  korunur. Kali uyandırılmadı; kullanıcı verileri ve edit_assets/output korundu.
+  GitGuardian açık/doğrulanmamış. 3B yeterliliği veya genel otonomi iddiası yok.
+
 # Browser kabulü ve sabit model deneyi — 16 Ekim 2026 Europe/Istanbul
 
 Başlangıç 2d91e1b; üretim/test/deney ayarları değişmedi.

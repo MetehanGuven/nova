@@ -106,11 +106,11 @@ def parse_review(text, context):
         raise ValueError('Unsupported hypothesis')
     known={o['evidence_id'] for o in context['observations']}
     refs=data['evidence_ids']
-    if (not isinstance(refs,list) or not refs or len(refs)>8 or
+    if (not isinstance(refs,list) or not refs or len(refs)>3 or
             any(not isinstance(x,str) or x not in known for x in refs) or len(set(refs))!=len(refs)):
         raise ValueError('Unbound evidence reference')
     for key in ('reason','expected_evidence'):
-        if not isinstance(data[key],str) or not 1<=len(data[key])<=500:
+        if not isinstance(data[key],str) or not 1<=len(data[key])<=160:
             raise ValueError('Invalid decision explanation')
     return redact(data)
 
@@ -121,7 +121,7 @@ def response_schema(context):
         'properties':{
             'decision':{'type':'string','enum':['PROPOSE_RESEARCH','REQUEST_DETAILS','STOP']},
             'hypothesis':{'type':'string','enum':['POSSIBLE_ACCOUNT_BOUNDARY','REJECTED','UNRESOLVED']},
-            'evidence_ids':{'type':'array','minItems':1,'maxItems':8,'uniqueItems':True,
+            'evidence_ids':{'type':'array','minItems':1,'maxItems':3,'uniqueItems':True,
                 'items':{'type':'string','enum':[o['evidence_id'] for o in context['observations']]}},
             'reason':{'type':'string','minLength':1,'maxLength':160},
             'expected_evidence':{'type':'string','minLength':1,'maxLength':160}}}

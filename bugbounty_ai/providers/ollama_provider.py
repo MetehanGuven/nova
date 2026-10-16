@@ -94,9 +94,21 @@ class OllamaLocalProvider(ModelProvider):
     # --- generate -----------------------------------------------------------
 
     def generate(self, request: ModelRequest) -> ModelResponse:
-        prompt = "\n".join(m.content for m in request.messages)
+        # /generate has a separate system field. Never demote instructions into
+        # the user prompt or silently flatten assistant/conversation roles.
+        systems, users = [], []
+        for message in request.messages:
+            if message.role == "system" and not users:
+                systems.append(message.content)
+            elif message.role == "user":
+                users.append(message.content)
+            else:
+                raise ProviderError("Unsupported message ordering for Ollama generate")
+        prompt = "\n".join(users)
         payload = {"model": self._model_name, "prompt": prompt, "stream": False,
                    "options": {"num_predict": request.max_tokens, "temperature": request.temperature}}
+        if systems:
+            payload["system"] = "\n".join(systems)
         if request.metadata.get("response_format") == "json":
             payload["format"] = request.metadata.get("response_schema") or "json"
         started = time.monotonic()
