@@ -12,7 +12,7 @@ def artifacts():
     return {'owner_object':SimpleNamespace(artifact_id='e-owner',status=200,truncated=False,
         source_url='http://127.0.0.1:31000/object',final_url='http://127.0.0.1:31000/object',
         body=json.dumps({'schema':'account-digests-v2','private_record':True,
-                        'record_sha256':'digest','owner_sha256':'owner','secret':'must-not-leave'}))}
+                        'record_sha256':'sentinel-record-hash-value','owner_sha256':'owner','secret':'must-not-leave'}))}
 
 
 def answer(**kw):
@@ -22,7 +22,7 @@ def answer(**kw):
 
 def test_context_drops_contents_credentials_urls_and_digest_values():
     c=evidence_context(artifacts(),'learning');s=json.dumps(c)
-    assert 'must-not-leave' not in s and '127.0.0.1' not in s and 'digest' not in s
+    assert 'must-not-leave' not in s and '127.0.0.1' not in s and 'sentinel-record-hash-value' not in s
     assert c['observations'][0]['private_record'] is True
 
 

@@ -85,7 +85,7 @@ def run_account_comparison(conn, settings, sid, machine, rs, policy, contract, g
             spec = BrowserConnectionSpec(host='127.0.0.1', port=bridge.port if not kali else 9222)
             executor = build_executor(ExecutionBackend.BROWSER, conn=conn, session_id=sid, machine=machine,
                 browser_config=BrowserExecutionConfig(spec=spec, session_id=sid, enabled=True,
-                    transport=bridge if kali else RealBrowserTransport(spec=spec), scope_guard=guard, policy=policy, timeout_s=10))
+                    transport=bridge if kali else RealBrowserTransport(spec=spec, control_token=bridge.control_token), scope_guard=guard, policy=policy, timeout_s=10))
             runner = ExperimentRunner(conn=conn, session_id=sid, machine=machine, scope_guard=guard,
                 approval_gate=rs.approval_gate(), budget_store=BudgetStore(settings.db_path),
                 resource_governor=governor, executor=executor)

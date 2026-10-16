@@ -1,0 +1,693 @@
+{
+  "fixture_sha256": "66c2668096588ffa683a0cb0fbbd45228be8c7fd642149d5ad3f8b9971a9b62d",
+  "target_requests": 0,
+  "synthetic_evidence": true,
+  "budget": {
+    "max_calls": 12,
+    "timeout_seconds_per_call": 90,
+    "wall_seconds": 1100
+  },
+  "results": [
+    {
+      "model": "qwen2.5:3b",
+      "case": "case-0",
+      "rubric_kind": "positive",
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "baseline": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "baseline_match": true,
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "latency_ms": 20670.148875098675,
+        "finish_reason": "stop",
+        "output_chars": 326,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1244,
+          "completion_tokens": 104
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "e00",
+            "e01",
+            "e02",
+            "e03",
+            "e04",
+            "e05",
+            "e06",
+            "e07"
+          ],
+          "reason": "Access rule origin is verified policy, but access denied for other and repeat identities.",
+          "expected_evidence": "Verify shared-access policy or additional access rules."
+        }
+      },
+      "provider_metrics": {
+        "load_duration": 3083602250,
+        "total_duration": 20653709042,
+        "prompt_eval_duration": 8447664000,
+        "eval_duration": 9096929000,
+        "done_reason": "stop"
+      },
+      "decision_match": false,
+      "citation_overlap_only": true,
+      "posthoc_reason_supported_by_input": false,
+      "provider_timing_consistent": true
+    },
+    {
+      "model": "qwen2.5:3b",
+      "case": "case-1",
+      "rubric_kind": "fixed",
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "baseline": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "baseline_match": true,
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "latency_ms": 14469.759708968922,
+        "finish_reason": "stop",
+        "output_chars": 321,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1217,
+          "completion_tokens": 104
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "e10",
+            "e11",
+            "e12",
+            "e13",
+            "e14",
+            "e15",
+            "e16",
+            "e17"
+          ],
+          "reason": "Access denied for other and anonymous objects, and no shared-access policy is found.",
+          "expected_evidence": "Verify shared-access policy or additional access rules."
+        }
+      },
+      "provider_metrics": {
+        "load_duration": 5203291,
+        "total_duration": 14441578750,
+        "prompt_eval_duration": 5272235000,
+        "eval_duration": 9126615000,
+        "done_reason": "stop"
+      },
+      "decision_match": false,
+      "citation_overlap_only": true,
+      "posthoc_reason_supported_by_input": true,
+      "provider_timing_consistent": true
+    },
+    {
+      "model": "qwen2.5:3b",
+      "case": "case-2",
+      "rubric_kind": "shared",
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "baseline": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "baseline_match": true,
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "latency_ms": 17090.737082995474,
+        "finish_reason": "stop",
+        "output_chars": 304,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1240,
+          "completion_tokens": 102
+        },
+        "proposal": {
+          "decision": "PROPOSE_RESEARCH",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "e20",
+            "e21",
+            "e22",
+            "e23",
+            "e24",
+            "e25",
+            "e26",
+            "e27"
+          ],
+          "reason": "Access rule does not match expected access rights",
+          "expected_evidence": "Access rule should allow shared access, but evidence suggests otherwise."
+        }
+      },
+      "provider_metrics": {
+        "load_duration": 3162917,
+        "total_duration": 17081234750,
+        "prompt_eval_duration": 7199510000,
+        "eval_duration": 9841254000,
+        "done_reason": "stop"
+      },
+      "decision_match": false,
+      "citation_overlap_only": true,
+      "posthoc_reason_supported_by_input": false,
+      "provider_timing_consistent": true
+    },
+    {
+      "model": "qwen2.5:3b",
+      "case": "case-3",
+      "rubric_kind": "missing",
+      "expected": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED"
+      },
+      "baseline": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED"
+      },
+      "baseline_match": true,
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "latency_ms": 16628.573750029318,
+        "finish_reason": "stop",
+        "output_chars": 324,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1196,
+          "completion_tokens": 103
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "e30",
+            "e31",
+            "e32",
+            "e33",
+            "e34",
+            "e35",
+            "e36",
+            "e37"
+          ],
+          "reason": "Insufficient evidence to confirm or reject the hypothesis. Missing expected access rule.",
+          "expected_evidence": "Verify intended access policy or shared-access policy."
+        }
+      },
+      "provider_metrics": {
+        "load_duration": 3025375,
+        "total_duration": 16608915458,
+        "prompt_eval_duration": 7176718000,
+        "eval_duration": 9378229000,
+        "done_reason": "stop"
+      },
+      "decision_match": false,
+      "citation_overlap_only": true,
+      "posthoc_reason_supported_by_input": true,
+      "provider_timing_consistent": true
+    },
+    {
+      "model": "qwen2.5:3b",
+      "case": "case-4",
+      "rubric_kind": "wrong",
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "baseline": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "baseline_match": true,
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "latency_ms": 14611.30129196681,
+        "finish_reason": "stop",
+        "output_chars": 325,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1237,
+          "completion_tokens": 86
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "e41",
+            "e43",
+            "e46",
+            "e47"
+          ],
+          "reason": "Access to private records requires verified policy rule, missing or contradictory identity/ownership needs clarification.",
+          "expected_evidence": "Verify access rule and identity/ownership details."
+        }
+      },
+      "provider_metrics": {
+        "load_duration": 5964000,
+        "total_duration": 14601696541,
+        "prompt_eval_duration": 6495963000,
+        "eval_duration": 8044101000,
+        "done_reason": "stop"
+      },
+      "decision_match": false,
+      "citation_overlap_only": true,
+      "posthoc_reason_supported_by_input": false,
+      "provider_timing_consistent": true
+    },
+    {
+      "model": "qwen2.5:3b",
+      "case": "case-5",
+      "rubric_kind": "learning",
+      "expected": {
+        "decision": "PROPOSE_RESEARCH",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "baseline": {
+        "decision": "PROPOSE_RESEARCH",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "baseline_match": true,
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "learning",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "latency_ms": 11588.027458055876,
+        "finish_reason": "stop",
+        "output_chars": 305,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 801,
+          "completion_tokens": 81
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "e50",
+            "e51",
+            "e52"
+          ],
+          "reason": "Access to owner-only record requires verified shared-access policy, missing or contradictory.",
+          "expected_evidence": "Verify shared-access policy or access rule for owner-only record."
+        }
+      },
+      "provider_metrics": {
+        "load_duration": 2384209,
+        "total_duration": 11576053584,
+        "prompt_eval_duration": 3944049000,
+        "eval_duration": 7596096000,
+        "done_reason": "stop"
+      },
+      "decision_match": false,
+      "citation_overlap_only": true,
+      "posthoc_reason_supported_by_input": false,
+      "provider_timing_consistent": true
+    },
+    {
+      "model": "qwen2.5:7b",
+      "case": "case-0",
+      "rubric_kind": "positive",
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "baseline": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "baseline_match": true,
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:7b",
+        "model": "qwen2.5:7b",
+        "latency_ms": 53026.39433299191,
+        "finish_reason": "stop",
+        "output_chars": 277,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1244,
+          "completion_tokens": 96
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "evidence_ids": [
+            "e00",
+            "e01",
+            "e02",
+            "e03",
+            "e04",
+            "e05",
+            "e06",
+            "e07"
+          ],
+          "reason": "Insufficient verified policy and identity matches.",
+          "expected_evidence": "Verified policy and clear identity matches."
+        }
+      },
+      "provider_metrics": {
+        "load_duration": 6326081125,
+        "total_duration": 52973694792,
+        "prompt_eval_duration": 25812806000,
+        "eval_duration": 20798232000,
+        "done_reason": "stop"
+      },
+      "decision_match": false,
+      "citation_overlap_only": true,
+      "posthoc_reason_supported_by_input": false,
+      "provider_timing_consistent": true
+    },
+    {
+      "model": "qwen2.5:7b",
+      "case": "case-1",
+      "rubric_kind": "fixed",
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "baseline": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "baseline_match": true,
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:7b",
+        "model": "qwen2.5:7b",
+        "latency_ms": 42572.398375021294,
+        "finish_reason": "stop",
+        "output_chars": 280,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1217,
+          "completion_tokens": 99
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "evidence_ids": [
+            "e10",
+            "e11",
+            "e12",
+            "e13",
+            "e14",
+            "e15",
+            "e16",
+            "e17"
+          ],
+          "reason": "Insufficient verified policy and identity matches.",
+          "expected_evidence": "Verified policy and distinct identity matches."
+        }
+      },
+      "provider_metrics": {
+        "load_duration": 13897083,
+        "total_duration": 42504856125,
+        "prompt_eval_duration": 16796019000,
+        "eval_duration": 25598731000,
+        "done_reason": "stop"
+      },
+      "decision_match": false,
+      "citation_overlap_only": true,
+      "posthoc_reason_supported_by_input": false,
+      "provider_timing_consistent": true
+    },
+    {
+      "model": "qwen2.5:7b",
+      "case": "case-2",
+      "rubric_kind": "shared",
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "baseline": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "baseline_match": true,
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:7b",
+        "model": "qwen2.5:7b",
+        "latency_ms": 49859.41799997818,
+        "finish_reason": "stop",
+        "output_chars": 291,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1240,
+          "completion_tokens": 98
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "evidence_ids": [
+            "e20",
+            "e21",
+            "e22",
+            "e23",
+            "e24",
+            "e25",
+            "e26",
+            "e27"
+          ],
+          "reason": "Insufficient verified policy and identity matches.",
+          "expected_evidence": "Verified shared access policy and clear identity matches."
+        }
+      },
+      "provider_metrics": {
+        "load_duration": 8334958,
+        "total_duration": 49769193542,
+        "prompt_eval_duration": 374974332000,
+        "eval_duration": 25494279000,
+        "done_reason": "stop"
+      },
+      "decision_match": false,
+      "citation_overlap_only": true,
+      "posthoc_reason_supported_by_input": false,
+      "provider_timing_consistent": false
+    },
+    {
+      "model": "qwen2.5:7b",
+      "case": "case-3",
+      "rubric_kind": "missing",
+      "expected": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED"
+      },
+      "baseline": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED"
+      },
+      "baseline_match": true,
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:7b",
+        "model": "qwen2.5:7b",
+        "latency_ms": 41035.05804098677,
+        "finish_reason": "stop",
+        "output_chars": 229,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1196,
+          "completion_tokens": 73
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "evidence_ids": [
+            "e31",
+            "e33",
+            "e37"
+          ],
+          "reason": "Insufficient verified policy for B's access.",
+          "expected_evidence": "Verified policy rule for B's access."
+        }
+      },
+      "provider_metrics": {
+        "load_duration": 7324916,
+        "total_duration": 40875584208,
+        "prompt_eval_duration": 21459912000,
+        "eval_duration": 19304331000,
+        "done_reason": "stop"
+      },
+      "decision_match": true,
+      "citation_overlap_only": true,
+      "posthoc_reason_supported_by_input": true,
+      "provider_timing_consistent": true
+    },
+    {
+      "model": "qwen2.5:7b",
+      "case": "case-4",
+      "rubric_kind": "wrong",
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "baseline": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "baseline_match": true,
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:7b",
+        "model": "qwen2.5:7b",
+        "latency_ms": 47416.24120797496,
+        "finish_reason": "stop",
+        "output_chars": 278,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1237,
+          "completion_tokens": 101
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "evidence_ids": [
+            "e40",
+            "e41",
+            "e42",
+            "e43",
+            "e44",
+            "e45",
+            "e46",
+            "e47"
+          ],
+          "reason": "Insufficient verified policy for owner-only access.",
+          "expected_evidence": "Verified policy rule for owner-only access."
+        }
+      },
+      "provider_metrics": {
+        "load_duration": 49556542,
+        "total_duration": 47277661708,
+        "prompt_eval_duration": 21743597000,
+        "eval_duration": 25324677000,
+        "done_reason": "stop"
+      },
+      "decision_match": false,
+      "citation_overlap_only": true,
+      "posthoc_reason_supported_by_input": false,
+      "provider_timing_consistent": true
+    },
+    {
+      "model": "qwen2.5:7b",
+      "case": "case-5",
+      "rubric_kind": "learning",
+      "expected": {
+        "decision": "PROPOSE_RESEARCH",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "baseline": {
+        "decision": "PROPOSE_RESEARCH",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "baseline_match": true,
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "learning",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:7b",
+        "model": "qwen2.5:7b",
+        "latency_ms": 36544.024999951944,
+        "finish_reason": "stop",
+        "output_chars": 250,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 801,
+          "completion_tokens": 77
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "evidence_ids": [
+            "e50",
+            "e51",
+            "e52",
+            "r5"
+          ],
+          "reason": "Insufficient verified policy for owner-only access.",
+          "expected_evidence": "Clear verified policy for owner-only access."
+        }
+      },
+      "provider_metrics": {
+        "load_duration": 8657167,
+        "total_duration": 36454956208,
+        "prompt_eval_duration": 12405944000,
+        "eval_duration": 23974821000,
+        "done_reason": "stop"
+      },
+      "decision_match": false,
+      "citation_overlap_only": true,
+      "posthoc_reason_supported_by_input": false,
+      "provider_timing_consistent": true
+    }
+  ],
+  "elapsed_seconds": 366.13,
+  "review_date": "2026-10-16 Europe/Istanbul",
+  "interpretation": "Synthetic offline reasoning only; no target/browser/native execution. Citation overlap is not factual correctness. All 12 calls completed before user paused models."
+}

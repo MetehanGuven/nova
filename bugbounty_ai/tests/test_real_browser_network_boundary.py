@@ -161,7 +161,7 @@ def test_bridge_fails_closed_on_unauthorized_post():
                 "target": "http://evil-attacker.com/leak",
                 "parameters": {},
             }).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
+            headers={"Content-Type": "application/json", "Authorization":"Bearer "+bridge.control_token},
         )
         with pytest.raises(urllib.error.HTTPError) as exc_info:
             urllib.request.urlopen(req, timeout=2.0)
@@ -385,7 +385,7 @@ def test_real_browser_all_11_leak_vectors(check_chrome_environment):
 
         # Connect RealBrowserTransport to bridge
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port, driver_type="controlled_bridge")
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         # 1. Navigate to page with subresources, meta refresh, JS redirect, etc.
@@ -472,7 +472,7 @@ def test_real_browser_redirect_302_blocked(check_chrome_environment, tmp_path):
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
         class RedirectExecutor:
             def execute(self, gated):
@@ -533,7 +533,7 @@ def test_real_browser_js_redirect_blocked(check_chrome_environment):
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         transport.execute_navigate(
@@ -579,7 +579,7 @@ def test_real_browser_meta_refresh_blocked(check_chrome_environment):
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         transport.execute_navigate(
@@ -623,7 +623,7 @@ def test_real_browser_subresource_img_blocked(check_chrome_environment):
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         transport.execute_navigate(
@@ -667,7 +667,7 @@ def test_real_browser_subresource_script_blocked(check_chrome_environment):
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         transport.execute_navigate(
@@ -715,7 +715,7 @@ def test_real_browser_websocket_blocked(check_chrome_environment):
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         transport.execute_navigate(
@@ -783,7 +783,7 @@ def test_real_browser_popup_and_worker_fail_closed(check_chrome_environment):
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         # 1. Navigate to page with popup and worker spawn attempts
@@ -864,7 +864,7 @@ def test_real_browser_iframe_websocket_neutralization(check_chrome_environment):
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         transport.execute_navigate(
@@ -906,7 +906,7 @@ def test_real_browser_cdp_drop_fails_closed(check_chrome_environment):
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         # Verify initial navigation works
@@ -1002,7 +1002,7 @@ def test_real_browser_cdp_target_initial_request_dedicated_worker(check_chrome_e
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         resp = transport.execute_navigate(
@@ -1090,7 +1090,7 @@ def test_real_browser_cdp_target_initial_request_shared_worker(check_chrome_envi
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         resp = transport.execute_navigate(
@@ -1171,7 +1171,7 @@ def test_real_browser_cdp_target_initial_request_service_worker(check_chrome_env
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         resp = transport.execute_navigate(
@@ -1239,7 +1239,7 @@ def test_real_browser_cdp_target_initial_request_popup(check_chrome_environment)
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         try:
@@ -1312,7 +1312,7 @@ def test_real_browser_cdp_target_initial_request_blank_link(check_chrome_environ
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         resp = transport.execute_navigate(
@@ -1377,7 +1377,7 @@ def test_real_browser_cdp_target_initial_request_cross_origin_iframe(check_chrom
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         resp = transport.execute_navigate(
@@ -1475,7 +1475,7 @@ def test_real_browser_cdp_target_disconnect_fails_closed(check_chrome_environmen
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         # 1. Capture running Chrome process and verify it is actively alive
@@ -1567,7 +1567,7 @@ def test_real_browser_target_attached_notifier_exception_fails_closed(check_chro
     try:
         bridge.start()
         spec = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
-        transport = RealBrowserTransport(spec=spec)
+        transport = RealBrowserTransport(spec=spec, control_token=bridge.control_token)
         transport.set_interceptor(interceptor)
 
         proc = bridge._chrome_proc

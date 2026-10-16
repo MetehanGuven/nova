@@ -117,7 +117,8 @@ class ExperimentRunner:
         scopes: list,
         current_auth: AuthorizationContext | None = None,
     ) -> RunResult:
-        current_auth = current_auth or policy.authorization()
+        policy_auth = policy.authorization()
+        current_auth = current_auth or policy_auth
         # Ensure the experiment exists in the store.
         if self._store.get(experiment.experiment_id) is None:
             self._store.create(experiment)
@@ -145,18 +146,32 @@ class ExperimentRunner:
                               "operational", [f"state={self._machine.state.value}"])
 
         # 2) Authorization / scope. Stale/TOCTOU first, then user attestation, action permissions, ScopeGuard.
-        if (x.scope_version != current_auth.scope_version
+        if (x.scope_version != policy_auth.scope_version
+                or x.policy_version != policy_auth.policy_version
+                or x.authorization_source != policy_auth.authorization_source
+                or x.scope_version != current_auth.scope_version
                 or x.policy_version != current_auth.policy_version
                 or x.authorization_source != current_auth.authorization_source
                 or not verify_policy_toctou(policy, x.policy_version, x.policy_hash)):
             return self._fail(x, ExperimentStatus.BLOCKED, RunOutcome.BLOCKED,
                               "scope", ["stale_authorization"])
-        if not current_auth.has_explicit_user_authorization():
+        # Caller-supplied context can detect staleness, never widen the active policy.
+        if not policy_auth.has_explicit_user_authorization() or not current_auth.has_explicit_user_authorization():
             return self._fail(x, ExperimentStatus.BLOCKED, RunOutcome.BLOCKED,
                               "scope", ["unauthorized_no_user_attestation"])
-        if not current_auth.action_permitted(x.action_type):
+        if not policy_auth.action_permitted(x.action_type) or not current_auth.action_permitted(x.action_type):
             return self._fail(x, ExperimentStatus.BLOCKED, RunOutcome.BLOCKED,
                               "scope", ["action_forbidden_by_policy", f"action={x.action_type}"])
+        # Check the destination actually carried to the executor, not a benign decoy.
+        ref = x.target_ref or ''
+        if ref.startswith(('http://', 'https://')):
+            actual = Target.from_url(ref)
+            matches = (actual.scheme,actual.host,actual.port,actual.path) == (target.scheme,target.host,target.port,target.path)
+        else:
+            matches = x.action_type == 'system.network_summary' or ref.lower().rstrip('.') == target.host.lower().rstrip('.')
+        if not matches:
+            return self._fail(x, ExperimentStatus.BLOCKED, RunOutcome.BLOCKED,
+                              "scope", ["execution_target_mismatch"])
         decision = self._scope.check(target, policy, session_id=self._sid)
         if decision.verdict is ScopeVerdict.DENIED:
             return self._fail(x, ExperimentStatus.BLOCKED, RunOutcome.BLOCKED,
@@ -193,8 +208,16 @@ class ExperimentRunner:
 
         # Durable proof that gates 1-5 passed for THIS experiment. It is the
         # only key to EXECUTING, and it is spent by the transition below.
-        self._store.grant_gate_clearance(x.experiment_id)
-        self._store.transition(x.experiment_id, ExperimentStatus.EXECUTING)
+        try:
+            self._store.grant_gate_clearance(x.experiment_id)
+            self._store.transition(x.experiment_id, ExperimentStatus.EXECUTING)
+        except Exception as exc:
+            # The durable operation ledger and charged call remain conservative.
+            # No automatic refund or replay if clearance consumption is uncertain.
+            self._audit_gate(x.experiment_id, "clearance", "FAILED",
+                             {"error_category": type(exc).__name__})
+            return RunResult(RunOutcome.BLOCKED, self._store.get(x.experiment_id).status,
+                             gate_failed="clearance", reasons=("clearance_error",))
         self._audit_gate(x.experiment_id, "executor", "EXECUTING")
         try:
             result = self._executor.execute(x)

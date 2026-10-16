@@ -1,3 +1,36 @@
+# Teslim incelemesi — 16 Ekim 2026 Europe/Istanbul
+
+Başlangıç b3a13a7. Önceki0/5 kaydı aşağıda tarihsel; güncel yorum:
+`docs/MODEL_REVIEW_85.md`, ölçüm `docs/MODEL_EVALUATION_85.json`.
+
+- Önceki değerlendirme eksik erişim politikası ve belirsiz digest semantiği
+  içeriyordu. private=false shared izin değildir; anonim erişim owner-only
+  hipotezini otomatik çürütmez. Eski0/5 model kapasitesi kanıtı sayılmaz.
+- Ayrı altı sentetik vaka çağrı öncesi hash ile sabitlendi; etiketler modele
+  verilmedi. Aynı sözleşmede3B0/6,7B1/6tam karar; basit kural6/6. Her model6/6
+  teknik stop/şema geçerli. 7B yalnız eksik politikada doğru çekimser. Kimlik
+  referansları geçerli olsa da gerekçeler çoğunlukla verilen gerçekle uyuşmuyor.
+  Genelleme/model kapasitesi hükmü yok. Model yetkisi genişletilmedi.
+-12çağrı366.13s'de kullanıcı durdurmasından önce tamamlandı. Son devamda yeni
+  model çağrısı/Kali uyandırma yok. Süre/çıktı/ilk yükleme ölçüldü; RAM zirvesi
+  ölçülmedi. Bir provider alt süre metriği tutarsız, duvar saati esas.
+- Mevcut danışman girdisi rol/ilişki/presence anlamlarını ve araç önkoşullarını
+  taşıyor. Üretimde doğrulanmış kaynaklı erişim hükmü yoksa açıkça unknown;
+  operatör haritasından izin üretilmiyor. Dinamik araştırma hâlâ uygulanmadı.
+- Runner: caller hedefiyle kalıcı yürütme hedefi ve aktif politika izin/sürüm
+  bağı düzeltildi. Clearance hatası audit/engelleme; ledger/kota korunur,
+  otomatik refund veya replay yok. Browser bridge: bellekte instance auth,
+  sınırlı gövde/okuma, redakte hata; kill doğrulanamazsa interception korunur.
+  Seri HTTPServer; genel DoS veya sıfır yarış iddiası yok.
+- Hedefli104geçti/29atlandı; etkilenen regresyon324geçti/0başarısız/40atlandı
+  (58.09s). Örtüşür, toplanmaz. Pure/mock/SQLite/yerel HTTP; canlı model ölçümü
+  ayrı, yeni Chrome/Kali/API/native kabul yok. Yeni build/kurulum yapılmadı.
+- Sonraki tek geliştirme: mevcut danışman girdisini kaynak bağlı A/B erişim
+  matrisi olarak düzleştirip yeni bağımsız kör setle ölçmek; canlı araştırma
+  yetkisi eklememek. Kullanıcı istemeden Kali/Ollama'yı tekrar açma.
+- edit_assets/output korunur; kullanıcı DB/emergency/Burp değişmedi.
+  GitGuardian açık/doğrulanmamış.
+
 # Ara teslim — yerel model danışmanı, 2026-10-15 Europe/Istanbul
 
 Başlangıç4916ef6; önceki native/Kali kabulü aşağıda tarihsel kanıttır.

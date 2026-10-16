@@ -118,7 +118,7 @@ def test_real_chrome_requests_counted_before_wire(tmp_path, scenario, monkeypatc
                 return result
         runner._executor = HoldObservation(config=BrowserExecutionConfig(
             spec=BrowserConnectionSpec(port=bridge.port), session_id=machine.session_id,
-            enabled=True, transport=RealBrowserTransport(spec=BrowserConnectionSpec(port=bridge.port)), policy=policy),
+            enabled=True, transport=RealBrowserTransport(spec=BrowserConnectionSpec(port=bridge.port), control_token=bridge.control_token), policy=policy),
             machine=machine, conn=conn)
         outcome = runner.run(experiment, target=Target.from_url(target.url), policy=policy, scopes=[(BudgetScope.SESSION, machine.session_id)])
         assert outside.hits == []

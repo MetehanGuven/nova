@@ -682,7 +682,8 @@ class RealBrowserTransport(BrowserTransport):
     - Fails closed on connection refused or timeout.
     """
 
-    def __init__(self, *, spec: BrowserConnectionSpec) -> None:
+    def __init__(self, *, spec: BrowserConnectionSpec, control_token: str | None = None) -> None:
+        self._control_token = control_token
         self._spec = spec
         self._interceptor: BrowserRequestInterceptor | None = None
 
@@ -736,7 +737,8 @@ class RealBrowserTransport(BrowserTransport):
             "block_subresource_leaks": True,
         }
         encoded = json.dumps(payload).encode("utf-8")
-        req = urllib.request.Request(url, data=encoded, headers={"Content-Type": "application/json"})
+        req = urllib.request.Request(url, data=encoded, headers={"Content-Type": "application/json",
+            **({"Authorization": "Bearer " + self._control_token} if self._control_token else {})})
         timeout_s = limits.get("timeout_s", 5.0)
         max_bytes = limits.get("max_response_bytes", MAX_OUTPUT_BYTES)
 

@@ -447,7 +447,7 @@ class ResearchWorker:
             connection = BrowserConnectionSpec(host="127.0.0.1", port=bridge.port)
             executor = build_executor(ExecutionBackend.BROWSER, conn=conn, session_id=sid, machine=machine,
                 browser_config=BrowserExecutionConfig(spec=connection, session_id=sid, enabled=True,
-                    transport=RealBrowserTransport(spec=connection), scope_guard=guard, policy=policy, timeout_s=10))
+                    transport=RealBrowserTransport(spec=connection, control_token=bridge.control_token), scope_guard=guard, policy=policy, timeout_s=10))
             runner = ExperimentRunner(conn=conn, session_id=sid, machine=machine, scope_guard=guard,
                 approval_gate=rs.approval_gate(), budget_store=BudgetStore(self._settings.db_path),
                 resource_governor=self._resource_governor, executor=executor)

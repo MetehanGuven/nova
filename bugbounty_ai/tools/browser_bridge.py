@@ -26,6 +26,8 @@ from __future__ import annotations
 
 import base64
 import http.server
+import secrets
+import hmac
 import json
 import os
 from pathlib import Path
@@ -89,6 +91,9 @@ class ControlledBrowserBridge:
         account_credential: str | None = None,
         account_secrets: tuple[str, ...] = (),
     ) -> None:
+        if host not in ('localhost','127.0.0.1'):
+            raise ValueError('Browser bridge must bind loopback')
+        self.control_token = secrets.token_urlsafe(32)
         self.host = host
         self.port = port
         self.chrome_binary = chrome_binary or find_chrome_executable()
@@ -598,7 +603,10 @@ class ControlledBrowserBridge:
                 proc.kill()
                 proc.wait(timeout=2.0)
             except Exception:
-                pass
+                # Closing interception on a possibly live process can release a
+                # paused request. Preserve ownership/CDP for explicit cleanup.
+                self._chrome_proc = proc
+                return
 
         page_cdp = self._page_cdp
         self._page_cdp = None
@@ -628,6 +636,10 @@ class ControlledBrowserBridge:
         bridge = self
 
         class BridgeHTTPHandler(http.server.BaseHTTPRequestHandler):
+            def setup(self):
+                super().setup()
+                self.connection.settimeout(2)
+
             def log_message(self, format, *args):
                 pass
 
@@ -644,14 +656,33 @@ class ControlledBrowserBridge:
                     self._send_json(404, {"detail": "Endpoint not found"})
 
             def do_POST(self):
-                length = int(self.headers.get("Content-Length", 0))
-                body = self.rfile.read(length) if length > 0 else b"{}"
+                if not hmac.compare_digest(self.headers.get('Authorization',''), 'Bearer '+bridge.control_token):
+                    self._send_json(403, {'detail':'Bridge authentication required'})
+                    return
+                try:
+                    length = int(self.headers.get("Content-Length", 0))
+                except ValueError:
+                    self._send_json(400, {'detail':'Invalid length'})
+                    return
+                if length < 1 or length > 65536:
+                    self._send_json(413, {'detail':'Bounded payload required'})
+                    return
+                self.connection.settimeout(2)
+                try:
+                    body = self.rfile.read(length)
+                except (TimeoutError, OSError):
+                    self.close_connection=True
+                    return
                 try:
                     req_data = json.loads(body.decode("utf-8"))
                 except Exception:
                     self._send_json(400, {"detail": "Invalid JSON payload"})
                     return
 
+                if (not isinstance(req_data,dict) or not isinstance(req_data.get('parameters',{}),dict)
+                        or not isinstance(req_data.get('action'),str) or not isinstance(req_data.get('target'),str)):
+                    self._send_json(400, {'detail':'Invalid request shape'})
+                    return
                 action = req_data.get("action", "")
                 target = req_data.get("target", "")
                 params = req_data.get("parameters", {})
@@ -660,10 +691,10 @@ class ControlledBrowserBridge:
                     res = bridge._dispatch_action(action, target, params)
                     self._send_json(200, res)
                 except BrowserSecurityError as exc:
-                    self._send_json(403, {"detail": f"Scope or Security boundary blocked: {exc}"})
+                    self._send_json(403, {"detail": "Scope or Security boundary blocked"})
                 except Exception as exc:
                     bridge._stop_chrome()
-                    self._send_json(500, {"detail": f"Bridge execution error: {type(exc).__name__}: {exc}"})
+                    self._send_json(500, {"detail": f"Bridge execution error: {type(exc).__name__}"})
 
             def _send_json(self, status: int, data: dict[str, Any]):
                 self.close_connection = True

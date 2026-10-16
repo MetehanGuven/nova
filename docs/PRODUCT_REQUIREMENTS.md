@@ -106,3 +106,15 @@ GitGuardian resmî eşleşmesi açık/doğrulanmamış kalır.
 - Kullanıcıya durma nedeni açık olmalı: onaylı süre/istek bütçesi, kapsam/yetki,
   teknik hata, yetersiz kanıt veya tamamlanma. Yerel model hatası kullanım hakkı
   bitmiş olarak sunulmaz. Genel otonom araştırma ve native model kabulü açık.
+
+
+### 16 Ekim model değerlendirme düzeltmesi
+
+Eski0/5, eksik politika ve bazı hatalı beklenen etiketlerle ölçüldüğünden salt
+kapasite sonucu değildir. MODEL_REVIEW_85.md geçerlilik incelemesi ve üç mimari
+iddianın kaynak/test sınıflandırmasıdır. Ayrı sentetik6vakada3B0/6,7B1/6tam karar;
+her iki model teknik olarak çalıştı, güvenilir araç seçimi kanıtlanmadı. Yeni
+canlı yetki/paket kabulü yok. Model danışmanının üretim girdisindeki kaynaklı
+beklenen erişim hükmü bağlanmadığı yerde unknown açık kalır. Sonraki öncelik
+aynı girdiyi kaynak bağlı A/B erişim matrisiyle sadeleştirip yeni kör setle
+ölçmek; yeni danışman/framework veya daha büyük model kurmak değildir.
