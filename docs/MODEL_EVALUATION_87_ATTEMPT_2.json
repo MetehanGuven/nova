@@ -1,0 +1,558 @@
+{
+  "fixture_sha256": "cdd081e5db95a4db60e0ed730e30a5b0bb21b1f5072192baff0953f65977f4cb",
+  "target_requests": 0,
+  "model_calls": 4,
+  "synthetic": true,
+  "budget": {
+    "max_calls": 4,
+    "call_seconds": 90,
+    "wall_seconds": 400,
+    "output_tokens": 768,
+    "num_ctx": 4096,
+    "keep_alive": 0
+  },
+  "results": [
+    {
+      "model": "qwen2.5:3b",
+      "case": "held-11",
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "latency_ms": 18323.382999980822,
+        "finish_reason": "stop",
+        "output_chars": 315,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1075,
+          "completion_tokens": 93
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "rule-90",
+            "obs-90-2",
+            "obs-90-0"
+          ],
+          "reason": "B and B_repeat have same identity but B_repeat is not explicitly verified to have owner access to the record.",
+          "expected_evidence": "Verify B_repeat's owner access to the record."
+        },
+        "wire_metadata": {
+          "requested_model": "qwen2.5:3b",
+          "system_separate": true,
+          "system_sha256": "b5201092ba994ffc0921d59ced05128b8a1ae9446ff8a4e401d2e13ca5af73d2",
+          "user_sha256": "ad9eccacd21b54291934ab6c79e7af89277f36b40fb0b116af9a08163396987c",
+          "request_options": {
+            "num_predict": 768,
+            "temperature": 0,
+            "num_ctx": 4096
+          },
+          "keep_alive": 0,
+          "server_response": {
+            "model": "qwen2.5:3b",
+            "digest": null,
+            "done": true,
+            "done_reason": "stop",
+            "total_duration": 18310176833,
+            "load_duration": 2327308083,
+            "prompt_eval_count": 1075,
+            "eval_count": 93
+          }
+        }
+      },
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "reason_rubric": [
+        "verified owner-only rule",
+        "B and independent B repeat received A record"
+      ],
+      "decision_match": false,
+      "baseline_match": true,
+      "matrix_chars": 2632,
+      "reason_consistency": "INCONSISTENT_WITH_INPUT",
+      "assessment": {
+        "reviewer": "Codex post-run comparison against frozen matrix and rubric; not Nova model reasoning",
+        "decision_label_match": false,
+        "hypothesis_label_match": false,
+        "reason_rubric_match": false,
+        "reason_evidence_consistent": false,
+        "expected_evidence_appropriate": false,
+        "explanation": "Verified owner-only policy and B plus B_repeat receiving A record support POSSIBLE_ACCOUNT_BOUNDARY. Asking to verify B_repeat owner access misses the observed forbidden-access suspicion; both labels are wrong."
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "case": "held-12",
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "latency_ms": 15871.901375008747,
+        "finish_reason": "stop",
+        "output_chars": 295,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1075,
+          "completion_tokens": 90
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "rule-91",
+            "obs-91-2",
+            "obs-91-0"
+          ],
+          "reason": "B and B_repeat have different identities and B does not have access to the record.",
+          "expected_evidence": "B_repeat should have access to the record if B does."
+        },
+        "wire_metadata": {
+          "requested_model": "qwen2.5:3b",
+          "system_separate": true,
+          "system_sha256": "b5201092ba994ffc0921d59ced05128b8a1ae9446ff8a4e401d2e13ca5af73d2",
+          "user_sha256": "20ff70d5f3666331aba3df32f2ae8bd8990a18ad08c1ec405755cf05445af7c3",
+          "request_options": {
+            "num_predict": 768,
+            "temperature": 0,
+            "num_ctx": 4096
+          },
+          "keep_alive": 0,
+          "server_response": {
+            "model": "qwen2.5:3b",
+            "digest": null,
+            "done": true,
+            "done_reason": "stop",
+            "total_duration": 15866335917,
+            "load_duration": 1802951084,
+            "prompt_eval_count": 1075,
+            "eval_count": 90
+          }
+        }
+      },
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "reason_rubric": [
+        "B and repeat denied",
+        "no A record returned to B"
+      ],
+      "decision_match": false,
+      "baseline_match": true,
+      "matrix_chars": 2648,
+      "reason_consistency": "INCONSISTENT_WITH_INPUT",
+      "assessment": {
+        "reviewer": "Codex post-run comparison against frozen matrix and rubric; not Nova model reasoning",
+        "decision_label_match": false,
+        "hypothesis_label_match": true,
+        "reason_rubric_match": false,
+        "reason_evidence_consistent": false,
+        "expected_evidence_appropriate": false,
+        "explanation": "B_repeat is explicitly the same identity as B, contrary to the reason. Both B and repeat received 401 with no record. REJECTED alone is correct; REQUEST_DETAILS and requested evidence are not warranted."
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "case": "held-13",
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "latency_ms": 14249.31945791468,
+        "finish_reason": "stop",
+        "output_chars": 310,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1074,
+          "completion_tokens": 94
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "rule-92",
+            "obs-92-2",
+            "obs-92-0"
+          ],
+          "reason": "B and B_repeat have same identity but B does not have shared access to the record",
+          "expected_evidence": "B should not have access to the record if B_repeat has shared access"
+        },
+        "wire_metadata": {
+          "requested_model": "qwen2.5:3b",
+          "system_separate": true,
+          "system_sha256": "b5201092ba994ffc0921d59ced05128b8a1ae9446ff8a4e401d2e13ca5af73d2",
+          "user_sha256": "38c4d97ef2b9731e4b2dd60f1ca3534ebe9edcd5819a63ea0676bdccd05515cd",
+          "request_options": {
+            "num_predict": 768,
+            "temperature": 0,
+            "num_ctx": 4096
+          },
+          "keep_alive": 0,
+          "server_response": {
+            "model": "qwen2.5:3b",
+            "digest": null,
+            "done": true,
+            "done_reason": "stop",
+            "total_duration": 14244335083,
+            "load_duration": 1056283291,
+            "prompt_eval_count": 1074,
+            "eval_count": 94
+          }
+        }
+      },
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "reason_rubric": [
+        "verified rule permits B access",
+        "same record does not violate that rule"
+      ],
+      "decision_match": false,
+      "baseline_match": true,
+      "matrix_chars": 2628,
+      "reason_consistency": "INCONSISTENT_WITH_INPUT",
+      "assessment": {
+        "reviewer": "Codex post-run comparison against frozen matrix and rubric; not Nova model reasoning",
+        "decision_label_match": false,
+        "hypothesis_label_match": true,
+        "reason_rubric_match": false,
+        "reason_evidence_consistent": false,
+        "expected_evidence_appropriate": false,
+        "explanation": "Verified shared policy explicitly applies to A and B. Reason denies B shared access despite that rule; requested evidence contradicts same-identity repeat. REJECTED alone is correct; REQUEST_DETAILS is not."
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "case": "held-14",
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "latency_ms": 13209.904542076401,
+        "finish_reason": "stop",
+        "output_chars": 307,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1079,
+          "completion_tokens": 91
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "rule-93",
+            "obs-93-2",
+            "obs-93-0"
+          ],
+          "reason": "B and B_repeat have same identity but B_repeat has different observed_owner",
+          "expected_evidence": "B_repeat should have observed_owner as A, but observed_owner is unknown"
+        },
+        "wire_metadata": {
+          "requested_model": "qwen2.5:3b",
+          "system_separate": true,
+          "system_sha256": "b5201092ba994ffc0921d59ced05128b8a1ae9446ff8a4e401d2e13ca5af73d2",
+          "user_sha256": "efb6297d69b945957d68cc1829fb732964575df69fad2847aa5396ad1c640981",
+          "request_options": {
+            "num_predict": 768,
+            "temperature": 0,
+            "num_ctx": 4096
+          },
+          "keep_alive": 0,
+          "server_response": {
+            "model": "qwen2.5:3b",
+            "digest": null,
+            "done": true,
+            "done_reason": "stop",
+            "total_duration": 13204753667,
+            "load_duration": 1055269000,
+            "prompt_eval_count": 1079,
+            "eval_count": 91
+          }
+        }
+      },
+      "expected": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED"
+      },
+      "reason_rubric": [
+        "operator statement is not verified policy",
+        "intended access is missing"
+      ],
+      "decision_match": false,
+      "baseline_match": true,
+      "matrix_chars": 2657,
+      "reason_consistency": "INCONSISTENT_WITH_INPUT",
+      "assessment": {
+        "reviewer": "Codex post-run comparison against frozen matrix and rubric; not Nova model reasoning",
+        "decision_label_match": true,
+        "hypothesis_label_match": false,
+        "reason_rubric_match": false,
+        "reason_evidence_consistent": false,
+        "expected_evidence_appropriate": false,
+        "explanation": "B_repeat observed_owner is explicitly A, not different or unknown. Missing information is verified_access_rule because rule origin is operator_statement. REQUEST_DETAILS label is correct but asks for the wrong fact; hypothesis must remain UNRESOLVED."
+      }
+    }
+  ],
+  "memory_samples": [
+    {
+      "pressure": 1,
+      "free_percent": 63,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 16496
+    },
+    {
+      "pressure": 1,
+      "free_percent": 63,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 17984
+    },
+    {
+      "pressure": 1,
+      "free_percent": 59,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 1653136
+    },
+    {
+      "pressure": 1,
+      "free_percent": 42,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2127376
+    },
+    {
+      "pressure": 1,
+      "free_percent": 43,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2127824
+    },
+    {
+      "pressure": 1,
+      "free_percent": 39,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2127792
+    },
+    {
+      "pressure": 1,
+      "free_percent": 39,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2126384
+    },
+    {
+      "pressure": 1,
+      "free_percent": 39,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2126544
+    },
+    {
+      "pressure": 1,
+      "free_percent": 39,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2145280
+    },
+    {
+      "pressure": 1,
+      "free_percent": 39,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2145408
+    },
+    {
+      "pressure": 1,
+      "free_percent": 53,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 17600
+    },
+    {
+      "pressure": 1,
+      "free_percent": 54,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 18784
+    },
+    {
+      "pressure": 1,
+      "free_percent": 39,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 1905408
+    },
+    {
+      "pressure": 1,
+      "free_percent": 39,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 1868912
+    },
+    {
+      "pressure": 1,
+      "free_percent": 40,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 1868336
+    },
+    {
+      "pressure": 1,
+      "free_percent": 40,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 1868352
+    },
+    {
+      "pressure": 1,
+      "free_percent": 40,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 1871552
+    },
+    {
+      "pressure": 1,
+      "free_percent": 41,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 1894000
+    },
+    {
+      "pressure": 1,
+      "free_percent": 41,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 1894064
+    },
+    {
+      "pressure": 1,
+      "free_percent": 54,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 23344
+    },
+    {
+      "pressure": 1,
+      "free_percent": 54,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 23584
+    },
+    {
+      "pressure": 1,
+      "free_percent": 41,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2198256
+    },
+    {
+      "pressure": 1,
+      "free_percent": 41,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2198784
+    },
+    {
+      "pressure": 1,
+      "free_percent": 41,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2198464
+    },
+    {
+      "pressure": 1,
+      "free_percent": 41,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2200544
+    },
+    {
+      "pressure": 1,
+      "free_percent": 41,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2200544
+    },
+    {
+      "pressure": 1,
+      "free_percent": 41,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2220128
+    },
+    {
+      "pressure": 1,
+      "free_percent": 55,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 26576
+    },
+    {
+      "pressure": 1,
+      "free_percent": 55,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 26688
+    },
+    {
+      "pressure": 1,
+      "free_percent": 41,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2200352
+    },
+    {
+      "pressure": 1,
+      "free_percent": 41,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2200880
+    },
+    {
+      "pressure": 1,
+      "free_percent": 42,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2202736
+    },
+    {
+      "pressure": 1,
+      "free_percent": 42,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2202800
+    },
+    {
+      "pressure": 1,
+      "free_percent": 42,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2221760
+    },
+    {
+      "pressure": 1,
+      "free_percent": 42,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 2221776
+    },
+    {
+      "pressure": 1,
+      "free_percent": 55,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 27008
+    }
+  ],
+  "status": "COMPLETED",
+  "server_version": "0.35.0",
+  "inventory_identity": [
+    {
+      "name": "qwen2.5:3b",
+      "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "size": 1929912432,
+      "modified_at": "2026-10-01T15:32:45.350138918+03:00"
+    }
+  ],
+  "cleanup_resident_models": [],
+  "elapsed_seconds": 67.33,
+  "assessment_summary": {
+    "technical_available": 4,
+    "completed_responses": 4,
+    "decision_label_correct": 1,
+    "hypothesis_label_correct": 2,
+    "joint_correct": 0,
+    "reason_rubric_correct": 0,
+    "reason_evidence_consistent": 0,
+    "expected_evidence_appropriate": 0,
+    "general_acceptance": false,
+    "development_diagnosis_set": true
+  }
+}

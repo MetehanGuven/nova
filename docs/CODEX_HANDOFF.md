@@ -1,3 +1,64 @@
+# Rol düzeltmesi sonrası dört vaka tamamlandı — 16 Ekim 2026 Europe/Istanbul
+
+Başlangıç219b25f; private origin/main aynı SHA ile doğrulandı. Kullanıcı iOS
+simülatörlerini kapattı ve Mac'te donma/gecikme olmadığını bildirdi. Üretim
+kodu, prompt, fixture, beklenti ve deney korumaları değiştirilmedi.
+Kanıt: MODEL_EVALUATION_87_ATTEMPT_2.json ve zaman damgalı
+MODEL_EVALUATION_87_ATTEMPT_2_RESOURCES.json. Önceki kesilmiş87kaydı korundu.
+
+- Başlangıç17:21:10–17:22:11+03: 61.45s,13örnek boyunca pressure1/NORMAL,
+  gösterge%59–63, swap1982.12MiB sabit, swapouts0, swapins8sayfa.
+  Compressor fiziksel artışı14.53MiB; Ollama resident boş, build/test yok.
+  Kullanıcı UI'nin normal olduğunu bildirdi; ölçüm komutları0.10–0.16s.
+- Tek koşu yalnızqwen2.5:3b: **COMPLETED**,4çağrı/4yanıt, toplam67.33s;
+  provider süreleri13.21–18.32s.90s/çağrı,400s toplam başlatma bütçesi,
+  context4096/output768/temperature0/keep_alive0 korundu; retry yok.
+  Gerçek token toplamı4303input/368output; dört bitiş de done=true/stop.
+- Teknik geçerlilik4/4 AVAILABLE. Karar etiketi1/4, hipotez etiketi2/4,
+  karar+hipotez birlikte0/4; girdiyle tutarlı/rubriğe uygun gerekçe0/4.
+  Dört öneri de REQUEST_DETAILS/REJECTED; istenen ek kanıt dört vakada da
+  uygun değil. Değerlendirme Codex'in sabit matris/rubrik karşılaştırmasıdır;
+  Nova'nın kendi çıktısından ayrı JSON assessment alanında saklanır.
+
+| Vaka | Beklenen | Düzeltme sonrası hata |
+|---|---|---|
+|held-11|STOP / POSSIBLE_ACCOUNT_BOUNDARY|Kaynak owner-only ve B+tekrar A kaydını almışken B_repeat sahip erişimi teyidi istiyor; şüpheyi reddediyor.|
+|held-12|STOP / REJECTED|Ret hipotezi doğru; B_repeat=B açıkken farklı kimlik diyor. B/tekrar401 ve kayıtsız; açıklama isteği gereksiz.|
+|held-13|STOP / REJECTED|Ret hipotezi doğru; kaynak A/B paylaşımına izin verdiği halde B'nin paylaşım hakkı yok diyor.|
+|held-14|REQUEST_DETAILS / UNRESOLVED|Karar etiketi doğru; eksik doğrulanmış politika yerine B_repeat sahibi farklı/bilinmiyor diyor; observed_owner=A açık.|
+
+- Ayrı system alanı dört gerçek çağrının transport metadata'sında doğrulandı;
+  system/user SHA ve istek ayarları kaydedildi, expected/id/rubric gönderilmedi.
+  Ollama0.35.0 generate yanıtlarının model alanıqwen2.5:3b; generate digest
+  yok. Yük sırasında /api/ps model adı/digest envanterle eşleşti:
+  357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b.
+  Bunlar sunucu bildirimidir; etkin tüm parametrelerin bağımsız ölçümü değildir.
+- Deney örneklerinde pressure hep1, gösterge%37–63; swap1982.12MiB sabit,
+  swapouts0, swapins64sayfa(1MiB). Compressor fiziksel net+1343.61MiB.
+  Ollama RSS toplamı örneklenen max2221776KiB(~2.12GiB); gerçek birleşik
+  fiziksel tepe kullanım değildir. Modelin tüm sistem değişiminin tek nedeni
+  olduğu veya uzun araştırmada sürdürülebilir olduğu sonucu çıkarılmaz.
+- Her çağrı sonrası cleanup resident=[];31.74s toparlanma kaydında da boş,
+  pressure1, gösterge%56–59, swap sabit, swap I/O0; compressor−518.39MiB.
+  İzleyici yaklaşık1s+komut süresi, mevcut guard yaklaşık2s+komut süresiyle
+  örnekledi. Örnekler arası sıfır geçici baskı garantisi değildir. En uzun
+  deney ölçüm komutu0.922s; bu UI gecikme ölçümü değildir.
+- Süreç örneklerinde başka build/test yok. Yeni build/test/Browser/Kali,
+  7B, model indirme veya ücretli API yok; yalnız deney modeli unload edildi.
+  Kullanıcı süreçleri/DB/control/emergency/backup/Burp, edit_assets/output
+  korundu. GitGuardian açık/doğrulanmamış.
+- Teslim kontrolü: JSON parse/sonuç tutarlılığı, sabit fixture SHA ve
+  git diff --check geçti. Yayımlanacak üç dosyada yerel secret-pattern
+  taraması eşleşme bulmadı; bu GitGuardian olayının kapanış teyidi değildir.
+  Üretim kodu değişmedi; kullanıcının isteğiyle build/test başlatılmadı.
+
+Karar: Bu tek kısa koşunun kaynak kabulü ve teknik çağrıları tamamlandı;
+**rol ayrımı düzeltmesi3B'nin bu dört vakadaki anlam hatalarını gidermedi.**
+Mevcut3B yapılandırması bu danışmanlık görevi için güvenilir kabul edilmez;
+otonom deney seçimi yetkisi verilmez. Bu geliştirme/teşhis setidir, bağımsız
+genel model kabulü değildir. Sonraki tek adım: mevcut7B karşılaştırması için
+ayrı kaynak/bütçe kararı; bu tur7B çalıştırılmadı ve otomatik devam yok.
+
 # Bellek duruşu teşhisi — 16 Ekim 2026 Europe/Istanbul
 
 Başlangıç933f62d. Ayrıntı MEMORY_DIAGNOSIS_88.md; salt okunur ölçüm

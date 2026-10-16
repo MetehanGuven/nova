@@ -1,0 +1,4611 @@
+{
+  "samples": [
+    {
+      "timestamp": "2026-10-16T17:21:10.390172+03:00",
+      "monotonic": 858702.089544833,
+      "phase": "baseline",
+      "pressure": 1,
+      "reported_percent": 61,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 11582,
+        "Pages active": 306490,
+        "Pages inactive": 303086,
+        "Pages speculative": 2629,
+        "Pages throttled": 0,
+        "Pages wired down": 172740,
+        "Pages purgeable": 5764,
+        "Translation faults": 9392759842,
+        "Pages copy-on-write": 409340437,
+        "Pages zero filled": 5900843380,
+        "Pages reactivated": 1486652387,
+        "Pages purged": 317301235,
+        "File-backed pages": 203880,
+        "Anonymous pages": 408325,
+        "Pages stored in compressor": 978023,
+        "Pages occupied by compressor": 214677,
+        "Decompressions": 1367525452,
+        "Compressions": 1635167411,
+        "Pageins": 346900934,
+        "Pageouts": 7452189,
+        "Swapins": 15283320,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.135
+    },
+    {
+      "timestamp": "2026-10-16T17:21:15.506042+03:00",
+      "monotonic": 858707.20521025,
+      "phase": "baseline",
+      "pressure": 1,
+      "reported_percent": 62,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 8530,
+        "Pages active": 314498,
+        "Pages inactive": 310992,
+        "Pages speculative": 2667,
+        "Pages throttled": 0,
+        "Pages wired down": 155888,
+        "Pages purgeable": 13723,
+        "Translation faults": 9392857279,
+        "Pages copy-on-write": 409346302,
+        "Pages zero filled": 5900891531,
+        "Pages reactivated": 1486657870,
+        "Pages purged": 317301257,
+        "File-backed pages": 208540,
+        "Anonymous pages": 419617,
+        "Pages stored in compressor": 984461,
+        "Pages occupied by compressor": 218471,
+        "Decompressions": 1367527429,
+        "Compressions": 1635175915,
+        "Pageins": 346907523,
+        "Pageouts": 7452282,
+        "Swapins": 15283320,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.11
+    },
+    {
+      "timestamp": "2026-10-16T17:21:20.614914+03:00",
+      "monotonic": 858712.314065583,
+      "phase": "baseline",
+      "pressure": 1,
+      "reported_percent": 63,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 7860,
+        "Pages active": 317551,
+        "Pages inactive": 315633,
+        "Pages speculative": 2155,
+        "Pages throttled": 0,
+        "Pages wired down": 153543,
+        "Pages purgeable": 10125,
+        "Translation faults": 9392969911,
+        "Pages copy-on-write": 409351992,
+        "Pages zero filled": 5900916699,
+        "Pages reactivated": 1486657949,
+        "Pages purged": 317301265,
+        "File-backed pages": 207255,
+        "Anonymous pages": 428084,
+        "Pages stored in compressor": 971303,
+        "Pages occupied by compressor": 214458,
+        "Decompressions": 1367540553,
+        "Compressions": 1635175915,
+        "Pageins": 346908717,
+        "Pageouts": 7452360,
+        "Swapins": 15283324,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.103
+    },
+    {
+      "timestamp": "2026-10-16T17:21:25.734092+03:00",
+      "monotonic": 858717.4332465,
+      "phase": "baseline",
+      "pressure": 1,
+      "reported_percent": 62,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 7884,
+        "Pages active": 311682,
+        "Pages inactive": 314985,
+        "Pages speculative": 2406,
+        "Pages throttled": 0,
+        "Pages wired down": 161009,
+        "Pages purgeable": 5063,
+        "Translation faults": 9393001465,
+        "Pages copy-on-write": 409354723,
+        "Pages zero filled": 5900937821,
+        "Pages reactivated": 1486657949,
+        "Pages purged": 317302569,
+        "File-backed pages": 207533,
+        "Anonymous pages": 421540,
+        "Pages stored in compressor": 969114,
+        "Pages occupied by compressor": 213528,
+        "Decompressions": 1367541059,
+        "Compressions": 1635175915,
+        "Pageins": 346908857,
+        "Pageouts": 7452360,
+        "Swapins": 15283324,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.114
+    },
+    {
+      "timestamp": "2026-10-16T17:21:30.838607+03:00",
+      "monotonic": 858722.537760041,
+      "phase": "baseline",
+      "pressure": 1,
+      "reported_percent": 62,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 9507,
+        "Pages active": 314479,
+        "Pages inactive": 312802,
+        "Pages speculative": 475,
+        "Pages throttled": 0,
+        "Pages wired down": 155860,
+        "Pages purgeable": 16884,
+        "Translation faults": 9393055560,
+        "Pages copy-on-write": 409357774,
+        "Pages zero filled": 5900993491,
+        "Pages reactivated": 1486675422,
+        "Pages purged": 317302580,
+        "File-backed pages": 199670,
+        "Anonymous pages": 428086,
+        "Pages stored in compressor": 982793,
+        "Pages occupied by compressor": 217866,
+        "Decompressions": 1367545798,
+        "Compressions": 1635194491,
+        "Pageins": 346909320,
+        "Pageouts": 7452474,
+        "Swapins": 15283324,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.099
+    },
+    {
+      "timestamp": "2026-10-16T17:21:35.963781+03:00",
+      "monotonic": 858727.662938333,
+      "phase": "baseline",
+      "pressure": 1,
+      "reported_percent": 59,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 6219,
+        "Pages active": 298986,
+        "Pages inactive": 297944,
+        "Pages speculative": 335,
+        "Pages throttled": 0,
+        "Pages wired down": 187528,
+        "Pages purgeable": 5757,
+        "Translation faults": 9393087167,
+        "Pages copy-on-write": 409359521,
+        "Pages zero filled": 5901026446,
+        "Pages reactivated": 1486680198,
+        "Pages purged": 317302587,
+        "File-backed pages": 199601,
+        "Anonymous pages": 397664,
+        "Pages stored in compressor": 986518,
+        "Pages occupied by compressor": 220070,
+        "Decompressions": 1367547549,
+        "Compressions": 1635199981,
+        "Pageins": 346909443,
+        "Pageouts": 7452548,
+        "Swapins": 15283324,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.119
+    },
+    {
+      "timestamp": "2026-10-16T17:21:41.123720+03:00",
+      "monotonic": 858732.822874958,
+      "phase": "baseline",
+      "pressure": 1,
+      "reported_percent": 61,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4142,
+        "Pages active": 309131,
+        "Pages inactive": 308042,
+        "Pages speculative": 467,
+        "Pages throttled": 0,
+        "Pages wired down": 171634,
+        "Pages purgeable": 11878,
+        "Translation faults": 9393186175,
+        "Pages copy-on-write": 409364487,
+        "Pages zero filled": 5901079146,
+        "Pages reactivated": 1486700347,
+        "Pages purged": 317302611,
+        "File-backed pages": 205453,
+        "Anonymous pages": 412187,
+        "Pages stored in compressor": 984113,
+        "Pages occupied by compressor": 217945,
+        "Decompressions": 1367555302,
+        "Compressions": 1635208877,
+        "Pageins": 346915782,
+        "Pageouts": 7452596,
+        "Swapins": 15283324,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.156
+    },
+    {
+      "timestamp": "2026-10-16T17:21:46.249145+03:00",
+      "monotonic": 858737.948294416,
+      "phase": "baseline",
+      "pressure": 1,
+      "reported_percent": 61,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 6440,
+        "Pages active": 307393,
+        "Pages inactive": 306053,
+        "Pages speculative": 664,
+        "Pages throttled": 0,
+        "Pages wired down": 172299,
+        "Pages purgeable": 10125,
+        "Translation faults": 9393219735,
+        "Pages copy-on-write": 409366015,
+        "Pages zero filled": 5901105879,
+        "Pages reactivated": 1486722467,
+        "Pages purged": 317302623,
+        "File-backed pages": 205650,
+        "Anonymous pages": 408460,
+        "Pages stored in compressor": 987492,
+        "Pages occupied by compressor": 218335,
+        "Decompressions": 1367556258,
+        "Compressions": 1635215716,
+        "Pageins": 346915982,
+        "Pageouts": 7452666,
+        "Swapins": 15283324,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.12
+    },
+    {
+      "timestamp": "2026-10-16T17:21:51.395735+03:00",
+      "monotonic": 858743.094884833,
+      "phase": "baseline",
+      "pressure": 1,
+      "reported_percent": 59,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4677,
+        "Pages active": 298261,
+        "Pages inactive": 300551,
+        "Pages speculative": 301,
+        "Pages throttled": 0,
+        "Pages wired down": 189396,
+        "Pages purgeable": 6642,
+        "Translation faults": 9393241741,
+        "Pages copy-on-write": 409367436,
+        "Pages zero filled": 5901133010,
+        "Pages reactivated": 1486722543,
+        "Pages purged": 317303265,
+        "File-backed pages": 201498,
+        "Anonymous pages": 397615,
+        "Pages stored in compressor": 986783,
+        "Pages occupied by compressor": 218204,
+        "Decompressions": 1367556989,
+        "Compressions": 1635215716,
+        "Pageins": 346916060,
+        "Pageouts": 7452667,
+        "Swapins": 15283324,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.14
+    },
+    {
+      "timestamp": "2026-10-16T17:21:56.510352+03:00",
+      "monotonic": 858748.209499125,
+      "phase": "baseline",
+      "pressure": 1,
+      "reported_percent": 63,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 14940,
+        "Pages active": 313967,
+        "Pages inactive": 314095,
+        "Pages speculative": 561,
+        "Pages throttled": 0,
+        "Pages wired down": 151520,
+        "Pages purgeable": 16322,
+        "Translation faults": 9393315187,
+        "Pages copy-on-write": 409372775,
+        "Pages zero filled": 5901153832,
+        "Pages reactivated": 1486722547,
+        "Pages purged": 317303265,
+        "File-backed pages": 205522,
+        "Anonymous pages": 423101,
+        "Pages stored in compressor": 982722,
+        "Pages occupied by compressor": 216049,
+        "Decompressions": 1367560709,
+        "Compressions": 1635215716,
+        "Pageins": 346920153,
+        "Pageouts": 7452667,
+        "Swapins": 15283324,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.109
+    },
+    {
+      "timestamp": "2026-10-16T17:22:01.623950+03:00",
+      "monotonic": 858753.323099083,
+      "phase": "baseline",
+      "pressure": 1,
+      "reported_percent": 63,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 11181,
+        "Pages active": 315427,
+        "Pages inactive": 314238,
+        "Pages speculative": 690,
+        "Pages throttled": 0,
+        "Pages wired down": 153616,
+        "Pages purgeable": 13925,
+        "Translation faults": 9393341010,
+        "Pages copy-on-write": 409374941,
+        "Pages zero filled": 5901171949,
+        "Pages reactivated": 1486722551,
+        "Pages purged": 317303265,
+        "File-backed pages": 205664,
+        "Anonymous pages": 424691,
+        "Pages stored in compressor": 982308,
+        "Pages occupied by compressor": 215910,
+        "Decompressions": 1367561153,
+        "Compressions": 1635215716,
+        "Pageins": 346920215,
+        "Pageouts": 7452667,
+        "Swapins": 15283328,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.108
+    },
+    {
+      "timestamp": "2026-10-16T17:22:06.733260+03:00",
+      "monotonic": 858758.432408666,
+      "phase": "baseline",
+      "pressure": 1,
+      "reported_percent": 63,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 13389,
+        "Pages active": 310531,
+        "Pages inactive": 313735,
+        "Pages speculative": 1290,
+        "Pages throttled": 0,
+        "Pages wired down": 156083,
+        "Pages purgeable": 11091,
+        "Translation faults": 9393363214,
+        "Pages copy-on-write": 409377324,
+        "Pages zero filled": 5901181639,
+        "Pages reactivated": 1486722551,
+        "Pages purged": 317304417,
+        "File-backed pages": 207723,
+        "Anonymous pages": 417833,
+        "Pages stored in compressor": 981531,
+        "Pages occupied by compressor": 215703,
+        "Decompressions": 1367561397,
+        "Compressions": 1635215716,
+        "Pageins": 346922204,
+        "Pageouts": 7452667,
+        "Swapins": 15283328,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.104
+    },
+    {
+      "timestamp": "2026-10-16T17:22:11.842216+03:00",
+      "monotonic": 858763.541362541,
+      "phase": "baseline",
+      "pressure": 1,
+      "reported_percent": 63,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 22297,
+        "Pages active": 309679,
+        "Pages inactive": 307554,
+        "Pages speculative": 1476,
+        "Pages throttled": 0,
+        "Pages wired down": 154566,
+        "Pages purgeable": 10622,
+        "Translation faults": 9393382768,
+        "Pages copy-on-write": 409379059,
+        "Pages zero filled": 5901191031,
+        "Pages reactivated": 1486722551,
+        "Pages purged": 317304419,
+        "File-backed pages": 207901,
+        "Anonymous pages": 410808,
+        "Pages stored in compressor": 981183,
+        "Pages occupied by compressor": 215607,
+        "Decompressions": 1367561665,
+        "Compressions": 1635215716,
+        "Pageins": 346922258,
+        "Pageouts": 7452667,
+        "Swapins": 15283328,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.103
+    },
+    {
+      "timestamp": "2026-10-16T17:22:23.270116+03:00",
+      "monotonic": 858774.969758541,
+      "phase": "prelaunch",
+      "pressure": 1,
+      "reported_percent": 63,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 17674,
+        "Pages active": 310957,
+        "Pages inactive": 308881,
+        "Pages speculative": 1802,
+        "Pages throttled": 0,
+        "Pages wired down": 157179,
+        "Pages purgeable": 12372,
+        "Translation faults": 9393418366,
+        "Pages copy-on-write": 409382090,
+        "Pages zero filled": 5901213325,
+        "Pages reactivated": 1486722630,
+        "Pages purged": 317304571,
+        "File-backed pages": 208322,
+        "Anonymous pages": 413318,
+        "Pages stored in compressor": 978689,
+        "Pages occupied by compressor": 214643,
+        "Decompressions": 1367562977,
+        "Compressions": 1635215716,
+        "Pageins": 346922487,
+        "Pageouts": 7452667,
+        "Swapins": 15283328,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.112
+    },
+    {
+      "timestamp": "2026-10-16T17:22:23.365172+03:00",
+      "monotonic": 858775.064328,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 63,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 17285,
+        "Pages active": 311168,
+        "Pages inactive": 308888,
+        "Pages speculative": 1809,
+        "Pages throttled": 0,
+        "Pages wired down": 157288,
+        "Pages purgeable": 12372,
+        "Translation faults": 9393425461,
+        "Pages copy-on-write": 409383052,
+        "Pages zero filled": 5901216088,
+        "Pages reactivated": 1486722630,
+        "Pages purged": 317304571,
+        "File-backed pages": 208348,
+        "Anonymous pages": 413517,
+        "Pages stored in compressor": 978689,
+        "Pages occupied by compressor": 214643,
+        "Decompressions": 1367562977,
+        "Compressions": 1635215716,
+        "Pageins": 346922520,
+        "Pageouts": 7452667,
+        "Swapins": 15283328,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.091
+    },
+    {
+      "timestamp": "2026-10-16T17:22:24.472549+03:00",
+      "monotonic": 858776.171695958,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 63,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4348,
+        "Pages active": 317625,
+        "Pages inactive": 315852,
+        "Pages speculative": 1309,
+        "Pages throttled": 0,
+        "Pages wired down": 157423,
+        "Pages purgeable": 12303,
+        "Translation faults": 9393459178,
+        "Pages copy-on-write": 409385821,
+        "Pages zero filled": 5901236237,
+        "Pages reactivated": 1486722631,
+        "Pages purged": 317304588,
+        "File-backed pages": 209006,
+        "Anonymous pages": 425780,
+        "Pages stored in compressor": 977818,
+        "Pages occupied by compressor": 214422,
+        "Decompressions": 1367563849,
+        "Compressions": 1635215716,
+        "Pageins": 346925708,
+        "Pageouts": 7452710,
+        "Swapins": 15283332,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.103
+    },
+    {
+      "timestamp": "2026-10-16T17:22:25.652732+03:00",
+      "monotonic": 858777.351891916,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 60,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 3976,
+        "Pages active": 304531,
+        "Pages inactive": 299062,
+        "Pages speculative": 4799,
+        "Pages throttled": 0,
+        "Pages wired down": 149017,
+        "Pages purgeable": 11707,
+        "Translation faults": 9393564748,
+        "Pages copy-on-write": 409387146,
+        "Pages zero filled": 5901241104,
+        "Pages reactivated": 1486839911,
+        "Pages purged": 317305904,
+        "File-backed pages": 289422,
+        "Anonymous pages": 318970,
+        "Pages stored in compressor": 1075009,
+        "Pages occupied by compressor": 249701,
+        "Decompressions": 1367564837,
+        "Compressions": 1635316168,
+        "Pageins": 347018053,
+        "Pageouts": 7452750,
+        "Swapins": 15283332,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.156
+    },
+    {
+      "timestamp": "2026-10-16T17:22:26.769484+03:00",
+      "monotonic": 858778.468633416,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 44,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4125,
+        "Pages active": 209454,
+        "Pages inactive": 232403,
+        "Pages speculative": 3364,
+        "Pages throttled": 0,
+        "Pages wired down": 286926,
+        "Pages purgeable": 1818,
+        "Translation faults": 9393622047,
+        "Pages copy-on-write": 409389147,
+        "Pages zero filled": 5901264095,
+        "Pages reactivated": 1486859146,
+        "Pages purged": 317313420,
+        "File-backed pages": 197082,
+        "Anonymous pages": 248139,
+        "Pages stored in compressor": 1128233,
+        "Pages occupied by compressor": 275159,
+        "Decompressions": 1367572397,
+        "Compressions": 1635380955,
+        "Pageins": 347043165,
+        "Pageouts": 7452750,
+        "Swapins": 15283332,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.112
+    },
+    {
+      "timestamp": "2026-10-16T17:22:27.867256+03:00",
+      "monotonic": 858779.566402625,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 42,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4118,
+        "Pages active": 215630,
+        "Pages inactive": 211490,
+        "Pages speculative": 3481,
+        "Pages throttled": 0,
+        "Pages wired down": 297209,
+        "Pages purgeable": 135,
+        "Translation faults": 9393652177,
+        "Pages copy-on-write": 409391156,
+        "Pages zero filled": 5901277811,
+        "Pages reactivated": 1486866996,
+        "Pages purged": 317313522,
+        "File-backed pages": 195406,
+        "Anonymous pages": 235195,
+        "Pages stored in compressor": 1135796,
+        "Pages occupied by compressor": 279213,
+        "Decompressions": 1367583135,
+        "Compressions": 1635399362,
+        "Pageins": 347043222,
+        "Pageouts": 7452750,
+        "Swapins": 15283332,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.094
+    },
+    {
+      "timestamp": "2026-10-16T17:22:28.959666+03:00",
+      "monotonic": 858780.658811375,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 43,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 5324,
+        "Pages active": 215736,
+        "Pages inactive": 211435,
+        "Pages speculative": 3556,
+        "Pages throttled": 0,
+        "Pages wired down": 295872,
+        "Pages purgeable": 233,
+        "Translation faults": 9393672608,
+        "Pages copy-on-write": 409392507,
+        "Pages zero filled": 5901284227,
+        "Pages reactivated": 1486870343,
+        "Pages purged": 317313524,
+        "File-backed pages": 195475,
+        "Anonymous pages": 235252,
+        "Pages stored in compressor": 1136297,
+        "Pages occupied by compressor": 279466,
+        "Decompressions": 1367587152,
+        "Compressions": 1635404750,
+        "Pageins": 347043273,
+        "Pageouts": 7452750,
+        "Swapins": 15283332,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.091
+    },
+    {
+      "timestamp": "2026-10-16T17:22:30.061682+03:00",
+      "monotonic": 858781.760828625,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 43,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4081,
+        "Pages active": 220497,
+        "Pages inactive": 216319,
+        "Pages speculative": 2646,
+        "Pages throttled": 0,
+        "Pages wired down": 290016,
+        "Pages purgeable": 3649,
+        "Translation faults": 9393711675,
+        "Pages copy-on-write": 409394473,
+        "Pages zero filled": 5901292774,
+        "Pages reactivated": 1486874247,
+        "Pages purged": 317313528,
+        "File-backed pages": 193384,
+        "Anonymous pages": 246078,
+        "Pages stored in compressor": 1130412,
+        "Pages occupied by compressor": 277676,
+        "Decompressions": 1367599303,
+        "Compressions": 1635412477,
+        "Pageins": 347043355,
+        "Pageouts": 7452799,
+        "Swapins": 15283332,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.099
+    },
+    {
+      "timestamp": "2026-10-16T17:22:31.223497+03:00",
+      "monotonic": 858782.922646,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 43,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4022,
+        "Pages active": 216740,
+        "Pages inactive": 215564,
+        "Pages speculative": 493,
+        "Pages throttled": 0,
+        "Pages wired down": 296703,
+        "Pages purgeable": 2365,
+        "Translation faults": 9393724752,
+        "Pages copy-on-write": 409395891,
+        "Pages zero filled": 5901298732,
+        "Pages reactivated": 1486874545,
+        "Pages purged": 317313532,
+        "File-backed pages": 191170,
+        "Anonymous pages": 241627,
+        "Pages stored in compressor": 1129335,
+        "Pages occupied by compressor": 277598,
+        "Decompressions": 1367600883,
+        "Compressions": 1635412982,
+        "Pageins": 347043450,
+        "Pageouts": 7452901,
+        "Swapins": 15283332,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.158
+    },
+    {
+      "timestamp": "2026-10-16T17:22:32.332437+03:00",
+      "monotonic": 858784.031582916,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 39,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 3771,
+        "Pages active": 197608,
+        "Pages inactive": 195042,
+        "Pages speculative": 1653,
+        "Pages throttled": 0,
+        "Pages wired down": 322917,
+        "Pages purgeable": 2472,
+        "Translation faults": 9393756436,
+        "Pages copy-on-write": 409397866,
+        "Pages zero filled": 5901320477,
+        "Pages reactivated": 1486895252,
+        "Pages purged": 317313586,
+        "File-backed pages": 172941,
+        "Anonymous pages": 221362,
+        "Pages stored in compressor": 1137617,
+        "Pages occupied by compressor": 289821,
+        "Decompressions": 1367624328,
+        "Compressions": 1635444713,
+        "Pageins": 347043507,
+        "Pageouts": 7452920,
+        "Swapins": 15283332,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.103
+    },
+    {
+      "timestamp": "2026-10-16T17:22:33.441546+03:00",
+      "monotonic": 858785.14069125,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 37,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4780,
+        "Pages active": 190209,
+        "Pages inactive": 187541,
+        "Pages speculative": 1788,
+        "Pages throttled": 0,
+        "Pages wired down": 328140,
+        "Pages purgeable": 1882,
+        "Translation faults": 9393811381,
+        "Pages copy-on-write": 409400946,
+        "Pages zero filled": 5901340319,
+        "Pages reactivated": 1486915058,
+        "Pages purged": 317313596,
+        "File-backed pages": 167725,
+        "Anonymous pages": 211813,
+        "Pages stored in compressor": 1149942,
+        "Pages occupied by compressor": 298754,
+        "Decompressions": 1367640997,
+        "Compressions": 1635474089,
+        "Pageins": 347043610,
+        "Pageouts": 7452920,
+        "Swapins": 15283332,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.105
+    },
+    {
+      "timestamp": "2026-10-16T17:22:34.554004+03:00",
+      "monotonic": 858786.253153291,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 39,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 5535,
+        "Pages active": 200180,
+        "Pages inactive": 197631,
+        "Pages speculative": 1875,
+        "Pages throttled": 0,
+        "Pages wired down": 308110,
+        "Pages purgeable": 12707,
+        "Translation faults": 9393836815,
+        "Pages copy-on-write": 409402891,
+        "Pages zero filled": 5901349574,
+        "Pages reactivated": 1486915321,
+        "Pages purged": 317313598,
+        "File-backed pages": 167164,
+        "Anonymous pages": 232522,
+        "Pages stored in compressor": 1146710,
+        "Pages occupied by compressor": 298031,
+        "Decompressions": 1367644046,
+        "Compressions": 1635474658,
+        "Pageins": 347043667,
+        "Pageouts": 7452922,
+        "Swapins": 15283332,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.107
+    },
+    {
+      "timestamp": "2026-10-16T17:22:35.681602+03:00",
+      "monotonic": 858787.380749666,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 39,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4682,
+        "Pages active": 200045,
+        "Pages inactive": 197378,
+        "Pages speculative": 1944,
+        "Pages throttled": 0,
+        "Pages wired down": 308425,
+        "Pages purgeable": 12776,
+        "Translation faults": 9393856452,
+        "Pages copy-on-write": 409404298,
+        "Pages zero filled": 5901356084,
+        "Pages reactivated": 1486918374,
+        "Pages purged": 317313604,
+        "File-backed pages": 166291,
+        "Anonymous pages": 233076,
+        "Pages stored in compressor": 1146445,
+        "Pages occupied by compressor": 298595,
+        "Decompressions": 1367647400,
+        "Compressions": 1635477780,
+        "Pageins": 347043787,
+        "Pageouts": 7452934,
+        "Swapins": 15283336,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.122
+    },
+    {
+      "timestamp": "2026-10-16T17:22:36.813214+03:00",
+      "monotonic": 858788.512362208,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 39,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4852,
+        "Pages active": 199801,
+        "Pages inactive": 197184,
+        "Pages speculative": 1781,
+        "Pages throttled": 0,
+        "Pages wired down": 308176,
+        "Pages purgeable": 10339,
+        "Translation faults": 9393877359,
+        "Pages copy-on-write": 409406308,
+        "Pages zero filled": 5901365691,
+        "Pages reactivated": 1486921702,
+        "Pages purged": 317313612,
+        "File-backed pages": 163727,
+        "Anonymous pages": 235039,
+        "Pages stored in compressor": 1145640,
+        "Pages occupied by compressor": 299084,
+        "Decompressions": 1367649631,
+        "Compressions": 1635479182,
+        "Pageins": 347043872,
+        "Pageouts": 7452955,
+        "Swapins": 15283336,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.127
+    },
+    {
+      "timestamp": "2026-10-16T17:22:38.741278+03:00",
+      "monotonic": 858790.440454791,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 39,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 3842,
+        "Pages active": 199432,
+        "Pages inactive": 195806,
+        "Pages speculative": 2522,
+        "Pages throttled": 0,
+        "Pages wired down": 312683,
+        "Pages purgeable": 11493,
+        "Translation faults": 9393918225,
+        "Pages copy-on-write": 409408903,
+        "Pages zero filled": 5901386118,
+        "Pages reactivated": 1486932508,
+        "Pages purged": 317313627,
+        "File-backed pages": 157296,
+        "Anonymous pages": 240464,
+        "Pages stored in compressor": 1143564,
+        "Pages occupied by compressor": 297101,
+        "Decompressions": 1367655565,
+        "Compressions": 1635483144,
+        "Pageins": 347044216,
+        "Pageouts": 7453041,
+        "Swapins": 15283344,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.922
+    },
+    {
+      "timestamp": "2026-10-16T17:22:40.061750+03:00",
+      "monotonic": 858791.760908,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 40,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 3671,
+        "Pages active": 202288,
+        "Pages inactive": 197264,
+        "Pages speculative": 4011,
+        "Pages throttled": 0,
+        "Pages wired down": 303311,
+        "Pages purgeable": 10021,
+        "Translation faults": 9393966527,
+        "Pages copy-on-write": 409412746,
+        "Pages zero filled": 5901400613,
+        "Pages reactivated": 1486940898,
+        "Pages purged": 317315766,
+        "File-backed pages": 152425,
+        "Anonymous pages": 251138,
+        "Pages stored in compressor": 1146526,
+        "Pages occupied by compressor": 300659,
+        "Decompressions": 1367662715,
+        "Compressions": 1635493240,
+        "Pageins": 347044465,
+        "Pageouts": 7453056,
+        "Swapins": 15283344,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.313
+    },
+    {
+      "timestamp": "2026-10-16T17:22:41.278033+03:00",
+      "monotonic": 858792.977194833,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 39,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4527,
+        "Pages active": 197001,
+        "Pages inactive": 191320,
+        "Pages speculative": 4308,
+        "Pages throttled": 0,
+        "Pages wired down": 310777,
+        "Pages purgeable": 8528,
+        "Translation faults": 9393993600,
+        "Pages copy-on-write": 409414546,
+        "Pages zero filled": 5901416058,
+        "Pages reactivated": 1486943574,
+        "Pages purged": 317315770,
+        "File-backed pages": 148944,
+        "Anonymous pages": 243685,
+        "Pages stored in compressor": 1144512,
+        "Pages occupied by compressor": 303123,
+        "Decompressions": 1367669575,
+        "Compressions": 1635501107,
+        "Pageins": 347044522,
+        "Pageouts": 7453066,
+        "Swapins": 15283344,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1724,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.212
+    },
+    {
+      "timestamp": "2026-10-16T17:22:42.389257+03:00",
+      "monotonic": 858794.088401,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 53,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 31886,
+        "Pages active": 263490,
+        "Pages inactive": 218117,
+        "Pages speculative": 33079,
+        "Pages throttled": 0,
+        "Pages wired down": 164156,
+        "Pages purgeable": 12467,
+        "Translation faults": 9394012452,
+        "Pages copy-on-write": 409416013,
+        "Pages zero filled": 5901422705,
+        "Pages reactivated": 1486943574,
+        "Pages purged": 317315770,
+        "File-backed pages": 266301,
+        "Anonymous pages": 248385,
+        "Pages stored in compressor": 1139469,
+        "Pages occupied by compressor": 300660,
+        "Decompressions": 1367671366,
+        "Compressions": 1635501107,
+        "Pageins": 347044584,
+        "Pageouts": 7453066,
+        "Swapins": 15283348,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.108
+    },
+    {
+      "timestamp": "2026-10-16T17:22:43.909925+03:00",
+      "monotonic": 858795.609071583,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 53,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 11436,
+        "Pages active": 271371,
+        "Pages inactive": 226991,
+        "Pages speculative": 43528,
+        "Pages throttled": 0,
+        "Pages wired down": 161647,
+        "Pages purgeable": 13971,
+        "Translation faults": 9394066523,
+        "Pages copy-on-write": 409418277,
+        "Pages zero filled": 5901444459,
+        "Pages reactivated": 1486943574,
+        "Pages purged": 317316538,
+        "File-backed pages": 269595,
+        "Anonymous pages": 272295,
+        "Pages stored in compressor": 1125527,
+        "Pages occupied by compressor": 296456,
+        "Decompressions": 1367685003,
+        "Compressions": 1635501107,
+        "Pageins": 347048176,
+        "Pageouts": 7453066,
+        "Swapins": 15283360,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1979,
+          "name": "ollama"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.5
+    },
+    {
+      "timestamp": "2026-10-16T17:22:45.053287+03:00",
+      "monotonic": 858796.752441625,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 54,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4199,
+        "Pages active": 274254,
+        "Pages inactive": 253043,
+        "Pages speculative": 20193,
+        "Pages throttled": 0,
+        "Pages wired down": 166670,
+        "Pages purgeable": 14777,
+        "Translation faults": 9394164211,
+        "Pages copy-on-write": 409421391,
+        "Pages zero filled": 5901503103,
+        "Pages reactivated": 1486943575,
+        "Pages purged": 317316566,
+        "File-backed pages": 244822,
+        "Anonymous pages": 302668,
+        "Pages stored in compressor": 1118779,
+        "Pages occupied by compressor": 293085,
+        "Decompressions": 1367691866,
+        "Compressions": 1635501107,
+        "Pageins": 347050322,
+        "Pageouts": 7453224,
+        "Swapins": 15283380,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1999,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.134
+    },
+    {
+      "timestamp": "2026-10-16T17:22:46.471679+03:00",
+      "monotonic": 858798.170840708,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 40,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 3700,
+        "Pages active": 201011,
+        "Pages inactive": 190815,
+        "Pages speculative": 10049,
+        "Pages throttled": 0,
+        "Pages wired down": 296649,
+        "Pages purgeable": 122,
+        "Translation faults": 9394330426,
+        "Pages copy-on-write": 409422551,
+        "Pages zero filled": 5901539814,
+        "Pages reactivated": 1486993998,
+        "Pages purged": 317330572,
+        "File-backed pages": 155251,
+        "Anonymous pages": 246624,
+        "Pages stored in compressor": 1158251,
+        "Pages occupied by compressor": 308655,
+        "Decompressions": 1367696336,
+        "Compressions": 1635545234,
+        "Pageins": 347102225,
+        "Pageouts": 7453224,
+        "Swapins": 15283384,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1999,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.412
+    },
+    {
+      "timestamp": "2026-10-16T17:22:47.808199+03:00",
+      "monotonic": 858799.507358166,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 38,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 10900,
+        "Pages active": 189721,
+        "Pages inactive": 172288,
+        "Pages speculative": 16677,
+        "Pages throttled": 0,
+        "Pages wired down": 312649,
+        "Pages purgeable": 683,
+        "Translation faults": 9394396565,
+        "Pages copy-on-write": 409424991,
+        "Pages zero filled": 5901600568,
+        "Pages reactivated": 1487008969,
+        "Pages purged": 317330632,
+        "File-backed pages": 145621,
+        "Anonymous pages": 233065,
+        "Pages stored in compressor": 1156140,
+        "Pages occupied by compressor": 308691,
+        "Decompressions": 1367715721,
+        "Compressions": 1635562611,
+        "Pageins": 347111864,
+        "Pageouts": 7453260,
+        "Swapins": 15283384,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1999,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.331
+    },
+    {
+      "timestamp": "2026-10-16T17:22:48.949403+03:00",
+      "monotonic": 858800.648553541,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 39,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4191,
+        "Pages active": 200413,
+        "Pages inactive": 182673,
+        "Pages speculative": 17215,
+        "Pages throttled": 0,
+        "Pages wired down": 291836,
+        "Pages purgeable": 10012,
+        "Translation faults": 9394441124,
+        "Pages copy-on-write": 409427072,
+        "Pages zero filled": 5901625248,
+        "Pages reactivated": 1487012243,
+        "Pages purged": 317330678,
+        "File-backed pages": 148633,
+        "Anonymous pages": 251668,
+        "Pages stored in compressor": 1165291,
+        "Pages occupied by compressor": 315122,
+        "Decompressions": 1367719074,
+        "Compressions": 1635575388,
+        "Pageins": 347115049,
+        "Pageouts": 7453260,
+        "Swapins": 15283384,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1999,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.138
+    },
+    {
+      "timestamp": "2026-10-16T17:22:50.063477+03:00",
+      "monotonic": 858801.762620791,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 40,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4775,
+        "Pages active": 200685,
+        "Pages inactive": 183450,
+        "Pages speculative": 16461,
+        "Pages throttled": 0,
+        "Pages wired down": 291968,
+        "Pages purgeable": 9718,
+        "Translation faults": 9394478491,
+        "Pages copy-on-write": 409428562,
+        "Pages zero filled": 5901639716,
+        "Pages reactivated": 1487014589,
+        "Pages purged": 317330695,
+        "File-backed pages": 148660,
+        "Anonymous pages": 251936,
+        "Pages stored in compressor": 1166008,
+        "Pages occupied by compressor": 313572,
+        "Decompressions": 1367728110,
+        "Compressions": 1635585426,
+        "Pageins": 347115488,
+        "Pageouts": 7453260,
+        "Swapins": 15283384,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1999,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.108
+    },
+    {
+      "timestamp": "2026-10-16T17:22:51.174528+03:00",
+      "monotonic": 858802.873671291,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 40,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4333,
+        "Pages active": 202376,
+        "Pages inactive": 187742,
+        "Pages speculative": 14014,
+        "Pages throttled": 0,
+        "Pages wired down": 288944,
+        "Pages purgeable": 9414,
+        "Translation faults": 9394518568,
+        "Pages copy-on-write": 409431884,
+        "Pages zero filled": 5901650566,
+        "Pages reactivated": 1487016554,
+        "Pages purged": 317330709,
+        "File-backed pages": 147423,
+        "Anonymous pages": 256709,
+        "Pages stored in compressor": 1164657,
+        "Pages occupied by compressor": 313771,
+        "Decompressions": 1367731207,
+        "Compressions": 1635587112,
+        "Pageins": 347117122,
+        "Pageouts": 7453261,
+        "Swapins": 15283384,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1999,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.105
+    },
+    {
+      "timestamp": "2026-10-16T17:22:52.285490+03:00",
+      "monotonic": 858803.984632625,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 40,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 3856,
+        "Pages active": 202077,
+        "Pages inactive": 187822,
+        "Pages speculative": 14112,
+        "Pages throttled": 0,
+        "Pages wired down": 289434,
+        "Pages purgeable": 8006,
+        "Translation faults": 9394531590,
+        "Pages copy-on-write": 409433151,
+        "Pages zero filled": 5901654533,
+        "Pages reactivated": 1487016554,
+        "Pages purged": 317330709,
+        "File-backed pages": 147535,
+        "Anonymous pages": 256476,
+        "Pages stored in compressor": 1163240,
+        "Pages occupied by compressor": 313500,
+        "Decompressions": 1367732293,
+        "Compressions": 1635587112,
+        "Pageins": 347117177,
+        "Pageouts": 7453261,
+        "Swapins": 15283384,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1999,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.105
+    },
+    {
+      "timestamp": "2026-10-16T17:22:53.395943+03:00",
+      "monotonic": 858805.095085041,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 40,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 9551,
+        "Pages active": 203378,
+        "Pages inactive": 188116,
+        "Pages speculative": 14242,
+        "Pages throttled": 0,
+        "Pages wired down": 282876,
+        "Pages purgeable": 7362,
+        "Translation faults": 9394550517,
+        "Pages copy-on-write": 409435018,
+        "Pages zero filled": 5901661824,
+        "Pages reactivated": 1487016554,
+        "Pages purged": 317330709,
+        "File-backed pages": 147673,
+        "Anonymous pages": 258063,
+        "Pages stored in compressor": 1161018,
+        "Pages occupied by compressor": 312995,
+        "Decompressions": 1367734389,
+        "Compressions": 1635587112,
+        "Pageins": 347117242,
+        "Pageouts": 7453261,
+        "Swapins": 15283384,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1999,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.106
+    },
+    {
+      "timestamp": "2026-10-16T17:22:54.503805+03:00",
+      "monotonic": 858806.202948416,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 9970,
+        "Pages active": 203270,
+        "Pages inactive": 188422,
+        "Pages speculative": 14260,
+        "Pages throttled": 0,
+        "Pages wired down": 282819,
+        "Pages purgeable": 6620,
+        "Translation faults": 9394563113,
+        "Pages copy-on-write": 409436287,
+        "Pages zero filled": 5901665587,
+        "Pages reactivated": 1487016554,
+        "Pages purged": 317330709,
+        "File-backed pages": 147702,
+        "Anonymous pages": 258250,
+        "Pages stored in compressor": 1160136,
+        "Pages occupied by compressor": 312632,
+        "Decompressions": 1367735294,
+        "Compressions": 1635587112,
+        "Pageins": 347117294,
+        "Pageouts": 7453261,
+        "Swapins": 15283384,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1999,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.102
+    },
+    {
+      "timestamp": "2026-10-16T17:22:55.610686+03:00",
+      "monotonic": 858807.309826958,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 40,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 8611,
+        "Pages active": 204045,
+        "Pages inactive": 188525,
+        "Pages speculative": 14875,
+        "Pages throttled": 0,
+        "Pages wired down": 282725,
+        "Pages purgeable": 6267,
+        "Translation faults": 9394581169,
+        "Pages copy-on-write": 409438235,
+        "Pages zero filled": 5901672003,
+        "Pages reactivated": 1487016554,
+        "Pages purged": 317330709,
+        "File-backed pages": 148433,
+        "Anonymous pages": 259012,
+        "Pages stored in compressor": 1159126,
+        "Pages occupied by compressor": 312384,
+        "Decompressions": 1367736365,
+        "Compressions": 1635587112,
+        "Pageins": 347117930,
+        "Pageouts": 7453261,
+        "Swapins": 15283384,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1999,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.101
+    },
+    {
+      "timestamp": "2026-10-16T17:22:56.719276+03:00",
+      "monotonic": 858808.418418916,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 8096,
+        "Pages active": 204785,
+        "Pages inactive": 189154,
+        "Pages speculative": 14887,
+        "Pages throttled": 0,
+        "Pages wired down": 282215,
+        "Pages purgeable": 6253,
+        "Translation faults": 9394594302,
+        "Pages copy-on-write": 409439518,
+        "Pages zero filled": 5901677060,
+        "Pages reactivated": 1487016554,
+        "Pages purged": 317330709,
+        "File-backed pages": 148429,
+        "Anonymous pages": 260397,
+        "Pages stored in compressor": 1158727,
+        "Pages occupied by compressor": 312243,
+        "Decompressions": 1367736805,
+        "Compressions": 1635587112,
+        "Pageins": 347117982,
+        "Pageouts": 7453261,
+        "Swapins": 15283384,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1999,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.103
+    },
+    {
+      "timestamp": "2026-10-16T17:22:57.829230+03:00",
+      "monotonic": 858809.52837175,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 9140,
+        "Pages active": 203847,
+        "Pages inactive": 189407,
+        "Pages speculative": 14961,
+        "Pages throttled": 0,
+        "Pages wired down": 281808,
+        "Pages purgeable": 4058,
+        "Translation faults": 9394610747,
+        "Pages copy-on-write": 409441502,
+        "Pages zero filled": 5901683009,
+        "Pages reactivated": 1487016558,
+        "Pages purged": 317331517,
+        "File-backed pages": 148564,
+        "Anonymous pages": 259651,
+        "Pages stored in compressor": 1158453,
+        "Pages occupied by compressor": 312186,
+        "Decompressions": 1367737146,
+        "Compressions": 1635587112,
+        "Pageins": 347118105,
+        "Pageouts": 7453261,
+        "Swapins": 15283384,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1999,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.104
+    },
+    {
+      "timestamp": "2026-10-16T17:22:58.937159+03:00",
+      "monotonic": 858810.636300916,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 9120,
+        "Pages active": 205919,
+        "Pages inactive": 189984,
+        "Pages speculative": 15092,
+        "Pages throttled": 0,
+        "Pages wired down": 279473,
+        "Pages purgeable": 3983,
+        "Translation faults": 9394624911,
+        "Pages copy-on-write": 409442790,
+        "Pages zero filled": 5901687908,
+        "Pages reactivated": 1487016562,
+        "Pages purged": 317331517,
+        "File-backed pages": 148726,
+        "Anonymous pages": 262269,
+        "Pages stored in compressor": 1157292,
+        "Pages occupied by compressor": 311844,
+        "Decompressions": 1367738176,
+        "Compressions": 1635587112,
+        "Pageins": 347118225,
+        "Pageouts": 7453261,
+        "Swapins": 15283388,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1999,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.102
+    },
+    {
+      "timestamp": "2026-10-16T17:23:00.047116+03:00",
+      "monotonic": 858811.746257208,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 8681,
+        "Pages active": 206172,
+        "Pages inactive": 190083,
+        "Pages speculative": 15148,
+        "Pages throttled": 0,
+        "Pages wired down": 279429,
+        "Pages purgeable": 4180,
+        "Translation faults": 9394640728,
+        "Pages copy-on-write": 409444669,
+        "Pages zero filled": 5901693735,
+        "Pages reactivated": 1487016562,
+        "Pages purged": 317331517,
+        "File-backed pages": 148817,
+        "Anonymous pages": 262586,
+        "Pages stored in compressor": 1157048,
+        "Pages occupied by compressor": 311787,
+        "Decompressions": 1367738484,
+        "Compressions": 1635587112,
+        "Pageins": 347118289,
+        "Pageouts": 7453261,
+        "Swapins": 15283388,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 1999,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.104
+    },
+    {
+      "timestamp": "2026-10-16T17:23:01.148092+03:00",
+      "monotonic": 858812.847235125,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 54,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 33409,
+        "Pages active": 293386,
+        "Pages inactive": 213706,
+        "Pages speculative": 16557,
+        "Pages throttled": 0,
+        "Pages wired down": 144499,
+        "Pages purgeable": 4069,
+        "Translation faults": 9394657927,
+        "Pages copy-on-write": 409446653,
+        "Pages zero filled": 5901698701,
+        "Pages reactivated": 1487016562,
+        "Pages purged": 317331517,
+        "File-backed pages": 266184,
+        "Anonymous pages": 257465,
+        "Pages stored in compressor": 1154463,
+        "Pages occupied by compressor": 309901,
+        "Decompressions": 1367739159,
+        "Compressions": 1635587112,
+        "Pageins": 347118358,
+        "Pageouts": 7453261,
+        "Swapins": 15283388,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.097
+    },
+    {
+      "timestamp": "2026-10-16T17:23:02.265814+03:00",
+      "monotonic": 858813.964955875,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 54,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 22677,
+        "Pages active": 202481,
+        "Pages inactive": 312872,
+        "Pages speculative": 16028,
+        "Pages throttled": 0,
+        "Pages wired down": 147454,
+        "Pages purgeable": 3641,
+        "Translation faults": 9394787138,
+        "Pages copy-on-write": 409449325,
+        "Pages zero filled": 5901718598,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331517,
+        "File-backed pages": 267299,
+        "Anonymous pages": 264081,
+        "Pages stored in compressor": 1154119,
+        "Pages occupied by compressor": 309823,
+        "Decompressions": 1367739573,
+        "Compressions": 1635587112,
+        "Pageins": 347119433,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2259,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.112
+    },
+    {
+      "timestamp": "2026-10-16T17:23:03.376755+03:00",
+      "monotonic": 858815.075896291,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 6363,
+        "Pages active": 202338,
+        "Pages inactive": 194714,
+        "Pages speculative": 15809,
+        "Pages throttled": 0,
+        "Pages wired down": 281687,
+        "Pages purgeable": 3316,
+        "Translation faults": 9394836885,
+        "Pages copy-on-write": 409451286,
+        "Pages zero filled": 5901738342,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331517,
+        "File-backed pages": 149900,
+        "Anonymous pages": 262961,
+        "Pages stored in compressor": 1153980,
+        "Pages occupied by compressor": 309788,
+        "Decompressions": 1367739778,
+        "Compressions": 1635587112,
+        "Pageins": 347119504,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2259,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.105
+    },
+    {
+      "timestamp": "2026-10-16T17:23:04.488645+03:00",
+      "monotonic": 858816.187786291,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 6429,
+        "Pages active": 203008,
+        "Pages inactive": 194566,
+        "Pages speculative": 15871,
+        "Pages throttled": 0,
+        "Pages wired down": 281746,
+        "Pages purgeable": 3138,
+        "Translation faults": 9394851729,
+        "Pages copy-on-write": 409452796,
+        "Pages zero filled": 5901743921,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331517,
+        "File-backed pages": 149971,
+        "Anonymous pages": 263474,
+        "Pages stored in compressor": 1153680,
+        "Pages occupied by compressor": 309653,
+        "Decompressions": 1367740125,
+        "Compressions": 1635587112,
+        "Pageins": 347119564,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2259,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.106
+    },
+    {
+      "timestamp": "2026-10-16T17:23:05.593034+03:00",
+      "monotonic": 858817.292176375,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 5880,
+        "Pages active": 203772,
+        "Pages inactive": 194558,
+        "Pages speculative": 15910,
+        "Pages throttled": 0,
+        "Pages wired down": 281310,
+        "Pages purgeable": 3506,
+        "Translation faults": 9394867046,
+        "Pages copy-on-write": 409454675,
+        "Pages zero filled": 5901749968,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331517,
+        "File-backed pages": 150012,
+        "Anonymous pages": 264228,
+        "Pages stored in compressor": 1153309,
+        "Pages occupied by compressor": 309534,
+        "Decompressions": 1367740568,
+        "Compressions": 1635587112,
+        "Pageins": 347119621,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2259,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.098
+    },
+    {
+      "timestamp": "2026-10-16T17:23:06.700365+03:00",
+      "monotonic": 858818.399506875,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 6932,
+        "Pages active": 204198,
+        "Pages inactive": 193540,
+        "Pages speculative": 15950,
+        "Pages throttled": 0,
+        "Pages wired down": 281155,
+        "Pages purgeable": 3590,
+        "Translation faults": 9394880210,
+        "Pages copy-on-write": 409456161,
+        "Pages zero filled": 5901754194,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331534,
+        "File-backed pages": 149982,
+        "Anonymous pages": 263706,
+        "Pages stored in compressor": 1153096,
+        "Pages occupied by compressor": 309485,
+        "Decompressions": 1367740828,
+        "Compressions": 1635587112,
+        "Pageins": 347119689,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2259,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.104
+    },
+    {
+      "timestamp": "2026-10-16T17:23:07.807931+03:00",
+      "monotonic": 858819.507086041,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 6646,
+        "Pages active": 204596,
+        "Pages inactive": 193884,
+        "Pages speculative": 15958,
+        "Pages throttled": 0,
+        "Pages wired down": 280983,
+        "Pages purgeable": 3572,
+        "Translation faults": 9394898662,
+        "Pages copy-on-write": 409458253,
+        "Pages zero filled": 5901760335,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331534,
+        "File-backed pages": 150018,
+        "Anonymous pages": 264420,
+        "Pages stored in compressor": 1152523,
+        "Pages occupied by compressor": 309225,
+        "Decompressions": 1367741409,
+        "Compressions": 1635587112,
+        "Pageins": 347119791,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2259,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.105
+    },
+    {
+      "timestamp": "2026-10-16T17:23:08.914132+03:00",
+      "monotonic": 858820.613273166,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 6646,
+        "Pages active": 205780,
+        "Pages inactive": 194308,
+        "Pages speculative": 15997,
+        "Pages throttled": 0,
+        "Pages wired down": 280981,
+        "Pages purgeable": 3650,
+        "Translation faults": 9394916849,
+        "Pages copy-on-write": 409459755,
+        "Pages zero filled": 5901766870,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331534,
+        "File-backed pages": 150065,
+        "Anonymous pages": 266020,
+        "Pages stored in compressor": 1148384,
+        "Pages occupied by compressor": 307606,
+        "Decompressions": 1367743432,
+        "Compressions": 1635587112,
+        "Pageins": 347119857,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2259,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.1
+    },
+    {
+      "timestamp": "2026-10-16T17:23:10.027250+03:00",
+      "monotonic": 858821.726391708,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 10788,
+        "Pages active": 203661,
+        "Pages inactive": 193533,
+        "Pages speculative": 16044,
+        "Pages throttled": 0,
+        "Pages wired down": 280884,
+        "Pages purgeable": 3622,
+        "Translation faults": 9394932809,
+        "Pages copy-on-write": 409461630,
+        "Pages zero filled": 5901772633,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331534,
+        "File-backed pages": 150124,
+        "Anonymous pages": 263114,
+        "Pages stored in compressor": 1145693,
+        "Pages occupied by compressor": 306463,
+        "Decompressions": 1367743814,
+        "Compressions": 1635587112,
+        "Pageins": 347119914,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2259,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.107
+    },
+    {
+      "timestamp": "2026-10-16T17:23:11.133800+03:00",
+      "monotonic": 858822.832940333,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 10736,
+        "Pages active": 203810,
+        "Pages inactive": 193310,
+        "Pages speculative": 16052,
+        "Pages throttled": 0,
+        "Pages wired down": 280852,
+        "Pages purgeable": 3754,
+        "Translation faults": 9394945173,
+        "Pages copy-on-write": 409462960,
+        "Pages zero filled": 5901777153,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331534,
+        "File-backed pages": 150123,
+        "Anonymous pages": 263049,
+        "Pages stored in compressor": 1145576,
+        "Pages occupied by compressor": 306423,
+        "Decompressions": 1367743973,
+        "Compressions": 1635587112,
+        "Pageins": 347119968,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2259,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.1
+    },
+    {
+      "timestamp": "2026-10-16T17:23:12.242567+03:00",
+      "monotonic": 858823.94171525,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 9260,
+        "Pages active": 205440,
+        "Pages inactive": 193310,
+        "Pages speculative": 16063,
+        "Pages throttled": 0,
+        "Pages wired down": 280800,
+        "Pages purgeable": 3725,
+        "Translation faults": 9394961741,
+        "Pages copy-on-write": 409464839,
+        "Pages zero filled": 5901783584,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331549,
+        "File-backed pages": 150134,
+        "Anonymous pages": 264679,
+        "Pages stored in compressor": 1145184,
+        "Pages occupied by compressor": 306269,
+        "Decompressions": 1367744428,
+        "Compressions": 1635587112,
+        "Pageins": 347120025,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2259,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.103
+    },
+    {
+      "timestamp": "2026-10-16T17:23:13.350325+03:00",
+      "monotonic": 858825.0494655,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 8839,
+        "Pages active": 205597,
+        "Pages inactive": 193144,
+        "Pages speculative": 16070,
+        "Pages throttled": 0,
+        "Pages wired down": 280823,
+        "Pages purgeable": 3752,
+        "Translation faults": 9394973512,
+        "Pages copy-on-write": 409466115,
+        "Pages zero filled": 5901787457,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331549,
+        "File-backed pages": 150130,
+        "Anonymous pages": 264681,
+        "Pages stored in compressor": 1145019,
+        "Pages occupied by compressor": 306225,
+        "Decompressions": 1367744635,
+        "Compressions": 1635587112,
+        "Pageins": 347120077,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2259,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.102
+    },
+    {
+      "timestamp": "2026-10-16T17:23:14.454858+03:00",
+      "monotonic": 858826.15399825,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 8341,
+        "Pages active": 206930,
+        "Pages inactive": 193112,
+        "Pages speculative": 16140,
+        "Pages throttled": 0,
+        "Pages wired down": 280820,
+        "Pages purgeable": 3363,
+        "Translation faults": 9394993307,
+        "Pages copy-on-write": 409468224,
+        "Pages zero filled": 5901793928,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331933,
+        "File-backed pages": 150180,
+        "Anonymous pages": 266002,
+        "Pages stored in compressor": 1144058,
+        "Pages occupied by compressor": 305831,
+        "Decompressions": 1367745668,
+        "Compressions": 1635587112,
+        "Pageins": 347120146,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2259,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.098
+    },
+    {
+      "timestamp": "2026-10-16T17:23:15.558422+03:00",
+      "monotonic": 858827.257562,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 8530,
+        "Pages active": 207026,
+        "Pages inactive": 193097,
+        "Pages speculative": 16196,
+        "Pages throttled": 0,
+        "Pages wired down": 280971,
+        "Pages purgeable": 3354,
+        "Translation faults": 9395004485,
+        "Pages copy-on-write": 409469501,
+        "Pages zero filled": 5901797643,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331935,
+        "File-backed pages": 150226,
+        "Anonymous pages": 266093,
+        "Pages stored in compressor": 1143927,
+        "Pages occupied by compressor": 305779,
+        "Decompressions": 1367745832,
+        "Compressions": 1635587112,
+        "Pageins": 347120198,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2259,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.099
+    },
+    {
+      "timestamp": "2026-10-16T17:23:16.671458+03:00",
+      "monotonic": 858828.370598666,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 54,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 24158,
+        "Pages active": 285886,
+        "Pages inactive": 210750,
+        "Pages speculative": 35508,
+        "Pages throttled": 0,
+        "Pages wired down": 149163,
+        "Pages purgeable": 3280,
+        "Translation faults": 9395038926,
+        "Pages copy-on-write": 409472663,
+        "Pages zero filled": 5901815715,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331935,
+        "File-backed pages": 267732,
+        "Anonymous pages": 264412,
+        "Pages stored in compressor": 1143787,
+        "Pages occupied by compressor": 305741,
+        "Decompressions": 1367746092,
+        "Compressions": 1635587112,
+        "Pageins": 347120601,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2470,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.107
+    },
+    {
+      "timestamp": "2026-10-16T17:23:17.774769+03:00",
+      "monotonic": 858829.473909125,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 8411,
+        "Pages active": 206027,
+        "Pages inactive": 195278,
+        "Pages speculative": 15476,
+        "Pages throttled": 0,
+        "Pages wired down": 280711,
+        "Pages purgeable": 3738,
+        "Translation faults": 9395186709,
+        "Pages copy-on-write": 409474031,
+        "Pages zero filled": 5901840348,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331935,
+        "File-backed pages": 149693,
+        "Anonymous pages": 267088,
+        "Pages stored in compressor": 1143651,
+        "Pages occupied by compressor": 305695,
+        "Decompressions": 1367746270,
+        "Compressions": 1635587112,
+        "Pageins": 347120663,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2470,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.098
+    },
+    {
+      "timestamp": "2026-10-16T17:23:18.880558+03:00",
+      "monotonic": 858830.579698541,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 8147,
+        "Pages active": 206183,
+        "Pages inactive": 195277,
+        "Pages speculative": 15605,
+        "Pages throttled": 0,
+        "Pages wired down": 280616,
+        "Pages purgeable": 3330,
+        "Translation faults": 9395204633,
+        "Pages copy-on-write": 409476132,
+        "Pages zero filled": 5901846619,
+        "Pages reactivated": 1487016567,
+        "Pages purged": 317331937,
+        "File-backed pages": 149826,
+        "Anonymous pages": 267239,
+        "Pages stored in compressor": 1143083,
+        "Pages occupied by compressor": 305387,
+        "Decompressions": 1367746910,
+        "Compressions": 1635587112,
+        "Pageins": 347120766,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2470,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.1
+    },
+    {
+      "timestamp": "2026-10-16T17:23:19.977981+03:00",
+      "monotonic": 858831.677122625,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 7794,
+        "Pages active": 206653,
+        "Pages inactive": 195232,
+        "Pages speculative": 15618,
+        "Pages throttled": 0,
+        "Pages wired down": 280669,
+        "Pages purgeable": 3329,
+        "Translation faults": 9395216404,
+        "Pages copy-on-write": 409477411,
+        "Pages zero filled": 5901851090,
+        "Pages reactivated": 1487016614,
+        "Pages purged": 317331937,
+        "File-backed pages": 149840,
+        "Anonymous pages": 267663,
+        "Pages stored in compressor": 1142592,
+        "Pages occupied by compressor": 305175,
+        "Decompressions": 1367747418,
+        "Compressions": 1635587112,
+        "Pageins": 347120818,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2470,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.091
+    },
+    {
+      "timestamp": "2026-10-16T17:23:21.088110+03:00",
+      "monotonic": 858832.787256375,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 6536,
+        "Pages active": 208435,
+        "Pages inactive": 195253,
+        "Pages speculative": 15631,
+        "Pages throttled": 0,
+        "Pages wired down": 280808,
+        "Pages purgeable": 3273,
+        "Translation faults": 9395235480,
+        "Pages copy-on-write": 409479349,
+        "Pages zero filled": 5901857580,
+        "Pages reactivated": 1487016614,
+        "Pages purged": 317331937,
+        "File-backed pages": 149883,
+        "Anonymous pages": 269436,
+        "Pages stored in compressor": 1140812,
+        "Pages occupied by compressor": 304329,
+        "Decompressions": 1367749262,
+        "Compressions": 1635587112,
+        "Pageins": 347120877,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2470,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.104
+    },
+    {
+      "timestamp": "2026-10-16T17:23:22.197054+03:00",
+      "monotonic": 858833.896192833,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 42,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 6023,
+        "Pages active": 209670,
+        "Pages inactive": 195229,
+        "Pages speculative": 15655,
+        "Pages throttled": 0,
+        "Pages wired down": 280879,
+        "Pages purgeable": 3212,
+        "Translation faults": 9395248562,
+        "Pages copy-on-write": 409480632,
+        "Pages zero filled": 5901862411,
+        "Pages reactivated": 1487016614,
+        "Pages purged": 317331937,
+        "File-backed pages": 149907,
+        "Anonymous pages": 270647,
+        "Pages stored in compressor": 1139534,
+        "Pages occupied by compressor": 303871,
+        "Decompressions": 1367750582,
+        "Compressions": 1635587112,
+        "Pageins": 347120929,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2470,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.103
+    },
+    {
+      "timestamp": "2026-10-16T17:23:23.302641+03:00",
+      "monotonic": 858835.001786791,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 42,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 5405,
+        "Pages active": 210157,
+        "Pages inactive": 195228,
+        "Pages speculative": 15706,
+        "Pages throttled": 0,
+        "Pages wired down": 280732,
+        "Pages purgeable": 3307,
+        "Translation faults": 9395263937,
+        "Pages copy-on-write": 409482524,
+        "Pages zero filled": 5901867904,
+        "Pages reactivated": 1487016614,
+        "Pages purged": 317331937,
+        "File-backed pages": 149960,
+        "Anonymous pages": 271131,
+        "Pages stored in compressor": 1139324,
+        "Pages occupied by compressor": 303783,
+        "Decompressions": 1367750862,
+        "Compressions": 1635587112,
+        "Pageins": 347120986,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2470,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.104
+    },
+    {
+      "timestamp": "2026-10-16T17:23:24.407003+03:00",
+      "monotonic": 858836.106142375,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 42,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 5409,
+        "Pages active": 211036,
+        "Pages inactive": 195231,
+        "Pages speculative": 15756,
+        "Pages throttled": 0,
+        "Pages wired down": 280204,
+        "Pages purgeable": 3684,
+        "Translation faults": 9395275669,
+        "Pages copy-on-write": 409483809,
+        "Pages zero filled": 5901871698,
+        "Pages reactivated": 1487016614,
+        "Pages purged": 317331937,
+        "File-backed pages": 150016,
+        "Anonymous pages": 272007,
+        "Pages stored in compressor": 1138986,
+        "Pages occupied by compressor": 303593,
+        "Decompressions": 1367751236,
+        "Compressions": 1635587112,
+        "Pageins": 347121040,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2470,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.1
+    },
+    {
+      "timestamp": "2026-10-16T17:23:25.511873+03:00",
+      "monotonic": 858837.211010708,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 41,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4810,
+        "Pages active": 206060,
+        "Pages inactive": 193766,
+        "Pages speculative": 11662,
+        "Pages throttled": 0,
+        "Pages wired down": 293135,
+        "Pages purgeable": 576,
+        "Translation faults": 9395291860,
+        "Pages copy-on-write": 409485697,
+        "Pages zero filled": 5901883961,
+        "Pages reactivated": 1487016617,
+        "Pages purged": 317334273,
+        "File-backed pages": 145929,
+        "Anonymous pages": 265559,
+        "Pages stored in compressor": 1137032,
+        "Pages occupied by compressor": 302001,
+        "Decompressions": 1367753153,
+        "Compressions": 1635587112,
+        "Pageins": 347121103,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2470,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.099
+    },
+    {
+      "timestamp": "2026-10-16T17:23:26.606966+03:00",
+      "monotonic": 858838.306104208,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 42,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4929,
+        "Pages active": 211887,
+        "Pages inactive": 200067,
+        "Pages speculative": 11769,
+        "Pages throttled": 0,
+        "Pages wired down": 280716,
+        "Pages purgeable": 6147,
+        "Translation faults": 9395309065,
+        "Pages copy-on-write": 409487612,
+        "Pages zero filled": 5901891238,
+        "Pages reactivated": 1487016617,
+        "Pages purged": 317334273,
+        "File-backed pages": 146038,
+        "Anonymous pages": 277685,
+        "Pages stored in compressor": 1136883,
+        "Pages occupied by compressor": 301904,
+        "Decompressions": 1367753374,
+        "Compressions": 1635587112,
+        "Pageins": 347121164,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2470,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.089
+    },
+    {
+      "timestamp": "2026-10-16T17:23:27.713935+03:00",
+      "monotonic": 858839.413073875,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 42,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 5592,
+        "Pages active": 210963,
+        "Pages inactive": 200070,
+        "Pages speculative": 11784,
+        "Pages throttled": 0,
+        "Pages wired down": 280691,
+        "Pages purgeable": 5207,
+        "Translation faults": 9395320321,
+        "Pages copy-on-write": 409488915,
+        "Pages zero filled": 5901894890,
+        "Pages reactivated": 1487016617,
+        "Pages purged": 317334273,
+        "File-backed pages": 146056,
+        "Anonymous pages": 276761,
+        "Pages stored in compressor": 1136807,
+        "Pages occupied by compressor": 301885,
+        "Decompressions": 1367753431,
+        "Compressions": 1635587112,
+        "Pageins": 347121216,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2470,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.101
+    },
+    {
+      "timestamp": "2026-10-16T17:23:28.810638+03:00",
+      "monotonic": 858840.509776291,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 42,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 5275,
+        "Pages active": 212068,
+        "Pages inactive": 200242,
+        "Pages speculative": 11817,
+        "Pages throttled": 0,
+        "Pages wired down": 280693,
+        "Pages purgeable": 4617,
+        "Translation faults": 9395337835,
+        "Pages copy-on-write": 409490810,
+        "Pages zero filled": 5901900237,
+        "Pages reactivated": 1487016617,
+        "Pages purged": 317334273,
+        "File-backed pages": 146087,
+        "Anonymous pages": 278040,
+        "Pages stored in compressor": 1134946,
+        "Pages occupied by compressor": 301024,
+        "Decompressions": 1367755363,
+        "Compressions": 1635587112,
+        "Pageins": 347121273,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 2470,
+          "name": "llama-server"
+        },
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "size": 1929903008,
+          "size_vram": 1929903008
+        }
+      ],
+      "probe_seconds": 0.091
+    },
+    {
+      "timestamp": "2026-10-16T17:23:29.922639+03:00",
+      "monotonic": 858841.621778208,
+      "phase": "experiment",
+      "pressure": 1,
+      "reported_percent": 55,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 31951,
+        "Pages active": 305249,
+        "Pages inactive": 215181,
+        "Pages speculative": 13323,
+        "Pages throttled": 0,
+        "Pages wired down": 144813,
+        "Pages purgeable": 4307,
+        "Translation faults": 9395350727,
+        "Pages copy-on-write": 409492098,
+        "Pages zero filled": 5901903942,
+        "Pages reactivated": 1487016620,
+        "Pages purged": 317334273,
+        "File-backed pages": 263365,
+        "Anonymous pages": 270388,
+        "Pages stored in compressor": 1133553,
+        "Pages occupied by compressor": 300634,
+        "Decompressions": 1367756739,
+        "Compressions": 1635587112,
+        "Pageins": 347121325,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.106
+    },
+    {
+      "timestamp": "2026-10-16T17:23:31.020977+03:00",
+      "monotonic": 858842.720117791,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 56,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 28384,
+        "Pages active": 272631,
+        "Pages inactive": 214662,
+        "Pages speculative": 57394,
+        "Pages throttled": 0,
+        "Pages wired down": 145697,
+        "Pages purgeable": 3324,
+        "Translation faults": 9395395161,
+        "Pages copy-on-write": 409494173,
+        "Pages zero filled": 5901910483,
+        "Pages reactivated": 1487016620,
+        "Pages purged": 317334273,
+        "File-backed pages": 263367,
+        "Anonymous pages": 281320,
+        "Pages stored in compressor": 1118306,
+        "Pages occupied by compressor": 292051,
+        "Decompressions": 1367770582,
+        "Compressions": 1635587112,
+        "Pageins": 347121565,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.092
+    },
+    {
+      "timestamp": "2026-10-16T17:23:33.130051+03:00",
+      "monotonic": 858844.829195,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 56,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 28717,
+        "Pages active": 272338,
+        "Pages inactive": 214833,
+        "Pages speculative": 57512,
+        "Pages throttled": 0,
+        "Pages wired down": 145637,
+        "Pages purgeable": 2932,
+        "Translation faults": 9395415824,
+        "Pages copy-on-write": 409496161,
+        "Pages zero filled": 5901916793,
+        "Pages reactivated": 1487016620,
+        "Pages purged": 317334273,
+        "File-backed pages": 263473,
+        "Anonymous pages": 281210,
+        "Pages stored in compressor": 1118024,
+        "Pages occupied by compressor": 291885,
+        "Decompressions": 1367770906,
+        "Compressions": 1635587112,
+        "Pageins": 347121678,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.103
+    },
+    {
+      "timestamp": "2026-10-16T17:23:35.238150+03:00",
+      "monotonic": 858846.937288,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 56,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 29164,
+        "Pages active": 272058,
+        "Pages inactive": 214809,
+        "Pages speculative": 57549,
+        "Pages throttled": 0,
+        "Pages wired down": 145654,
+        "Pages purgeable": 2482,
+        "Translation faults": 9395427404,
+        "Pages copy-on-write": 409497448,
+        "Pages zero filled": 5901920602,
+        "Pages reactivated": 1487016620,
+        "Pages purged": 317334273,
+        "File-backed pages": 263505,
+        "Anonymous pages": 280911,
+        "Pages stored in compressor": 1117820,
+        "Pages occupied by compressor": 291772,
+        "Decompressions": 1367771144,
+        "Compressions": 1635587112,
+        "Pageins": 347121730,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.102
+    },
+    {
+      "timestamp": "2026-10-16T17:23:37.354161+03:00",
+      "monotonic": 858849.053303583,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 57,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 24087,
+        "Pages active": 276370,
+        "Pages inactive": 215765,
+        "Pages speculative": 61321,
+        "Pages throttled": 0,
+        "Pages wired down": 145653,
+        "Pages purgeable": 1118,
+        "Translation faults": 9395460987,
+        "Pages copy-on-write": 409498821,
+        "Pages zero filled": 5901925172,
+        "Pages reactivated": 1487016620,
+        "Pages purged": 317334745,
+        "File-backed pages": 263643,
+        "Anonymous pages": 289813,
+        "Pages stored in compressor": 1106326,
+        "Pages occupied by compressor": 288072,
+        "Decompressions": 1367782141,
+        "Compressions": 1635587112,
+        "Pageins": 347121792,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.11
+    },
+    {
+      "timestamp": "2026-10-16T17:23:39.471297+03:00",
+      "monotonic": 858851.170436125,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 57,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 24142,
+        "Pages active": 276294,
+        "Pages inactive": 215710,
+        "Pages speculative": 61351,
+        "Pages throttled": 0,
+        "Pages wired down": 145644,
+        "Pages purgeable": 1108,
+        "Translation faults": 9395472453,
+        "Pages copy-on-write": 409500111,
+        "Pages zero filled": 5901928991,
+        "Pages reactivated": 1487016620,
+        "Pages purged": 317334745,
+        "File-backed pages": 263667,
+        "Anonymous pages": 289688,
+        "Pages stored in compressor": 1106198,
+        "Pages occupied by compressor": 288026,
+        "Decompressions": 1367782248,
+        "Compressions": 1635587112,
+        "Pageins": 347121846,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.111
+    },
+    {
+      "timestamp": "2026-10-16T17:23:41.580662+03:00",
+      "monotonic": 858853.279804375,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 57,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 25661,
+        "Pages active": 276568,
+        "Pages inactive": 214760,
+        "Pages speculative": 61437,
+        "Pages throttled": 0,
+        "Pages wired down": 145063,
+        "Pages purgeable": 1472,
+        "Translation faults": 9395484004,
+        "Pages copy-on-write": 409501405,
+        "Pages zero filled": 5901932900,
+        "Pages reactivated": 1487016622,
+        "Pages purged": 317334745,
+        "File-backed pages": 263700,
+        "Anonymous pages": 289065,
+        "Pages stored in compressor": 1106048,
+        "Pages occupied by compressor": 287975,
+        "Decompressions": 1367782373,
+        "Compressions": 1635587112,
+        "Pageins": 347121898,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.103
+    },
+    {
+      "timestamp": "2026-10-16T17:23:43.690254+03:00",
+      "monotonic": 858855.3893915,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 57,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 24882,
+        "Pages active": 277662,
+        "Pages inactive": 214319,
+        "Pages speculative": 62684,
+        "Pages throttled": 0,
+        "Pages wired down": 145059,
+        "Pages purgeable": 1508,
+        "Translation faults": 9395501436,
+        "Pages copy-on-write": 409502811,
+        "Pages zero filled": 5901937239,
+        "Pages reactivated": 1487016622,
+        "Pages purged": 317334745,
+        "File-backed pages": 263761,
+        "Anonymous pages": 290904,
+        "Pages stored in compressor": 1103245,
+        "Pages occupied by compressor": 286644,
+        "Decompressions": 1367784891,
+        "Compressions": 1635587112,
+        "Pageins": 347121963,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.103
+    },
+    {
+      "timestamp": "2026-10-16T17:23:45.804070+03:00",
+      "monotonic": 858857.503211083,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 57,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 25327,
+        "Pages active": 277108,
+        "Pages inactive": 213471,
+        "Pages speculative": 62950,
+        "Pages throttled": 0,
+        "Pages wired down": 145533,
+        "Pages purgeable": 1150,
+        "Translation faults": 9395512680,
+        "Pages copy-on-write": 409504103,
+        "Pages zero filled": 5901940968,
+        "Pages reactivated": 1487016622,
+        "Pages purged": 317334745,
+        "File-backed pages": 263802,
+        "Anonymous pages": 289727,
+        "Pages stored in compressor": 1103222,
+        "Pages occupied by compressor": 286636,
+        "Decompressions": 1367784949,
+        "Compressions": 1635587112,
+        "Pageins": 347122015,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.107
+    },
+    {
+      "timestamp": "2026-10-16T17:23:47.919987+03:00",
+      "monotonic": 858859.619126291,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 58,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 13516,
+        "Pages active": 288528,
+        "Pages inactive": 215464,
+        "Pages speculative": 74964,
+        "Pages throttled": 0,
+        "Pages wired down": 145515,
+        "Pages purgeable": 1007,
+        "Translation faults": 9395579259,
+        "Pages copy-on-write": 409505608,
+        "Pages zero filled": 5901948734,
+        "Pages reactivated": 1487016622,
+        "Pages purged": 317334745,
+        "File-backed pages": 263844,
+        "Anonymous pages": 315112,
+        "Pages stored in compressor": 1077131,
+        "Pages occupied by compressor": 273062,
+        "Decompressions": 1367810681,
+        "Compressions": 1635587112,
+        "Pageins": 347122118,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.11
+    },
+    {
+      "timestamp": "2026-10-16T17:23:50.055902+03:00",
+      "monotonic": 858861.755039875,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 56,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 7875,
+        "Pages active": 280902,
+        "Pages inactive": 214284,
+        "Pages speculative": 65972,
+        "Pages throttled": 0,
+        "Pages wired down": 174577,
+        "Pages purgeable": 1006,
+        "Translation faults": 9395596580,
+        "Pages copy-on-write": 409506963,
+        "Pages zero filled": 5901976623,
+        "Pages reactivated": 1487016683,
+        "Pages purged": 317334752,
+        "File-backed pages": 245965,
+        "Anonymous pages": 315193,
+        "Pages stored in compressor": 1062555,
+        "Pages occupied by compressor": 267369,
+        "Decompressions": 1367817748,
+        "Compressions": 1635587112,
+        "Pageins": 347122211,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.132
+    },
+    {
+      "timestamp": "2026-10-16T17:23:52.168384+03:00",
+      "monotonic": 858863.867522333,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 58,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 5689,
+        "Pages active": 292063,
+        "Pages inactive": 227008,
+        "Pages speculative": 64725,
+        "Pages throttled": 0,
+        "Pages wired down": 159458,
+        "Pages purgeable": 8760,
+        "Translation faults": 9395693495,
+        "Pages copy-on-write": 409513483,
+        "Pages zero filled": 5902009213,
+        "Pages reactivated": 1487016683,
+        "Pages purged": 317334770,
+        "File-backed pages": 244133,
+        "Anonymous pages": 339663,
+        "Pages stored in compressor": 1057360,
+        "Pages occupied by compressor": 262476,
+        "Decompressions": 1367822971,
+        "Compressions": 1635587112,
+        "Pageins": 347130513,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.106
+    },
+    {
+      "timestamp": "2026-10-16T17:23:54.284506+03:00",
+      "monotonic": 858865.983642875,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 58,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 4880,
+        "Pages active": 293594,
+        "Pages inactive": 227706,
+        "Pages speculative": 65509,
+        "Pages throttled": 0,
+        "Pages wired down": 156920,
+        "Pages purgeable": 10906,
+        "Translation faults": 9395711384,
+        "Pages copy-on-write": 409515043,
+        "Pages zero filled": 5902017467,
+        "Pages reactivated": 1487016683,
+        "Pages purged": 317334770,
+        "File-backed pages": 244378,
+        "Anonymous pages": 342431,
+        "Pages stored in compressor": 1057274,
+        "Pages occupied by compressor": 262443,
+        "Decompressions": 1367823093,
+        "Compressions": 1635587112,
+        "Pageins": 347130695,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.11
+    },
+    {
+      "timestamp": "2026-10-16T17:23:56.390485+03:00",
+      "monotonic": 858868.089621583,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 58,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 8329,
+        "Pages active": 294099,
+        "Pages inactive": 226104,
+        "Pages speculative": 67397,
+        "Pages throttled": 0,
+        "Pages wired down": 153559,
+        "Pages purgeable": 12168,
+        "Translation faults": 9395735916,
+        "Pages copy-on-write": 409517591,
+        "Pages zero filled": 5902025053,
+        "Pages reactivated": 1487016683,
+        "Pages purged": 317334770,
+        "File-backed pages": 244562,
+        "Anonymous pages": 343038,
+        "Pages stored in compressor": 1055549,
+        "Pages occupied by compressor": 261961,
+        "Decompressions": 1367823483,
+        "Compressions": 1635587112,
+        "Pageins": 347130866,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.099
+    },
+    {
+      "timestamp": "2026-10-16T17:23:58.502812+03:00",
+      "monotonic": 858870.201956166,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 59,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 11168,
+        "Pages active": 296545,
+        "Pages inactive": 228052,
+        "Pages speculative": 67899,
+        "Pages throttled": 0,
+        "Pages wired down": 146325,
+        "Pages purgeable": 15427,
+        "Translation faults": 9395750771,
+        "Pages copy-on-write": 409519057,
+        "Pages zero filled": 5902028812,
+        "Pages reactivated": 1487016683,
+        "Pages purged": 317334770,
+        "File-backed pages": 244584,
+        "Anonymous pages": 347912,
+        "Pages stored in compressor": 1053567,
+        "Pages occupied by compressor": 261304,
+        "Decompressions": 1367825498,
+        "Compressions": 1635587112,
+        "Pageins": 347130918,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.106
+    },
+    {
+      "timestamp": "2026-10-16T17:24:00.639818+03:00",
+      "monotonic": 858872.338954,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 58,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 9521,
+        "Pages active": 290627,
+        "Pages inactive": 220965,
+        "Pages speculative": 69560,
+        "Pages throttled": 0,
+        "Pages wired down": 158847,
+        "Pages purgeable": 10959,
+        "Translation faults": 9395763388,
+        "Pages copy-on-write": 409520524,
+        "Pages zero filled": 5902036226,
+        "Pages reactivated": 1487016686,
+        "Pages purged": 317334770,
+        "File-backed pages": 244615,
+        "Anonymous pages": 336537,
+        "Pages stored in compressor": 1053438,
+        "Pages occupied by compressor": 261263,
+        "Decompressions": 1367825656,
+        "Compressions": 1635587112,
+        "Pageins": 347130970,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.13
+    },
+    {
+      "timestamp": "2026-10-16T17:24:02.756130+03:00",
+      "monotonic": 858874.45527,
+      "phase": "recovery",
+      "pressure": 1,
+      "reported_percent": 59,
+      "swap_used_mib": 1982.12,
+      "vm_page_size": 16384,
+      "vm_stat": {
+        "Pages free": 14003,
+        "Pages active": 295097,
+        "Pages inactive": 224470,
+        "Pages speculative": 70025,
+        "Pages throttled": 0,
+        "Pages wired down": 148447,
+        "Pages purgeable": 9920,
+        "Translation faults": 9395784886,
+        "Pages copy-on-write": 409522035,
+        "Pages zero filled": 5902043451,
+        "Pages reactivated": 1487016686,
+        "Pages purged": 317334770,
+        "File-backed pages": 244669,
+        "Anonymous pages": 344923,
+        "Pages stored in compressor": 1049752,
+        "Pages occupied by compressor": 258874,
+        "Decompressions": 1367829377,
+        "Compressions": 1635587112,
+        "Pageins": 347131029,
+        "Pageouts": 7453261,
+        "Swapins": 15283392,
+        "Swapouts": 19677028
+      },
+      "conflicting_jobs": [],
+      "indirect_build_test": false,
+      "model_vm_processes": [
+        {
+          "pid": 94805,
+          "name": "ollama"
+        }
+      ],
+      "simulator_processes": [],
+      "resident_models": [],
+      "probe_seconds": 0.11
+    }
+  ],
+  "baseline_status": "PASSED_OS_CHECKS",
+  "user_ui_report": "No freezing or lag; user reports normal usability before run.",
+  "harness_exit_code": 0,
+  "measurement_notes": {
+    "source_head": "219b25f964119fdfbc8e5e71cfca323144206a38",
+    "timezone": "Europe/Istanbul",
+    "sampler": "Read-only sysctl, memory_pressure -Q, vm_stat, ps and localhost Ollama /api/ps; command arguments inspected only for job detection and never persisted. Sampling interval plus command duration; snapshots are not atomic.",
+    "baseline_interval_seconds": 5,
+    "experiment_interval_seconds": 1,
+    "recovery_interval_seconds": 2,
+    "guard": "Unmodified tools/evaluate_diagnosis_87.py; pressure != 1 OR reported_percent < 20 OR swap growth > 256 MiB; original approximately 2-second guard interval. Observer does not relax or replace guard.",
+    "usability": "User confirmed no freezing/lag before experiment. Probe time is not a UI latency benchmark; no post-run user UI measurement.",
+    "production_code_changed": false,
+    "tests_or_builds_started": false,
+    "temporary_observer_sha256": "5a8fccbd23b9ff067e77cdd54dbe43213b30e99eb26eb796ffb4ff48fd35818e",
+    "temporary_launcher_sha256": "dfb776f0c0e1a4c6731f4326070c46fd064a79e4243e142dd6919e77e25e5563"
+  },
+  "phase_summary": {
+    "baseline": {
+      "duration_seconds": 61.452,
+      "sample_count": 13,
+      "pressure_levels": [
+        1
+      ],
+      "reported_percent_range": [
+        59,
+        63
+      ],
+      "swap_mib_range": [
+        1982.12,
+        1982.12
+      ],
+      "swapouts_delta_pages": 0,
+      "swapins_delta_pages": 8,
+      "compressor_physical_delta_mib": 14.53125,
+      "max_probe_seconds": 0.156,
+      "conflicting_job_observed": false
+    },
+    "experiment": {
+      "duration_seconds": 66.557,
+      "sample_count": 59,
+      "pressure_levels": [
+        1
+      ],
+      "reported_percent_range": [
+        37,
+        63
+      ],
+      "swap_mib_range": [
+        1982.12,
+        1982.12
+      ],
+      "swapouts_delta_pages": 0,
+      "swapins_delta_pages": 64,
+      "compressor_physical_delta_mib": 1343.609375,
+      "max_probe_seconds": 0.922,
+      "conflicting_job_observed": false
+    },
+    "recovery": {
+      "duration_seconds": 31.735,
+      "sample_count": 16,
+      "pressure_levels": [
+        1
+      ],
+      "reported_percent_range": [
+        56,
+        59
+      ],
+      "swap_mib_range": [
+        1982.12,
+        1982.12
+      ],
+      "swapouts_delta_pages": 0,
+      "swapins_delta_pages": 0,
+      "compressor_physical_delta_mib": -518.390625,
+      "max_probe_seconds": 0.132,
+      "conflicting_job_observed": false
+    }
+  }
+}
