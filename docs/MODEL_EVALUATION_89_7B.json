@@ -1,0 +1,77 @@
+{
+  "fixture_sha256": "cdd081e5db95a4db60e0ed730e30a5b0bb21b1f5072192baff0953f65977f4cb",
+  "target_requests": 0,
+  "model_calls": 1,
+  "synthetic": true,
+  "budget": {
+    "max_calls": 4,
+    "call_seconds": 90,
+    "wall_seconds": 400,
+    "output_tokens": 768,
+    "num_ctx": 4096,
+    "keep_alive": 0
+  },
+  "results": [],
+  "memory_samples": [
+    {
+      "pressure": 1,
+      "free_percent": 63,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 27008
+    },
+    {
+      "pressure": 1,
+      "free_percent": 63,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 27008
+    },
+    {
+      "pressure": 2,
+      "free_percent": 26,
+      "swap_used_mib": 1982.12,
+      "ollama_process_rss_kib": 106144
+    }
+  ],
+  "status": "STOPPED_MEMORY_PRESSURE",
+  "server_version": "0.35.0",
+  "inventory_identity": [
+    {
+      "name": "qwen2.5:7b",
+      "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "size": 4683087332,
+      "modified_at": "2026-10-01T18:22:39.703159348+03:00"
+    }
+  ],
+  "cleanup_resident_models": [],
+  "elapsed_seconds": 2.55,
+  "pre_send_wire_metadata": [
+    {
+      "requested_model": "qwen2.5:7b",
+      "system_separate": true,
+      "system_sha256": "b5201092ba994ffc0921d59ced05128b8a1ae9446ff8a4e401d2e13ca5af73d2",
+      "user_sha256": "ad9eccacd21b54291934ab6c79e7af89277f36b40fb0b116af9a08163396987c",
+      "request_options": {
+        "num_predict": 768,
+        "temperature": 0,
+        "num_ctx": 4096
+      },
+      "keep_alive": 0
+    }
+  ],
+  "assessment_summary": {
+    "completed_responses": 0,
+    "technical_validity": "NOT_MEASURABLE",
+    "decision_accuracy": "NOT_MEASURABLE",
+    "hypothesis_accuracy": "NOT_MEASURABLE",
+    "reason_consistency": "NOT_MEASURABLE",
+    "corrected_3b_misreadings": "UNKNOWN_NO_COMPLETED_RESPONSE",
+    "resource_acceptance": "FAILED_EXISTING_PRESSURE_GUARD",
+    "independent_evaluation_candidate": "NOT_ESTABLISHED",
+    "model_selection": "Reconsider model/runtime choice within current resource policy; this run does not establish 7B reasoning failure or unavoidable hardware insufficiency. Do not tune these same Qwen prompts repeatedly.",
+    "retry_performed": false,
+    "general_acceptance": false,
+    "development_diagnosis_set": true
+  },
+  "identity_limits": "Server inventory reports qwen2.5:7b and recorded digest; no completed generate model echo and no resident model caught by /api/ps samples. Runtime model identity is not independently confirmed.",
+  "comparison": "Same fixture SHA and first-case system/user payload SHA as completed 3B run; 7B first call interrupted by memory guard. 3B remains unreliable for this task."
+}

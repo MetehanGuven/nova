@@ -1,3 +1,64 @@
+# 7B karşılaştırması bellek korumasında durdu — 16 Ekim 2026 Europe/Istanbul
+
+Başlangıç16565da; yerel HEAD ve private origin/main eşleşmesi doğrulandı.
+Kanıt: MODEL_EVALUATION_89_7B.json ve MODEL_EVALUATION_89_7B_RESOURCES.json.
+3B yeniden çalıştırılmadı; önceki4/4teknik,0/4birlikte doğru sonuç kaydı ve
+bu görev için güvenilmez olduğu hükmü korunur.
+
+- 17:28:15–17:29:17+03 başlangıcı61.97s/13örnek: pressure1/NORMAL,
+  gösterge%62–64, swap1982.12MiB sabit; swapouts0, swapins4sayfa;
+  compressor−144.50MiB. Ollama boş, ağır build/test veya vmware-vmx yok.
+  Salt okunur CPU örneğinde ağır hesap işi görülmedi; kullanıcı uygulamaları
+  kapatılmadı. Kali'ye komut gönderilmedi/uyandırılmadı.
+- Yalnız kuruluqwen2.5:7b için tek koşu: **STOPPED_MEMORY_PRESSURE**,
+  toplam2.55s,1çağrı başlatıldı,0yanıt tamamlandı. İlk guard örneği
+  pressure2/WARN, gösterge%26; swap henüz1982.12MiB. Doğrudan tetik WARN;
+  yüzde<20 veya swap+256MiB değil. Diğer3vaka ve otomatik retry yok.
+- Yalnız own worker durduruldu ve deneyin7B modeli unload edildi;
+  cleanup resident=[] ve sonraki31.58s toparlanmanın16örneğinde de boş.
+  Pressure1/NORMAL'e döndü; gösterge%51–53. Deneyde başka build/test yok.
+- Zaman damgalı deney örneklerinde compressor+1577.16MiB; deney–toparlanma
+  sınırında swap1982.12→2013.81MiB ve2028swapout sayfası(31.69MiB) oluştu.
+  Fazların kendi içindeki swapouts0 değeri bu sınırdaki I/O'yu gizlememeli.
+  Prelaunch→son swapins0, compressor net+1582.42MiB; toparlanma penceresi
+  compressor−278.31MiB. Örnekler atomik değil, bellek hareketinin tek nedeninin
+  model olduğu iddia edilmez. WARN OOM değildir; kesin donanım yetersizliği
+  veya uyarı sonrası yükün sürdürülebilirliği bu kesilen koşuda kanıtlanmadı.
+- Aynı dört fixture/aynı SHA, düzeltilmiş system/user, context4096,
+  output768/temperature0/keep_alive0; max4çağrı,90s/çağrı,400s başlatma
+  bütçesi ve mevcut guard değişmedi. Geçici harness yalnız3model literalini
+  7B yaptı, aynı fixture'a mutlak yol verdi ve gönderim öncesi metadata'yı
+  kaydetti. Kaynak farkı/hash resource JSON'unda; repo üretim kodu değişmedi.
+- İlk gönderimin ayrı system ve user SHA'ları önceki3B held-11 ile birebir
+  eşleşti; beklenen cevaplar modele eklenmedi. Ollama0.35.0 envanteri
+  qwen2.5:7b,Q4_K_M,7.6B,4683087332bayt ve digest
+  845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e
+  bildirdi. Tamamlanmış generate model echo/digest yok; /api/ps örnekleri
+  resident modeli yakalamadı. Envanter kimliği çalışma zamanı teyidi sayılmaz.
+
+| Ölçüt | 3B önceki tamamlanan koşu | 7B bu koşu |
+|---|---|---|
+|Teknik geçerlilik|4/4 AVAILABLE|Ölçülemedi;0tamamlanan yanıt|
+|Karar doğruluğu|1/4|Ölçülemedi|
+|Hipotez doğruluğu|2/4|Ölçülemedi|
+|Karar+hipotez|0/4|Ölçülemedi|
+|Gerekçe tutarlılığı/rubrik|0/4|Ölçülemedi|
+
+Karar: **7B'nin3B yanlış okumalarını düzeltip düzeltmediği bilinmiyor.**
+Kaynak kullanımı mevcut güvenlik politikasında kabul edilmedi; karşılaştırma
+tamamlanmadı. Bu bir7B muhakeme başarısızlığı/0başarı puanı değildir.
+Bağımsız değerlendirmeye adaylığı kanıtlanmadı. Sonraki tek adım, mevcut
+kaynak bütçesine uygun model/çalıştırma seçimini yeniden değerlendirmek;
+aynı Qwen'leri sürekli prompt değiştirerek zorlamak veya eşikleri gevşetmek
+değil. Yeni model/ücretli hizmet bu görevde eklenmedi. Gelecekte teşhis setinde
+iyi sonuç dahi genel yeterlilik sayılmaz; bağımsız yeni değerlendirme gerekir.
+
+Yeni özellik, build/test, paket/tam regresyon yok. Kullanıcı süreçleri,
+DB/control/emergency/backup/Burp ve edit_assets/output korundu.
+GitGuardian açık/doğrulanmamış. JSON/fixture/payload hash tutarlılığı,
+git diff --check ve teslim dosyalarının yerel secret-pattern taraması yapıldı;
+yerel tarama GitGuardian olayının kapandığı anlamına gelmez.
+
 # Rol düzeltmesi sonrası dört vaka tamamlandı — 16 Ekim 2026 Europe/Istanbul
 
 Başlangıç219b25f; private origin/main aynı SHA ile doğrulandı. Kullanıcı iOS
