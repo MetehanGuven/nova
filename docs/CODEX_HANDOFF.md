@@ -1,3 +1,22 @@
+# Bellek duruşu teşhisi — 16 Ekim 2026 Europe/Istanbul
+
+Başlangıç933f62d. Ayrıntı MEMORY_DIAGNOSIS_88.md; salt okunur ölçüm
+MEMORY_SNAPSHOT_88.json. Yeni model/Browser/build/tam test yok.
+- Üç geçmiş duruşun tetikleyicisi ilk pressure=2; yüzde<20 veya swap+256MiB
+  değil. WARN OOM değildir. Koruma bilinçli tutucu; eşikler değiştirilmedi.
+-16GiB RAM; %53–54 OS göstergesi fiziksel boş RAM değildir: gerçek free
+  ~0.08–0.11GiB iken NORMAL. Compressor fiziksel~4.3GiB, wired~2.65GiB.
+ 15s yüksüz ölçümde swap3099.44MiB sabit, swapouts0, swapins16sayfa.
+- Test bitmiş fakat simulator/Nova ve diğer kullanıcı uygulamaları bellekte;
+  temiz model başlangıcı boş sistem demek değil. Ollama resident boş/runner yok.
+- Model Q4_K_M dosyası~1.80GiB; dosya/RSS gerçek birleşik bellek ihtiyacı değil.
+  Geçmiş KV/buffer/uyarı süresi/UI gecikmesi yok; daemon kalıcı logu bulunamadı.
+- Sonuç: sürdürülemez yük veya zararsız geçiş ayrımı kanıtlanamadı. Duruş
+  doğru OS uyarısını görüyor, kapasite hükmü vermiyor. Gerekirse gelecekte
+  yalnız1çağrılık daha ayrıntılı ölçüm planı belgede; bu tur çalıştırılmadı.
+- Üretim/koruma kodu değişmedi; kullanıcı süreçleri kapatılmadı, Kali
+  uyandırılmadı. GitGuardian açık. edit_assets/output korundu.
+
 # Rol düzeltmesi sonrası sınırlı deney — 16 Ekim 2026 Europe/Istanbul
 
 Başlangıç f370775; üretim kodu/prompt/fixture/beklentiler değiştirilmedi.

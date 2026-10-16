@@ -1,0 +1,71 @@
+{
+  "mode": "READ_ONLY_NO_MODEL_LOAD",
+  "samples": [
+    {
+      "time_utc": "2026-10-16T10:13:49.652346+00:00",
+      "monotonic_s": 851886.245772375,
+      "physical_bytes": 17179869184,
+      "page_size": 16384,
+      "vm_counts": {
+        "Pages free": 5139,
+        "Pages active": 274464,
+        "Pages inactive": 256060,
+        "Pages speculative": 17654,
+        "Pages throttled": 0,
+        "Pages wired down": 173506,
+        "Pages purgeable": 13659,
+        "Translation faults": 9360272665,
+        "Pages copy-on-write": 407520999,
+        "Pages zero filled": 5884265816,
+        "Pages reactivated": 1482652877,
+        "Pages purged": 316825518,
+        "File-backed pages": 198938,
+        "Anonymous pages": 349240,
+        "Pages stored in compressor": 1257031,
+        "Pages occupied by compressor": 284595,
+        "Decompressions": 1364229746,
+        "Compressions": 1631013249,
+        "Pageins": 346328681,
+        "Pageouts": 7443769,
+        "Swapins": 15231981,
+        "Swapouts": 19654307
+      },
+      "pressure": 1,
+      "memory_pressure_reported_percent": 54,
+      "swap_used_mib": 3099.44
+    },
+    {
+      "time_utc": "2026-10-16T10:14:04.683368+00:00",
+      "monotonic_s": 851901.276394291,
+      "physical_bytes": 17179869184,
+      "page_size": 16384,
+      "vm_counts": {
+        "Pages free": 6302,
+        "Pages active": 274010,
+        "Pages inactive": 254879,
+        "Pages speculative": 20237,
+        "Pages throttled": 0,
+        "Pages wired down": 174085,
+        "Pages purgeable": 8429,
+        "Translation faults": 9360313643,
+        "Pages copy-on-write": 407525788,
+        "Pages zero filled": 5884280209,
+        "Pages reactivated": 1482652935,
+        "Pages purged": 316825537,
+        "File-backed pages": 201802,
+        "Anonymous pages": 347324,
+        "Pages stored in compressor": 1255469,
+        "Pages occupied by compressor": 281642,
+        "Decompressions": 1364231298,
+        "Compressions": 1631013249,
+        "Pageins": 346329819,
+        "Pageouts": 7443769,
+        "Swapins": 15231997,
+        "Swapouts": 19654307
+      },
+      "pressure": 1,
+      "memory_pressure_reported_percent": 54,
+      "swap_used_mib": 3099.44
+    }
+  ]
+}
