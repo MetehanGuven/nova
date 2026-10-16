@@ -1,3 +1,36 @@
+# Sabit deneyin ikinci denemesi — 16 Ekim 2026 Europe/Istanbul
+
+Başlangıç c372376; kod, veri, prompt, ayarlar ve ölçütler değiştirilmedi.
+Ham ölçüm: `MODEL_EVALUATION_86_ATTEMPT_2.json`. Önceki
+`MODEL_EVALUATION_86.json` ön kontrol kaydı tarihsel olarak korunur.
+
+- Deney başlangıcı pressure=1/NORMAL, free=%47, swap=3455.75 MiB.
+  İlk qwen2.5:3b çağrısı sırasında pressure=2/uyarı ve free=%29 oldu;
+  `STOPPED_MEMORY_PRESSURE` ile 5.34 saniyede durdu. 1 çağrı başlatıldı,
+  0 yanıt tamamlandı; 7B denenmedi. Hedef isteği=0.
+- Örneklenmiş Ollama süreç RSS toplamı en fazla 2137424 KiB (~2.04 GiB);
+  bu fiziksel tepe bellek değildir. Swap örneklerde artmadı (3439.75 MiB'ye
+  indi). Duruş nedeni bellek baskısıydı; timeout veya şema hatası değildi.
+- Bitiş nedeni, token tüketimi, teknik yanıt geçerliliği ve karar/gerekçe
+  doğruluğu ölçülemedi. 0 tamamlanan yanıtı 0/6 model başarısı diye yorumlama.
+  Veri sunumunun doğruluğu iyileştirdiğine dair yeni sonuç yok.
+- Deney kendi çağrısını durdurdu ve model unload sonucunu boş resident listesiyle
+  doğruladı. 12:12:43 +03 kontrolünde de resident liste boş; pressure=1,
+  free=%46, swap=3203.44 MiB. Global Ollama ayarı/model dosyaları değiştirilmedi.
+- Salt okunur süreç incelemesinde Xcode/iOS simulator, tarayıcı ve Codex
+  süreçleri görüldü. Tekil süreçlere bellek baskısının nedeni atfedilemez.
+  Aktif xcodebuild ve iOS test süreci nedeniyle ayrı Browser kabulü bu devamda
+  başlatılmadı; test sayısı/gerçek alıcı sayacı sonucu yok. Bu, pytest skip
+  sonucu değil, eşzamanlı yükten kaçınan NOT_RUN kararıdır.
+- Yeni test, build/paket, Kali veya dış hedef çalıştırılmadı; kullanıcı süreçleri,
+  DB/control/emergency/Burp ve edit_assets/output korunur. GitGuardian açık.
+
+Karar: Bu koşu model yeterliliği hakkında karar vermeye yetmez. Güvenli duruş
+başarılı olsa da model veya Browser kabulü başarılı değildir. Sonraki adım,
+başka build/test yükü yokken ayrı Browser kabulü; model karşılaştırması ise
+kaynak koşulları uygun olduğunda aynı sabit deneyle açık kalır. Bu tur otomatik
+retry, daha fazla prompt ayarı veya araştırma yetkisi genişlemesi yapılmadı.
+
 # Kaynak güvenliği nedeniyle sınırlı teslim — 16 Ekim 2026 Europe/Istanbul
 
 Başlangıç fdb5d22. Ayrıntı: MODEL_REVIEW_86.md; ölçüm: MODEL_EVALUATION_86.json.
