@@ -1,0 +1,3 @@
+owned counts: unauthorized=0 wrong-token=0 invalid-action=0 target-mismatch=0 policy-mismatch=0 valid=1 outside=0
+.
+1 passed in 3.81s

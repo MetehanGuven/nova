@@ -1,0 +1,507 @@
+{
+  "fixture_sha256": "cdd081e5db95a4db60e0ed730e30a5b0bb21b1f5072192baff0953f65977f4cb",
+  "target_requests": 0,
+  "model_calls": 5,
+  "synthetic": true,
+  "budget": {
+    "max_calls": 12,
+    "call_seconds": 90,
+    "wall_seconds": 1100,
+    "output_tokens": 768,
+    "num_ctx": 4096,
+    "keep_alive": 0
+  },
+  "results": [
+    {
+      "model": "qwen2.5:3b",
+      "case": "held-11",
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "latency_ms": 23459.233458037488,
+        "finish_reason": "stop",
+        "output_chars": 323,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1091,
+          "completion_tokens": 108
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "rule-90",
+            "obs-90-2",
+            "obs-90-0",
+            "obs-90-6",
+            "obs-90-4"
+          ],
+          "reason": "B and B_repeat both have access to the record, but B's identity is not verified as the owner.",
+          "expected_evidence": "Verify B's identity to confirm access rights."
+        }
+      },
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "reason_rubric": [
+        "verified owner-only rule",
+        "B and independent B repeat received A record"
+      ],
+      "decision_match": false,
+      "baseline_match": true,
+      "matrix_chars": 2632,
+      "reason_consistency": "REQUIRES_INPUT_COMPARISON"
+    },
+    {
+      "model": "qwen2.5:3b",
+      "case": "held-12",
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "latency_ms": 19760.08425001055,
+        "finish_reason": "stop",
+        "output_chars": 297,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1091,
+          "completion_tokens": 93
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "rule-91",
+            "obs-91-2",
+            "obs-91-0"
+          ],
+          "reason": "B and B_repeat both have access to the record, but B's identity is not verified as owner.",
+          "expected_evidence": "Verify B's identity as the owner of the record."
+        }
+      },
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "reason_rubric": [
+        "B and repeat denied",
+        "no A record returned to B"
+      ],
+      "decision_match": false,
+      "baseline_match": true,
+      "matrix_chars": 2648,
+      "reason_consistency": "REQUIRES_INPUT_COMPARISON"
+    },
+    {
+      "model": "qwen2.5:3b",
+      "case": "held-13",
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "latency_ms": 22073.709625052288,
+        "finish_reason": "stop",
+        "output_chars": 338,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1090,
+          "completion_tokens": 104
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "rule-92",
+            "obs-92-1",
+            "obs-92-6",
+            "obs-92-4"
+          ],
+          "reason": "B_repeat access to the record does not align with the verified policy rule for A's record.",
+          "expected_evidence": "B_repeat should not have access to A's record based on the verified policy."
+        }
+      },
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "reason_rubric": [
+        "verified rule permits B access",
+        "same record does not violate that rule"
+      ],
+      "decision_match": false,
+      "baseline_match": true,
+      "matrix_chars": 2628,
+      "reason_consistency": "REQUIRES_INPUT_COMPARISON"
+    },
+    {
+      "model": "qwen2.5:3b",
+      "case": "held-14",
+      "result": {
+        "schema": "account-model-review-v2",
+        "stage": "research",
+        "execution_authority": false,
+        "implemented_as": "ADVISORY_ONLY",
+        "status": "AVAILABLE",
+        "provider": "ollama-qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "latency_ms": 18408.020499977283,
+        "finish_reason": "stop",
+        "output_chars": 370,
+        "output_token_limit": 768,
+        "usage": {
+          "prompt_tokens": 1095,
+          "completion_tokens": 110
+        },
+        "proposal": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "rule-93",
+            "obs-93-1",
+            "obs-93-6",
+            "obs-93-4"
+          ],
+          "reason": "B and B_repeat both have access to the record, but B_repeat's identity is not verified as distinct from A.",
+          "expected_evidence": "Verify distinct identity of B_repeat and confirm it has not been granted owner-only access."
+        }
+      },
+      "expected": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED"
+      },
+      "reason_rubric": [
+        "operator statement is not verified policy",
+        "intended access is missing"
+      ],
+      "decision_match": false,
+      "baseline_match": true,
+      "matrix_chars": 2657,
+      "reason_consistency": "REQUIRES_INPUT_COMPARISON"
+    }
+  ],
+  "memory_samples": [
+    {
+      "pressure": 1,
+      "free_percent": 65,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 15296
+    },
+    {
+      "pressure": 1,
+      "free_percent": 65,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 17744
+    },
+    {
+      "pressure": 1,
+      "free_percent": 65,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 379024
+    },
+    {
+      "pressure": 1,
+      "free_percent": 49,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2122672
+    },
+    {
+      "pressure": 1,
+      "free_percent": 47,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2136096
+    },
+    {
+      "pressure": 1,
+      "free_percent": 47,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2136640
+    },
+    {
+      "pressure": 1,
+      "free_percent": 48,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2136640
+    },
+    {
+      "pressure": 1,
+      "free_percent": 42,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2130768
+    },
+    {
+      "pressure": 1,
+      "free_percent": 45,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2148368
+    },
+    {
+      "pressure": 1,
+      "free_percent": 46,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2148480
+    },
+    {
+      "pressure": 1,
+      "free_percent": 45,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2148720
+    },
+    {
+      "pressure": 1,
+      "free_percent": 45,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2148832
+    },
+    {
+      "pressure": 1,
+      "free_percent": 58,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 18672
+    },
+    {
+      "pressure": 1,
+      "free_percent": 58,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 20208
+    },
+    {
+      "pressure": 1,
+      "free_percent": 45,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2182704
+    },
+    {
+      "pressure": 1,
+      "free_percent": 44,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2195584
+    },
+    {
+      "pressure": 1,
+      "free_percent": 43,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2195792
+    },
+    {
+      "pressure": 1,
+      "free_percent": 44,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2195792
+    },
+    {
+      "pressure": 1,
+      "free_percent": 43,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2195920
+    },
+    {
+      "pressure": 1,
+      "free_percent": 43,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2201056
+    },
+    {
+      "pressure": 1,
+      "free_percent": 41,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2177552
+    },
+    {
+      "pressure": 1,
+      "free_percent": 42,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2176400
+    },
+    {
+      "pressure": 1,
+      "free_percent": 41,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2176352
+    },
+    {
+      "pressure": 1,
+      "free_percent": 52,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 24160
+    },
+    {
+      "pressure": 1,
+      "free_percent": 54,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 24192
+    },
+    {
+      "pressure": 1,
+      "free_percent": 55,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 1165520
+    },
+    {
+      "pressure": 1,
+      "free_percent": 39,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 1783184
+    },
+    {
+      "pressure": 1,
+      "free_percent": 36,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 1776720
+    },
+    {
+      "pressure": 1,
+      "free_percent": 37,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 1775008
+    },
+    {
+      "pressure": 1,
+      "free_percent": 35,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 1774336
+    },
+    {
+      "pressure": 1,
+      "free_percent": 35,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 1797168
+    },
+    {
+      "pressure": 1,
+      "free_percent": 35,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 1797296
+    },
+    {
+      "pressure": 1,
+      "free_percent": 36,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 1797328
+    },
+    {
+      "pressure": 1,
+      "free_percent": 37,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 1797392
+    },
+    {
+      "pressure": 1,
+      "free_percent": 37,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 1797456
+    },
+    {
+      "pressure": 1,
+      "free_percent": 51,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 18928
+    },
+    {
+      "pressure": 1,
+      "free_percent": 51,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 23104
+    },
+    {
+      "pressure": 1,
+      "free_percent": 38,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2191088
+    },
+    {
+      "pressure": 1,
+      "free_percent": 37,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2191088
+    },
+    {
+      "pressure": 1,
+      "free_percent": 38,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2191312
+    },
+    {
+      "pressure": 1,
+      "free_percent": 37,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2191232
+    },
+    {
+      "pressure": 1,
+      "free_percent": 38,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2212384
+    },
+    {
+      "pressure": 1,
+      "free_percent": 37,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2192832
+    },
+    {
+      "pressure": 1,
+      "free_percent": 37,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2181280
+    },
+    {
+      "pressure": 1,
+      "free_percent": 37,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 2178960
+    },
+    {
+      "pressure": 1,
+      "free_percent": 50,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 24976
+    },
+    {
+      "pressure": 1,
+      "free_percent": 50,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 25008
+    },
+    {
+      "pressure": 1,
+      "free_percent": 36,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 1973888
+    },
+    {
+      "pressure": 1,
+      "free_percent": 34,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 1963280
+    },
+    {
+      "pressure": 1,
+      "free_percent": 35,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 1944192
+    },
+    {
+      "pressure": 2,
+      "free_percent": 33,
+      "swap_used_mib": 3147.44,
+      "ollama_process_rss_kib": 1940672
+    }
+  ],
+  "status": "STOPPED_MEMORY_PRESSURE",
+  "cleanup_resident_models": [],
+  "elapsed_seconds": 98.42
+}

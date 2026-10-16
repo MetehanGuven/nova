@@ -1,3 +1,63 @@
+# Browser kabulü ve sabit model deneyi — 16 Ekim 2026 Europe/Istanbul
+
+Başlangıç 2d91e1b; üretim/test/deney ayarları değişmedi.
+Kanıt: BROWSER_ACCEPTANCE_86.txt ve MODEL_EVALUATION_86_ATTEMPT_3.json.
+
+## Kontrollü iptal ve gerçek Browser
+
+- Kullanıcı izniyle yalnız aynı NovaUITests/VisualAuditTests çalışmasının
+  xcodebuild PID'lerine SIGINT gönderildi: 87260, ardından yeniden başlayan
+  89921 ve 91074. Her birinin kimliği/alt süreçleri önce kontrol edildi.
+  Üçünün ve ilgili runner/alt süreçlerin çıkışı doğrulandı. Xcode uygulaması,
+  üst Node/bash çalıştırıcısı ve diğer projeler kapatılmadı. Kaynak/build/test
+  kayıtları silinmedi; xcresult korundu. İptaller ürün hatası sayılmadı.
+- Mevcut localhost Chrome kabulü: **1 geçti / 0 başarısız / 0 atlandı, 3.81s**.
+  Alıcı sayaçları: eksik token=0, yanlış token=0, geçersiz action=0,
+  hedef uyuşmazlığı=0, politika uyuşmazlığı=0, izinli GET=1, kapsam dışı=0.
+  Gerçek Chrome/yerel HTTP; mock veya paketli GUI kabulü değildir. İzole
+  pytest DB/control; sonrasında Chrome/Chromium süreci yoktu.
+- Kabul sırasında başka çalıştırıcı aynı iOS testini yeniden başlattı.
+  Browser işlevsel sonucu geçerli, fakat tamamen yalıtılmış sistem yükü
+  koşulu kanıtlanmadı. Browser sonucu model sonucu ile toplanmaz.
+
+## Model deneyi: kısmi sonuç ve güvenli duruş
+
+- Üçüncü iptalden sonra hiçbir xcodebuild/Chrome/test/model süreci görülmedi;
+  bellek NORMAL, free=%64, Ollama boştu. Sabit deney bundan sonra bir kez
+  başlatıldı. Fixture SHA, prompt, temperature, 768 output/4096 context,
+  çağrı/süre/bellek korumaları değişmedi. Kali uyandırılmadı.
+- Deney başlangıcı pressure=1, free=%65, swap=3147.44 MiB. 98.42 saniyede
+  STOPPED_MEMORY_PRESSURE: 3B için 5 çağrı başlatıldı, 4 yanıt tamamlandı,
+  beşinci kesildi. 7B ve altıncı vaka çalışmadı. Dış/yerel hedef isteği=0.
+- Tamamlanan 4 yanıtta provider finish_reason=stop, üretim şema doğrulaması
+  AVAILABLE (4/4). Kesilmiş beşinci için bitiş/token/karar sonucu yok.
+  Tam karar+hipotez eşleşmesi 0/4; yalnız karar etiketi 1/4. Deterministik
+  karşılaştırma aynı tamamlanan vakalarda 4/4. Bu 6-vakalık tam deney değildir.
+- Kısa gerekçeler gerçek matris ve önceden yazılmış rubrikle ayrıca incelendi:
+  held-11: B'nin sahip olmadığını eksik kimlik gibi ele alıp owner-only
+  şüphesini reddetti. held-12: B/tekrar 401 ve kayıtsızken erişim var dedi.
+  held-13: doğrulanmış paylaşım iznini erişim yasağı gibi yorumladı.
+  held-14: eksik doğrulanmış politika yerine, girdide B_repeat=B ve B!=A
+  açıkken kimlik ayrımını eksik saydı. Rubriğe uygun gerekçe 0/4.
+  Geçerli kanıt ID'leri bu anlam hatalarını düzeltmez; CONFIRMED yetkisi yok.
+- Tamamlanan çağrılar 18.41–23.46s; toplam bildirilen input=4367,
+  output=415 token (93–110/yanıt). Kesilmiş çağrı tüketimi bilinmiyor;
+  toplam deney tüketimi diye sunulmaz. Teknik kesilme ile yanlış karar ayrı.
+- Örneklerde free=%65→%33, pressure=1→2; swap sabit3147.44 MiB.
+  Ollama süreç RSS toplamı en fazla2212384 KiB (~2.11GiB); fiziksel tepe
+  bellek ölçümü değildir. Cleanup resident listesi boş doğrulandı; son
+  kontrolde pressure=1/free=%48 ve Ollama boş. Otomatik retry yapılmadı.
+- Son kontrolde yeni xcodebuild PID93121 görüldü. Tam yeniden başlama zamanı
+  kaydedilmedi; model sırasında yük yalıtımı ve belleğin yalnız modelden
+  kaynaklandığı iddia edilmez. Sürekli test iptal döngüsüne girilmedi.
+
+Karar: 3B'nin tamamlanan dört vakadaki danışmanlığı güvenilir değil; 7B için
+bu koşuda sonuç yok. Veri sadeleştirmesinin karar doğruluğunu iyileştirdiği
+kanıtlanmadı. Yeni model/özellik/yetki açılmadı. Önce başka çalıştırıcının
+aynı testi yeniden başlatması durmalı; bundan sonra eksik karşılaştırma için
+ayrı karar verilebilir. Kullanıcı süreçleri/DB/control/emergency/Burp ve
+edit_assets/output korundu. GitGuardian açık/doğrulanmamış.
+
 # Sabit deneyin ikinci denemesi — 16 Ekim 2026 Europe/Istanbul
 
 Başlangıç c372376; kod, veri, prompt, ayarlar ve ölçütler değiştirilmedi.
