@@ -1,3 +1,29 @@
+# Kaynak güvenliği nedeniyle sınırlı teslim — 16 Ekim 2026 Europe/Istanbul
+
+Başlangıç fdb5d22. Ayrıntı: MODEL_REVIEW_86.md; ölçüm: MODEL_EVALUATION_86.json.
+
+- A/B erişim matrisi mevcut danışmana bağlı: kimlik/HTTP, sahiplik, kaynaklı
+  erişim kuralı, aynı/farklı/bilinmeyen kayıt ve eksikler ayrı. Credential/ham
+  özel kayıt yok; izin genişlemesi yok. Yeni6sentetik vaka+gerekçe rubriği çağrı
+  öncesi hash ile sabit.85seti geliştirme seti olarak korunur.
+- Gerçek model deneyi **başlamadı**: pressure2/uyarı,free37%,swap3502.69MiB;
+ 0model çağrısı,0yükleme. Ollama resident başlangıç listesi boştu. Mac/Kali
+  veya kullanıcı sürecine müdahale yok. Model karşılaştırması ve gerekçe
+  doğruluğu iyileşmesi açık; eski0/6–1/6 yeni matris başarısı sayılamaz.
+- Tek model/azami12çağrı/90s/çağrı; ölçümlü bellek duruşu, request-only4096context,
+ 768output/keep_alive0; kendi yüklenen modeli cleanup eder, global ayar/model
+  dosyası değiştirmez. Bu tur yükleme olmadığından cleanup gerektiren değişiklik yok.
+- Browser invalid action erken403; Chrome'u gereksiz kapatma yolu düzeltildi.
+  Legacy smoke token aktarıyor; eksikse bağlantı/araştırma başlamadan NOT RUN.
+  Worker/account üretim caller token bağları korundu.
+- Etkilenen176test geçti; son matris HTTP alanından sonra20altküme geçti.
+  Gerçek Chrome kabulü bellek güvenliğiyle1atlandı; alıcı sayıları ölçülmedi.
+  Build/tam suite/paket/VM yok. Testler overlap, sayıları toplama.
+- Sonraki tek adım: bellek normal olduğunda sabit86deneyini ve ayrı owned
+  Browser kabulünü çalıştırmak. Bu iki modelle otonom planlayıcı ilerletilmez;
+  yeni model/donanım satın alma gerekliliği kanıtlanmadı.
+- GitGuardian açık/doğrulanmamış; edit_assets/output ve kullanıcı verileri korunur.
+
 # Teslim incelemesi — 16 Ekim 2026 Europe/Istanbul
 
 Başlangıç b3a13a7. Önceki0/5 kaydı aşağıda tarihsel; güncel yorum:

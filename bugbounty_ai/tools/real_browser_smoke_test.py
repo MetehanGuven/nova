@@ -70,7 +70,11 @@ def run_smoke() -> int:
         tls_enabled=False,
     )
 
-    transport = RealBrowserTransport(spec=spec)
+    control_token = os.environ.get("NOVA_BROWSER_BRIDGE_TOKEN")
+    if not control_token:
+        print("result: NOT RUN (owned bridge control credential unavailable)")
+        return 2
+    transport = RealBrowserTransport(spec=spec, control_token=control_token)
     readiness = transport.check_readiness(spec)
     _line("readiness", readiness.status.value)
     if readiness.status is not BrowserReadinessStatus.READY:

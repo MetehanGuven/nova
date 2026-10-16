@@ -710,6 +710,9 @@ class ControlledBrowserBridge:
 
     def _dispatch_action(self, action: str, target: str, parameters: Mapping[str, Any]) -> dict[str, Any]:
         """Dispatch browser action to Chrome via CDP under fail-closed scope rules."""
+        if action not in ('browser.navigate','navigate','browser.observe','observe',
+                          'browser.click','click','browser.form_input','form_input','browser.screenshot','screenshot'):
+            raise BrowserSecurityError('Unsupported browser action')
         normalized = normalize_and_validate_browser_url(target)
         if self._account_mode:
             with self._account_lock:

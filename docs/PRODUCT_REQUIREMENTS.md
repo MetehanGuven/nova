@@ -118,3 +118,13 @@ canlı yetki/paket kabulü yok. Model danışmanının üretim girdisindeki kayn
 beklenen erişim hükmü bağlanmadığı yerde unknown açık kalır. Sonraki öncelik
 aynı girdiyi kaynak bağlı A/B erişim matrisiyle sadeleştirip yeni kör setle
 ölçmek; yeni danışman/framework veya daha büyük model kurmak değildir.
+
+
+### 16 Ekim matris deneyi86
+
+Mevcut danışmanın girdisi A/B erişim matrisine dönüştürüldü; yeni beklenen karar
+ve gerekçe listesi sabitlendi. Model yeterliliği henüz ölçülmedi: macOS bellek
+uyarısı ön kontrolde0çağrıyla durdurdu. Aynı neden gerçek Chrome uyumluluk kabulünü
+engelledi; mock/test sonucu gerçek kabul değildir. MODEL_REVIEW_86.md açık
+koşulları tutar. Bellek normale dönmeden model/Chrome yüklemeyi tekrarlama;
+normal durumda aynı donmuş deneyi çalıştır, sonuçlara göre promptu sürekli ayarlama.
