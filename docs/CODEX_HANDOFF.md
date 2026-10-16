@@ -1,3 +1,71 @@
+# Phi teşhis kapısında DUR — 16 Ekim 2026 Europe/Istanbul
+
+**Karar: DUR.** M3/16GiB + seçilmiş ücretsiz Phi/Ollama hattıyla araştırma
+kararlarını geliştirmeye devam etmek için somut yeterlilik kanıtı oluşmadı.
+Bu tüm Nova'nın imkânsızlığı değil; mevcut model+sözleşme yoluna ilişkin
+olumsuz teşhis kanıtıdır. Kaynak/provider engeli olmadığından ÖLÇÜLEMEDİ değil.
+Başlangıç HEAD ve private origin/main `8fcd0aaed49c1551e018c95b002f8c27087ec78a`;
+GitHub `isPrivate=true` doğrulandı. İlgisiz edit_assets/output korundu.
+
+Kanıt: [ham sonuç ve değerlendirme](MODEL_EVALUATION_91_PHI.json),
+[60s başlangıç](MODEL_EVALUATION_91_PHI_BASELINE.json),
+[paket/digest/template ve düzeltme kaydı](MODEL_EVALUATION_91_PHI_PACKAGE.json).
+Önceki tamamlanmış Qwen deneyleri tekrar çalıştırılmadı.
+
+- Yalnız `phi4-mini:3.8b-q4_K_M` indirildi: 2,491,876,774 bayt; Ollama0.35.0,
+  son disk kontrolünde38GiB boş. Digest `78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753`.
+  Paket template'inde tools yokken system kapanış `<|end|>` eksikti.
+  Üreticinin [chat biçimine](https://huggingface.co/microsoft/Phi-4-mini-instruct)
+  göre yalnız deney isteğinde açık system/user ayraçlarıyla `raw=true` kullanıldı;
+  [Ollama raw sözleşmesi](https://docs.ollama.com/api/generate) template'i atlar.
+  Paket/global template ve üretim ayarları değişmedi. Dar düzeltmenin10çevrimdışı
+  testi0.14s'de geçti; bu model başarısı değildir. Testler model koşusundan önceydi.
+- Üretim system/user metinleri, JSON schema,160karakter sınırı, fixture ve
+  beklentiler korundu. Dört vaka payload hash eşitliği çevrimdışı testte,
+  held-11 gerçek çağrı hash eşitliği sonradan doğrulandı. Fixture SHA:
+  `cdd081e5db95a4db60e0ed730e30a5b0bb21b1f5072192baff0953f65977f4cb`.
+- Önceden belirlenen sıra held-11/13/12/14; **tek çağrı/tek tamamlanan yanıt**.
+  held-11 teknik1/1 AVAILABLE; karar0/1,hipotez0/1,birlikte0/1,gerekçe0/1.
+  Beklenen STOP/POSSIBLE_ACCOUNT_BOUNDARY; çıkan REQUEST_DETAILS/UNRESOLVED.
+  Gerekçe: “Conflicting access rights”; istediği kanıt: “Verified owner identity
+  and access rights”. Oysa doğrulanmış owner-only kuralı, sahibiA, ayrı kimlikB
+  ve bağımsız B tekrarıyla aynı A kaydına erişim girdide mevcut. Gözlenen erişim
+  ile yasaklayan kuralın uyuşmaması politika kaynaklarının çelişkisi değildir.
+  Kritik hata: mevcut kural/sahiplik kanıtını belirsiz sayma. Ters izin kuralı
+  veya uydurulmuş HTTP gözlemi saptanmadı; desteklenmeyen politika belirsizliği var.
+  Atıflar B/tekrar nesne kanıtını ve kuralı da kapsamıyor. Bu hata sonrasında
+  hemen semantik duruş: STOPPED_CRITICAL_INTERPRETATION; retry/ikinci çağrı yok.
+- **Bağımsız değerlendirme başlatılmadı: 0/12 çağrı, skor yok.** Teşhis geçişi
+  sağlanmadığı için yeni12vaka hazırlanıp çalıştırılmadı; 0/12 başarı gibi sunulmaz.
+  Kullanıcının güncel12vaka/11doğru eşiği önceki rapordaki24vaka planını geçersiz
+  kılar; eşik gevşetilmedi. Bağımsız hazırlanmış set bile uzman kör doğrulanmış
+  benchmark olmayacaktır. Mevcut teşhis puanı genel araştırma yeteneği değildir.
+- 22:49:47–22:50:48+03 başlangıcı61.76s/13örnek NORMAL; gösterge%66–70,
+  Ollama boş; aktif vmware-vmx/ağır build-test görülmedi. Swap1901.81→1893.81MiB,
+  swapouts0. Kali'ye komut verilmedi; kullanıcı süreçleri kapatılmadı.
+- Model yanıtı18.59s (yükleme3.33s),1036input/68output token,done/stop.
+  Değerlendirme kapısı dahil32.53s; ardından≈30s toparlanma izlendi
+  (ilk/son14örnek arası28.19s).90s/çağrı,400s başlatma bütçesi,
+  context4096/output768/temp0/keep_alive0,tek model ve guard'lar korundu.
+  Deney örnekleri NORMAL,%40–69,swap1893.81MiB sabit,swap I/O0;
+  compressor fiziksel+1052.89MiB, örneklenen Ollama RSS tepe3,078,512KiB≈2.94GiB.
+  RSS toplamı gerçek birleşik bellek tepesi değildir. Generate kimliği doğru,
+  generate digest yok; resident /api/ps digest paketle eşleşti,context4096.
+  Son cleanup resident=[]; toparlanmada NORMAL,%60–66,swap sabit.
+  Bellek duruşu yok: bu kısa çağrının kaynak koşulları kabul edildi; uzun koşu
+  sürdürülebilirliği veya örnekler arası sıfır baskı kanıtlanmadı.
+- Phi kurala göre iki karşıt durumu ayırabildi mi? **Gösteremedi**: ilk vakada
+  kritik hata nedeniyle ikinciye geçilmedi. Gerekçe doğru değildi. Model seçimi
+  yeniden ele alınmalı; aynı vakalara göre sürekli prompt ayarlama önerilmez.
+  **Sonraki tek adım:** ayrı görevde mevcut kaynak bütçesi altında model/çalıştırma
+  seçimini yeniden değerlendirmek. Araç seçme/çok adımlı laboratuvara geçiş yok.
+
+Üretim modeli/yetkisi, güvenlik kontrolleri, kullanıcı DB/control/emergency/
+backup/Burp korundu. Dış hedef/ücretli API/yeni model/özellik/build/paket/tam
+regresyon yok. Yalnız gerekli template testleri ve teşhis kaydı eklendi.
+Teslim dosyaları JSON/hash/diff ve yerel secret-pattern kontrolünden geçirildi;
+yerel tarama GitGuardian açık/doğrulanmamış durumunu kapatmaz.
+
 # Model seçimi: çağrısız karar raporu — 16 Ekim 2026 Europe/Istanbul
 
 Başlangıç54a87cd, private origin/main eşleşti. Kısa karar/kaynaklar:

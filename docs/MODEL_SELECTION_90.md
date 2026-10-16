@@ -1,5 +1,12 @@
 # Nova model/çalıştırma kararı — 16 Ekim 2026
 
+> **16 Ekim 2026 son ölçüm:** Aşağıdaki metin çağrı öncesi tarihsel seçim raporudur.
+> İzin verilen Phi paketi artık kurulu; dar template düzeltmesiyle ilk teşhis
+> çağrısı kritik yorum hatası verdi. Karar **DUR**, bağımsız değerlendirme yok.
+> Kaynak koşulları tek kısa çağrıda kabul edildi. [Sonuç ve devir](CODEX_HANDOFF.md).
+> Güncel kullanıcı koşulu, teşhis geçerse12yeni vaka ve en az11/12birlikte doğru;
+> aşağıdaki24vaka planı uygulanmadı ve güncel kabul planı sayılmaz.
+
 **Öneri: önce Phi-4-mini-instruct Q4_K_M + mevcut yerel Ollama hattını, yalnız
 işlem yapmayan kanıt danışmanı olarak ele.** İlk çağrıdan önce template/rol
 uyumluluğunu doğrula. Bu bir yeterlilik veya belleğe sığma garantisi değil;

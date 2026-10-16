@@ -1,0 +1,117 @@
+{
+  "timestamp": "2026-10-16T22:47:47.427752+03:00",
+  "ollama_version": "0.35.0",
+  "package": [
+    {
+      "name": "phi4-mini:3.8b-q4_K_M",
+      "model": "phi4-mini:3.8b-q4_K_M",
+      "modified_at": "2026-10-16T22:47:29.198194102+03:00",
+      "size": 2491876774,
+      "digest": "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "phi3",
+        "families": [
+          "phi3"
+        ],
+        "parameter_size": "3.8B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 131072,
+        "embedding_length": 3072
+      },
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    }
+  ],
+  "template": "{{- if or .System .Tools }}<|system|>{{ if .System }}{{ .System }}{{ end }}\n{{- if .Tools }}{{ if not .System }}You are a helpful assistant with some tools.{{ end }}<|tool|>{{ .Tools }}<|/tool|><|end|>\n{{- end }}\n{{- end }}\n{{- range $i, $_ := .Messages }}\n{{- $last := eq (len (slice $.Messages $i)) 1 -}}\n{{- if ne .Role \"system\" }}<|{{ .Role }}|>{{ .Content }}\n{{- if .ToolCalls }}<|tool_call|>[{{ range .ToolCalls }}{\"name\":\"{{ .Function.Name }}\",\"arguments\":{{ .Function.Arguments }}{{ end }}]<|/tool_call|>\n{{- end }}\n{{- if not $last }}<|end|>\n{{- end }}\n{{- if and (ne .Role \"assistant\") $last }}<|end|><|assistant|>{{ end }}\n{{- end }}\n{{- end }}",
+  "template_sha256": "813f53fdc6e58d35bb1c3853c93266380e9ca918a993e8eab193e8ede5d3a603",
+  "parameters": null,
+  "details": {
+    "parent_model": "",
+    "format": "gguf",
+    "family": "phi3",
+    "families": [
+      "phi3"
+    ],
+    "parameter_size": "3.8B",
+    "quantization_level": "Q4_K_M"
+  },
+  "model_info": {
+    "general.architecture": "phi3",
+    "general.basename": "Phi-4",
+    "general.file_type": 15,
+    "general.finetune": "instruct",
+    "general.languages": [
+      "multilingual",
+      "ar",
+      "zh",
+      "cs",
+      "da",
+      "nl",
+      "en",
+      "fi",
+      "fr",
+      "de",
+      "he",
+      "hu",
+      "it",
+      "ja",
+      "ko",
+      "no",
+      "pl",
+      "pt",
+      "ru",
+      "es",
+      "sv",
+      "th",
+      "tr",
+      "uk"
+    ],
+    "general.license": "mit",
+    "general.license.link": "https://huggingface.co/microsoft/Phi-4-mini-instruct/resolve/main/LICENSE",
+    "general.parameter_count": 3836021856,
+    "general.quantization_version": 2,
+    "general.size_label": "mini",
+    "general.tags": [
+      "nlp",
+      "code",
+      "text-generation"
+    ],
+    "general.type": "model",
+    "phi3.attention.head_count": 24,
+    "phi3.attention.head_count_kv": 8,
+    "phi3.attention.layer_norm_rms_epsilon": 1e-05,
+    "phi3.attention.sliding_window": 262144,
+    "phi3.block_count": 32,
+    "phi3.context_length": 131072,
+    "phi3.embedding_length": 3072,
+    "phi3.feed_forward_length": 8192,
+    "phi3.rope.dimension_count": 96,
+    "phi3.rope.freq_base": 10000,
+    "phi3.rope.scaling.attn_factor": 1.1902381,
+    "phi3.rope.scaling.original_context_length": 4096,
+    "tokenizer.ggml.add_bos_token": false,
+    "tokenizer.ggml.add_eos_token": false,
+    "tokenizer.ggml.bos_token_id": 199999,
+    "tokenizer.ggml.eos_token_id": 199999,
+    "tokenizer.ggml.merges": [],
+    "tokenizer.ggml.model": "gpt2",
+    "tokenizer.ggml.padding_token_id": 199999,
+    "tokenizer.ggml.pre": "gpt-4o",
+    "tokenizer.ggml.token_type": [],
+    "tokenizer.ggml.tokens": [],
+    "tokenizer.ggml.unknown_token_id": 199999
+  },
+  "source": "https://huggingface.co/microsoft/Phi-4-mini-instruct",
+  "format_correction": "Request-only raw canonical Phi chat delimiters; package and production settings unchanged.",
+  "offline_template_validation": {
+    "command": "PYTHONPATH=. .venv/bin/python -m pytest bugbounty_ai/tests/test_phi_template_91.py -q",
+    "result": "10 passed in 0.14s",
+    "model_calls": 0,
+    "four_system_user_hashes_match_previous_run": true
+  },
+  "preflight_disk_available_gib": 38
+}
