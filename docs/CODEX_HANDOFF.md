@@ -1,3 +1,77 @@
+# Qwen3.5-4B: sözleşme uygun, kaynak engeli — 18 Ekim 2026 Europe/Istanbul
+
+**Sonuç: ÖLÇÜLEMEDİ.** İlk çağrı bellek korumasında durdu; tamamlanan yanıt
+olmadığı için karar/hipotez/gerekçe başarısı veya hatası puanlanamaz. Yeni modelin
+önceki yanlışları düzelttiği gösterilmedi; bağımsız değerlendirmeye geçiş için
+kanıt yok. Bu koşulda kaynak kabulü başarısızdır; modelin muhakeme başarısızlığı
+veya M3/16GiB üzerinde her koşulda çalışamazlığı iddiası değildir.
+
+Başlangıç HEAD ve PRIVATE origin/main `943136f90289bfe4c716945ff5fc1b7f2416b95f`;
+yalnız ilgisiz edit_assets/output takip dışıydı, korundu. Yalnız son devir
+bölümü ve ilgili sözleşme/deney kaynakları incelendi; geçmiş deneyler tekrarlanmadı.
+Kanıt: [önceden dondurulmuş plan ve held-11 gerçek girdi denetimi](MODEL_EVALUATION_92_PLAN.json),
+[paket/template](MODEL_EVALUATION_92_QWEN35_PACKAGE.json),
+[başlangıç](MODEL_EVALUATION_92_QWEN35_BASELINE.json),
+[koşu ve ölçümler](MODEL_EVALUATION_92_QWEN35.json).
+
+- **Sözleşme:** held-11'in yeniden oluşturulan user SHA'sı gerçek Phi çağrısıyla
+  birebir aynı. A/B doğrulanmış ve ayrı; B_repeat=B; B/tekrar aynı A kaydını almış,
+  owner=A; verified_policy/owner_only, kaynak URL/revision/location ve applies_to
+  eksiksiz. missing_information boş. STOP hipotez değerlendirmesini bitirir;
+  POSSIBLE_ACCOUNT_BOUNDARY ile çelişmez. Kural ID'si şemada atıf olarak izinli.
+  Bu vakayı etkileyen somut uygulama kusuru bulunmadı; üretim kodu değiştirilmedi.
+  Bu kontrol canlı üretimde politika kaynağı ediniminin tümünü doğrulamaz.
+  Aynı dört girdi/beklenti/rubrik ve system/user hash'leri korundu. Eski Phi sonucu
+  silinmedi; model cevabına göre beklenti veya prompt ayarı yapılmadı.
+- **Uyumluluk:** Apple M3/16GiB, macOS26.5.2/25F84; Ollama0.35.0.
+  Paket config requires0.30.0, renderer/parser=qwen3.5; sürüm değiştirilmedi.
+  Yalnız `qwen3.5:4b-q4_K_M` indirildi:3,324,173,934bayt, Q4_K_M dil ağırlıkları
+  ve paketteki BF16 projector; görüntü/araç gönderilmedi. Disk38→35GiB boş.
+  Manifest/envanter digest `d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04`.
+  `{{ .Prompt }}` placeholder'ı rol kaybı değildir: kurulu sürümün
+  [generate hattı](https://github.com/ollama/ollama/blob/v0.35.0/server/routes.go)
+  ayrı system/user mesajlarını [yerleşik renderer'a](https://github.com/ollama/ollama/blob/v0.35.0/model/renderers/qwen35.go)
+  taşır. Raw/custom template kullanılmadı. Renderer'ın düşünmesiz assistant
+  başlangıcı upstream boş-think footer'ıyla byte eşit değildir; belgelenmiş
+  native think=false yolu kullanıldı, token düzeyinde eşitlik iddia edilmedi.
+- **Çağrı öncesi sabit ayarlar:** [üretici](https://huggingface.co/Qwen/Qwen3.5-4B)
+  düşünmesiz modu destekler. Kısa JSON sınıflandırması/90s sınırı için think=false,
+  context4096/output1024,temp0.7/top_p0.8/top_k20/presence1.5/repeat1/min_p0/seed92,
+  keep_alive0 ve truncate=false seçildi. Üreticinin genel uzun çıktı/thinking
+  önerileri bu kaynak bütçesine uygulanmış gibi gösterilmez.1024, şemanın beş
+  alanı/iki≤160karakter cümlesi/≤3atıf incelenerek seçildi; eski768 kör kopyalanmadı.
+  Sampling önceki temp0 koşularından farklı: salt model etkisi karşılaştırması değil.
+  [Thinking alanı](https://docs.ollama.com/capabilities/thinking) nihai response
+  JSON'undan ayrı tutulur; kesilme/timeout semantik hata sayılmaz.9çevrimdışı test
+  0.19s'de geçti; gerçek model çağrısı içermedi ve koşudan önce tamamlandı.
+  Plan SHA `0ca8f661dd566f02a7ca5180014981dbad3ad2298840cc8b3e8ad6a66b16633a`;
+  ölçüm sırasında ayar veya metin değişmedi. Gerçek ilk gönderimin system/user/
+  schema hash'leri planla eşleşti; beklenen cevap/rubrik modele gönderilmedi.
+- **Başlangıç:**00:12:01–00:13:03+03,61.64s/13örnek NORMAL; gösterge%49–51,
+  swap1948.25MiB sabit,swapouts0; Ollama boş,ağır build/test ve aktif vmware-vmx yok.
+  Kali uyandırılmadı, kullanıcı süreçleri kapatılmadı.
+- **Tek koşu:** held-11/13/12/14 sırası, max4çağrı/90s/400s başlatma bütçesi
+  (son başlatma310s),retry yok.1çağrı başladı,0yanıt tamamlandı.
+  STOPPED_MEMORY_PRESSURE,toplam4.67s. İlk uyarı örneği00:13:21.317+03:
+  pressure2/WARN ve swap1948.25→2525.19MiB (**+576.94MiB**, sınır256MiB);
+  gösterge%24. Hem pressure hem swap guard tetiklendi; yüzde<20 tetiklenmedi.
+  Teknik geçerlilik/karar/hipotez/gerekçe ayrı ayrı **ölçülemedi**,0başarı puanı değil.
+  Kritik anlamsal hata saptanamaz; nihai JSON veya token kullanım yanıtı yok.
+- Yalnız own worker durduruldu, deney modeli unload edildi; cleanup resident=[]
+  ve15toparlanma örneğinin hepsinde boş. Yaklaşık32s toparlanmanın ilk/son örnek
+  arası29.82s;00:13:32'de NORMAL'e döndü,son gösterge%54,swap2525.19MiB sabit.
+  Deneyde36924swapout sayfası≈576.94MiB,compressor fiziksel+572.55MiB;
+  örneklenen Ollama RSS tepe3,616,912KiB≈3.45GiB. RSS birleşik bellek tepesi
+  değildir; tüm değişimin tek sebebi model diye kesinlenmez. /api/ps model adı
+  ve digest paketle eşleşti,context4096,size_vram2,648,593,216bayt bildirdi.
+  Generate model echo/finish/token ölçümü yok; runtime kimliği resident kaydıdır.
+
+Sonraki vakalar, otomatik başka model/prompt denemesi veya bağımsız kabul yok.
+Üretim modeli/yürütme yetkisi, guard eşikleri ve kullanıcı verileri korundu.
+Yeni donanım/ücretli API/kiralık GPU/framework/özellik/build/tam regresyon veya
+dış hedef trafiği yok. Teslim dosyalarında yerel secret-pattern,JSON/hash/syntax
+ve diff kontrolü yapıldı; GitGuardian açık/doğrulanmamış durumu değişmez.
+
 # Phi teşhis kapısında DUR — 16 Ekim 2026 Europe/Istanbul
 
 **Karar: DUR.** M3/16GiB + seçilmiş ücretsiz Phi/Ollama hattıyla araştırma
