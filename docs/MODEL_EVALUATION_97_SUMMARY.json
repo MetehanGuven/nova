@@ -1,0 +1,64 @@
+{
+  "status": "DUR_CURRENT_CANDIDATE",
+  "model": "gemma4:e2b-it-qat",
+  "model_digest": "07ea59a474013479c8b6b802bef095c40e964a1d776ba02f264c0e30e1aede0c",
+  "known_set_comparison": true,
+  "controls": {
+    "attempted": 1,
+    "technical_valid": 1,
+    "decision_correct": 0,
+    "hypothesis_correct": 1,
+    "joint_correct": 0,
+    "rule_direction_correct": 1,
+    "grounded_reason_consistent": 0,
+    "missing_information_correct": 0,
+    "correct_abstention": "Not measured: missing/conflicting-policy acceptance cases not reached",
+    "critical_existing_fact_misread": 1,
+    "reviewer": "Codex (AI)",
+    "human_expert_review": "PENDING"
+  },
+  "reference95": {
+    "status": "NOT_RUN_CONTROL_FAILED",
+    "score": null
+  },
+  "manual96": {
+    "status": "NOT_RUN_CONTROL_FAILED",
+    "score": null
+  },
+  "timing": {
+    "call_wall_seconds": 17.624,
+    "server_total_seconds": 16.400358875,
+    "server_load_seconds": 4.882270875,
+    "output_decode_tokens_per_second": 19.90603951229407,
+    "generation_completed_seconds_from_baseline_start": 215.575176,
+    "baseline_seconds": 61.69987129198853,
+    "late_recovery_note": "Conversation was interrupted after completed call and confirmed unload. Later recovery samples are not continuous immediate post-call monitoring. No new call after wall budget."
+  },
+  "resources": {
+    "short_call_acceptance_pass": true,
+    "pressure_values": [
+      1
+    ],
+    "os_free_percent_min": 27,
+    "swap_growth_mib": 0.0,
+    "swapout_pages_delta": 0,
+    "swapin_pages_delta": 16,
+    "compressor_mib_start": 2947.28125,
+    "compressor_mib_max": 4240.75,
+    "ollama_process_rss_max_kib": 4703392,
+    "resident_allocation_sample_max_bytes": 3349514112,
+    "resident_context_values": [
+      32768
+    ],
+    "unload_confirmed": true,
+    "final_resident": [],
+    "late_recovery_pressure_values": [
+      1
+    ],
+    "measurement_limit": "~1s sampling; RSS and /api/ps are not complete unified-memory peak or KV/buffer breakdown. Long-run sustainability not measured."
+  },
+  "target_requests": 0,
+  "api_fallback_added": false,
+  "production_model_or_authority_changed": false,
+  "next_action": "No automatic new model or prompt tuning; preserve result and reconsider model choice. No hardware purchase justified by this run."
+}

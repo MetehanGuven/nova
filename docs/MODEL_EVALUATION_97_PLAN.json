@@ -1,0 +1,126 @@
+{
+  "model": "gemma4:e2b-it-qat",
+  "options": {
+    "num_ctx": 32768,
+    "num_predict": 2048,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 64,
+    "seed": 97
+  },
+  "think": false,
+  "stream": false,
+  "keep_alive": 0,
+  "truncate": false,
+  "max_calls": 26,
+  "call_seconds": 120,
+  "wall_seconds": 1800,
+  "retry": false,
+  "allocation_observability": {
+    "effective_parallelism": null,
+    "kv_cache_type": null,
+    "flash_attention": null,
+    "note": "Unknown effective values are not inferred from defaults; /api/ps size, size_vram, context_length sampled"
+  },
+  "source_sha256": {
+    "tools/gemma_eval_97/run.py": "efd04d1bbf7c20e283c6d21b140fcdae91e0b5385cb9c84d42e5a86c4bed3d49",
+    "tools/gemma_eval_97/bundle.json": "8b42a73b2e3ab41a2d9da7a8f20f660d62cff91c21a4a422ab7cfafca1d4d7be",
+    "bugbounty_ai/tests/test_gemma_eval_97.py": "90d89f22fc8e4d3bd258f6e4cbc6f8fc0d76528aebcb7321dd74e38120276447",
+    "bugbounty_ai/research/manual_lab.py": "5192a0572889dab4a52567c3c4bd2651e6021cda488cfde007b84586b510ac92",
+    "bugbounty_ai/research/ai/account_review.py": "78e6c6caf8d774c3cbca5af2cd184f5f1237e86d00495e212964ea2b3ecfa314",
+    "bugbounty_ai/tools/contracts.py": "7b4ea8a09391be323fef5a03a0be1593874389e9efb9406c4b453c19e4c616fe",
+    "bugbounty_ai/tools/registry.py": "e4eec56c713a87385052bab097027d17737ed53f7ba0578151b5b2b9cf8f2d3b",
+    "tools/evaluate_qwen35_92.py": "58d9886fca13e84739d267a58812c687cf556d459bd35c1f7870dc713eeb5b39",
+    "tools/evaluate_diagnosis_87.py": "653a1210cf2b69fe3a276e5d12b813947f5d1ef94c2f1cc2212a6844f9571a27"
+  },
+  "request_preflight": [
+    {
+      "case": "held-11",
+      "input_token_upper_bound": 9024,
+      "payload_sha256": "93ed8f6ceca296c1cfa55bf30c34ba69da1abd9370dee690702913018f935743"
+    },
+    {
+      "case": "held-13",
+      "input_token_upper_bound": 9006,
+      "payload_sha256": "8d449f7399816e143caa0e0e2661ee4e2159dd06f675e0a3935b02b1386e3d4b"
+    },
+    {
+      "case": "ref95-01",
+      "input_token_upper_bound": 8730,
+      "payload_sha256": "1e8ef3faf6fd96458bfc81723ce9601049c3b85a7b3765efc610818781ed71c7"
+    },
+    {
+      "case": "ref95-02",
+      "input_token_upper_bound": 8702,
+      "payload_sha256": "fc29dc0189eafefb25932a37050f9241228e65c15c4ab36effb9e2d7dc7467a8"
+    },
+    {
+      "case": "ref95-03",
+      "input_token_upper_bound": 8172,
+      "payload_sha256": "9b4e3c8e4922e7c85e47dda9cb130c96a5fe6d4b928543faeffb6fa17f1e6b42"
+    },
+    {
+      "case": "ref95-04",
+      "input_token_upper_bound": 8201,
+      "payload_sha256": "0b9f100c7ec46891736be4d1396cc3f74a8a435278a89687685bb8fe653ce8b7"
+    },
+    {
+      "case": "ref95-05",
+      "input_token_upper_bound": 8247,
+      "payload_sha256": "09e4a6b82dce30093bf8f04f1673d4089fc3db99dff3bb4abb167e4de9abc4eb"
+    },
+    {
+      "case": "ref95-06",
+      "input_token_upper_bound": 8304,
+      "payload_sha256": "f8015ffb2d13a7ec702b34f86b057e2018825d3d6364047146975dbcd806426f"
+    },
+    {
+      "case": "ref95-07",
+      "input_token_upper_bound": 8214,
+      "payload_sha256": "c294282e5da9146bdaf498b5d9763e0fd4c8d67cc05725e6df223a31c7d1d8fb"
+    },
+    {
+      "case": "ref95-08",
+      "input_token_upper_bound": 8427,
+      "payload_sha256": "4d148ec4e34ef5a4c757569d5f29d12d3a534b0fd312b6c7b644a0af394a779d"
+    },
+    {
+      "case": "ref95-09",
+      "input_token_upper_bound": 8284,
+      "payload_sha256": "bd130d0b752bea55aad23f23e5414c65ef52693a4d6722dca0b3488c9e29fdda"
+    },
+    {
+      "case": "ref95-10",
+      "input_token_upper_bound": 9025,
+      "payload_sha256": "22004ca31a9be3cc1c4cb54d9f60d6331576dfbf83680aa2b5c38a02ff908a45"
+    },
+    {
+      "case": "ref95-11",
+      "input_token_upper_bound": 8501,
+      "payload_sha256": "3723b1a194699fdad9a68180ed4b54d86823a9107686aee5fc68929f40aab53a"
+    },
+    {
+      "case": "ref95-12",
+      "input_token_upper_bound": 8694,
+      "payload_sha256": "91ee5a1315cb587f7028336131f905e19887c741152a81c3a745ccec6a0901e4"
+    }
+  ],
+  "count_method": "Conservative UTF-8 byte-fallback upper bound + schema bytes + 1024 template/normalizer margin; NOT measured tokenizer count",
+  "memory_thresholds": {
+    "pressure_equals": 1,
+    "free_percent_at_least": 20,
+    "max_swap_growth_mib": 256
+  },
+  "sources": [
+    "https://ollama.com/library/gemma4:e2b-it-qat",
+    "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf",
+    "https://raw.githubusercontent.com/ollama/ollama/v0.35.0/model/renderers/gemma4.go",
+    "https://raw.githubusercontent.com/ollama/ollama/v0.35.0/model/parsers/gemma4.go"
+  ],
+  "notes": [
+    "system/user separate native /api/chat roles; native gemma4 renderer/parser required",
+    "Manufacturer sampling 1/.95/64; no <|think|> and think:false",
+    "Only final JSON parsed; thinking captured separately; incomplete output is technical, not semantic failure",
+    "Historical manual95/96 remain closed; this is a new known-set local comparison; human expert review PENDING"
+  ]
+}

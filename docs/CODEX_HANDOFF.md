@@ -1,3 +1,29 @@
+# Gemma97 yerel karşılaştırma — DUR, tek kontrol tamamlandı
+
+- Kullanıcı yalnız gemma4:e2b-it-qat indirme ve en çok26/120s/1800s karşılaştırmayı
+  izinlendirdi. Başlangıç7da7765, PRIVATE origin doğrulandı; mevcut işler korundu.
+- MODEL_EVALUATION_97_GEMMA.md kısa rapor; SUMMARY.json ayrı puan/kaynak özeti;
+  PACKAGE/COMPATIBILITY/PLAN ve ham held-11 REQUEST/RESPONSE/REVIEW saklandı.
+- Q4_0 QAT, digest07ea59a474013479c8b6b802bef095c40e964a1d776ba02f264c0e30e1aede0c;
+  requires0.30.5 <= server0.35.0. Native renderer/parser; template düzeltmesi yok.
+  Context32768/output2048/thinkingfalse/temperature1/top_p.95/top_k64/seed97 sabit.
+- 5 hedefli çevrimdışı test geçti; modelle eşzamanlı test/build yok. Başlangıç
+  61.7s NORMAL/boş resident/swapout0, aktif Kali veya ağır build/test görülmedi.
+- held-11 teknik1/1, karar0/1, hipotez1/1: REQUEST_DETAILS/POSSIBLE.
+  Kural yönü doğru, mevcut nesne eşleşmesi/uygulanabilir kural eksik sanıldı;
+  obs-90-0 kimlik kaydına okuma atfı yanlış. Codex AI kritik olgu incelemesinde
+  durdu. İnsan uzman incelemesi BEKLİYOR; çıktı düzeltilmedi, retry yok.
+- 17.624s tek çağrı; pressure tüm örneklerde NORMAL, min%27, swap büyümesi0,
+  swapout0. Kısa kaynak kabulü geçti; uzun/genel sürdürülebilirlik ölçülmedi.
+  Yalnız deney modeli unload edildi, resident=[] doğrulandı. Kesinti sonrası
+  gecikmiş toparlanma ölçümü ayrı belirtildi; kesintisiz izlem diye sunulmadı.
+- held-13/Referans95/Manuel96 çalıştırılmadı. Sonraki gözlem seçme/güncelleme
+  ölçülemedi. Önceki kapalı skorlarla ortak toplam yok; 95/96 orijinaller korundu.
+- Aday için DUR; otomatik başka model/prompt ayarı yok. Bu sonuç donanım alımı
+  veya genel bug bounty/API/otonom araştırma yeterliliği gerekçesi değildir.
+  Üretim model/yetki, kullanıcı süreç/verileri ve diğer modeller korundu;
+  ücretli API, gerçek hedef, Kali, Mac/Burp fallback eklenmedi.
+
 # Qwen3.5-4B: sözleşme uygun, kaynak engeli — 18 Ekim 2026 Europe/Istanbul
 
 **Sonuç: ÖLÇÜLEMEDİ.** İlk çağrı bellek korumasında durdu; tamamlanan yanıt

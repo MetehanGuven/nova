@@ -1,0 +1,28 @@
+{
+  "compatibility_checked_before_generation": true,
+  "server_version": "0.35.0",
+  "package_requires": "0.30.5",
+  "version_satisfied": true,
+  "model_digest": "07ea59a474013479c8b6b802bef095c40e964a1d776ba02f264c0e30e1aede0c",
+  "quantization": "Q4_0",
+  "template": "{{ .Prompt }}",
+  "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+  "renderer": "gemma4",
+  "parser": "gemma4",
+  "role_format": "Native /api/chat renders <bos><|turn>system ... <turn|><|turn>user ... <turn|><|turn>model; independent system/user fields preserved",
+  "default_thinking": true,
+  "requested_thinking": false,
+  "thinking_control": "Explicit think:false; no <|think|> in system. Native renderer reads request ThinkValue; parser returns message.thinking separately from message.content. Only content parsed as final JSON.",
+  "narrow_template_fix_required": false,
+  "offline_tests": {
+    "command": ".venv/bin/python -m pytest bugbounty_ai/tests/test_gemma_eval_97.py -q",
+    "passed": 5,
+    "scope": "Payload/role preservation, input bounds, thinking/final extraction, incomplete output rejection, hidden-record isolation and stage thresholds. No live generation. Renderer/parser implementation source inspected separately."
+  },
+  "model_source": "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf",
+  "renderer_source": "https://raw.githubusercontent.com/ollama/ollama/v0.35.0/model/renderers/gemma4.go",
+  "parser_source": "https://raw.githubusercontent.com/ollama/ollama/v0.35.0/model/parsers/gemma4.go",
+  "sampling_source": "https://ollama.com/library/gemma4:e2b-it-qat",
+  "license": "Apache-2.0; full installed license stored in PACKAGE.json",
+  "context_choice": "32768 of native 131072 maximum; bounded evolving manual inputs with 2048 output reserve, single request. Limits frozen before results."
+}
