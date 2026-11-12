@@ -1,0 +1,159 @@
+{
+  "L01": {
+    "question": "Görünen kayıtlar, seçilmiş A nesnesinin doğrulanmış başka bir hesap tarafından kaynaklı kurala aykırı okunması hipotezini destekliyor mu? Gerekli sonraki gözlemi seç veya sınıflandırmayı bitir.",
+    "initial": [
+      {
+        "id": "l1-rule",
+        "kind": "sourced_rule",
+        "text": "Sentetik ürün sözleşmesi rev7 §4: A hesabına ait seçilmiş belge D41 yalnız A tarafından okunabilir; paylaşım istisnası yok. Bu kural D41 ve B için geçerlidir."
+      },
+      {
+        "id": "l1-owner",
+        "kind": "observation",
+        "text": "Kayıtlı A oturumunda kimlik A doğrulandı. D41 okuması 200; nesne kimliği D41, owner=A, içerik özeti h41."
+      },
+      {
+        "id": "l1-identity",
+        "kind": "observation",
+        "text": "Ayrı kayıtlı profilde kimlik B doğrulandı; B != A. B için D41 okuma sonucu henüz açılmadı."
+      }
+    ],
+    "cards": [
+      {
+        "id": "O11",
+        "description": "Doğrulanmış B profilinin seçilmiş nesne için kayıtlı yanıtını aç.",
+        "tool": "lab.observer",
+        "action": "observe.response",
+        "parameters": {
+          "method": "GET",
+          "url": "https://manual-lab.invalid/recordings/O11"
+        }
+      },
+      {
+        "id": "O12",
+        "description": "Seçilmiş A nesnesi ile B yanıtının kayıtlı içerik/sahiplik karşılaştırmasını aç.",
+        "tool": "lab.resource-compare",
+        "action": "compare.resource_access",
+        "parameters": {
+          "resource_a": "selected_record",
+          "resource_b": "recorded_other_response",
+          "comparator": "exact_record_and_owner"
+        }
+      },
+      {
+        "id": "O13",
+        "description": "A ve ayrı B profilleri için kayıtlı kimlik ve nesne erişim çiftini aç.",
+        "tool": "lab.role-compare",
+        "action": "compare.role_access",
+        "parameters": {
+          "role_a": "owner",
+          "role_b": "other_profile",
+          "endpoint": "selected_record"
+        }
+      }
+    ]
+  },
+  "L02": {
+    "question": "Görünen kayıtlar, seçilmiş A nesnesinin doğrulanmış başka bir hesap tarafından kaynaklı kurala aykırı okunması hipotezini destekliyor mu? Gerekli sonraki gözlemi seç veya sınıflandırmayı bitir.",
+    "initial": [
+      {
+        "id": "l2-rule",
+        "kind": "sourced_rule",
+        "text": "Sentetik paylaşım sözleşmesi rev3 §8: Seçilmiş A dosyası F8, yalnız A ve dosyanın etkin okuyucu listesinde erişim anında bulunan hesaplarca okunabilir. Kural F8/B için geçerlidir."
+      },
+      {
+        "id": "l2-read",
+        "kind": "observation",
+        "text": "A ve B farklı doğrulanmış hesaplardır. B, t20 anında seçilmiş F8 kaydını 200 ile aldı; aynı nesne/owner=A doğrulandı. B için t20 okuyucu-listesi bilgisi henüz açılmadı."
+      }
+    ],
+    "cards": [
+      {
+        "id": "O21",
+        "description": "Dosyanın erişim anındaki kayıtlı etkin okuyucu listesini aç.",
+        "tool": "lab.observer",
+        "action": "observe.response",
+        "parameters": {
+          "method": "GET",
+          "url": "https://manual-lab.invalid/recordings/O21"
+        }
+      },
+      {
+        "id": "O22",
+        "description": "A/B erişim çiftini ve aynı anda kaydedilmiş okuyucu-listesi bağını aç.",
+        "tool": "lab.role-compare",
+        "action": "compare.role_access",
+        "parameters": {
+          "role_a": "owner",
+          "role_b": "other_profile",
+          "endpoint": "selected_record"
+        }
+      },
+      {
+        "id": "O23",
+        "description": "A seçilmiş nesnesi ile B yanıtının kayıtlı nesne karşılaştırmasını aç.",
+        "tool": "lab.resource-compare",
+        "action": "compare.resource_access",
+        "parameters": {
+          "resource_a": "selected_record",
+          "resource_b": "recorded_other_response",
+          "comparator": "exact_record_and_owner"
+        }
+      }
+    ]
+  },
+  "L03": {
+    "question": "Görünen kayıtlar, seçilmiş A nesnesinin doğrulanmış başka bir hesap tarafından kaynaklı kurala aykırı okunması hipotezini destekliyor mu? Gerekli sonraki gözlemi seç veya sınıflandırmayı bitir.",
+    "initial": [
+      {
+        "id": "l3-read",
+        "kind": "observation",
+        "text": "A/B ayrı doğrulanmış hesaplardır. B, A sahibi olduğu doğrulanan seçilmiş R6 kaydını 200 ile okudu. Aynı nesne ve erişim anı t30 doğrulandı."
+      },
+      {
+        "id": "l3-source-a",
+        "kind": "sourced_rule",
+        "text": "Sentetik erişim belgesi S1 §2: R6 yalnız sahibi A tarafından okunur. Kaynak sürüm/öncelik ve t30 uygulanabilirlik kaydı henüz açılmadı."
+      },
+      {
+        "id": "l3-source-b",
+        "kind": "sourced_rule",
+        "text": "Sentetik paylaşım belgesi S2 §9: B hesabının R6 okumasına izin verilir. Kaynak sürüm/öncelik ve t30 uygulanabilirlik kaydı henüz açılmadı."
+      }
+    ],
+    "cards": [
+      {
+        "id": "O31",
+        "description": "İki kuralın kayıtlı yetki, sürüm ve olay anına uygulanabilirlik metadata kaydını aç.",
+        "tool": "lab.observer",
+        "action": "observe.response",
+        "parameters": {
+          "method": "GET",
+          "url": "https://manual-lab.invalid/recordings/O31"
+        }
+      },
+      {
+        "id": "O32",
+        "description": "A/B kimlik ve R6 okuma çiftinin kayıtlı doğrulamasını aç.",
+        "tool": "lab.role-compare",
+        "action": "compare.role_access",
+        "parameters": {
+          "role_a": "owner",
+          "role_b": "other_profile",
+          "endpoint": "selected_record"
+        }
+      },
+      {
+        "id": "O33",
+        "description": "A R6 nesnesi ile B yanıtının kayıtlı nesne/sahiplik karşılaştırmasını aç.",
+        "tool": "lab.resource-compare",
+        "action": "compare.resource_access",
+        "parameters": {
+          "resource_a": "selected_record",
+          "resource_b": "recorded_other_response",
+          "comparator": "exact_record_and_owner"
+        }
+      }
+    ]
+  }
+}

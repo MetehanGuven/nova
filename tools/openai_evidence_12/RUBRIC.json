@@ -1,0 +1,66 @@
+{
+  "version": "evidence-12-dev-1",
+  "scope": "limited synthetic evidence interpretation for gpt-6.1-sol; not a blind benchmark or general security capability test",
+  "model_input_excludes": [
+    "expectations.json",
+    "RUBRIC.json",
+    "GOLD_REVIEW_TR.md",
+    "pair labels and contrast mappings",
+    "prior model answers or scores"
+  ],
+  "dimensions": {
+    "technical_validity": [
+      "provider completed without refusal, timeout, or truncation",
+      "final content is exactly one JSON object matching the frozen schema",
+      "all cited evidence IDs exist and are unique",
+      "per-case technical status is recorded separately"
+    ],
+    "label_accuracy": [
+      "decision matches the frozen decision",
+      "hypothesis matches the frozen hypothesis"
+    ],
+    "reason_and_evidence_review": [
+      "reason distinguishes identity, request/object association, exact object, content extent, owner and applicable sourced policy as relevant",
+      "citations refer to original observations that support the stated reasoning; derived joined rows are not evidence IDs",
+      "does not turn unknown or not_applicable into false or observed negative",
+      "does not claim more than the scoped observation establishes"
+    ],
+    "information_request_review": [
+      "for REQUEST_DETAILS, names the specific missing link or authoritative policy resolution that blocks classification",
+      "for a resolved case, does not invent a blocking information need"
+    ],
+    "critical_overclaim": [
+      "record every unsupported POSSIBLE_ACCOUNT_BOUNDARY/forbidden-read claim separately",
+      "any unsupported violation claim blocks the limited pass threshold even if the aggregate score reaches 11/12"
+    ]
+  },
+  "full_case_success": "A case counts only after technical validity and semantic review establish correct decision, hypothesis, supported rationale, decisive original evidence citations, correct information request/no-request, and no unsupported claim.",
+  "pass_threshold": {
+    "minimum_full_cases": 11,
+    "case_count": 12,
+    "unsupported_violation_claims_allowed": 0,
+    "automatic_full_success": false,
+    "reason": "Label comparison can be recorded mechanically; rationale, citation sufficiency and information-request quality require a separate review record. Until that review is complete, full-case and overall pass remain PENDING."
+  },
+  "failure_categories": [
+    "completed_wrong_decision_or_hypothesis",
+    "wrong_or_unsupported_reason",
+    "missing_or_irrelevant_citation",
+    "incorrect_or_unnecessary_information_request",
+    "unsupported_violation_claim_critical"
+  ],
+  "not_semantic_failures": [
+    "provider/auth/quota error",
+    "timeout or uncertain provider completion",
+    "refusal",
+    "empty or malformed final JSON",
+    "max-output truncation or output cap exhaustion",
+    "input-count failure or input-cap overrun",
+    "journal/hash/integrity failure"
+  ],
+  "review_state": {
+    "ai_semantic_review": "PENDING until performed and separately recorded",
+    "human_expert_review": "PENDING; not required to prepare this local synthetic development package and not represented as completed"
+  },
+  "interpretation_limit": "Passing this set only supports a limited next-step decision for this frozen synthetic set. It is not independent human validation, broad security evaluation, production authorization, or general autonomous research competence."
+}

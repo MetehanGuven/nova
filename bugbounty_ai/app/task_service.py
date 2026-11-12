@@ -81,7 +81,7 @@ class TaskService:
     """Orchestrates natural language task interpretation and execution."""
 
     @staticmethod
-    def interpret(task_text: str, session_id: str | None, service: Any, *, conversation_id=None, rules_client=None, local_target=None, local_tool="browser", local_auth_boundary="off") -> dict[str, Any]:
+    def interpret(task_text: str, session_id: str | None, service: Any, *, conversation_id=None, rules_client=None, local_target=None, local_tool="browser", local_auth_boundary="off", local_task_mode=None) -> dict[str, Any]:
         """Interpret a natural language task into a structured proposal without executing or starting sessions."""
         ai_brain = getattr(service, "_ai_brain", None)
         from ..tools.task_plan import plan_request, resolve_environment_reply
@@ -215,6 +215,17 @@ class TaskService:
                     execution_medium="KALI · Görüntüsüz araştırma; canlı Viewer yok, arka plan Chromium istekleri")
 
         with _PROPOSAL_LOCK:
+            if local_task_mode is not None:
+                from urllib.parse import urlsplit
+                local_host = urlsplit(str(local_target or "")).hostname
+                if (local_task_mode != "model_guided_choice" or local_tool != "browser"
+                        or local_auth_boundary != "off" or local_host != "127.0.0.1"
+                        or not rules_client or proposal.capability != "program.research_campaign"):
+                    raise TaskValidationError("Unsupported or unowned model-guided local fixture mode")
+                proposal = replace(proposal, explanation=(
+                    "Plan: yalnız gözlenen loopback sayfasındaki gerçek bağlantıyı değerlendiren, "
+                    "GET-only yerel araştırma. İlk sayfa gözlenmeden araştırma modeline danışılmaz. "
+                    "Model eylemi yetkilendirmez; öneri mevcut scope, bütçe, onay ve execution kapılarından geçer."))
             if local_auth_boundary != "off" and proposal.capability == "program.research_campaign" and local_target:
                 if local_tool != "browser" or local_auth_boundary not in ("vulnerable", "fixed"):
                     raise TaskValidationError("Unsupported local auth-boundary fixture")
@@ -236,6 +247,7 @@ class TaskService:
                 "production_burp": production_burp,
                 "local_tool": local_tool,
                 "local_auth_boundary": local_auth_boundary,
+                "local_task_mode": local_task_mode,
                 "state": "INTERPRETED",
                 "conversation_id": conversation_id,
                 "project_id": project_id,

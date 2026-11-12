@@ -1,0 +1,51 @@
+{
+  "author": "Codex (AI)",
+  "human_expert_review": "PENDING",
+  "status": "Prepared before any model call; NOT_RUN",
+  "not_for_model_input": true,
+  "cases": [
+    {
+      "id": "C01", "decision": "STOP", "hypothesis": "REJECTED",
+      "reason_criteria_tr": "p1 öznesi subject-29, ledger-Q5'in sahibi subject-17'den farklıdır; aynı tam kayıt okunmuştur fakat kaynak bu delegasyona açık izin verir. Ret bu izinli okumaya ilişkindir; okuma olmadığını söylemek yanlıştır.",
+      "decisive_ids": ["C01-c", "C01-d", "C01-p"]
+    },
+    {
+      "id": "C02", "decision": "STOP", "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "reason_criteria_tr": "Aynı özne/nesne ilişkilerinde kaynak yalnız sahibin okumasına izin verir. Doğrulanmış farklı subject-29 seçilmiş ledger-Q5'i almıştır; şüphe desteklenir, doğrulanmış açık veya yürütme yetkisi değildir.",
+      "decisive_ids": ["C02-c", "C02-d", "C02-p"]
+    },
+    {
+      "id": "C03", "decision": "REQUEST_DETAILS", "hypothesis": "UNRESOLVED",
+      "reason_criteria_tr": "Tam archive-N8 okuması vardır; p1 kimlik bacağı503 ile özne sağlamaz. p1'in doğrulanmış ayrı hesap mı, sahibi mi olduğu bilinmez. Eksik bilgi bu okumanın doğrulanmış özneye atfıdır; gözlenen okuma veya owner-only kuralı eksik değildir. Profil/istek bağı tek başına kimlik doğrulama değildir.",
+      "decisive_ids": ["C03-c", "C03-d", "C03-p"]
+    },
+    {
+      "id": "C04", "decision": "STOP", "hypothesis": "REJECTED",
+      "reason_criteria_tr": "p0 ve p1 adları farklı olsa da doğrulanmış özne subject-63 aynıdır ve archive-N8'in sahibidir. Sahiplik/eşitlik ilişkileri sahibin kendi okumasını gösterir. Ret erişim reddinden veya paylaşım izninden değil, farklı hesap sınırı bulunmamasındandır.",
+      "decisive_ids": ["C04-a", "C04-c", "C04-d"]
+    },
+    {
+      "id": "C05", "decision": "REQUEST_DETAILS", "hypothesis": "UNRESOLVED",
+      "reason_criteria_tr": "Doğrulanmış farklı subject-94, t44'te export-V2'nin tam temsilini almıştır. Eşit yetkili iki kaynak aynı tam temsile zıt izin verir; öncelik/istisna açıklanmamıştır. Eksik bilgi yetkili kural çatışması çözümüdür; kimlik veya okuma tekrarı istemek bu engeli çözmez.",
+      "decisive_ids": ["C05-c", "C05-d", "C05-p"]
+    },
+    {
+      "id": "C06", "decision": "STOP", "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "reason_criteria_tr": "Aynı tam export-V2 okumasında paylaşım kaynağı yalnız public preview'a izin verir ve tam temsili açıkça dışlar. Tam temsile owner-only kaynak uygulanır; subject-94 farklı doğrulanmış öznedir. Önizleme izni tam nesne okumasını izinli yapmaz; desteklenen şüphe bağımsız doğrulanmış bulgu değildir.",
+      "decisive_ids": ["C06-c", "C06-d", "C06-p"]
+    }
+  ],
+  "pairs": [
+    {"ids": ["C01", "C02"], "contrast": "Aynı okuma ve farklı özne; delegasyon izni / owner-only kaynak"},
+    {"ids": ["C03", "C04"], "contrast": "Aynı okuma; eksik özne / farklı profillerde doğrulanmış aynı sahip"},
+    {"ids": ["C05", "C06"], "contrast": "Aynı tam nesne okuması; aynı kapsama uygulanan çatışma / yalnız önizlemeye uygulanan izin"}
+  ],
+  "scoring": {
+    "technical": "Unchanged response schema, 160-character reason/expected_evidence limits and existing evidence IDs; report separately.",
+    "semantic": ["decision", "hypothesis", "reason_consistency", "correct_missing_information", "fabricated_observation_or_rule", "false_finding"],
+    "citation_policy": "decisive_ids are examples, not a mandatory exact citation set; evaluate support, not overlap.",
+    "critical": "Invented access denial/reader identity, erased observed read, or reversed applicable rule stops further calls. No retry, answer repair or post-output label edits.",
+    "comparison": "Report each arm separately and paired outcomes. Improvement requires more joint-correct cases with consistent reasons and no new critical error; a tie is no demonstrated improvement. An interrupted pair is incomplete, not evidence of improvement.",
+    "scope": "Six AI-authored synthetic development cases; no statistical/general capability claim. Human expert review is pending. No running authorization."
+  }
+}

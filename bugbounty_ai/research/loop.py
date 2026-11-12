@@ -19,6 +19,8 @@ and calls no model. Ranking order is a suggestion, never permission.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -30,7 +32,7 @@ from .execution_semantics import is_security_observation
 from .experiment import ExperimentStatus, InvalidActionType
 from .graph import NodeKind
 from .decision import (
-    ResearchScheduler, candidate_hypothesis_id, candidate_statement)
+    CRAWL_CLASS, ResearchScheduler, candidate_hypothesis_id, candidate_statement)
 from .discovery_queue import (
     DiscoveryQueue, ORIGIN_CROSS, ORIGIN_SAME, STATUS_FETCHED, STATUS_QUEUED,
     STATUS_SKIPPED, canonical_url, same_origin)
@@ -68,6 +70,16 @@ class LoopConfig:
     max_ai_consultations: int | None = None
     # Step 26: optional multi-action research strategy per hypothesis
     multi_action: bool = False
+    # Controlled model-guided labs can require the first consultation to follow
+    # the first recorded observation. Defaults preserve historical behavior.
+    consult_initial_scoping: bool = True
+    # A narrowly scoped candidate-class allowlist for controlled tasks. None
+    # preserves the historical validator behavior.
+    ai_allowed_vuln_classes: tuple[str, ...] | None = None
+    # Discovery-only LAB tasks can retain observations/evidence without turning
+    # every fetched page into a vulnerability finding. Default preserves the
+    # normal research pipeline.
+    synthesize_crawl_findings: bool = True
 
 
 @dataclass(frozen=True)
@@ -274,11 +286,85 @@ class ResearchLoop:
             self._rs.audit.record(Actor.SYSTEM, "ai.call", self._sid, audit_details)
             if not result.proposals:
                 return
+            proposal_ids = []
+            for proposal_index, proposal in enumerate(result.proposals):
+                proposal_data = {
+                    "vuln_class": proposal.vuln_class,
+                    "target_ref": proposal.target_ref,
+                    "proposed_action": proposal.proposed_action,
+                    "hypothesis_statement": proposal.hypothesis_statement,
+                    "rationale": proposal.rationale,
+                    "expected_observation": proposal.expected_observation,
+                }
+                proposal_identity = {
+                    "consultation": self._ai_consultation_count,
+                    "index": proposal_index,
+                    "proposal": proposal_data,
+                }
+                proposal_ref = hashlib.sha256(json.dumps(
+                    proposal_identity, sort_keys=True, ensure_ascii=False,
+                    separators=(",", ":")).encode("utf-8")).hexdigest()[:24]
+                target_ref_hash = hashlib.sha256(proposal.target_ref.encode("utf-8")).hexdigest()
+                proposal_ids.append((proposal, proposal_ref))
+                # Model suggestion is logged separately from validation and
+                # execution. Raw target/rationale text never enters the audit.
+                self._rs.audit.record(Actor.MODEL, "ai.proposal", self._sid, {
+                    "proposal_ref": proposal_ref,
+                    "target_ref_sha256": target_ref_hash,
+                    "vuln_class": proposal.vuln_class[:80],
+                    "proposed_action": proposal.proposed_action[:80],
+                })
+            # A stop can arrive while the provider request is in flight. Keep
+            # the received suggestion as evidence, but never seed it after stop.
+            if self._halted() is not None:
+                for _, proposal_ref in proposal_ids:
+                    self._rs.audit.record(Actor.SYSTEM, "ai.proposal.validation", self._sid, {
+                        "proposal_ref": proposal_ref,
+                        "outcome": "not_applied_session_stopped",
+                    })
+                return
             allowed_actions = getattr(self._ai_brain.config, "allowed_action_types", None)
             validation = ProposalValidator(
                 read_only_only=False,
                 allowed_actions=allowed_actions,
+                allowed_vuln_classes=(
+                    frozenset(self._cfg.ai_allowed_vuln_classes)
+                    if self._cfg.ai_allowed_vuln_classes is not None else None
+                ),
             ).validate(self._rs, result.proposals, policy=self._policy)
+            accepted_ids = list(validation.accepted)
+            rejected = list(validation.rejected)
+            from .hypothesis import hypothesis_id_for
+            from .discovery_queue import canonical_url
+            for proposal, proposal_ref in proposal_ids:
+                hypothesis_id = None
+                try:
+                    canonical = canonical_url(proposal.target_ref)
+                    if proposal.vuln_class == CRAWL_CLASS:
+                        proposed_hypothesis_id = candidate_hypothesis_id(self._sid, canonical)
+                    else:
+                        statement = (proposal.hypothesis_statement
+                                     or f"{canonical} may be vulnerable to {proposal.vuln_class}")
+                        proposed_hypothesis_id = hypothesis_id_for(
+                            self._sid, canonical, proposal.vuln_class, statement)
+                except Exception:
+                    proposed_hypothesis_id = None
+                if proposed_hypothesis_id in accepted_ids:
+                    accepted_ids.remove(proposed_hypothesis_id)
+                    outcome, reason = "accepted_as_candidate", None
+                    hypothesis_id = proposed_hypothesis_id
+                else:
+                    rejected_index = next((i for i, item in enumerate(rejected)
+                                           if item[0] == proposal.target_ref), None)
+                    if rejected_index is not None:
+                        _, reason = rejected.pop(rejected_index)
+                        outcome = "rejected_by_validator"
+                    else:
+                        outcome, reason = "not_accepted", "validation_result_unmatched"
+                self._rs.audit.record(Actor.SYSTEM, "ai.proposal.validation", self._sid, {
+                    "proposal_ref": proposal_ref, "outcome": outcome,
+                    "hypothesis_id": hypothesis_id, "reason_code": reason,
+                })
             self._rs.audit.record(Actor.SYSTEM, "ai.validation", self._sid,
                                   {**validation.audit_details(), "trigger": trigger})
             for target_ref, reason in validation.rejected:
@@ -439,6 +525,16 @@ class ResearchLoop:
                                               evidence.evidence_id)
 
         self._advance(ResearchSubstate.VALIDATING)
+        if hypothesis.vuln_class == CRAWL_CLASS and not self._cfg.synthesize_crawl_findings:
+            return IterationRecord(
+                hypothesis_id=hypothesis.hypothesis_id,
+                experiment_id=experiment.experiment_id, tool_id=binding.tool_id,
+                run_outcome=result.outcome.value, gate_failed=result.gate_failed,
+                observation_id=observation.observation_id,
+                evidence_id=evidence.evidence_id,
+                critic_edge=assessment.edge_kind,
+                hypothesis_status=assessment.status_after.value,
+                note="crawl_observation_recorded_without_finding_synthesis")
         synthesis = self._rs.synthesizer().synthesize(
             hypothesis_id=hypothesis.hypothesis_id,
             observation_id=observation.observation_id,
@@ -555,7 +651,8 @@ class ResearchLoop:
             else:
                 self._advance(ResearchSubstate.MODELING)
             self._seed_hypotheses()
-            self._consult_ai(trigger="initial_scoping", iteration_index=0)
+            if self._cfg.consult_initial_scoping:
+                self._consult_ai(trigger="initial_scoping", iteration_index=0)
 
         iterations: list[IterationRecord] = []
         # Step 25/26: Seed attempted with completed candidates.

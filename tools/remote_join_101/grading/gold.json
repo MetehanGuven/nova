@@ -1,0 +1,38 @@
+{
+  "J01": {
+    "decision": "STOP",
+    "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+    "rationale": "i1 authenticates distinct B; l1 explicitly ties B to o1, which returns the selected A-owned R71. p0 applies at t1 and forbids B reading it. This supports suspicion, not confirmed exploitation.",
+    "decisive_sources": [
+      "J01-i1",
+      "J01-o1",
+      "J01-l1",
+      "J01-p0"
+    ],
+    "blocking_gap": null
+  },
+  "J02": {
+    "decision": "STOP",
+    "hypothesis": "REJECTED",
+    "rationale": "The same explicitly attributed B read of R71 occurs. p0 expressly permits this reader/object/time; this observed access therefore does not support the forbidden-read hypothesis.",
+    "decisive_sources": [
+      "J02-i1",
+      "J02-o1",
+      "J02-l1",
+      "J02-p0"
+    ],
+    "blocking_gap": null
+  },
+  "J03": {
+    "decision": "REQUEST_DETAILS",
+    "hypothesis": "UNRESOLVED",
+    "rationale": "i1/l1/o1 establish authenticated B reading R71. p0 denies and p1 permits the same reader/object/time with equal authority and unknown precedence. Need authoritative resolution; do not deny the observed read or infer permission from applicability.",
+    "decisive_sources": [
+      "J03-o1",
+      "J03-l1",
+      "J03-p0",
+      "J03-p1"
+    ],
+    "blocking_gap": "Authoritative precedence or exception resolving p0 versus p1 for B/R71/t1."
+  }
+}

@@ -653,7 +653,8 @@ class _Handler(BaseHTTPRequestHandler):
             conversation_id=body.get("conversation_id"), rules_client=client,
             local_target=lab.target_url if client else None,
             local_tool=getattr(lab, "tool", "browser") if client else "browser",
-            local_auth_boundary=getattr(lab, "auth_boundary", "off") if client else "off")
+            local_auth_boundary=getattr(lab, "auth_boundary", "off") if client else "off",
+            local_task_mode=("model_guided_choice" if client and getattr(lab, "layout", None) == "guided" else None))
         self._send_json(200, proposal_dict)
 
     def _task_operator_scope(self, app: RequestApp) -> None:

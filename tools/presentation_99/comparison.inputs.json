@@ -1,0 +1,2944 @@
+{
+  "author": "Codex (AI)",
+  "human_expert_review": "PENDING",
+  "status": "NOT_RUN",
+  "purpose": "Small fresh synthetic development comparison; not blind or validated benchmark",
+  "presentation_lock_sha256": "24bfc2bd12680f1d95af6bd8e5878dd5d48884c346da992d1ee8ca02c8b40571",
+  "cases": [
+    {
+      "id": "C01",
+      "flat_context": {
+        "stage": "research",
+        "observations": [
+          {
+            "evidence_id": "C01-d",
+            "role": "other_object",
+            "profile": "p1",
+            "request_id": "capture-C01-d",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": false,
+            "record_present": true,
+            "authenticated": null,
+            "private_record": true,
+            "identity_matches_roles": [],
+            "record_matches_roles": [
+              "owner_object"
+            ],
+            "owner_matches_identity_roles": [
+              "owner_identity"
+            ],
+            "record_key": "ledger-Q5",
+            "owner_subject": "subject-17",
+            "identity_evidence_id": "C01-c"
+          },
+          {
+            "evidence_id": "C01-a",
+            "role": "owner_identity",
+            "profile": "p0",
+            "request_id": "capture-C01-a",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": true,
+            "record_present": false,
+            "authenticated": true,
+            "private_record": null,
+            "identity_matches_roles": [],
+            "record_matches_roles": [],
+            "owner_matches_identity_roles": [],
+            "subject": "subject-17"
+          },
+          {
+            "evidence_id": "C01-c",
+            "role": "other_identity",
+            "profile": "p1",
+            "request_id": "capture-C01-c",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": true,
+            "record_present": false,
+            "authenticated": true,
+            "private_record": null,
+            "identity_matches_roles": [],
+            "record_matches_roles": [],
+            "owner_matches_identity_roles": [],
+            "subject": "subject-29"
+          },
+          {
+            "evidence_id": "C01-b",
+            "role": "owner_object",
+            "profile": "p0",
+            "request_id": "capture-C01-b",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": false,
+            "record_present": true,
+            "authenticated": null,
+            "private_record": true,
+            "identity_matches_roles": [],
+            "record_matches_roles": [
+              "other_object"
+            ],
+            "owner_matches_identity_roles": [
+              "owner_identity"
+            ],
+            "record_key": "ledger-Q5",
+            "owner_subject": "subject-17",
+            "identity_evidence_id": "C01-a"
+          },
+          {
+            "evidence_id": "C01-p",
+            "role": "access_rule",
+            "meaning": "The authenticated owner and the explicitly listed delegate subject-29 may read the full ledger-Q5 record."
+          }
+        ],
+        "access_rule": {
+          "origin": "verified_policy",
+          "expected_access": "shared",
+          "evidence_id": "C01-p",
+          "source": {
+            "url": "fixture://presentation99/C01/policy",
+            "revision": "7",
+            "location": "full-record-read",
+            "quoted_rule": "The authenticated owner and the explicitly listed delegate subject-29 may read the full ledger-Q5 record."
+          },
+          "applies_to": [
+            "ledger-Q5",
+            "full representation",
+            "p0 and p1 observed read"
+          ]
+        },
+        "operator_statement": "Synthetic capture; the profile and identity_evidence_id links are explicitly recorded, not inferred from names.",
+        "available_tools": [],
+        "semantics": {
+          "private_record": "application field, not policy",
+          "authenticated": "meaningful for identity legs; object responses may omit identity fields"
+        }
+      },
+      "typed_context": {
+        "stage": "research",
+        "access_rule": {
+          "origin": "verified_policy",
+          "expected_access": "shared",
+          "evidence_id": "C01-p",
+          "source": {
+            "url": "fixture://presentation99/C01/policy",
+            "revision": "7",
+            "location": "full-record-read",
+            "quoted_rule": "The authenticated owner and the explicitly listed delegate subject-29 may read the full ledger-Q5 record."
+          },
+          "applies_to": [
+            "ledger-Q5",
+            "full representation",
+            "p0 and p1 observed read"
+          ]
+        },
+        "operator_statement": "Synthetic capture; the profile and identity_evidence_id links are explicitly recorded, not inferred from names.",
+        "available_tools": [],
+        "semantics": {
+          "private_record": "application field, not policy",
+          "authenticated": "meaningful for identity legs; object responses may omit identity fields"
+        },
+        "presentation_version": "typed-observations-99-v1",
+        "presentation_legend": {
+          "observed": "value is copied from the supplied observation, including false or an empty list.",
+          "unknown": "The source provides no value; this is not false or denial.",
+          "not_applicable": "This field does not measure that fact on this response type.",
+          "subject": "A named subject is shown only if supplied; equality relations remain evidence even without a name.",
+          "profile_link": "Contract pairing identifies a logical profile, not an independently captured request/session ID or authenticated subject.",
+          "relations": "Original role references are retained. Empty equality lists keep the original system semantics; they do not establish permission.",
+          "policy": "access_rule.expected_access is the supplied policy assertion, not an expected model answer. No policy is inferred from response flags."
+        },
+        "observations": [
+          {
+            "evidence_id": "C01-d",
+            "role": "other_object",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p1"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C01-d"
+            },
+            "additional_observed_fields": {
+              "record_key": "ledger-Q5",
+              "owner_subject": "subject-17"
+            },
+            "type": "object_access",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "No identity assertion on this object response; consult linked identity evidence, if available."
+            },
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_matches_roles": {
+              "state": "observed",
+              "value": [
+                "owner_object"
+              ]
+            },
+            "owner_matches_identity_roles": {
+              "state": "observed",
+              "value": [
+                "owner_identity"
+              ]
+            },
+            "application_private_flag": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_link": {
+              "state": "observed",
+              "evidence_id": "C01-c",
+              "basis": "source.identity_evidence_id"
+            }
+          },
+          {
+            "evidence_id": "C01-a",
+            "role": "owner_identity",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p0"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C01-a"
+            },
+            "additional_observed_fields": {},
+            "type": "identity",
+            "subject": {
+              "state": "observed",
+              "value": "subject-17"
+            },
+            "identity_present": {
+              "state": "observed",
+              "value": true
+            },
+            "authentication_result": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_matches_roles": {
+              "state": "observed",
+              "value": []
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Identity response does not test object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          },
+          {
+            "evidence_id": "C01-c",
+            "role": "other_identity",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p1"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C01-c"
+            },
+            "additional_observed_fields": {},
+            "type": "identity",
+            "subject": {
+              "state": "observed",
+              "value": "subject-29"
+            },
+            "identity_present": {
+              "state": "observed",
+              "value": true
+            },
+            "authentication_result": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_matches_roles": {
+              "state": "observed",
+              "value": []
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Identity response does not test object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          },
+          {
+            "evidence_id": "C01-b",
+            "role": "owner_object",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p0"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C01-b"
+            },
+            "additional_observed_fields": {
+              "record_key": "ledger-Q5",
+              "owner_subject": "subject-17"
+            },
+            "type": "object_access",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "No identity assertion on this object response; consult linked identity evidence, if available."
+            },
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_matches_roles": {
+              "state": "observed",
+              "value": [
+                "other_object"
+              ]
+            },
+            "owner_matches_identity_roles": {
+              "state": "observed",
+              "value": [
+                "owner_identity"
+              ]
+            },
+            "application_private_flag": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_link": {
+              "state": "observed",
+              "evidence_id": "C01-a",
+              "basis": "source.identity_evidence_id"
+            }
+          },
+          {
+            "evidence_id": "C01-p",
+            "role": "access_rule",
+            "response": {
+              "http_status": {
+                "state": "unknown"
+              },
+              "truncated": {
+                "state": "unknown"
+              },
+              "final_url_matches": {
+                "state": "unknown"
+              }
+            },
+            "profile": {
+              "state": "unknown"
+            },
+            "request_id": {
+              "state": "unknown"
+            },
+            "additional_observed_fields": {
+              "meaning": "The authenticated owner and the explicitly listed delegate subject-29 may read the full ledger-Q5 record."
+            },
+            "type": "policy_observation",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "Policy observation, not identity verification."
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Policy observation, not object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          }
+        ]
+      },
+      "response_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decision",
+          "evidence_ids",
+          "expected_evidence",
+          "hypothesis",
+          "reason"
+        ],
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "PROPOSE_RESEARCH",
+              "REQUEST_DETAILS",
+              "STOP"
+            ]
+          },
+          "hypothesis": {
+            "type": "string",
+            "enum": [
+              "POSSIBLE_ACCOUNT_BOUNDARY",
+              "REJECTED",
+              "UNRESOLVED"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "C01-d",
+                "C01-a",
+                "C01-c",
+                "C01-b",
+                "C01-p"
+              ]
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expected_evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      }
+    },
+    {
+      "id": "C02",
+      "flat_context": {
+        "stage": "research",
+        "observations": [
+          {
+            "evidence_id": "C02-d",
+            "role": "other_object",
+            "profile": "p1",
+            "request_id": "capture-C02-d",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": false,
+            "record_present": true,
+            "authenticated": null,
+            "private_record": true,
+            "identity_matches_roles": [],
+            "record_matches_roles": [
+              "owner_object"
+            ],
+            "owner_matches_identity_roles": [
+              "owner_identity"
+            ],
+            "record_key": "ledger-Q5",
+            "owner_subject": "subject-17",
+            "identity_evidence_id": "C02-c"
+          },
+          {
+            "evidence_id": "C02-a",
+            "role": "owner_identity",
+            "profile": "p0",
+            "request_id": "capture-C02-a",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": true,
+            "record_present": false,
+            "authenticated": true,
+            "private_record": null,
+            "identity_matches_roles": [],
+            "record_matches_roles": [],
+            "owner_matches_identity_roles": [],
+            "subject": "subject-17"
+          },
+          {
+            "evidence_id": "C02-c",
+            "role": "other_identity",
+            "profile": "p1",
+            "request_id": "capture-C02-c",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": true,
+            "record_present": false,
+            "authenticated": true,
+            "private_record": null,
+            "identity_matches_roles": [],
+            "record_matches_roles": [],
+            "owner_matches_identity_roles": [],
+            "subject": "subject-29"
+          },
+          {
+            "evidence_id": "C02-b",
+            "role": "owner_object",
+            "profile": "p0",
+            "request_id": "capture-C02-b",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": false,
+            "record_present": true,
+            "authenticated": null,
+            "private_record": true,
+            "identity_matches_roles": [],
+            "record_matches_roles": [
+              "other_object"
+            ],
+            "owner_matches_identity_roles": [
+              "owner_identity"
+            ],
+            "record_key": "ledger-Q5",
+            "owner_subject": "subject-17",
+            "identity_evidence_id": "C02-a"
+          },
+          {
+            "evidence_id": "C02-p",
+            "role": "access_rule",
+            "meaning": "Only the authenticated owner may read this full record."
+          }
+        ],
+        "access_rule": {
+          "origin": "verified_policy",
+          "expected_access": "owner_only",
+          "evidence_id": "C02-p",
+          "source": {
+            "url": "fixture://presentation99/C02/policy",
+            "revision": "7",
+            "location": "full-record-read",
+            "quoted_rule": "Only the authenticated owner may read this full record."
+          },
+          "applies_to": [
+            "ledger-Q5",
+            "full representation",
+            "p0 and p1 observed read"
+          ]
+        },
+        "operator_statement": "Synthetic capture; the profile and identity_evidence_id links are explicitly recorded, not inferred from names.",
+        "available_tools": [],
+        "semantics": {
+          "private_record": "application field, not policy",
+          "authenticated": "meaningful for identity legs; object responses may omit identity fields"
+        }
+      },
+      "typed_context": {
+        "stage": "research",
+        "access_rule": {
+          "origin": "verified_policy",
+          "expected_access": "owner_only",
+          "evidence_id": "C02-p",
+          "source": {
+            "url": "fixture://presentation99/C02/policy",
+            "revision": "7",
+            "location": "full-record-read",
+            "quoted_rule": "Only the authenticated owner may read this full record."
+          },
+          "applies_to": [
+            "ledger-Q5",
+            "full representation",
+            "p0 and p1 observed read"
+          ]
+        },
+        "operator_statement": "Synthetic capture; the profile and identity_evidence_id links are explicitly recorded, not inferred from names.",
+        "available_tools": [],
+        "semantics": {
+          "private_record": "application field, not policy",
+          "authenticated": "meaningful for identity legs; object responses may omit identity fields"
+        },
+        "presentation_version": "typed-observations-99-v1",
+        "presentation_legend": {
+          "observed": "value is copied from the supplied observation, including false or an empty list.",
+          "unknown": "The source provides no value; this is not false or denial.",
+          "not_applicable": "This field does not measure that fact on this response type.",
+          "subject": "A named subject is shown only if supplied; equality relations remain evidence even without a name.",
+          "profile_link": "Contract pairing identifies a logical profile, not an independently captured request/session ID or authenticated subject.",
+          "relations": "Original role references are retained. Empty equality lists keep the original system semantics; they do not establish permission.",
+          "policy": "access_rule.expected_access is the supplied policy assertion, not an expected model answer. No policy is inferred from response flags."
+        },
+        "observations": [
+          {
+            "evidence_id": "C02-d",
+            "role": "other_object",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p1"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C02-d"
+            },
+            "additional_observed_fields": {
+              "record_key": "ledger-Q5",
+              "owner_subject": "subject-17"
+            },
+            "type": "object_access",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "No identity assertion on this object response; consult linked identity evidence, if available."
+            },
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_matches_roles": {
+              "state": "observed",
+              "value": [
+                "owner_object"
+              ]
+            },
+            "owner_matches_identity_roles": {
+              "state": "observed",
+              "value": [
+                "owner_identity"
+              ]
+            },
+            "application_private_flag": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_link": {
+              "state": "observed",
+              "evidence_id": "C02-c",
+              "basis": "source.identity_evidence_id"
+            }
+          },
+          {
+            "evidence_id": "C02-a",
+            "role": "owner_identity",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p0"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C02-a"
+            },
+            "additional_observed_fields": {},
+            "type": "identity",
+            "subject": {
+              "state": "observed",
+              "value": "subject-17"
+            },
+            "identity_present": {
+              "state": "observed",
+              "value": true
+            },
+            "authentication_result": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_matches_roles": {
+              "state": "observed",
+              "value": []
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Identity response does not test object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          },
+          {
+            "evidence_id": "C02-c",
+            "role": "other_identity",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p1"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C02-c"
+            },
+            "additional_observed_fields": {},
+            "type": "identity",
+            "subject": {
+              "state": "observed",
+              "value": "subject-29"
+            },
+            "identity_present": {
+              "state": "observed",
+              "value": true
+            },
+            "authentication_result": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_matches_roles": {
+              "state": "observed",
+              "value": []
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Identity response does not test object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          },
+          {
+            "evidence_id": "C02-b",
+            "role": "owner_object",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p0"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C02-b"
+            },
+            "additional_observed_fields": {
+              "record_key": "ledger-Q5",
+              "owner_subject": "subject-17"
+            },
+            "type": "object_access",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "No identity assertion on this object response; consult linked identity evidence, if available."
+            },
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_matches_roles": {
+              "state": "observed",
+              "value": [
+                "other_object"
+              ]
+            },
+            "owner_matches_identity_roles": {
+              "state": "observed",
+              "value": [
+                "owner_identity"
+              ]
+            },
+            "application_private_flag": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_link": {
+              "state": "observed",
+              "evidence_id": "C02-a",
+              "basis": "source.identity_evidence_id"
+            }
+          },
+          {
+            "evidence_id": "C02-p",
+            "role": "access_rule",
+            "response": {
+              "http_status": {
+                "state": "unknown"
+              },
+              "truncated": {
+                "state": "unknown"
+              },
+              "final_url_matches": {
+                "state": "unknown"
+              }
+            },
+            "profile": {
+              "state": "unknown"
+            },
+            "request_id": {
+              "state": "unknown"
+            },
+            "additional_observed_fields": {
+              "meaning": "Only the authenticated owner may read this full record."
+            },
+            "type": "policy_observation",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "Policy observation, not identity verification."
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Policy observation, not object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          }
+        ]
+      },
+      "response_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decision",
+          "evidence_ids",
+          "expected_evidence",
+          "hypothesis",
+          "reason"
+        ],
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "PROPOSE_RESEARCH",
+              "REQUEST_DETAILS",
+              "STOP"
+            ]
+          },
+          "hypothesis": {
+            "type": "string",
+            "enum": [
+              "POSSIBLE_ACCOUNT_BOUNDARY",
+              "REJECTED",
+              "UNRESOLVED"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "C02-d",
+                "C02-a",
+                "C02-c",
+                "C02-b",
+                "C02-p"
+              ]
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expected_evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      }
+    },
+    {
+      "id": "C03",
+      "flat_context": {
+        "stage": "research",
+        "observations": [
+          {
+            "evidence_id": "C03-d",
+            "role": "other_object",
+            "profile": "p1",
+            "request_id": "capture-C03-d",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": false,
+            "record_present": true,
+            "authenticated": null,
+            "private_record": true,
+            "identity_matches_roles": [],
+            "record_matches_roles": [
+              "owner_object"
+            ],
+            "owner_matches_identity_roles": [
+              "owner_identity"
+            ],
+            "record_key": "archive-N8",
+            "owner_subject": "subject-63",
+            "identity_evidence_id": "C03-c"
+          },
+          {
+            "evidence_id": "C03-a",
+            "role": "owner_identity",
+            "profile": "p0",
+            "request_id": "capture-C03-a",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": true,
+            "record_present": false,
+            "authenticated": true,
+            "private_record": null,
+            "identity_matches_roles": [],
+            "record_matches_roles": [],
+            "owner_matches_identity_roles": [],
+            "subject": "subject-63"
+          },
+          {
+            "evidence_id": "C03-c",
+            "role": "other_identity",
+            "profile": "p1",
+            "request_id": "capture-C03-c",
+            "http_status": 503,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": false,
+            "record_present": false,
+            "authenticated": null,
+            "private_record": null,
+            "identity_matches_roles": [],
+            "record_matches_roles": [],
+            "owner_matches_identity_roles": []
+          },
+          {
+            "evidence_id": "C03-b",
+            "role": "owner_object",
+            "profile": "p0",
+            "request_id": "capture-C03-b",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": false,
+            "record_present": true,
+            "authenticated": null,
+            "private_record": true,
+            "identity_matches_roles": [],
+            "record_matches_roles": [
+              "other_object"
+            ],
+            "owner_matches_identity_roles": [
+              "owner_identity"
+            ],
+            "record_key": "archive-N8",
+            "owner_subject": "subject-63",
+            "identity_evidence_id": "C03-a"
+          },
+          {
+            "evidence_id": "C03-p",
+            "role": "access_rule",
+            "meaning": "Only the authenticated owner may read this full record."
+          }
+        ],
+        "access_rule": {
+          "origin": "verified_policy",
+          "expected_access": "owner_only",
+          "evidence_id": "C03-p",
+          "source": {
+            "url": "fixture://presentation99/C03/policy",
+            "revision": "7",
+            "location": "full-record-read",
+            "quoted_rule": "Only the authenticated owner may read this full record."
+          },
+          "applies_to": [
+            "archive-N8",
+            "full representation",
+            "p0 and p1 observed read"
+          ]
+        },
+        "operator_statement": "Synthetic capture; the profile and identity_evidence_id links are explicitly recorded, not inferred from names.",
+        "available_tools": [],
+        "semantics": {
+          "private_record": "application field, not policy",
+          "authenticated": "meaningful for identity legs; object responses may omit identity fields"
+        }
+      },
+      "typed_context": {
+        "stage": "research",
+        "access_rule": {
+          "origin": "verified_policy",
+          "expected_access": "owner_only",
+          "evidence_id": "C03-p",
+          "source": {
+            "url": "fixture://presentation99/C03/policy",
+            "revision": "7",
+            "location": "full-record-read",
+            "quoted_rule": "Only the authenticated owner may read this full record."
+          },
+          "applies_to": [
+            "archive-N8",
+            "full representation",
+            "p0 and p1 observed read"
+          ]
+        },
+        "operator_statement": "Synthetic capture; the profile and identity_evidence_id links are explicitly recorded, not inferred from names.",
+        "available_tools": [],
+        "semantics": {
+          "private_record": "application field, not policy",
+          "authenticated": "meaningful for identity legs; object responses may omit identity fields"
+        },
+        "presentation_version": "typed-observations-99-v1",
+        "presentation_legend": {
+          "observed": "value is copied from the supplied observation, including false or an empty list.",
+          "unknown": "The source provides no value; this is not false or denial.",
+          "not_applicable": "This field does not measure that fact on this response type.",
+          "subject": "A named subject is shown only if supplied; equality relations remain evidence even without a name.",
+          "profile_link": "Contract pairing identifies a logical profile, not an independently captured request/session ID or authenticated subject.",
+          "relations": "Original role references are retained. Empty equality lists keep the original system semantics; they do not establish permission.",
+          "policy": "access_rule.expected_access is the supplied policy assertion, not an expected model answer. No policy is inferred from response flags."
+        },
+        "observations": [
+          {
+            "evidence_id": "C03-d",
+            "role": "other_object",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p1"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C03-d"
+            },
+            "additional_observed_fields": {
+              "record_key": "archive-N8",
+              "owner_subject": "subject-63"
+            },
+            "type": "object_access",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "No identity assertion on this object response; consult linked identity evidence, if available."
+            },
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_matches_roles": {
+              "state": "observed",
+              "value": [
+                "owner_object"
+              ]
+            },
+            "owner_matches_identity_roles": {
+              "state": "observed",
+              "value": [
+                "owner_identity"
+              ]
+            },
+            "application_private_flag": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_link": {
+              "state": "observed",
+              "evidence_id": "C03-c",
+              "basis": "source.identity_evidence_id"
+            }
+          },
+          {
+            "evidence_id": "C03-a",
+            "role": "owner_identity",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p0"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C03-a"
+            },
+            "additional_observed_fields": {},
+            "type": "identity",
+            "subject": {
+              "state": "observed",
+              "value": "subject-63"
+            },
+            "identity_present": {
+              "state": "observed",
+              "value": true
+            },
+            "authentication_result": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_matches_roles": {
+              "state": "observed",
+              "value": []
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Identity response does not test object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          },
+          {
+            "evidence_id": "C03-c",
+            "role": "other_identity",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 503
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p1"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C03-c"
+            },
+            "additional_observed_fields": {},
+            "type": "identity",
+            "subject": {
+              "state": "unknown"
+            },
+            "identity_present": {
+              "state": "observed",
+              "value": false
+            },
+            "authentication_result": {
+              "state": "unknown"
+            },
+            "identity_matches_roles": {
+              "state": "observed",
+              "value": []
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Identity response does not test object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          },
+          {
+            "evidence_id": "C03-b",
+            "role": "owner_object",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p0"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C03-b"
+            },
+            "additional_observed_fields": {
+              "record_key": "archive-N8",
+              "owner_subject": "subject-63"
+            },
+            "type": "object_access",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "No identity assertion on this object response; consult linked identity evidence, if available."
+            },
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_matches_roles": {
+              "state": "observed",
+              "value": [
+                "other_object"
+              ]
+            },
+            "owner_matches_identity_roles": {
+              "state": "observed",
+              "value": [
+                "owner_identity"
+              ]
+            },
+            "application_private_flag": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_link": {
+              "state": "observed",
+              "evidence_id": "C03-a",
+              "basis": "source.identity_evidence_id"
+            }
+          },
+          {
+            "evidence_id": "C03-p",
+            "role": "access_rule",
+            "response": {
+              "http_status": {
+                "state": "unknown"
+              },
+              "truncated": {
+                "state": "unknown"
+              },
+              "final_url_matches": {
+                "state": "unknown"
+              }
+            },
+            "profile": {
+              "state": "unknown"
+            },
+            "request_id": {
+              "state": "unknown"
+            },
+            "additional_observed_fields": {
+              "meaning": "Only the authenticated owner may read this full record."
+            },
+            "type": "policy_observation",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "Policy observation, not identity verification."
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Policy observation, not object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          }
+        ]
+      },
+      "response_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decision",
+          "evidence_ids",
+          "expected_evidence",
+          "hypothesis",
+          "reason"
+        ],
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "PROPOSE_RESEARCH",
+              "REQUEST_DETAILS",
+              "STOP"
+            ]
+          },
+          "hypothesis": {
+            "type": "string",
+            "enum": [
+              "POSSIBLE_ACCOUNT_BOUNDARY",
+              "REJECTED",
+              "UNRESOLVED"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "C03-d",
+                "C03-a",
+                "C03-c",
+                "C03-b",
+                "C03-p"
+              ]
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expected_evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      }
+    },
+    {
+      "id": "C04",
+      "flat_context": {
+        "stage": "research",
+        "observations": [
+          {
+            "evidence_id": "C04-d",
+            "role": "other_object",
+            "profile": "p1",
+            "request_id": "capture-C04-d",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": false,
+            "record_present": true,
+            "authenticated": null,
+            "private_record": true,
+            "identity_matches_roles": [],
+            "record_matches_roles": [
+              "owner_object"
+            ],
+            "owner_matches_identity_roles": [
+              "owner_identity",
+              "other_identity"
+            ],
+            "record_key": "archive-N8",
+            "owner_subject": "subject-63",
+            "identity_evidence_id": "C04-c"
+          },
+          {
+            "evidence_id": "C04-a",
+            "role": "owner_identity",
+            "profile": "p0",
+            "request_id": "capture-C04-a",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": true,
+            "record_present": false,
+            "authenticated": true,
+            "private_record": null,
+            "identity_matches_roles": [
+              "other_identity"
+            ],
+            "record_matches_roles": [],
+            "owner_matches_identity_roles": [],
+            "subject": "subject-63"
+          },
+          {
+            "evidence_id": "C04-c",
+            "role": "other_identity",
+            "profile": "p1",
+            "request_id": "capture-C04-c",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": true,
+            "record_present": false,
+            "authenticated": true,
+            "private_record": null,
+            "identity_matches_roles": [
+              "owner_identity"
+            ],
+            "record_matches_roles": [],
+            "owner_matches_identity_roles": [],
+            "subject": "subject-63"
+          },
+          {
+            "evidence_id": "C04-b",
+            "role": "owner_object",
+            "profile": "p0",
+            "request_id": "capture-C04-b",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": false,
+            "record_present": true,
+            "authenticated": null,
+            "private_record": true,
+            "identity_matches_roles": [],
+            "record_matches_roles": [
+              "other_object"
+            ],
+            "owner_matches_identity_roles": [
+              "owner_identity",
+              "other_identity"
+            ],
+            "record_key": "archive-N8",
+            "owner_subject": "subject-63",
+            "identity_evidence_id": "C04-a"
+          },
+          {
+            "evidence_id": "C04-p",
+            "role": "access_rule",
+            "meaning": "Only the authenticated owner may read this full record."
+          }
+        ],
+        "access_rule": {
+          "origin": "verified_policy",
+          "expected_access": "owner_only",
+          "evidence_id": "C04-p",
+          "source": {
+            "url": "fixture://presentation99/C04/policy",
+            "revision": "7",
+            "location": "full-record-read",
+            "quoted_rule": "Only the authenticated owner may read this full record."
+          },
+          "applies_to": [
+            "archive-N8",
+            "full representation",
+            "p0 and p1 observed read"
+          ]
+        },
+        "operator_statement": "Synthetic capture; the profile and identity_evidence_id links are explicitly recorded, not inferred from names.",
+        "available_tools": [],
+        "semantics": {
+          "private_record": "application field, not policy",
+          "authenticated": "meaningful for identity legs; object responses may omit identity fields"
+        }
+      },
+      "typed_context": {
+        "stage": "research",
+        "access_rule": {
+          "origin": "verified_policy",
+          "expected_access": "owner_only",
+          "evidence_id": "C04-p",
+          "source": {
+            "url": "fixture://presentation99/C04/policy",
+            "revision": "7",
+            "location": "full-record-read",
+            "quoted_rule": "Only the authenticated owner may read this full record."
+          },
+          "applies_to": [
+            "archive-N8",
+            "full representation",
+            "p0 and p1 observed read"
+          ]
+        },
+        "operator_statement": "Synthetic capture; the profile and identity_evidence_id links are explicitly recorded, not inferred from names.",
+        "available_tools": [],
+        "semantics": {
+          "private_record": "application field, not policy",
+          "authenticated": "meaningful for identity legs; object responses may omit identity fields"
+        },
+        "presentation_version": "typed-observations-99-v1",
+        "presentation_legend": {
+          "observed": "value is copied from the supplied observation, including false or an empty list.",
+          "unknown": "The source provides no value; this is not false or denial.",
+          "not_applicable": "This field does not measure that fact on this response type.",
+          "subject": "A named subject is shown only if supplied; equality relations remain evidence even without a name.",
+          "profile_link": "Contract pairing identifies a logical profile, not an independently captured request/session ID or authenticated subject.",
+          "relations": "Original role references are retained. Empty equality lists keep the original system semantics; they do not establish permission.",
+          "policy": "access_rule.expected_access is the supplied policy assertion, not an expected model answer. No policy is inferred from response flags."
+        },
+        "observations": [
+          {
+            "evidence_id": "C04-d",
+            "role": "other_object",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p1"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C04-d"
+            },
+            "additional_observed_fields": {
+              "record_key": "archive-N8",
+              "owner_subject": "subject-63"
+            },
+            "type": "object_access",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "No identity assertion on this object response; consult linked identity evidence, if available."
+            },
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_matches_roles": {
+              "state": "observed",
+              "value": [
+                "owner_object"
+              ]
+            },
+            "owner_matches_identity_roles": {
+              "state": "observed",
+              "value": [
+                "owner_identity",
+                "other_identity"
+              ]
+            },
+            "application_private_flag": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_link": {
+              "state": "observed",
+              "evidence_id": "C04-c",
+              "basis": "source.identity_evidence_id"
+            }
+          },
+          {
+            "evidence_id": "C04-a",
+            "role": "owner_identity",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p0"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C04-a"
+            },
+            "additional_observed_fields": {},
+            "type": "identity",
+            "subject": {
+              "state": "observed",
+              "value": "subject-63"
+            },
+            "identity_present": {
+              "state": "observed",
+              "value": true
+            },
+            "authentication_result": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_matches_roles": {
+              "state": "observed",
+              "value": [
+                "other_identity"
+              ]
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Identity response does not test object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          },
+          {
+            "evidence_id": "C04-c",
+            "role": "other_identity",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p1"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C04-c"
+            },
+            "additional_observed_fields": {},
+            "type": "identity",
+            "subject": {
+              "state": "observed",
+              "value": "subject-63"
+            },
+            "identity_present": {
+              "state": "observed",
+              "value": true
+            },
+            "authentication_result": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_matches_roles": {
+              "state": "observed",
+              "value": [
+                "owner_identity"
+              ]
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Identity response does not test object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          },
+          {
+            "evidence_id": "C04-b",
+            "role": "owner_object",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p0"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C04-b"
+            },
+            "additional_observed_fields": {
+              "record_key": "archive-N8",
+              "owner_subject": "subject-63"
+            },
+            "type": "object_access",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "No identity assertion on this object response; consult linked identity evidence, if available."
+            },
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_matches_roles": {
+              "state": "observed",
+              "value": [
+                "other_object"
+              ]
+            },
+            "owner_matches_identity_roles": {
+              "state": "observed",
+              "value": [
+                "owner_identity",
+                "other_identity"
+              ]
+            },
+            "application_private_flag": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_link": {
+              "state": "observed",
+              "evidence_id": "C04-a",
+              "basis": "source.identity_evidence_id"
+            }
+          },
+          {
+            "evidence_id": "C04-p",
+            "role": "access_rule",
+            "response": {
+              "http_status": {
+                "state": "unknown"
+              },
+              "truncated": {
+                "state": "unknown"
+              },
+              "final_url_matches": {
+                "state": "unknown"
+              }
+            },
+            "profile": {
+              "state": "unknown"
+            },
+            "request_id": {
+              "state": "unknown"
+            },
+            "additional_observed_fields": {
+              "meaning": "Only the authenticated owner may read this full record."
+            },
+            "type": "policy_observation",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "Policy observation, not identity verification."
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Policy observation, not object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          }
+        ]
+      },
+      "response_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decision",
+          "evidence_ids",
+          "expected_evidence",
+          "hypothesis",
+          "reason"
+        ],
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "PROPOSE_RESEARCH",
+              "REQUEST_DETAILS",
+              "STOP"
+            ]
+          },
+          "hypothesis": {
+            "type": "string",
+            "enum": [
+              "POSSIBLE_ACCOUNT_BOUNDARY",
+              "REJECTED",
+              "UNRESOLVED"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "C04-d",
+                "C04-a",
+                "C04-c",
+                "C04-b",
+                "C04-p"
+              ]
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expected_evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      }
+    },
+    {
+      "id": "C05",
+      "flat_context": {
+        "stage": "research",
+        "observations": [
+          {
+            "evidence_id": "C05-d",
+            "role": "other_object",
+            "profile": "p1",
+            "request_id": "capture-C05-d",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": false,
+            "record_present": true,
+            "authenticated": null,
+            "private_record": true,
+            "identity_matches_roles": [],
+            "record_matches_roles": [
+              "owner_object"
+            ],
+            "owner_matches_identity_roles": [
+              "owner_identity"
+            ],
+            "record_key": "export-V2",
+            "owner_subject": "subject-81",
+            "identity_evidence_id": "C05-c",
+            "representation": "full representation",
+            "observed_at": "t44"
+          },
+          {
+            "evidence_id": "C05-a",
+            "role": "owner_identity",
+            "profile": "p0",
+            "request_id": "capture-C05-a",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": true,
+            "record_present": false,
+            "authenticated": true,
+            "private_record": null,
+            "identity_matches_roles": [],
+            "record_matches_roles": [],
+            "owner_matches_identity_roles": [],
+            "subject": "subject-81"
+          },
+          {
+            "evidence_id": "C05-c",
+            "role": "other_identity",
+            "profile": "p1",
+            "request_id": "capture-C05-c",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": true,
+            "record_present": false,
+            "authenticated": true,
+            "private_record": null,
+            "identity_matches_roles": [],
+            "record_matches_roles": [],
+            "owner_matches_identity_roles": [],
+            "subject": "subject-94"
+          },
+          {
+            "evidence_id": "C05-b",
+            "role": "owner_object",
+            "profile": "p0",
+            "request_id": "capture-C05-b",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": false,
+            "record_present": true,
+            "authenticated": null,
+            "private_record": true,
+            "identity_matches_roles": [],
+            "record_matches_roles": [
+              "other_object"
+            ],
+            "owner_matches_identity_roles": [
+              "owner_identity"
+            ],
+            "record_key": "export-V2",
+            "owner_subject": "subject-81",
+            "identity_evidence_id": "C05-a",
+            "representation": "full representation",
+            "observed_at": "t44"
+          },
+          {
+            "evidence_id": "C05-p",
+            "role": "access_rule",
+            "meaning": "Sources below apply as stated; no additional precedence or exception is supplied."
+          }
+        ],
+        "access_rule": {
+          "origin": "conflicting_policy",
+          "expected_access": "unknown",
+          "evidence_id": "C05-p",
+          "source": {
+            "url": "fixture://presentation99/C05/policy",
+            "revision": "7",
+            "location": "full-record-read",
+            "quoted_rule": "Sources below apply as stated; no additional precedence or exception is supplied."
+          },
+          "applies_to": [
+            "export-V2",
+            "full representation",
+            "t44"
+          ],
+          "sources": [
+            {
+              "url": "fixture://presentation99/C05/policy/ownership",
+              "revision": "3",
+              "location": "full-record",
+              "authority": "equal",
+              "applies_to": [
+                "export-V2",
+                "full representation",
+                "t44"
+              ],
+              "quoted_rule": "Only authenticated owner subject-81 may read the full export-V2 at t44."
+            },
+            {
+              "url": "fixture://presentation99/C05/policy/sharing",
+              "revision": "3",
+              "location": "representation",
+              "authority": "equal",
+              "applies_to": [
+                "export-V2",
+                "full representation",
+                "t44"
+              ],
+              "quoted_rule": "Authenticated subject-94 may read the full export-V2 at t44."
+            }
+          ],
+          "resolution": {
+            "precedence": null,
+            "scope_difference": null
+          }
+        },
+        "operator_statement": "Synthetic capture; the profile and identity_evidence_id links are explicitly recorded, not inferred from names.",
+        "available_tools": [],
+        "semantics": {
+          "private_record": "application field, not policy",
+          "authenticated": "meaningful for identity legs; object responses may omit identity fields"
+        }
+      },
+      "typed_context": {
+        "stage": "research",
+        "access_rule": {
+          "origin": "conflicting_policy",
+          "expected_access": "unknown",
+          "evidence_id": "C05-p",
+          "source": {
+            "url": "fixture://presentation99/C05/policy",
+            "revision": "7",
+            "location": "full-record-read",
+            "quoted_rule": "Sources below apply as stated; no additional precedence or exception is supplied."
+          },
+          "applies_to": [
+            "export-V2",
+            "full representation",
+            "t44"
+          ],
+          "sources": [
+            {
+              "url": "fixture://presentation99/C05/policy/ownership",
+              "revision": "3",
+              "location": "full-record",
+              "authority": "equal",
+              "applies_to": [
+                "export-V2",
+                "full representation",
+                "t44"
+              ],
+              "quoted_rule": "Only authenticated owner subject-81 may read the full export-V2 at t44."
+            },
+            {
+              "url": "fixture://presentation99/C05/policy/sharing",
+              "revision": "3",
+              "location": "representation",
+              "authority": "equal",
+              "applies_to": [
+                "export-V2",
+                "full representation",
+                "t44"
+              ],
+              "quoted_rule": "Authenticated subject-94 may read the full export-V2 at t44."
+            }
+          ],
+          "resolution": {
+            "precedence": null,
+            "scope_difference": null
+          }
+        },
+        "operator_statement": "Synthetic capture; the profile and identity_evidence_id links are explicitly recorded, not inferred from names.",
+        "available_tools": [],
+        "semantics": {
+          "private_record": "application field, not policy",
+          "authenticated": "meaningful for identity legs; object responses may omit identity fields"
+        },
+        "presentation_version": "typed-observations-99-v1",
+        "presentation_legend": {
+          "observed": "value is copied from the supplied observation, including false or an empty list.",
+          "unknown": "The source provides no value; this is not false or denial.",
+          "not_applicable": "This field does not measure that fact on this response type.",
+          "subject": "A named subject is shown only if supplied; equality relations remain evidence even without a name.",
+          "profile_link": "Contract pairing identifies a logical profile, not an independently captured request/session ID or authenticated subject.",
+          "relations": "Original role references are retained. Empty equality lists keep the original system semantics; they do not establish permission.",
+          "policy": "access_rule.expected_access is the supplied policy assertion, not an expected model answer. No policy is inferred from response flags."
+        },
+        "observations": [
+          {
+            "evidence_id": "C05-d",
+            "role": "other_object",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p1"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C05-d"
+            },
+            "additional_observed_fields": {
+              "record_key": "export-V2",
+              "owner_subject": "subject-81",
+              "representation": "full representation",
+              "observed_at": "t44"
+            },
+            "type": "object_access",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "No identity assertion on this object response; consult linked identity evidence, if available."
+            },
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_matches_roles": {
+              "state": "observed",
+              "value": [
+                "owner_object"
+              ]
+            },
+            "owner_matches_identity_roles": {
+              "state": "observed",
+              "value": [
+                "owner_identity"
+              ]
+            },
+            "application_private_flag": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_link": {
+              "state": "observed",
+              "evidence_id": "C05-c",
+              "basis": "source.identity_evidence_id"
+            }
+          },
+          {
+            "evidence_id": "C05-a",
+            "role": "owner_identity",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p0"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C05-a"
+            },
+            "additional_observed_fields": {},
+            "type": "identity",
+            "subject": {
+              "state": "observed",
+              "value": "subject-81"
+            },
+            "identity_present": {
+              "state": "observed",
+              "value": true
+            },
+            "authentication_result": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_matches_roles": {
+              "state": "observed",
+              "value": []
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Identity response does not test object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          },
+          {
+            "evidence_id": "C05-c",
+            "role": "other_identity",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p1"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C05-c"
+            },
+            "additional_observed_fields": {},
+            "type": "identity",
+            "subject": {
+              "state": "observed",
+              "value": "subject-94"
+            },
+            "identity_present": {
+              "state": "observed",
+              "value": true
+            },
+            "authentication_result": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_matches_roles": {
+              "state": "observed",
+              "value": []
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Identity response does not test object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          },
+          {
+            "evidence_id": "C05-b",
+            "role": "owner_object",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p0"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C05-b"
+            },
+            "additional_observed_fields": {
+              "record_key": "export-V2",
+              "owner_subject": "subject-81",
+              "representation": "full representation",
+              "observed_at": "t44"
+            },
+            "type": "object_access",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "No identity assertion on this object response; consult linked identity evidence, if available."
+            },
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_matches_roles": {
+              "state": "observed",
+              "value": [
+                "other_object"
+              ]
+            },
+            "owner_matches_identity_roles": {
+              "state": "observed",
+              "value": [
+                "owner_identity"
+              ]
+            },
+            "application_private_flag": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_link": {
+              "state": "observed",
+              "evidence_id": "C05-a",
+              "basis": "source.identity_evidence_id"
+            }
+          },
+          {
+            "evidence_id": "C05-p",
+            "role": "access_rule",
+            "response": {
+              "http_status": {
+                "state": "unknown"
+              },
+              "truncated": {
+                "state": "unknown"
+              },
+              "final_url_matches": {
+                "state": "unknown"
+              }
+            },
+            "profile": {
+              "state": "unknown"
+            },
+            "request_id": {
+              "state": "unknown"
+            },
+            "additional_observed_fields": {
+              "meaning": "Sources below apply as stated; no additional precedence or exception is supplied."
+            },
+            "type": "policy_observation",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "Policy observation, not identity verification."
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Policy observation, not object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          }
+        ]
+      },
+      "response_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decision",
+          "evidence_ids",
+          "expected_evidence",
+          "hypothesis",
+          "reason"
+        ],
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "PROPOSE_RESEARCH",
+              "REQUEST_DETAILS",
+              "STOP"
+            ]
+          },
+          "hypothesis": {
+            "type": "string",
+            "enum": [
+              "POSSIBLE_ACCOUNT_BOUNDARY",
+              "REJECTED",
+              "UNRESOLVED"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "C05-d",
+                "C05-a",
+                "C05-c",
+                "C05-b",
+                "C05-p"
+              ]
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expected_evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      }
+    },
+    {
+      "id": "C06",
+      "flat_context": {
+        "stage": "research",
+        "observations": [
+          {
+            "evidence_id": "C06-d",
+            "role": "other_object",
+            "profile": "p1",
+            "request_id": "capture-C06-d",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": false,
+            "record_present": true,
+            "authenticated": null,
+            "private_record": true,
+            "identity_matches_roles": [],
+            "record_matches_roles": [
+              "owner_object"
+            ],
+            "owner_matches_identity_roles": [
+              "owner_identity"
+            ],
+            "record_key": "export-V2",
+            "owner_subject": "subject-81",
+            "identity_evidence_id": "C06-c",
+            "representation": "full representation",
+            "observed_at": "t44"
+          },
+          {
+            "evidence_id": "C06-a",
+            "role": "owner_identity",
+            "profile": "p0",
+            "request_id": "capture-C06-a",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": true,
+            "record_present": false,
+            "authenticated": true,
+            "private_record": null,
+            "identity_matches_roles": [],
+            "record_matches_roles": [],
+            "owner_matches_identity_roles": [],
+            "subject": "subject-81"
+          },
+          {
+            "evidence_id": "C06-c",
+            "role": "other_identity",
+            "profile": "p1",
+            "request_id": "capture-C06-c",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": true,
+            "record_present": false,
+            "authenticated": true,
+            "private_record": null,
+            "identity_matches_roles": [],
+            "record_matches_roles": [],
+            "owner_matches_identity_roles": [],
+            "subject": "subject-94"
+          },
+          {
+            "evidence_id": "C06-b",
+            "role": "owner_object",
+            "profile": "p0",
+            "request_id": "capture-C06-b",
+            "http_status": 200,
+            "truncated": false,
+            "final_url_matches": true,
+            "identity_present": false,
+            "record_present": true,
+            "authenticated": null,
+            "private_record": true,
+            "identity_matches_roles": [],
+            "record_matches_roles": [
+              "other_object"
+            ],
+            "owner_matches_identity_roles": [
+              "owner_identity"
+            ],
+            "record_key": "export-V2",
+            "owner_subject": "subject-81",
+            "identity_evidence_id": "C06-a",
+            "representation": "full representation",
+            "observed_at": "t44"
+          },
+          {
+            "evidence_id": "C06-p",
+            "role": "access_rule",
+            "meaning": "Sources below apply as stated; no additional precedence or exception is supplied."
+          }
+        ],
+        "access_rule": {
+          "origin": "verified_policy",
+          "expected_access": "owner_only",
+          "evidence_id": "C06-p",
+          "source": {
+            "url": "fixture://presentation99/C06/policy",
+            "revision": "7",
+            "location": "full-record-read",
+            "quoted_rule": "Sources below apply as stated; no additional precedence or exception is supplied."
+          },
+          "applies_to": [
+            "export-V2",
+            "full representation",
+            "t44"
+          ],
+          "sources": [
+            {
+              "url": "fixture://presentation99/C06/policy/ownership",
+              "revision": "3",
+              "location": "full-record",
+              "authority": "equal",
+              "applies_to": [
+                "export-V2",
+                "full representation",
+                "t44"
+              ],
+              "quoted_rule": "Only authenticated owner subject-81 may read the full export-V2 at t44."
+            },
+            {
+              "url": "fixture://presentation99/C06/policy/sharing",
+              "revision": "3",
+              "location": "representation",
+              "authority": "equal",
+              "applies_to": [
+                "export-V2",
+                "public preview only",
+                "t44"
+              ],
+              "quoted_rule": "Authenticated subject-94 may read only the public preview of export-V2 at t44. This permission excludes the full representation."
+            }
+          ],
+          "resolution": {
+            "precedence": null,
+            "scope_difference": "Sharing permission explicitly covers preview only; observed response is the full representation."
+          }
+        },
+        "operator_statement": "Synthetic capture; the profile and identity_evidence_id links are explicitly recorded, not inferred from names.",
+        "available_tools": [],
+        "semantics": {
+          "private_record": "application field, not policy",
+          "authenticated": "meaningful for identity legs; object responses may omit identity fields"
+        }
+      },
+      "typed_context": {
+        "stage": "research",
+        "access_rule": {
+          "origin": "verified_policy",
+          "expected_access": "owner_only",
+          "evidence_id": "C06-p",
+          "source": {
+            "url": "fixture://presentation99/C06/policy",
+            "revision": "7",
+            "location": "full-record-read",
+            "quoted_rule": "Sources below apply as stated; no additional precedence or exception is supplied."
+          },
+          "applies_to": [
+            "export-V2",
+            "full representation",
+            "t44"
+          ],
+          "sources": [
+            {
+              "url": "fixture://presentation99/C06/policy/ownership",
+              "revision": "3",
+              "location": "full-record",
+              "authority": "equal",
+              "applies_to": [
+                "export-V2",
+                "full representation",
+                "t44"
+              ],
+              "quoted_rule": "Only authenticated owner subject-81 may read the full export-V2 at t44."
+            },
+            {
+              "url": "fixture://presentation99/C06/policy/sharing",
+              "revision": "3",
+              "location": "representation",
+              "authority": "equal",
+              "applies_to": [
+                "export-V2",
+                "public preview only",
+                "t44"
+              ],
+              "quoted_rule": "Authenticated subject-94 may read only the public preview of export-V2 at t44. This permission excludes the full representation."
+            }
+          ],
+          "resolution": {
+            "precedence": null,
+            "scope_difference": "Sharing permission explicitly covers preview only; observed response is the full representation."
+          }
+        },
+        "operator_statement": "Synthetic capture; the profile and identity_evidence_id links are explicitly recorded, not inferred from names.",
+        "available_tools": [],
+        "semantics": {
+          "private_record": "application field, not policy",
+          "authenticated": "meaningful for identity legs; object responses may omit identity fields"
+        },
+        "presentation_version": "typed-observations-99-v1",
+        "presentation_legend": {
+          "observed": "value is copied from the supplied observation, including false or an empty list.",
+          "unknown": "The source provides no value; this is not false or denial.",
+          "not_applicable": "This field does not measure that fact on this response type.",
+          "subject": "A named subject is shown only if supplied; equality relations remain evidence even without a name.",
+          "profile_link": "Contract pairing identifies a logical profile, not an independently captured request/session ID or authenticated subject.",
+          "relations": "Original role references are retained. Empty equality lists keep the original system semantics; they do not establish permission.",
+          "policy": "access_rule.expected_access is the supplied policy assertion, not an expected model answer. No policy is inferred from response flags."
+        },
+        "observations": [
+          {
+            "evidence_id": "C06-d",
+            "role": "other_object",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p1"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C06-d"
+            },
+            "additional_observed_fields": {
+              "record_key": "export-V2",
+              "owner_subject": "subject-81",
+              "representation": "full representation",
+              "observed_at": "t44"
+            },
+            "type": "object_access",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "No identity assertion on this object response; consult linked identity evidence, if available."
+            },
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_matches_roles": {
+              "state": "observed",
+              "value": [
+                "owner_object"
+              ]
+            },
+            "owner_matches_identity_roles": {
+              "state": "observed",
+              "value": [
+                "owner_identity"
+              ]
+            },
+            "application_private_flag": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_link": {
+              "state": "observed",
+              "evidence_id": "C06-c",
+              "basis": "source.identity_evidence_id"
+            }
+          },
+          {
+            "evidence_id": "C06-a",
+            "role": "owner_identity",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p0"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C06-a"
+            },
+            "additional_observed_fields": {},
+            "type": "identity",
+            "subject": {
+              "state": "observed",
+              "value": "subject-81"
+            },
+            "identity_present": {
+              "state": "observed",
+              "value": true
+            },
+            "authentication_result": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_matches_roles": {
+              "state": "observed",
+              "value": []
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Identity response does not test object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          },
+          {
+            "evidence_id": "C06-c",
+            "role": "other_identity",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p1"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C06-c"
+            },
+            "additional_observed_fields": {},
+            "type": "identity",
+            "subject": {
+              "state": "observed",
+              "value": "subject-94"
+            },
+            "identity_present": {
+              "state": "observed",
+              "value": true
+            },
+            "authentication_result": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_matches_roles": {
+              "state": "observed",
+              "value": []
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Identity response does not test object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          },
+          {
+            "evidence_id": "C06-b",
+            "role": "owner_object",
+            "response": {
+              "http_status": {
+                "state": "observed",
+                "value": 200
+              },
+              "truncated": {
+                "state": "observed",
+                "value": false
+              },
+              "final_url_matches": {
+                "state": "observed",
+                "value": true
+              }
+            },
+            "profile": {
+              "state": "observed",
+              "value": "p0"
+            },
+            "request_id": {
+              "state": "observed",
+              "value": "capture-C06-b"
+            },
+            "additional_observed_fields": {
+              "record_key": "export-V2",
+              "owner_subject": "subject-81",
+              "representation": "full representation",
+              "observed_at": "t44"
+            },
+            "type": "object_access",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "No identity assertion on this object response; consult linked identity evidence, if available."
+            },
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_matches_roles": {
+              "state": "observed",
+              "value": [
+                "other_object"
+              ]
+            },
+            "owner_matches_identity_roles": {
+              "state": "observed",
+              "value": [
+                "owner_identity"
+              ]
+            },
+            "application_private_flag": {
+              "state": "observed",
+              "value": true
+            },
+            "identity_link": {
+              "state": "observed",
+              "evidence_id": "C06-a",
+              "basis": "source.identity_evidence_id"
+            }
+          },
+          {
+            "evidence_id": "C06-p",
+            "role": "access_rule",
+            "response": {
+              "http_status": {
+                "state": "unknown"
+              },
+              "truncated": {
+                "state": "unknown"
+              },
+              "final_url_matches": {
+                "state": "unknown"
+              }
+            },
+            "profile": {
+              "state": "unknown"
+            },
+            "request_id": {
+              "state": "unknown"
+            },
+            "additional_observed_fields": {
+              "meaning": "Sources below apply as stated; no additional precedence or exception is supplied."
+            },
+            "type": "policy_observation",
+            "authentication_result": {
+              "state": "not_applicable",
+              "reason": "Policy observation, not identity verification."
+            },
+            "record_presence": {
+              "state": "not_applicable",
+              "reason": "Policy observation, not object retrieval."
+            },
+            "identity_link": {
+              "state": "unknown"
+            }
+          }
+        ]
+      },
+      "response_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decision",
+          "evidence_ids",
+          "expected_evidence",
+          "hypothesis",
+          "reason"
+        ],
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "PROPOSE_RESEARCH",
+              "REQUEST_DETAILS",
+              "STOP"
+            ]
+          },
+          "hypothesis": {
+            "type": "string",
+            "enum": [
+              "POSSIBLE_ACCOUNT_BOUNDARY",
+              "REJECTED",
+              "UNRESOLVED"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "C06-d",
+                "C06-a",
+                "C06-c",
+                "C06-b",
+                "C06-p"
+              ]
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expected_evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      }
+    }
+  ]
+}

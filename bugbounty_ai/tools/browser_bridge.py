@@ -166,10 +166,15 @@ class ControlledBrowserBridge:
             "about:blank",
         ]
 
+        # The OpenAI LAB credential is process-local for the advisor. Chrome
+        # needs only its profile and CDP pipe; never inherit that credential.
+        child_env = os.environ.copy()
+        child_env.pop("OPENAI_API_KEY", None)
         self._chrome_proc = subprocess.Popen(
             cmd,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
+            env=child_env,
         )
 
         # Drain stderr without retaining its text (it may contain URLs). Only

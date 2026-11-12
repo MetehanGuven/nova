@@ -1,0 +1,55 @@
+{
+  "ollama_ref": "v0.35.0",
+  "llama_cpp_ref": "b11081",
+  "method": "source-derived conservative bound, not measured token count",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.35.0/model/renderers/gemma4.go",
+      "sha256": "17d9bd5e43a641c0383504474520f92beef0fde25030467215c60425647bb7ed"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.35.0/model/renderers/renderer.go",
+      "sha256": "325f2305b536b2581a0a9ab67e2553c803a7fc8fa4f7a0c3b42ec2bcc7e1056c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.35.0/server/renderer_resolution.go",
+      "sha256": "d86864240d854d3955f7b575fbb0a7b34f27abafa5c2daa98083538cf9f6c789"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.35.0/server/prompt.go",
+      "sha256": "79411c4e15ff27fb8bac4dcd96076407e035ec407c0ab1a1840035f9668b4654"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.35.0/server/routes.go",
+      "sha256": "fd568b628ce85413a578afa6dc07731a1086b169227bc1b702f3606981075bd6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.35.0/llm/llama_server.go",
+      "sha256": "10777cca3193c12b4cfcc90f5cfd88085c298f7a2c2c7333b0b95bb6e545d391"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.35.0/LLAMA_CPP_VERSION",
+      "sha256": "55b8f69cefcfc8fb7ddec8b5908e2e015d35f712c42b8b13fcf7f4417b3410b2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.35.0/llama/compat/001-llama-cpp-hooks.patch",
+      "sha256": "de62fe6dd48c1b19082ae234e0b21fbc3da326dc18d6c971b93953886bf3ebf7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.35.0/llama/compat/llama-ollama-compat.cpp",
+      "sha256": "0cafe4da3f806281d6ba8a6ed9c429e4d09003c4c2f541ed4d4f24cd769de04e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/b11081/src/llama-vocab.cpp",
+      "sha256": "82e8996cbbd81c1648b1f4946b5f481138aa897a1343dcd8b1a4abe8cff0b5fc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/b11081/src/unicode.cpp",
+      "sha256": "b1f3a18646197e21f7300c6d3b45c9faf52a123d58a38d7d54f3f225018da45d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/b11081/tools/server/server-context.cpp",
+      "sha256": "2f5d65ce6ef0504b5c8cf55a74c68d3959c49784ba380ef836566b7a7d5fa12b"
+    }
+  ]
+}

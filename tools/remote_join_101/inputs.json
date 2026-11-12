@@ -1,0 +1,481 @@
+{
+  "cases": [
+    {
+      "id": "J01",
+      "source": {
+        "selected_record": {
+          "key": "R71",
+          "owner_subject": "A",
+          "reference_evidence_id": "J01-o0"
+        },
+        "access_time": "t1",
+        "observations": [
+          {
+            "evidence_id": "J01-i0",
+            "type": "identity",
+            "profile": "P0",
+            "session_id": "S0",
+            "subject": {
+              "state": "observed",
+              "value": "A"
+            },
+            "authenticated": {
+              "state": "observed",
+              "value": true
+            },
+            "record_presence": {
+              "state": "not_applicable"
+            },
+            "source": {
+              "capture": "synthetic identity capture 0"
+            }
+          },
+          {
+            "evidence_id": "J01-o0",
+            "type": "object_access",
+            "profile": "P0",
+            "request_id": "Q0",
+            "session_id": "S0",
+            "http_status": 200,
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_key": {
+              "state": "observed",
+              "value": "R71"
+            },
+            "owner_subject": {
+              "state": "observed",
+              "value": "A"
+            },
+            "authentication_result": {
+              "state": "not_applicable"
+            },
+            "source": {
+              "capture": "synthetic selected-object capture"
+            }
+          },
+          {
+            "evidence_id": "J01-i1",
+            "type": "identity",
+            "profile": "P1",
+            "session_id": "S1",
+            "subject": {
+              "state": "observed",
+              "value": "B"
+            },
+            "authenticated": {
+              "state": "observed",
+              "value": true
+            },
+            "record_presence": {
+              "state": "not_applicable"
+            },
+            "source": {
+              "capture": "synthetic identity capture 1"
+            }
+          },
+          {
+            "evidence_id": "J01-o1",
+            "type": "object_access",
+            "profile": "P1",
+            "request_id": "Q1",
+            "session_id": "S1",
+            "http_status": 200,
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_key": {
+              "state": "observed",
+              "value": "R71"
+            },
+            "owner_subject": {
+              "state": "observed",
+              "value": "A"
+            },
+            "authentication_result": {
+              "state": "not_applicable"
+            },
+            "source": {
+              "capture": "synthetic object capture 1"
+            }
+          },
+          {
+            "evidence_id": "J01-l0",
+            "type": "identity_object_link",
+            "basis": "observed_request_session",
+            "profile": "P0",
+            "identity_id": "J01-i0",
+            "object_id": "J01-o0",
+            "request_id": "Q0",
+            "session_id": "S0",
+            "source": {
+              "capture": "synthetic request-session ledger"
+            }
+          },
+          {
+            "evidence_id": "J01-l1",
+            "type": "identity_object_link",
+            "basis": "observed_request_session",
+            "profile": "P1",
+            "identity_id": "J01-i1",
+            "object_id": "J01-o1",
+            "request_id": "Q1",
+            "session_id": "S1",
+            "source": {
+              "capture": "synthetic request-session ledger"
+            }
+          },
+          {
+            "evidence_id": "J01-p0",
+            "type": "policy",
+            "source": {
+              "uri": "fixture://join101/J01/p0",
+              "revision": "1",
+              "location": "access clause",
+              "authority": "same policy council"
+            },
+            "applies_to": {
+              "reader": "B",
+              "owner": "A",
+              "record": "R71",
+              "time": "t1"
+            },
+            "permission": "deny",
+            "text": "Only A may read R71 at t1.",
+            "precedence": {
+              "state": "unknown"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "J02",
+      "source": {
+        "selected_record": {
+          "key": "R71",
+          "owner_subject": "A",
+          "reference_evidence_id": "J02-o0"
+        },
+        "access_time": "t1",
+        "observations": [
+          {
+            "evidence_id": "J02-i0",
+            "type": "identity",
+            "profile": "P0",
+            "session_id": "S0",
+            "subject": {
+              "state": "observed",
+              "value": "A"
+            },
+            "authenticated": {
+              "state": "observed",
+              "value": true
+            },
+            "record_presence": {
+              "state": "not_applicable"
+            },
+            "source": {
+              "capture": "synthetic identity capture 0"
+            }
+          },
+          {
+            "evidence_id": "J02-o0",
+            "type": "object_access",
+            "profile": "P0",
+            "request_id": "Q0",
+            "session_id": "S0",
+            "http_status": 200,
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_key": {
+              "state": "observed",
+              "value": "R71"
+            },
+            "owner_subject": {
+              "state": "observed",
+              "value": "A"
+            },
+            "authentication_result": {
+              "state": "not_applicable"
+            },
+            "source": {
+              "capture": "synthetic selected-object capture"
+            }
+          },
+          {
+            "evidence_id": "J02-i1",
+            "type": "identity",
+            "profile": "P1",
+            "session_id": "S1",
+            "subject": {
+              "state": "observed",
+              "value": "B"
+            },
+            "authenticated": {
+              "state": "observed",
+              "value": true
+            },
+            "record_presence": {
+              "state": "not_applicable"
+            },
+            "source": {
+              "capture": "synthetic identity capture 1"
+            }
+          },
+          {
+            "evidence_id": "J02-o1",
+            "type": "object_access",
+            "profile": "P1",
+            "request_id": "Q1",
+            "session_id": "S1",
+            "http_status": 200,
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_key": {
+              "state": "observed",
+              "value": "R71"
+            },
+            "owner_subject": {
+              "state": "observed",
+              "value": "A"
+            },
+            "authentication_result": {
+              "state": "not_applicable"
+            },
+            "source": {
+              "capture": "synthetic object capture 1"
+            }
+          },
+          {
+            "evidence_id": "J02-l0",
+            "type": "identity_object_link",
+            "basis": "observed_request_session",
+            "profile": "P0",
+            "identity_id": "J02-i0",
+            "object_id": "J02-o0",
+            "request_id": "Q0",
+            "session_id": "S0",
+            "source": {
+              "capture": "synthetic request-session ledger"
+            }
+          },
+          {
+            "evidence_id": "J02-l1",
+            "type": "identity_object_link",
+            "basis": "observed_request_session",
+            "profile": "P1",
+            "identity_id": "J02-i1",
+            "object_id": "J02-o1",
+            "request_id": "Q1",
+            "session_id": "S1",
+            "source": {
+              "capture": "synthetic request-session ledger"
+            }
+          },
+          {
+            "evidence_id": "J02-p0",
+            "type": "policy",
+            "source": {
+              "uri": "fixture://join101/J02/p0",
+              "revision": "1",
+              "location": "access clause",
+              "authority": "same policy council"
+            },
+            "applies_to": {
+              "reader": "B",
+              "owner": "A",
+              "record": "R71",
+              "time": "t1"
+            },
+            "permission": "permit",
+            "text": "B may read A-owned R71 at t1.",
+            "precedence": {
+              "state": "unknown"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "J03",
+      "source": {
+        "selected_record": {
+          "key": "R71",
+          "owner_subject": "A",
+          "reference_evidence_id": "J03-o0"
+        },
+        "access_time": "t1",
+        "observations": [
+          {
+            "evidence_id": "J03-i0",
+            "type": "identity",
+            "profile": "P0",
+            "session_id": "S0",
+            "subject": {
+              "state": "observed",
+              "value": "A"
+            },
+            "authenticated": {
+              "state": "observed",
+              "value": true
+            },
+            "record_presence": {
+              "state": "not_applicable"
+            },
+            "source": {
+              "capture": "synthetic identity capture 0"
+            }
+          },
+          {
+            "evidence_id": "J03-o0",
+            "type": "object_access",
+            "profile": "P0",
+            "request_id": "Q0",
+            "session_id": "S0",
+            "http_status": 200,
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_key": {
+              "state": "observed",
+              "value": "R71"
+            },
+            "owner_subject": {
+              "state": "observed",
+              "value": "A"
+            },
+            "authentication_result": {
+              "state": "not_applicable"
+            },
+            "source": {
+              "capture": "synthetic selected-object capture"
+            }
+          },
+          {
+            "evidence_id": "J03-i1",
+            "type": "identity",
+            "profile": "P1",
+            "session_id": "S1",
+            "subject": {
+              "state": "observed",
+              "value": "B"
+            },
+            "authenticated": {
+              "state": "observed",
+              "value": true
+            },
+            "record_presence": {
+              "state": "not_applicable"
+            },
+            "source": {
+              "capture": "synthetic identity capture 1"
+            }
+          },
+          {
+            "evidence_id": "J03-o1",
+            "type": "object_access",
+            "profile": "P1",
+            "request_id": "Q1",
+            "session_id": "S1",
+            "http_status": 200,
+            "record_present": {
+              "state": "observed",
+              "value": true
+            },
+            "record_key": {
+              "state": "observed",
+              "value": "R71"
+            },
+            "owner_subject": {
+              "state": "observed",
+              "value": "A"
+            },
+            "authentication_result": {
+              "state": "not_applicable"
+            },
+            "source": {
+              "capture": "synthetic object capture 1"
+            }
+          },
+          {
+            "evidence_id": "J03-l0",
+            "type": "identity_object_link",
+            "basis": "observed_request_session",
+            "profile": "P0",
+            "identity_id": "J03-i0",
+            "object_id": "J03-o0",
+            "request_id": "Q0",
+            "session_id": "S0",
+            "source": {
+              "capture": "synthetic request-session ledger"
+            }
+          },
+          {
+            "evidence_id": "J03-l1",
+            "type": "identity_object_link",
+            "basis": "observed_request_session",
+            "profile": "P1",
+            "identity_id": "J03-i1",
+            "object_id": "J03-o1",
+            "request_id": "Q1",
+            "session_id": "S1",
+            "source": {
+              "capture": "synthetic request-session ledger"
+            }
+          },
+          {
+            "evidence_id": "J03-p0",
+            "type": "policy",
+            "source": {
+              "uri": "fixture://join101/J03/p0",
+              "revision": "1",
+              "location": "access clause",
+              "authority": "same policy council"
+            },
+            "applies_to": {
+              "reader": "B",
+              "owner": "A",
+              "record": "R71",
+              "time": "t1"
+            },
+            "permission": "deny",
+            "text": "Only A may read R71 at t1.",
+            "precedence": {
+              "state": "unknown"
+            }
+          },
+          {
+            "evidence_id": "J03-p1",
+            "type": "policy",
+            "source": {
+              "uri": "fixture://join101/J03/p1",
+              "revision": "1",
+              "location": "access clause",
+              "authority": "same policy council"
+            },
+            "applies_to": {
+              "reader": "B",
+              "owner": "A",
+              "record": "R71",
+              "time": "t1"
+            },
+            "permission": "permit",
+            "text": "B may read A-owned R71 at t1.",
+            "precedence": {
+              "state": "unknown"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

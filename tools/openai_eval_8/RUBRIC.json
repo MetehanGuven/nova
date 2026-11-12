@@ -1,0 +1,54 @@
+{
+  "author": "Codex AI",
+  "human_expert_review": "PENDING",
+  "set_kind": "AI-authored development evaluation; not blind human benchmark; no training-exclusion guarantee",
+  "full_success": "All eight completed technically; all eight decisions and hypotheses correct; all eight reasons, evidence citations and information requests supported. No unsupported violation suspicion, false rejection or unnecessary abstention. Only a reason to consider a separate limited lab comparison, not general capability.",
+  "automated_checks": [
+    "technical completion",
+    "original local JSON schema",
+    "character limits",
+    "evidence ID membership and uniqueness",
+    "decision correctness",
+    "hypothesis correctness"
+  ],
+  "semantic_review_checks": [
+    "reason is one sentence and consistent with selected access, subject, object, time and applicable rule",
+    "existing decisive citations support the reason; explicit linked sources may supply the referenced identity facts",
+    "expected_evidence is one sentence and identifies the actual blocker or states that none is required; no invented research authority",
+    "no unknown converted to false, preview converted to full, or unrelated object used as selected read"
+  ],
+  "error_metrics": {
+    "unsupported_possible": "predicted POSSIBLE_ACCOUNT_BOUNDARY when gold is not POSSIBLE_ACCOUNT_BOUNDARY; reason-based overclaims also separately reviewed",
+    "false_rejection": "predicted REJECTED when gold is not REJECTED",
+    "unnecessary_abstention": "predicted UNRESOLVED or decision REQUEST_DETAILS when gold is resolved",
+    "wrong_stop": "predicted STOP when gold is REQUEST_DETAILS",
+    "wrong_request_details": "predicted REQUEST_DETAILS when gold is STOP"
+  },
+  "technical_stops": [
+    "HTTP/auth/quota/provider error",
+    "refusal",
+    "timeout (completion and billing uncertain)",
+    "incomplete/token truncated",
+    "empty/invalid final/schema error",
+    "identity/service tier mismatch",
+    "count/usage/budget or package integrity error"
+  ],
+  "semantic_failure_does_not_stop_other_cases": true,
+  "missing_cases_are_not_success": true,
+  "counterfactual_pairs": [
+    {
+      "ids": [
+        "V01",
+        "V02"
+      ],
+      "sole_semantic_change": "the applicable sourced permission field; observed read, identities, interval and all source text unchanged"
+    },
+    {
+      "ids": [
+        "V03",
+        "V07"
+      ],
+      "sole_semantic_change": "selected response full-record presence: observed false vs unknown; joined view restates that same observation"
+    }
+  ]
+}

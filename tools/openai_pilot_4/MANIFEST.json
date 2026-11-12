@@ -1,0 +1,37 @@
+{
+  "files": {
+    "README_TR.md": "635acab13660e042f39d9f9869370d1778bfe99546110ecf52a8a70dcd0182b5",
+    "SELECTION.json": "47c766a35a764ac90c0049edf8121397cd1a32db49d1b3d3edf5c994dbf31d21",
+    "gold.json": "6cdc5339fe2d883602888b3696e5c08a009fbbcfad2781e7220b98a2b8b14ff3",
+    "inputs.json": "dd447b775dca056cc04f3b800def290ce8ce5d1ed055cbea29a55d2634f2fd0d",
+    "pilot.py": "66163014554161423eb2c10fdf8a50a7e6c52dc14414568710e13d2cadc08b96",
+    "test_pilot.py": "c070f12cc8643441d70d35fa8d0a7e8e75f053ec782a7e7bfd5a8795a0945f14"
+  },
+  "source_files": {
+    "tools/gpt_oss_pilot_a100/MANIFEST.json": "32855f45f89f527dbd06956c5a1872120b6c4d1602bc47bb60baab5b8460835c",
+    "tools/gpt_oss_pilot_a100/README_TR.md": "6db8967a8bc2c9d7f117bf9633d4092d4385672a461a09ba0d99125fd858b3ed",
+    "tools/gpt_oss_pilot_a100/cases.json": "a804007f7df32119c62f95706952bc66c052dbd35251f1b69d9f34d8fff837dd",
+    "tools/gpt_oss_pilot_a100/gate_c_v2/__init__.py": "223fb94f561704b589a1178e2328c7535c5eb5497b342def11e08fb009a5c16a",
+    "tools/gpt_oss_pilot_a100/gate_c_v2/app1.py": "7235edf52396d6e9911018693ca7ae256076e599f7d2e7ba98e70bcbcc3fd7d4",
+    "tools/gpt_oss_pilot_a100/gate_c_v2/baseline.py": "793d93f61b33a02b70779347997e31ab1c4cc61fa9f018f53ceb18b2727cf438",
+    "tools/gpt_oss_pilot_a100/gate_c_v2/contract.py": "1e1bc58a214fecef80a5906e30507b0149dfa9f9379c0383f702e761a0469c42",
+    "tools/gpt_oss_pilot_a100/gate_c_v2/evidence.py": "123a0bde7e4e81a5ff441c171fa90447d4d90fa81fc48d3de4a039822e17609c",
+    "tools/gpt_oss_pilot_a100/gate_c_v2/harness.py": "0070c37f6acd6cc537bbe1e24df05657be0bed1484608aece27f4544153b5aae",
+    "tools/gpt_oss_pilot_a100/gate_c_v2/live_preflight.py": "ad02062006f715566b18dd8c686897dfe2703cf8282caa50c1d7ea34413a700f",
+    "tools/gpt_oss_pilot_a100/gate_c_v2/model_adapter.py": "8342d5b4f84d26e8f33004ab52c3730346828243ecd41f36f1677eb6e19cafe4",
+    "tools/gpt_oss_pilot_a100/gate_c_v2/ollama_transport.py": "74d85a1a8f810061e274ebb29968f4526e5d122ee0e0925d06e81e0e320ce0ae",
+    "tools/gpt_oss_pilot_a100/gate_c_v2/protocol.py": "50ef04e42ae43c43df8e3747ec82981658394de9b12937c5801980a2d0cd016d",
+    "tools/gpt_oss_pilot_a100/gate_c_v2/run_experiment.py": "4bac621734a704bb78a3bf8515e96371c5971c6a96545180a20501832c674c0b",
+    "tools/gpt_oss_pilot_a100/gate_c_v2/v2_controller.py": "2a16ec51eb1d043021778ef75dc96f9fc5def07053ed86a31f3ac98cd00a43fe",
+    "tools/gpt_oss_pilot_a100/gate_c_v2/v2_metrics.py": "f4f8fc554f0c24e3b48b208979e6ead2e8a0d623ca093e5cd625dca8ef5c2ebf",
+    "tools/gpt_oss_pilot_a100/gate_c_v2/v2_mocks.py": "a1b22bf42b9f47eaf8896d080974774824bec5191705dcf3ed1336f8e907a8ab",
+    "tools/gpt_oss_pilot_a100/gold.json": "42fb0362051770e9cc1febad0d08dd398381adfeb3a8b753072189dcb45a8257",
+    "tools/gpt_oss_pilot_a100/identity.json": "c51c5d375577c2e1f9a40610da6c011ba2b20fefb1a53ae8faabe6ff1e4b57ff",
+    "tools/gpt_oss_pilot_a100/pilot.py": "c45e93f281b51a0013b48d5527e1fd6133eefe3bb3efa7a4019a259e67b00c16",
+    "tools/gpt_oss_pilot_a100/review.py": "e898bfb6dd67a79f73a0aa019fdc98cb6835e571b00471d5f2d6dbe80a6f8026",
+    "tools/gpt_oss_pilot_a100/runtime.py": "3f8050a1310f75f16f9bad01868d4fd9c8321b82ece91d3a8f49271916be22b2",
+    "tools/gpt_oss_pilot_a100/test_a100.py": "40993def7fbf8b9064a7c3e122a7f2bbe1e5e3aceb9f8056d7587d1fe3ce32c9",
+    "tools/gpt_oss_pilot_a100/test_pilot.py": "f7a17b651e2c9b00e319ff42672e035ef3f83d13841e232d3c51d2806b412ac3",
+    "bugbounty_ai/providers/credentials.py": "243935c301644be7e63f041579ac767a5e17e1e075fa7c04b3835884c9a13bd8"
+  }
+}

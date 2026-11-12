@@ -13,7 +13,7 @@ class LocalResearchLab:
     def __init__(self, *, auth_boundary: str = "off", layout: str = "classic"):
         if auth_boundary not in {"off", "vulnerable", "fixed"}:
             raise ValueError("Unsupported owned fixture variant")
-        if layout not in {"classic", "portal", "vault"}:
+        if layout not in {"classic", "portal", "vault", "guided"}:
             raise ValueError("Unsupported owned fixture layout")
         self.auth_boundary = auth_boundary
         self.layout = layout
@@ -22,13 +22,16 @@ class LocalResearchLab:
             "classic": ("/protected", "/public"),
             "portal": (f"/accounts/{route_nonce}/export", f"/help/{route_nonce}/overview"),
             "vault": (f"/teams/{route_nonce}/archive/ledger", f"/guides/{route_nonce}/start"),
+            "guided": (f"/reference/{route_nonce}/index", "/"),
         }[layout]
+        self.choice_path = self.private_path if layout == "guided" else None
         # Different local applications and response shapes; never real user data.
         self.private_record = uuid.uuid4().hex
         self.private_body = ({
             "classic": lambda: f'<html><body>Private fixture record: {self.private_record}</body></html>',
             "portal": lambda: f'{{"account_export":{{"record":"{self.private_record}"}}}}',
             "vault": lambda: f'<html><main><table><tr><td>{self.private_record}</td></tr></table></main></html>',
+            "guided": lambda: '<!doctype html><html><body><main>Guided fixture target.</main></body></html>',
         }[layout])()
         self.public_body = '<!doctype html><html><body>Public documentation, intentionally anonymous.</body></html>'
         self.private_redirect = None  # isolated tests can alter a later response
@@ -68,8 +71,20 @@ class LocalResearchLab:
                     if self.headers.get("Cookie") or self.headers.get("Authorization") or self.headers.get("Proxy-Authorization"):
                         owner.credentialed_requests.append(self.path)
                     kind = "text/html; charset=utf-8"
-                    if self.path == "/":
+                    if self.path == "/" and owner.layout == "guided":
+                        status, body = 200, (
+                            '<!doctype html><html><body><main>Local synthetic landing.'
+                            f'<a href="{owner.choice_path}">Reference page</a>'
+                            '<a href="/excluded">Excluded sentinel</a>'
+                            '</main></body></html>')
+                    elif self.path == "/":
                         status, body = 200, f'<html><body>Public landing.<a href="{owner.public_path}">Public help</a><a href="{owner.private_path}">Private record</a><a href="/excluded">Excluded</a></body></html>'
+                    elif owner.layout == "guided" and self.path == owner.choice_path:
+                        status, body = 200, (
+                            '<!doctype html><html><body><main>'
+                            'Synthetic reference information. No account data, secrets, '
+                            'forms, or state-changing action is present.'
+                            '</main></body></html>')
                     elif self.path == owner.public_path:
                         status, body = 200, owner.public_body
                     elif self.path == owner.private_path:
@@ -104,6 +119,16 @@ class LocalResearchLab:
         return self
 
     def document(self):
+        if self.layout == "guided":
+            return f"""Nova local research fixture
+Safe harbor: the operator owns and authorizes read-only research on this synthetic loopback application.
+In scope
+{self.target_url}
+Out of scope
+{self.target_url}excluded
+Allowed actions
+Read-only HTTP observation is permitted.
+"""
         boundary = (f"Owner designates {self.private_path} as a private synthetic record. Expected anonymous response: access denied status 403, without the private record.\n"
                     f"Owner designates {self.public_path} as an anonymous public control.\n") if self.auth_boundary != "off" else ""
         return f"""Nova local research fixture

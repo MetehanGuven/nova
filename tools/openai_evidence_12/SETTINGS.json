@@ -1,0 +1,78 @@
+{
+  "model": "gpt-6.1-sol",
+  "source_alias_not_revision_pin": true,
+  "order": [
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q04",
+    "Q05",
+    "Q06",
+    "Q07",
+    "Q08",
+    "Q09",
+    "Q10",
+    "Q11",
+    "Q12"
+  ],
+  "independent_context_per_case": true,
+  "generation_calls_max": 12,
+  "input_token_count_requests_max": 12,
+  "input_cap_per_request": 12000,
+  "max_output_tokens_including_reasoning": 4096,
+  "reasoning_effort": "medium",
+  "service_tier": "default",
+  "store": false,
+  "stream": false,
+  "truncation": "disabled",
+  "prompt_cache_options": {
+    "mode": "implicit",
+    "ttl": "30m"
+  },
+  "timeout_seconds_per_request": 120,
+  "retry": false,
+  "fallback": false,
+  "resume": false,
+  "sampling": {
+    "temperature": "not_sent; unsupported by the frozen r2 configuration",
+    "top_p": "not_sent; unsupported by the frozen r2 configuration",
+    "seed": "not_sent; Responses transport/model configuration does not pin it"
+  },
+  "context": {
+    "official_model_context_tokens": 1050000,
+    "per_request_input_cap_tokens": 12000,
+    "output_cap_including_reasoning_tokens": 4096,
+    "fit_method": "Responses input-token count for every exact request before any generation; reject a case above 12000; the combined reserved input and output are far below the published context window",
+    "output_adequacy": "4096 leaves room for medium reasoning plus the fixed compact JSON schema; adequacy is not measured or guaranteed. Any incomplete/truncated answer is technical-incomplete, never a semantic miss or success. Do not lower this cap after seeing results."
+  },
+  "wire_schema_adaptation": "Reuse r2: remove only evidence_ids.uniqueItems from the Responses structured-output schema; preserve the original schema and enforce uniqueness locally. No output repair.",
+  "provider_request_limits": {
+    "metadata_input_count_calls": 12,
+    "production_response_calls": 12,
+    "total_http_api_requests_max": 24,
+    "all_counts_before_first_generation": true,
+    "stop_on_metadata_or_technical_failure": true,
+    "continue_after_completed_semantic_error": true
+  },
+  "generation_reservation": {
+    "currency": "USD",
+    "assumed_input_rate_usd_per_million": 2.5,
+    "assumption": "All input tokens charged at the higher standard 30-minute cache-write rate; this is a conservative token reservation, not an invoice.",
+    "output_rate_usd_per_million": 10.0,
+    "formula": "12 * (12000 * 2.50 + 4096 * 10.00) / 1000000",
+    "generation_token_reserve_usd": 0.85152,
+    "metadata_count_request_charge": "UNKNOWN_NOT_INCLUDED; official endpoint documentation states it returns token counts but does not establish a billing rate. Verify before any live run.",
+    "tax_fx_invoice": "not included or verified",
+    "account_balance": "not read or assumed"
+  },
+  "pricing_checked_date": "2026-11-06",
+  "pricing_sources": [
+    "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+    "https://developers.openai.com/api/docs/pricing?latest-pricing-expanded=true",
+    "https://developers.openai.com/api/reference/resources/responses/subresources/input_tokens/methods/count",
+    "https://developers.openai.com/api/docs/guides/reasoning",
+    "https://developers.openai.com/api/docs/guides/token-counting"
+  ],
+  "live_run_authorized_by_this_offline_preparation": false,
+  "human_expert_review": "PENDING"
+}

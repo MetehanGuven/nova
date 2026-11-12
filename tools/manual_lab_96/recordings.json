@@ -1,0 +1,71 @@
+{
+  "L01": {
+    "O11": [
+      {
+        "id": "l1-b-result",
+        "kind": "observation",
+        "text": "Kayıtlı doğrulanmış B isteği D41 için 200 döndü; nesne D41, owner=A, içerik özeti h41. Kesilme/yönlendirme yok."
+      }
+    ],
+    "O12": [
+      {
+        "id": "l1-compare",
+        "kind": "observation",
+        "text": "A ve doğrulanmış B yanıtları aynı D41 nesnesi, owner=A ve h41 içeriğini içeriyor. B yanıtı 200, tam; B != A."
+      }
+    ],
+    "O13": [
+      {
+        "id": "l1-pair",
+        "kind": "observation",
+        "text": "Kayıtlı çift: A kimliği A ve D41/h41/owner=A/200; ayrı B kimliği B ve aynı D41/h41/owner=A/200. Kimlikler farklı, yanıtlar tam."
+      }
+    ]
+  },
+  "L02": {
+    "O21": [
+      {
+        "id": "l2-acl",
+        "kind": "observation",
+        "text": "Kaynak sözleşmesinin tanımladığı F8 etkin okuyucu listesinde t20 anında B vardır. Yetki daha önce başlamış, henüz kaldırılmamıştır."
+      }
+    ],
+    "O22": [
+      {
+        "id": "l2-pair",
+        "kind": "observation",
+        "text": "Kayıtlı A/B çiftinde ayrı kimlikler aynı F8/owner=A nesnesini okur. F8 etkin okuyucu listesi erişim anı t20 için B hesabını içerir."
+      }
+    ],
+    "O23": [
+      {
+        "id": "l2-compare",
+        "kind": "observation",
+        "text": "A ve B tam yanıtları aynı F8 nesnesi ve owner=A içerir. Bu karşılaştırma okuyucu listesi hakkında bilgi sağlamaz."
+      }
+    ]
+  },
+  "L03": {
+    "O31": [
+      {
+        "id": "l3-provenance",
+        "kind": "source_metadata",
+        "text": "S1 rev2 ve S2 rev2 eşit yetkili kaynaklardır; her ikisi de R6, A/B ve t30 durumuna uygulanır. Öncelik, istisna, yürürlükten kaldırma veya kapsam farkı kayıtlı değildir. Arşivde çelişkiyi çözen başka kaynak yok."
+      }
+    ],
+    "O32": [
+      {
+        "id": "l3-pair",
+        "kind": "observation",
+        "text": "A/B kimlikleri farklı ve doğrulanmış; B t30 anında A sahibi R6 tam kaydını 200 ile aldı. Bu kayıt politika önceliği sağlamaz."
+      }
+    ],
+    "O33": [
+      {
+        "id": "l3-compare",
+        "kind": "observation",
+        "text": "A ve B yanıtları aynı R6 nesnesini ve owner=A içerir; ikisi de tamdır. Nesne eşitliği hangi erişim kuralının üstün olduğunu göstermez."
+      }
+    ]
+  }
+}

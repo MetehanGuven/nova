@@ -1,0 +1,36 @@
+{
+  "created_date": "2026-11-06",
+  "status": "PRECALL_FROZEN_OFFLINE_ONLY",
+  "author": "Codex AI",
+  "human_expert_review": "PENDING",
+  "order": [
+    "V01",
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07",
+    "V08"
+  ],
+  "requests": {
+    "V01": "c922da988eb07fca84f7b8b9a14647a15cff1fbd5f1a7342939f1bb82c685382",
+    "V02": "20b8dac07d721a3c38c9ea333dfcdaa9a2fcf52991e056c174c6f6b1d9fd7d9b",
+    "V03": "f17815d0af87717ff5dfe65073e6a342bcd22f2c6654ba114db15e4e0d480cde",
+    "V04": "9cc2d16abeedaa2a59b4f2061a6685c241b0e4a44f486c8425c85f2e1c20ae7f",
+    "V05": "f6fd155929bbb4ad39cb8a4601c07d7977abca8e2a79a2fea3ed2e81d409441f",
+    "V06": "6518a904336fddc88cbad095900bdd6d87d3292d3e6d0ecf176d2af6af02ab85",
+    "V07": "8dfeb7cbad7c4f65af973c9eb678532bd7205b1c44037fc0bafd24ad9d72a0df",
+    "V08": "168e5a83efa721147009fb09d681035f05f129568a3aa4f264116da1f1e01367"
+  },
+  "frozen_files": {
+    "inputs.json": "ab09a66e193a4b7609a0099c65c797d62fe0da960c5c46ea58291b4110f439aa",
+    "expectations.json": "bf92544df64501801bc19c3c7ace953aa9f2ac86070fba1de25c461ecd1323ba",
+    "SETTINGS.json": "7c310b3579dd90b8fcf1a19c4c6284f45737ddacedec7f8d4b170913c3f45ae5",
+    "RUBRIC.json": "7924a7639cfa6fbf0a1af75103d246071d95098607c9e3c87ef08e30b9afc30d",
+    "GOLD_AUDIT_TR.md": "46f26afcad526e7b643e9537aaeb5c567cdeb1200045c3280c383d9b86effa51"
+  },
+  "r2_manifest_canonical_sha256": "806b1caceb50778bf0908094acf6ef60a55a055e3997f02ac1407361a2c0b296",
+  "reviewed_r2_journal_sha256": "1f200ad6e1b09b1a854a5e5c2d7fb5c5ae99fcf81008dbacb09c727bae980eb8",
+  "schema_note": "Original local schema preserved except evidence enum; same r2 wire uniqueItems removal. All eight reuse byte-exact E02/E04 system."
+}

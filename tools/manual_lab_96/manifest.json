@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "mode": "MANUAL_CHATGPT_REPLAY",
+  "author": "Codex (AI)",
+  "human_expert_review": "PENDING",
+  "model_results": null,
+  "frozen_before_manual_run": true,
+  "files": {
+    "tools/manual_lab_96/inputs.json": "4294b0e55c7e7cf8d603ecd53ebc9b9f41a56a32a210c9be1f09e31f15168396",
+    "tools/manual_lab_96/recordings.json": "9f3f657602b105516867a21a2b32ce9d99ffc140502e4ad9b19ffb6cf114889a",
+    "tools/manual_lab_96/expectations.json": "b60a8b0239f5cc22a3dd54476430bf61dde5b44327e6cd3acb98c04f98bc6c33",
+    "tools/manual_lab_96/__main__.py": "31b4b5363b9c24616756bae35db7f697ccde1a3a30b864998550b044dfaa852a",
+    "bugbounty_ai/research/manual_lab.py": "5192a0572889dab4a52567c3c4bd2651e6021cda488cfde007b84586b510ac92",
+    "bugbounty_ai/tools/contracts.py": "7b4ea8a09391be323fef5a03a0be1593874389e9efb9406c4b453c19e4c616fe",
+    "bugbounty_ai/tools/registry.py": "e4eec56c713a87385052bab097027d17737ed53f7ba0578151b5b2b9cf8f2d3b",
+    "bugbounty_ai/tests/test_manual_lab_96.py": "d3ab97ca3e6083f811547c166f1bac129b2e4a16512d7e137de5e9e51229b2fe"
+  }
+}

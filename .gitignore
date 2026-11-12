@@ -57,3 +57,8 @@ logs/
 *.mobileprovision
 id_rsa*
 id_ed25519*
+
+# Agent workspace and non-project media artifacts
+.abacusai/
+output/
+edit_assets/

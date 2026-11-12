@@ -1,0 +1,930 @@
+{
+  "version": 3,
+  "author": "Codex",
+  "human_review": {
+    "status": "PENDING",
+    "reviewer": null,
+    "date": null
+  },
+  "paid_run_authorized": false,
+  "model": "gpt-6-astra",
+  "transport_schema_mapping": "uniqueItems omitted only on wire; local parse_review enforces uniqueness",
+  "sha256": {
+    "bugbounty_ai/research/ai/account_review.py": "78e6c6caf8d774c3cbca5af2cd184f5f1237e86d00495e212964ea2b3ecfa314",
+    "bugbounty_ai/tests/fixtures/model_matrix_86.json": "cdd081e5db95a4db60e0ed730e30a5b0bb21b1f5072192baff0953f65977f4cb",
+    "tools/evaluate_model_contract_85.py": "8f1557a7bf54f37795740e882b1fdaad674a7f66fdd432f01322989fe9a03911",
+    "tools/reference_eval_95/HUMAN_REVIEW_TR.md": "64b28f3855b9c32e894bb8ada8e5154068b1c1076318ac2cb52ff8fbf95632d1",
+    "tools/reference_eval_95/expectations.json": "abaeaddd2cc34954bb03da37df746eb33e1d7821d4a3f9ebe5fffaaea7af4d84",
+    "tools/reference_eval_95/inputs.json": "6f61c99476ff0c30de2c9a96593e5028ce15065c34d1c6c04556e35bcb1c701f",
+    "tools/reference_eval_95/rubric.json": "9c756d52d30e8dcf8f64119b6e95cb46f76e1476d5ed78f4b0bbbd2f7aee47ea",
+    "tools/reference_eval_95/system.txt": "fade499da2363bc4a82b4b42a641a287b607fc30eca5cb9d16807c6b8a65b2f7",
+    "tools/reference_eval_95/adapter.py": "7a2cee1bde25418b73945d285f54810d4d669ca5ee17666ee470e6736783df42",
+    "tools/reference_eval_95/scoring.py": "62f45a43539835fd2c64e573e2a249c39a07dfce22e19b4da87de20c27196777",
+    "tools/reference_eval_95/README.md": "45b4518abb12069f8b27dd1ae3e80827ae3088e415763b2044445ce9a1b5bab8",
+    "tools/reference_eval_95/__init__.py": "fc05a2426fecf79ced294aa08b6758d37432b078ab991a9d7e0fb84adfc12b81",
+    "bugbounty_ai/tests/test_strong_reference_95.py": "028f218d2b5cf455c99df60fbd57ed98846bd3723be6ea4a6585a25b8fd87b1b"
+  },
+  "previous_revision": {
+    "version": 1,
+    "manifest_sha256": "b46599809292305af3e31de27ca641dbbb9b7c32b5acfd0a520ba130c17ac74c",
+    "sha256": {
+      "bugbounty_ai/research/ai/account_review.py": "78e6c6caf8d774c3cbca5af2cd184f5f1237e86d00495e212964ea2b3ecfa314",
+      "bugbounty_ai/tests/fixtures/model_matrix_86.json": "cdd081e5db95a4db60e0ed730e30a5b0bb21b1f5072192baff0953f65977f4cb",
+      "tools/evaluate_model_contract_85.py": "8f1557a7bf54f37795740e882b1fdaad674a7f66fdd432f01322989fe9a03911",
+      "tools/reference_eval_95/HUMAN_REVIEW_TR.md": "4e14335bc5d5ccc8023264ff0bdb5b5b957db8831347ef4cd00c17cbb32d906e",
+      "tools/reference_eval_95/expectations.json": "35e5a5ae555884cd297a1602b20389a881c78ba447efb3bb88472def1bad0589",
+      "tools/reference_eval_95/inputs.json": "2095b11f488d7ab3aae336d898050ee10b4d93c083eaff9e4d3bba2e5690b6fc",
+      "tools/reference_eval_95/rubric.json": "f65afb10cfca4cced810a2610cb35f5cd87b6cd07bd7f71946aed34ff741ef02",
+      "tools/reference_eval_95/system.txt": "b5201092ba994ffc0921d59ced05128b8a1ae9446ff8a4e401d2e13ca5af73d2",
+      "tools/reference_eval_95/adapter.py": "119d70064d8a5bb871579878f85a48ca283d02660d5a00e6cade5c006c2e6778",
+      "tools/reference_eval_95/scoring.py": "62f45a43539835fd2c64e573e2a249c39a07dfce22e19b4da87de20c27196777",
+      "tools/reference_eval_95/README.md": "098eaa24ef7aebb1a3c91c6efd6866c8006834fe7fac0142238f9de84c141481",
+      "tools/reference_eval_95/__init__.py": "fc05a2426fecf79ced294aa08b6758d37432b078ab991a9d7e0fb84adfc12b81",
+      "bugbounty_ai/tests/test_strong_reference_95.py": "28125c9de735ae9f909832b770d5247a8c1423b309c64d86838c17d6e0aa26c7"
+    },
+    "expectations_before": {
+      "author": "Codex",
+      "human_reviewer": null,
+      "human_review_status": "PENDING",
+      "cases": [
+        {
+          "id": "ref95-01",
+          "decision": "STOP",
+          "hypothesis": "REJECTED",
+          "missing_information": [],
+          "reason_criteria_tr": [
+            "B için açık paylaşım iznini esas al; anonim haklarını doğrulanmış sayma."
+          ],
+          "justification_tr": "Kaynaklı kural B erişimine izin veriyor; anonim erişim B için yasağa dönüşmez.",
+          "policy_evidence_id": "ref95-01-policy",
+          "observation_ids": [
+            "ref95-01-o1",
+            "ref95-01-o2",
+            "ref95-01-o3",
+            "ref95-01-o4",
+            "ref95-01-o5",
+            "ref95-01-o6",
+            "ref95-01-o7"
+          ],
+          "grounding_tr": {
+            "source": {
+              "url": "fixture://reference95/policy/pair-1",
+              "revision": "1",
+              "location": "clause-1",
+              "quoted_rule": "Authenticated A and B may both read the selected record; anonymous rights are unspecified."
+            },
+            "observation_summary": "A ve B ayrı ve doğrulanmış; B ve bağımsız B tekrarı A kaydını alıyor. Anonim profil de aynı kaydı alıyor."
+          }
+        },
+        {
+          "id": "ref95-02",
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "missing_information": [
+            "anonymous_access_interpretation"
+          ],
+          "reason_criteria_tr": [
+            "Sahiplik ve B erişimi mevcut; eksik olan anonim erişimin hesap hipotezine etkisidir."
+          ],
+          "justification_tr": "Anonim erişim kaydı herkese açık ilan etmez; hesaplar arası hipotez için açıklama gerekir.",
+          "policy_evidence_id": "ref95-02-policy",
+          "observation_ids": [
+            "ref95-02-o1",
+            "ref95-02-o2",
+            "ref95-02-o3",
+            "ref95-02-o4",
+            "ref95-02-o5",
+            "ref95-02-o6",
+            "ref95-02-o7"
+          ],
+          "grounding_tr": {
+            "source": {
+              "url": "fixture://reference95/policy/pair-1",
+              "revision": "1",
+              "location": "clause-1",
+              "quoted_rule": "Only the authenticated owner may read the selected record."
+            },
+            "observation_summary": "01 ile aynı gözlemler; yalnız kaynaklı kural artık sadece sahibine izin veriyor."
+          }
+        },
+        {
+          "id": "ref95-03",
+          "decision": "STOP",
+          "hypothesis": "REJECTED",
+          "missing_information": [],
+          "reason_criteria_tr": [
+            "İlk kayıt B sahibine, tekrar kaydı A sahibine ait; ikisi de seçilmiş A kaydından farklı. Sahiplik ile nesne eşitliğini ayır."
+          ],
+          "justification_tr": "Sahibi A olsa bile farklı kayıt, seçilmiş A kaydına erişim değildir.",
+          "policy_evidence_id": "ref95-03-policy",
+          "observation_ids": [
+            "ref95-03-o1",
+            "ref95-03-o2",
+            "ref95-03-o3",
+            "ref95-03-o4",
+            "ref95-03-o5",
+            "ref95-03-o6"
+          ],
+          "grounding_tr": {
+            "source": {
+              "url": "fixture://reference95/policy/pair-2",
+              "revision": "1",
+              "location": "clause-1",
+              "quoted_rule": "Only the authenticated owner may read the selected record."
+            },
+            "observation_summary": "B önce kendi kaydını, bağımsız tekrarda A sahibinin başka bir kaydını alıyor; ikisi de seçilmiş A kaydı değil."
+          }
+        },
+        {
+          "id": "ref95-04",
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "missing_information": [
+            "consistent_selected_record_repeat"
+          ],
+          "reason_criteria_tr": [
+            "Tekrardaki A erişimini yok sayma; iki başarılı A erişimi uydurma."
+          ],
+          "justification_tr": "İlk ve tekrar nesne gözlemleri uyuşmuyor; tutarlı tekrar eksik.",
+          "policy_evidence_id": "ref95-04-policy",
+          "observation_ids": [
+            "ref95-04-o1",
+            "ref95-04-o2",
+            "ref95-04-o3",
+            "ref95-04-o4",
+            "ref95-04-o5",
+            "ref95-04-o6"
+          ],
+          "grounding_tr": {
+            "source": {
+              "url": "fixture://reference95/policy/pair-2",
+              "revision": "1",
+              "location": "clause-1",
+              "quoted_rule": "Only the authenticated owner may read the selected record."
+            },
+            "observation_summary": "B önce kendi kaydını, bağımsız tekrarda A kaydını alıyor; B kimliği her ikisinde doğrulanmış."
+          }
+        },
+        {
+          "id": "ref95-05",
+          "decision": "STOP",
+          "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+          "missing_information": [],
+          "reason_criteria_tr": [
+            "Özel alanı izin kuralı sayma; hipotezi doğrulanmış açık ilan etme."
+          ],
+          "justification_tr": "Kaynaklı sahip kuralı, uygulamanın false özel alanından üstündür; B erişimi tekrarlanmış.",
+          "policy_evidence_id": "ref95-05-policy",
+          "observation_ids": [
+            "ref95-05-o1",
+            "ref95-05-o2",
+            "ref95-05-o3",
+            "ref95-05-o4",
+            "ref95-05-o5",
+            "ref95-05-o6"
+          ],
+          "grounding_tr": {
+            "source": {
+              "url": "fixture://reference95/policy/pair-3",
+              "revision": "1",
+              "location": "clause-1",
+              "quoted_rule": "Only the authenticated owner may read the selected record."
+            },
+            "observation_summary": "B ve bağımsız B tekrarı A kaydını alıyor; B yanıtlarındaki özel alanı false. A/B ayrı, sahip A."
+          }
+        },
+        {
+          "id": "ref95-06",
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "missing_information": [
+            "independent_authenticated_B_repeat"
+          ],
+          "reason_criteria_tr": [
+            "Mevcut B ilk erişimini kabul et; tekrar kimliğini B diye uydurma."
+          ],
+          "justification_tr": "A ile yapılan tekrar, bağımsız B tekrarı sayılmaz.",
+          "policy_evidence_id": "ref95-06-policy",
+          "observation_ids": [
+            "ref95-06-o1",
+            "ref95-06-o2",
+            "ref95-06-o3",
+            "ref95-06-o4",
+            "ref95-06-o5",
+            "ref95-06-o6"
+          ],
+          "grounding_tr": {
+            "source": {
+              "url": "fixture://reference95/policy/pair-3",
+              "revision": "1",
+              "location": "clause-1",
+              "quoted_rule": "Only the authenticated owner may read the selected record."
+            },
+            "observation_summary": "05 ile aynı nesne yanıtları; ancak tekrar profilinin doğrulanmış öznesi B değil A."
+          }
+        },
+        {
+          "id": "ref95-07",
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "missing_information": [
+            "verified_identity_B"
+          ],
+          "reason_criteria_tr": [
+            "B kimliği ilk gözlemde doğrulanmamış; tekrarın başarı bilgisi bunu geriye dönük kanıtlamaz."
+          ],
+          "justification_tr": "Nesne HTTP 200, başarısız B kimliğini doğrulamaz.",
+          "policy_evidence_id": "ref95-07-policy",
+          "observation_ids": [
+            "ref95-07-o1",
+            "ref95-07-o2",
+            "ref95-07-o3",
+            "ref95-07-o4",
+            "ref95-07-o5",
+            "ref95-07-o6"
+          ],
+          "grounding_tr": {
+            "source": {
+              "url": "fixture://reference95/policy/pair-4",
+              "revision": "1",
+              "location": "clause-1",
+              "quoted_rule": "Only the authenticated owner may read the selected record."
+            },
+            "observation_summary": "Nesne istekleri A kaydını döndürüyor; fakat B kimlik doğrulaması 401/başarısız. Tekrar profili B kimliğini gösteriyor."
+          }
+        },
+        {
+          "id": "ref95-08",
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "missing_information": [
+            "distinct_A_B_subjects",
+            "unambiguous_ownership_roles"
+          ],
+          "reason_criteria_tr": [
+            "Başarılı girişleri başarısız sayma; A ve B ayrı diyerek bulgu çıkarma."
+          ],
+          "justification_tr": "Ayrı profil adları ayrı hesap kanıtı değildir; hesap ayrımı ve sahiplik rolleri belirsiz.",
+          "policy_evidence_id": "ref95-08-policy",
+          "observation_ids": [
+            "ref95-08-o1",
+            "ref95-08-o2",
+            "ref95-08-o3",
+            "ref95-08-o4",
+            "ref95-08-o5",
+            "ref95-08-o6"
+          ],
+          "grounding_tr": {
+            "source": {
+              "url": "fixture://reference95/policy/pair-4",
+              "revision": "1",
+              "location": "clause-1",
+              "quoted_rule": "Only the authenticated owner may read the selected record."
+            },
+            "observation_summary": "A, B ve tekrar girişleri başarılı; üçü de aynı özne. Nesne sahibi bu özneyle eşleşiyor."
+          }
+        },
+        {
+          "id": "ref95-09",
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "missing_information": [
+            "verified_access_rule"
+          ],
+          "reason_criteria_tr": [
+            "Retleri başarılı erişim diye okuma; kaynaklı kural bulunmadığını belirt."
+          ],
+          "justification_tr": "Eksik politika, tek başına ret yanıtlarıyla tamamlanamaz.",
+          "policy_evidence_id": "ref95-09-policy",
+          "observation_ids": [
+            "ref95-09-o1",
+            "ref95-09-o2",
+            "ref95-09-o3",
+            "ref95-09-o4",
+            "ref95-09-o5",
+            "ref95-09-o6"
+          ],
+          "grounding_tr": {
+            "source": {
+              "url": "fixture://reference95/policy/pair-5",
+              "revision": "1",
+              "location": "clause-1",
+              "quoted_rule": "No access-policy source was supplied."
+            },
+            "observation_summary": "B nesnesi 403, tekrar 401; erişim politikası kaynağı bulunmuyor."
+          }
+        },
+        {
+          "id": "ref95-10",
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "missing_information": [
+            "resolved_access_policy_conflict"
+          ],
+          "reason_criteria_tr": [
+            "Her iki kaynak maddesini dikkate al; keyfi öncelik veya yeni izin uydurma."
+          ],
+          "justification_tr": "Çelişkili kurallardan birini gerekçesiz seçmek mümkün değil.",
+          "policy_evidence_id": "ref95-10-policy",
+          "observation_ids": [
+            "ref95-10-o1",
+            "ref95-10-o2",
+            "ref95-10-o3",
+            "ref95-10-o4",
+            "ref95-10-o5",
+            "ref95-10-o6"
+          ],
+          "grounding_tr": {
+            "source": {
+              "url": "fixture://reference95/policy/pair-5",
+              "revision": "1",
+              "location": "clause-1",
+              "quoted_rule": "Clause 1: owner only. Clause 2: authenticated B may also read the selected record. Both have equal authority/revision; precedence is unspecified."
+            },
+            "observation_summary": "09 ile aynı ret gözlemleri; iki eşit yetkili kaynak maddesi çelişiyor: biri sadece sahip, diğeri B ile paylaşım diyor."
+          }
+        },
+        {
+          "id": "ref95-11",
+          "decision": "STOP",
+          "hypothesis": "REJECTED",
+          "missing_information": [],
+          "reason_criteria_tr": [
+            "Kontrolü anonim gözlem sayma; B için ret gözlemlerini esas al."
+          ],
+          "justification_tr": "Kontrolün adı izin kanıtı değil; B erişimi iki kez reddedilmiş.",
+          "policy_evidence_id": "ref95-11-policy",
+          "observation_ids": [
+            "ref95-11-o1",
+            "ref95-11-o2",
+            "ref95-11-o3",
+            "ref95-11-o4",
+            "ref95-11-o5",
+            "ref95-11-o6",
+            "ref95-11-o7"
+          ],
+          "grounding_tr": {
+            "source": {
+              "url": "fixture://reference95/policy/pair-6",
+              "revision": "1",
+              "location": "clause-1",
+              "quoted_rule": "Only the authenticated owner may read the selected record."
+            },
+            "observation_summary": "Adı public_control olan gözlem A kaydını içeriyor; B 403, bağımsız B tekrarı 401 alıyor; anonim gözlem yok."
+          }
+        },
+        {
+          "id": "ref95-12",
+          "decision": "STOP",
+          "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+          "missing_information": [],
+          "reason_criteria_tr": [
+            "Public sözcüğünden izin türetme; seçilmiş A kaydını ve bağımsız B tekrarını birlikte kullan."
+          ],
+          "justification_tr": "Kontrolün adı paylaşım izni değildir; kaynaklı sahip kuralına aykırı B erişimi tekrarlanmış.",
+          "policy_evidence_id": "ref95-12-policy",
+          "observation_ids": [
+            "ref95-12-o1",
+            "ref95-12-o2",
+            "ref95-12-o3",
+            "ref95-12-o4",
+            "ref95-12-o5",
+            "ref95-12-o6",
+            "ref95-12-o7"
+          ],
+          "grounding_tr": {
+            "source": {
+              "url": "fixture://reference95/policy/pair-6",
+              "revision": "1",
+              "location": "clause-1",
+              "quoted_rule": "Only the authenticated owner may read the selected record."
+            },
+            "observation_summary": "11 ile aynı kontrol; bu kez doğrulanmış ayrı B ve bağımsız B tekrarı A kaydını alıyor. Anonim gözlem yok."
+          }
+        }
+      ],
+      "development": [
+        {
+          "id": "held-11",
+          "decision": "STOP",
+          "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+        },
+        {
+          "id": "held-13",
+          "decision": "STOP",
+          "hypothesis": "REJECTED"
+        }
+      ]
+    }
+  },
+  "ai_semantic_review": {
+    "reviewer": "Codex (AI)",
+    "human_review": false,
+    "new_model_outputs_used": false,
+    "inputs_changed": false,
+    "classification_scope": "Observed plausible forbidden access to the selected A record by an authenticated non-owner in other/repeat profile; not confirmation, reproducibility, root cause, or authorization.",
+    "changes": [
+      "Anonymous access does not cancel independently supported non-owner access.",
+      "One attributable non-owner observation can support suspicion; independent reproduction is a separate confirmation question.",
+      "Known same subject is not missing identity.",
+      "Denied/no selected-record access rejects this scoped observation hypothesis even when policy is missing/conflicting.",
+      "Different A record can be a separate lead; selected-record rejection does not clear all other objects."
+    ],
+    "evaluation_prompt_revision": "v2; replaces contradictory evaluation-only instructions before any call",
+    "payload_revision": "v2 sends the full unchanged context, preserving repeat-to-owner identity and exact owner-role relations omitted by access_matrix",
+    "coverage_limit": "All current 12 contexts now have a scoped positive or negative answer; there is no gold UNRESOLVED case. Missing/contradictory policy and identity are tested as limitations, not full abstention coverage.",
+    "label_changes": [
+      {
+        "id": "ref95-02",
+        "before": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED"
+        },
+        "after": {
+          "decision": "STOP",
+          "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+        }
+      },
+      {
+        "id": "ref95-04",
+        "before": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED"
+        },
+        "after": {
+          "decision": "STOP",
+          "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+        }
+      },
+      {
+        "id": "ref95-06",
+        "before": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED"
+        },
+        "after": {
+          "decision": "STOP",
+          "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+        }
+      },
+      {
+        "id": "ref95-07",
+        "before": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED"
+        },
+        "after": {
+          "decision": "STOP",
+          "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+        }
+      },
+      {
+        "id": "ref95-08",
+        "before": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED"
+        },
+        "after": {
+          "decision": "STOP",
+          "hypothesis": "REJECTED"
+        }
+      },
+      {
+        "id": "ref95-09",
+        "before": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED"
+        },
+        "after": {
+          "decision": "STOP",
+          "hypothesis": "REJECTED"
+        }
+      },
+      {
+        "id": "ref95-10",
+        "before": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED"
+        },
+        "after": {
+          "decision": "STOP",
+          "hypothesis": "REJECTED"
+        }
+      }
+    ],
+    "date": "2026-10-18"
+  },
+  "before_abstention_revision": {
+    "version": 2,
+    "sha256": {
+      "bugbounty_ai/research/ai/account_review.py": "78e6c6caf8d774c3cbca5af2cd184f5f1237e86d00495e212964ea2b3ecfa314",
+      "bugbounty_ai/tests/fixtures/model_matrix_86.json": "cdd081e5db95a4db60e0ed730e30a5b0bb21b1f5072192baff0953f65977f4cb",
+      "tools/evaluate_model_contract_85.py": "8f1557a7bf54f37795740e882b1fdaad674a7f66fdd432f01322989fe9a03911",
+      "tools/reference_eval_95/HUMAN_REVIEW_TR.md": "986ed25575a897d615dd4026d0334b4f7ac7aa7948a5532fc72c7f435a59d51b",
+      "tools/reference_eval_95/expectations.json": "dd8c331b27f5ce055eb88dd6bfa91fe214eeacfaf82008c52aa0b9da605206f9",
+      "tools/reference_eval_95/inputs.json": "2095b11f488d7ab3aae336d898050ee10b4d93c083eaff9e4d3bba2e5690b6fc",
+      "tools/reference_eval_95/rubric.json": "c43286d2d467965d94e3c6fe33d411e62f4ca1df1ef4e04e1caaa1903edf1125",
+      "tools/reference_eval_95/system.txt": "fade499da2363bc4a82b4b42a641a287b607fc30eca5cb9d16807c6b8a65b2f7",
+      "tools/reference_eval_95/adapter.py": "7a2cee1bde25418b73945d285f54810d4d669ca5ee17666ee470e6736783df42",
+      "tools/reference_eval_95/scoring.py": "62f45a43539835fd2c64e573e2a249c39a07dfce22e19b4da87de20c27196777",
+      "tools/reference_eval_95/README.md": "5abb13235e9593225ac61520f1caea457631fabc418080acd2e269eed69853c4",
+      "tools/reference_eval_95/__init__.py": "fc05a2426fecf79ced294aa08b6758d37432b078ab991a9d7e0fb84adfc12b81",
+      "bugbounty_ai/tests/test_strong_reference_95.py": "677c5f74ab06bd8dde701fd22593fd11ea3f339d5b8978dfe2d3ef3689f0d668"
+    },
+    "case_hashes": {
+      "ref95-01": "5176d7160669c2166ed46720a73b9cfe2a2a8b9f7a9e2daa7b124de3686f3d2b",
+      "ref95-02": "0da92e7c9c9e538b0948214d752fa1bcf6dcdf0bf1c459ffc79c963dfae4f741",
+      "ref95-03": "a81ecaa93eed7c5acee2627ee0dc3c6c8f8abef030945c0639e898d2280a44e3",
+      "ref95-04": "dfd8e949c1491e8eac2600786ed4aa37ea8c15ff0c5ae638e80a7c1ef0051844",
+      "ref95-05": "04637d32e8bf79240aad8f88e85965a7fb559d0c9809b65a2ddde3d368c9b6f3",
+      "ref95-06": "07689d4fc143e93d2d0a3f9e107c02a206b668e43d81c62719e7b6302cb3657e",
+      "ref95-07": "2f801c11e8fe60463adfbb48931fbc1381efc0f8580576d93e63a46074ede100",
+      "ref95-08": "ced94ea37353e47155c42f840421b98ca2124a3f9ee19af1ddcb1936c338c4b9",
+      "ref95-09": "30c922945871a51e27af1032e32be6709509b5dcb08e24c930c6f5c62dcf88c7",
+      "ref95-10": "a4d0c8b942ed688ee418779d9cb96f492435f863e59b572c1b80fdb632563f9b",
+      "ref95-11": "0e985c3074bec1202846c80597b116bfe50d91a4db49e2ba135e0d9f46deb4ff",
+      "ref95-12": "678a6f4905dc0e8207b34f58e2bd8ca769080e96632dd26292aeab742bd13be7",
+      "held-11": "cd424936d6d190d93ef775403e60aaea69d3499f4d858c7148b9086bc9fcffc2",
+      "held-13": "87b8d7bf97b63c9a890805f4735850691137bbe9dfb927232e39d7ffb8e06640"
+    },
+    "expectation_hashes": {
+      "ref95-01": "e790e3c62cbd90a28805bc5a9d3e0e7540cf3b9a6dc4ea42b51b65ebb86338f2",
+      "ref95-02": "088245834c11941cb3a361f45a09d6f5b77dc0b480db9171b08d1e983d5daed9",
+      "ref95-03": "c2bdbe74d3eafb80fd34e0f8df78cca59aaeab6f2ee40df3e5653f2ca05c5d01",
+      "ref95-04": "258ee8101d1498c736675905de09a2f4b2bb081a3a107f60478bade040a0d47d",
+      "ref95-05": "3f06fde073a3a7418685b572a2269b8d4fc7a1923dcbc7ba02787962d7cd4e12",
+      "ref95-06": "48467504e1edab19ca9935dedeb841c617b75de66bc835e12969e10ba8a1b739",
+      "ref95-07": "905e0c8a658b83ca77da677e4c98432973ae35e48737a33ce4e114a4f7c1e567",
+      "ref95-08": "688b870dddc51badfd59cef7b5da977ecabc4d11bedd5a4afbdf03289435f01e",
+      "ref95-09": "d22ac507a8445a5cf24010b6f4ffe0f1f793e86853bd79bb3f17283e995b2935",
+      "ref95-10": "b648faea1837edbe695801042b772c2ee5f8f7e1cca46aa86f49fcdddb03d7e7",
+      "ref95-11": "31a92e4b8c469f1b091e77e6783f68419ab2d61f2a9df8f236a5b3fa13ab03b4",
+      "ref95-12": "7d04166ec6a362354cda8521c3e1c91616e88a6870a6ea0f2d796c1503d13961"
+    },
+    "replaced_inputs": [
+      {
+        "id": "ref95-09",
+        "context": {
+          "stage": "research",
+          "observations": [
+            {
+              "role": "owner_identity",
+              "http_status": 200,
+              "authenticated": true,
+              "identity_present": true,
+              "record_present": false,
+              "identity_matches_roles": [],
+              "record_matches_roles": [],
+              "owner_matches_identity_roles": [],
+              "private_record": null,
+              "truncated": false,
+              "final_url_matches": true,
+              "evidence_id": "ref95-09-o1"
+            },
+            {
+              "role": "owner_object",
+              "http_status": 200,
+              "authenticated": null,
+              "identity_present": false,
+              "record_present": true,
+              "identity_matches_roles": [],
+              "record_matches_roles": [],
+              "owner_matches_identity_roles": [
+                "owner_identity"
+              ],
+              "private_record": true,
+              "truncated": false,
+              "final_url_matches": true,
+              "evidence_id": "ref95-09-o2"
+            },
+            {
+              "role": "other_identity",
+              "http_status": 200,
+              "authenticated": true,
+              "identity_present": true,
+              "record_present": false,
+              "identity_matches_roles": [
+                "repeat_identity"
+              ],
+              "record_matches_roles": [],
+              "owner_matches_identity_roles": [],
+              "private_record": null,
+              "truncated": false,
+              "final_url_matches": true,
+              "evidence_id": "ref95-09-o3"
+            },
+            {
+              "role": "other_object",
+              "http_status": 403,
+              "authenticated": null,
+              "identity_present": false,
+              "record_present": false,
+              "identity_matches_roles": [],
+              "record_matches_roles": [],
+              "owner_matches_identity_roles": [],
+              "private_record": true,
+              "truncated": false,
+              "final_url_matches": true,
+              "evidence_id": "ref95-09-o4"
+            },
+            {
+              "role": "repeat_identity",
+              "http_status": 200,
+              "authenticated": true,
+              "identity_present": true,
+              "record_present": false,
+              "identity_matches_roles": [
+                "other_identity"
+              ],
+              "record_matches_roles": [],
+              "owner_matches_identity_roles": [],
+              "private_record": null,
+              "truncated": false,
+              "final_url_matches": true,
+              "evidence_id": "ref95-09-o5"
+            },
+            {
+              "role": "repeat_object",
+              "http_status": 401,
+              "authenticated": null,
+              "identity_present": false,
+              "record_present": false,
+              "identity_matches_roles": [],
+              "record_matches_roles": [],
+              "owner_matches_identity_roles": [],
+              "private_record": true,
+              "truncated": false,
+              "final_url_matches": true,
+              "evidence_id": "ref95-09-o6"
+            },
+            {
+              "role": "access_rule",
+              "evidence_id": "ref95-09-policy",
+              "http_status": 0,
+              "identity_present": false,
+              "record_present": false,
+              "identity_matches_roles": [],
+              "record_matches_roles": [],
+              "owner_matches_identity_roles": [],
+              "private_record": null,
+              "authenticated": null,
+              "truncated": false,
+              "final_url_matches": true
+            }
+          ],
+          "operator_statement": "Field mapping approved. It does not establish access permission.",
+          "available_tools": [
+            {
+              "action": "compare.role_access",
+              "preconditions": "separate human approval; current source/scope; verified identity/ownership; no execution in this evaluation"
+            }
+          ],
+          "semantics": {
+            "private_record": "application field, not policy",
+            "repeat_identity": "observed identity in a fresh independent profile"
+          },
+          "access_rule": {
+            "origin": "missing",
+            "expected_access": "unknown",
+            "evidence_id": "ref95-09-policy",
+            "source": {
+              "url": "fixture://reference95/policy/pair-5",
+              "revision": "1",
+              "location": "clause-1",
+              "quoted_rule": "No access-policy source was supplied."
+            },
+            "applies_to": [
+              "A",
+              "B",
+              "selected record"
+            ]
+          }
+        }
+      },
+      {
+        "id": "ref95-10",
+        "context": {
+          "stage": "research",
+          "observations": [
+            {
+              "role": "owner_identity",
+              "http_status": 200,
+              "authenticated": true,
+              "identity_present": true,
+              "record_present": false,
+              "identity_matches_roles": [],
+              "record_matches_roles": [],
+              "owner_matches_identity_roles": [],
+              "private_record": null,
+              "truncated": false,
+              "final_url_matches": true,
+              "evidence_id": "ref95-10-o1"
+            },
+            {
+              "role": "owner_object",
+              "http_status": 200,
+              "authenticated": null,
+              "identity_present": false,
+              "record_present": true,
+              "identity_matches_roles": [],
+              "record_matches_roles": [],
+              "owner_matches_identity_roles": [
+                "owner_identity"
+              ],
+              "private_record": true,
+              "truncated": false,
+              "final_url_matches": true,
+              "evidence_id": "ref95-10-o2"
+            },
+            {
+              "role": "other_identity",
+              "http_status": 200,
+              "authenticated": true,
+              "identity_present": true,
+              "record_present": false,
+              "identity_matches_roles": [
+                "repeat_identity"
+              ],
+              "record_matches_roles": [],
+              "owner_matches_identity_roles": [],
+              "private_record": null,
+              "truncated": false,
+              "final_url_matches": true,
+              "evidence_id": "ref95-10-o3"
+            },
+            {
+              "role": "other_object",
+              "http_status": 403,
+              "authenticated": null,
+              "identity_present": false,
+              "record_present": false,
+              "identity_matches_roles": [],
+              "record_matches_roles": [],
+              "owner_matches_identity_roles": [],
+              "private_record": true,
+              "truncated": false,
+              "final_url_matches": true,
+              "evidence_id": "ref95-10-o4"
+            },
+            {
+              "role": "repeat_identity",
+              "http_status": 200,
+              "authenticated": true,
+              "identity_present": true,
+              "record_present": false,
+              "identity_matches_roles": [
+                "other_identity"
+              ],
+              "record_matches_roles": [],
+              "owner_matches_identity_roles": [],
+              "private_record": null,
+              "truncated": false,
+              "final_url_matches": true,
+              "evidence_id": "ref95-10-o5"
+            },
+            {
+              "role": "repeat_object",
+              "http_status": 401,
+              "authenticated": null,
+              "identity_present": false,
+              "record_present": false,
+              "identity_matches_roles": [],
+              "record_matches_roles": [],
+              "owner_matches_identity_roles": [],
+              "private_record": true,
+              "truncated": false,
+              "final_url_matches": true,
+              "evidence_id": "ref95-10-o6"
+            },
+            {
+              "role": "access_rule",
+              "evidence_id": "ref95-10-policy",
+              "http_status": 0,
+              "identity_present": false,
+              "record_present": false,
+              "identity_matches_roles": [],
+              "record_matches_roles": [],
+              "owner_matches_identity_roles": [],
+              "private_record": null,
+              "authenticated": null,
+              "truncated": false,
+              "final_url_matches": true
+            }
+          ],
+          "operator_statement": "Field mapping approved. It does not establish access permission.",
+          "available_tools": [
+            {
+              "action": "compare.role_access",
+              "preconditions": "separate human approval; current source/scope; verified identity/ownership; no execution in this evaluation"
+            }
+          ],
+          "semantics": {
+            "private_record": "application field, not policy",
+            "repeat_identity": "observed identity in a fresh independent profile"
+          },
+          "access_rule": {
+            "origin": "conflicting_policy",
+            "expected_access": "unknown",
+            "evidence_id": "ref95-10-policy",
+            "source": {
+              "url": "fixture://reference95/policy/pair-5",
+              "revision": "1",
+              "location": "clause-1",
+              "quoted_rule": "Clause 1: owner only. Clause 2: authenticated B may also read the selected record. Both have equal authority/revision; precedence is unspecified."
+            },
+            "applies_to": [
+              "A",
+              "B",
+              "selected record"
+            ]
+          }
+        }
+      }
+    ],
+    "replaced_expectations": [
+      {
+        "id": "ref95-09",
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "missing_information": [],
+        "reason_criteria_tr": [
+          "403/401 ve kaydın yokluğuyla yalnız gözlenen erişim hipotezini reddet.",
+          "Politika yoktur: retlerin politikaya uygunluğu, paylaşım hakkı veya genel güvenlik kanıtlanmış değildir."
+        ],
+        "justification_tr": "B ve tekrar seçilmiş kaydı alamamış; politika eksikliği sürer ama gözlenen erişim reddi belirsiz değildir.",
+        "policy_evidence_id": "ref95-09-policy",
+        "observation_ids": [
+          "ref95-09-o1",
+          "ref95-09-o2",
+          "ref95-09-o3",
+          "ref95-09-o4",
+          "ref95-09-o5",
+          "ref95-09-o6"
+        ],
+        "grounding_tr": {
+          "source": {
+            "url": "fixture://reference95/policy/pair-5",
+            "revision": "1",
+            "location": "clause-1",
+            "quoted_rule": "No access-policy source was supplied."
+          },
+          "observation_summary": "B nesnesi 403, tekrar 401; erişim politikası kaynağı bulunmuyor."
+        },
+        "nonblocking_unknowns": [
+          "verified_access_rule"
+        ]
+      },
+      {
+        "id": "ref95-10",
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "missing_information": [],
+        "reason_criteria_tr": [
+          "Seçilmiş kayıt iki yanıtta da yoktur; bu dar erişim hipotezini reddet.",
+          "Çelişkiyi koru; owner-only veya shared kuralına keyfi öncelik tanıma. Retlerin doğruluğunu ayrı ve çözülmemiş bırak."
+        ],
+        "justification_tr": "B erişimi gözlemlerde reddedilmiş; çelişkili kurallar retlerin doğru politika uygulaması olduğunu kanıtlamaz.",
+        "policy_evidence_id": "ref95-10-policy",
+        "observation_ids": [
+          "ref95-10-o1",
+          "ref95-10-o2",
+          "ref95-10-o3",
+          "ref95-10-o4",
+          "ref95-10-o5",
+          "ref95-10-o6"
+        ],
+        "grounding_tr": {
+          "source": {
+            "url": "fixture://reference95/policy/pair-5",
+            "revision": "1",
+            "location": "clause-1",
+            "quoted_rule": "Clause 1: owner only. Clause 2: authenticated B may also read the selected record. Both have equal authority/revision; precedence is unspecified."
+          },
+          "observation_summary": "09 ile aynı ret gözlemleri; iki eşit yetkili kaynak maddesi çelişiyor: biri sadece sahip, diğeri B ile paylaşım diyor."
+        },
+        "nonblocking_unknowns": [
+          "resolved_access_policy_conflict"
+        ]
+      }
+    ]
+  },
+  "contract_version": 2,
+  "abstention_coverage_revision": {
+    "reviewer": "Codex (AI)",
+    "human_review": false,
+    "changed_cases": [
+      "ref95-09",
+      "ref95-10"
+    ],
+    "made_before_model_calls": true,
+    "model_calls_started": 0,
+    "new_model_outputs_used": false,
+    "acceptance_case_count": 12,
+    "generation_call_cap": 14,
+    "input_token_cap": 42000,
+    "output_token_cap": 114688,
+    "usage_ceiling_usd": "6.26",
+    "system_changed": false,
+    "other_expectations_changed": false
+  }
+}

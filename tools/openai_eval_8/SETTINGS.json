@@ -1,0 +1,43 @@
+{
+  "model": "gpt-6.1-sol",
+  "order": [
+    "V01",
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07",
+    "V08"
+  ],
+  "generation_calls": 8,
+  "input_token_count_requests_max": 8,
+  "input_cap_per_request": 16000,
+  "max_output_tokens_including_reasoning": 8192,
+  "reasoning_effort": "medium",
+  "service_tier": "default",
+  "timeout_seconds_per_request": 120,
+  "retry": false,
+  "fallback": false,
+  "resume": false,
+  "context": "independent developer/user messages only; no prior response or history",
+  "budget_usd": 1,
+  "generation_reservation_nano_usd": 975360000,
+  "pricing_checked_date": "2026-11-06",
+  "pricing_usd_per_million": {
+    "input": 2,
+    "cached_input": 0.1,
+    "cache_write_30m": 2.5,
+    "output_including_reasoning": 10
+  },
+  "pricing_sources": [
+    "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+    "https://developers.openai.com/api/docs/guides/prompt-caching"
+  ],
+  "cache_write_replaces_ordinary_rate": true,
+  "cache_ttl": "30m",
+  "wire_schema_adaptation": "same r2 removal of evidence_ids.uniqueItems; original uniqueness/length/enum checks local",
+  "system_source": "tools/openai_pilot_4_r2/inputs.json E02 system (same expanded system also used by E04), byte-for-byte for all eight",
+  "semantics": "source is a model alias; provider-reported exact identity recorded, no automatic model fallback",
+  "sampling": "same r2: reasoning medium; no unsupported seed/temperature/top_p fields"
+}

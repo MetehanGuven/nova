@@ -1,0 +1,16 @@
+{
+  "stage": "OFFLINE_PREPARED_NOT_RUN",
+  "date": "2026-11-06",
+  "author": "Codex AI",
+  "human_expert_review": "PENDING",
+  "files": {
+    "run.py": "f6c6fefe5b9c9b844225e9ffe4a7149b58e0ca4000bf55a2d13ea201e9757924",
+    "PLAN.json": "6e00b9720cf4d14b510e10d20a87012c453fce5ce6fdf14ec0b64e428f168eaa",
+    "TASK.txt": "def5dd9d65dacb58dda77573e963009674534b469d61a38f0c6dbb4877e1244d",
+    "adapter.py": "4322702a9154860647d5856ae5403c1d26f1c817460648f54c38b138dec7fed4",
+    "README_TR.md": "29eed925855edd6ceaa02eb607da20ca153699a305bc8bd3cf6670cb5af11ce4",
+    "test_app1.py": "f602224712ac95fe47d7bad562081728cf3a24d213d790d67f00cf95e0aa1e50"
+  },
+  "source_evaluation_journal_sha256": "5a64b6f28bf453879622aa8ff86ca11ffd1a41c561a402e3c3b5d5e7bdff61e7",
+  "success": "PLAN.json plus post-run AI semantic review; not automatic model-stop pass"
+}

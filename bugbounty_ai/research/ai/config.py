@@ -1,13 +1,12 @@
-"""Local AI Brain configuration (Step 17).
+"""Research advisor configuration (Step 17).
 
-Local-first AND local-only by default. The runtime never depends on a paid cloud
-LLM: the only wired provider is a LOCAL Ollama endpoint, and the endpoint must be
-loopback unless a remote address is EXPLICITLY permitted. Nothing here is a
-secret: a provider name, a loopback URL, a model name and integer budgets.
+Local-first and local-only by default. OpenAI Responses is an explicitly
+opt-in, controlled-LAB provider; production and non-LAB sessions cannot select
+it. Nothing here is a secret: a provider name, model name and integer budgets.
 
-The model name is deliberately NOT hard-coded. The user pulls whatever local
-model their hardware supports and names it via NOVA_OLLAMA_MODEL; with no model
-configured the brain is simply disabled and the deterministic core runs alone.
+Ollama remains user-selected through NOVA_OLLAMA_MODEL. The opt-in OpenAI LAB
+provider is fixed to gpt-6.1-sol and has strict call/output ceilings; with no
+provider configured the deterministic core runs alone.
 """
 from __future__ import annotations
 
@@ -19,6 +18,26 @@ from ...models.capabilities import ReasoningTier
 
 PROVIDER_OLLAMA = "ollama"
 PROVIDER_NONE = "none"
+PROVIDER_OPENAI_LAB = "openai_lab"
+OPENAI_LAB_MODEL = "gpt-6.1-sol"
+OPENAI_LAB_INPUT_TOKEN_CAP = 12_000
+# GPT-6.1 Sol's reasoning budget is included in max_output_tokens. OpenAI's
+# reasoning guidance recommends reserving at least 25k tokens while evaluating.
+OPENAI_LAB_OUTPUT_TOKEN_CAP = 25_000
+OPENAI_LAB_CALL_CAP = 2
+OPENAI_LAB_TIMEOUT_S = 120.0
+OPENAI_LAB_GUIDED_PROFILE = "model_guided_choice"
+OPENAI_LAB_GUIDED_INPUT_TOKEN_CAP = 8_000
+OPENAI_LAB_GUIDED_OUTPUT_TOKEN_CAP = 4_096  # Includes reasoning tokens.
+OPENAI_LAB_GUIDED_CALL_CAP = 2
+OPENAI_LAB_GUIDED_TIMEOUT_S = 120.0
+OPENAI_LAB_GUIDED_ITERATION_CAP = 3
+OPENAI_LAB_GUIDED_HTTP_CAP = 2
+# The owned fixed/vulnerable auth-boundary CLI task needs one source-linked
+# landing observation plus its private and public controls. The separate
+# independent private recheck is executed after ResearchLoop by the existing
+# validator and does not consume a loop iteration.
+OPENAI_LAB_LOCAL_RESEARCH_ITERATION_CAP = 3
 
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1", ""})
 
@@ -34,6 +53,8 @@ ENV_MAX_PROPOSALS = "NOVA_AI_MAX_PROPOSALS_PER_CONSULTATION"
 ENV_MAX_GRAPH_NODES = "NOVA_AI_MAX_GRAPH_NODES"
 ENV_MAX_GRAPH_EDGES = "NOVA_AI_MAX_GRAPH_EDGES"
 ENV_MAX_FINDINGS = "NOVA_AI_MAX_FINDINGS"
+ENV_OPENAI_LAB_ENABLED = "NOVA_OPENAI_LAB_ENABLED"
+ENV_OPENAI_LAB_PROFILE = "NOVA_OPENAI_LAB_PROFILE"
 
 DEFAULT_BASE_URL = "http://127.0.0.1:11434"
 
@@ -48,6 +69,8 @@ class AIBrainConfig:
     provider: str = PROVIDER_OLLAMA
     base_url: str = DEFAULT_BASE_URL
     model: str = ""                       # empty => brain disabled (user picks)
+    openai_lab_enabled: bool = False       # explicit opt-in; no API by default
+    openai_lab_profile: str = "standard"
     timeout_s: float = 60.0
     health_timeout_s: float = 3.0
     max_output_tokens: int = 768
@@ -77,10 +100,25 @@ class AIBrainConfig:
     max_candidates: int = 25
 
     def __post_init__(self) -> None:
-        if self.provider not in (PROVIDER_OLLAMA, PROVIDER_NONE):
-            raise AIBrainConfigError(
-                f"unsupported local AI provider {self.provider!r}; only "
-                f"{PROVIDER_OLLAMA!r} is wired (local-only)")
+        if self.provider not in (PROVIDER_OLLAMA, PROVIDER_NONE, PROVIDER_OPENAI_LAB):
+            raise AIBrainConfigError(f"unsupported AI provider {self.provider!r}")
+        if self.provider == PROVIDER_OPENAI_LAB and self.model not in ("", OPENAI_LAB_MODEL):
+            raise AIBrainConfigError("the LAB OpenAI provider is fixed to gpt-6.1-sol")
+        if self.provider == PROVIDER_OPENAI_LAB:
+            if self.openai_lab_profile == "standard":
+                if self.max_output_tokens != OPENAI_LAB_OUTPUT_TOKEN_CAP:
+                    raise AIBrainConfigError("the standard LAB OpenAI output cap is fixed at 25000 tokens, including reasoning")
+                call_cap, timeout_cap = OPENAI_LAB_CALL_CAP, OPENAI_LAB_TIMEOUT_S
+            elif self.openai_lab_profile == OPENAI_LAB_GUIDED_PROFILE:
+                if self.max_output_tokens != OPENAI_LAB_GUIDED_OUTPUT_TOKEN_CAP:
+                    raise AIBrainConfigError("the model-guided local lab output cap is fixed at 4096 tokens, including reasoning")
+                call_cap, timeout_cap = OPENAI_LAB_GUIDED_CALL_CAP, OPENAI_LAB_GUIDED_TIMEOUT_S
+            else:
+                raise AIBrainConfigError("unsupported OpenAI LAB profile")
+            if self.max_consultations > call_cap:
+                raise AIBrainConfigError("OpenAI LAB consultation cap exceeded for profile")
+            if self.timeout_s > timeout_cap:
+                raise AIBrainConfigError("the LAB OpenAI per-request timeout may not exceed 120 seconds")
         host = (urlsplit(self.base_url).hostname or "").lower()
         if host not in _LOOPBACK_HOSTS and not self.allow_remote:
             # Default is loopback-only. A remote Ollama needs an explicit opt-in
@@ -103,9 +141,12 @@ class AIBrainConfig:
 
     @property
     def enabled(self) -> bool:
-        """The brain runs only when a local provider AND a model are configured.
-        With no model the deterministic core simply runs alone."""
-        return self.provider == PROVIDER_OLLAMA and bool(self.model.strip())
+        """Provider opt-in is explicit; otherwise the deterministic core runs alone."""
+        if self.provider == PROVIDER_OLLAMA:
+            return bool(self.model.strip())
+        if self.provider == PROVIDER_OPENAI_LAB:
+            return self.openai_lab_enabled
+        return False
 
     @classmethod
     def from_environment(cls) -> "AIBrainConfig":
@@ -129,15 +170,29 @@ class AIBrainConfig:
 
         allow_remote = (os.environ.get(ENV_ALLOW_REMOTE, "0").strip().lower()
                         in ("1", "true", "yes", "on"))
+        provider = (os.environ.get(ENV_PROVIDER) or PROVIDER_OLLAMA).strip().lower()
+        model = (OPENAI_LAB_MODEL if provider == PROVIDER_OPENAI_LAB
+                 else (os.environ.get(ENV_MODEL) or "").strip())
+        openai_lab_enabled = (os.environ.get(ENV_OPENAI_LAB_ENABLED, "0").strip().lower()
+                              in ("1", "true", "yes", "on"))
+        openai_lab = provider == PROVIDER_OPENAI_LAB
+        openai_lab_profile = (os.environ.get(ENV_OPENAI_LAB_PROFILE) or "standard").strip()
+        guided_profile = openai_lab_profile == OPENAI_LAB_GUIDED_PROFILE
+        output_default = (OPENAI_LAB_GUIDED_OUTPUT_TOKEN_CAP if guided_profile
+                          else OPENAI_LAB_OUTPUT_TOKEN_CAP if openai_lab else 768)
+        calls_default = (OPENAI_LAB_GUIDED_CALL_CAP if guided_profile
+                         else OPENAI_LAB_CALL_CAP if openai_lab else 3)
         return cls(
-            provider=(os.environ.get(ENV_PROVIDER) or PROVIDER_OLLAMA).strip().lower(),
+            provider=provider,
             base_url=os.environ.get(ENV_BASE_URL) or DEFAULT_BASE_URL,
-            model=(os.environ.get(ENV_MODEL) or "").strip(),
-            timeout_s=_float(ENV_TIMEOUT, 60.0),
-            max_output_tokens=_int(ENV_MAX_OUTPUT, 768),
+            model=model,
+            openai_lab_enabled=openai_lab_enabled,
+            openai_lab_profile=openai_lab_profile,
+            timeout_s=_float(ENV_TIMEOUT, OPENAI_LAB_TIMEOUT_S if openai_lab else 60.0),
+            max_output_tokens=_int(ENV_MAX_OUTPUT, output_default),
             context_max_chars=_int(ENV_CONTEXT_MAX_CHARS, 12000),
             allow_remote=allow_remote,
-            max_consultations=_int(ENV_MAX_CONSULTATIONS, 3),
+            max_consultations=_int(ENV_MAX_CONSULTATIONS, calls_default),
             max_proposals_per_consultation=_int(ENV_MAX_PROPOSALS, 3),
             max_graph_nodes=_int(ENV_MAX_GRAPH_NODES, 40),
             max_graph_edges=_int(ENV_MAX_GRAPH_EDGES, 40),

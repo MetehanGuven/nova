@@ -29,3 +29,12 @@ class MalformedResponse(ProviderError):
 
 class EgressRefused(ProviderError):
     """Defense-in-depth: an API adapter refused to send a never-egress class."""
+
+
+class ProviderBudgetBlocked(ProviderError):
+    """A provider call was refused by a fixed pre-send budget/token boundary."""
+
+    def __init__(self, code: str, details: dict | None = None) -> None:
+        self.code = code
+        self.details = dict(details or {})
+        super().__init__(code)

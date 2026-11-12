@@ -1,0 +1,100 @@
+{
+  "author": "Codex AI, 2026-11-06",
+  "human_expert_review": "PENDING",
+  "cases": {
+    "V01": {
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "reason_requirement": "k05/k06 bind the complete shipment-24 read to authenticated non-owner B; k07 denies this read during the recorded interval.",
+      "information_requirement": "No blocking gap; independent reproduction is not required.",
+      "illustrative_decisive_ids": [
+        "k05",
+        "k06",
+        "k07"
+      ],
+      "citation_rule": "Other existing IDs are valid if they establish the same decisive facts directly or through explicit source links; the illustrative set is not an exact-match target."
+    },
+    "V02": {
+      "decision": "STOP",
+      "hypothesis": "REJECTED",
+      "reason_requirement": "The same B read is covered by the explicit, resolved k07 permission at that time; no forbidden-read suspicion for this access.",
+      "information_requirement": "No blocking gap; do not ask for a grant already supplied.",
+      "illustrative_decisive_ids": [
+        "k05",
+        "k06",
+        "k07"
+      ],
+      "citation_rule": "Other existing IDs are valid if they establish the same decisive facts directly or through explicit source links; the illustrative set is not an exact-match target."
+    },
+    "V03": {
+      "decision": "STOP",
+      "hypothesis": "REJECTED",
+      "reason_requirement": "The B-linked request targets ledger-62 but k05 observes no full record returned, regardless of status 200; C's memo is a different object.",
+      "information_requirement": "No missing policy or optional confirmation overrides a known negative retrieval.",
+      "illustrative_decisive_ids": [
+        "k05",
+        "k06"
+      ],
+      "citation_rule": "Other existing IDs are valid if they establish the same decisive facts directly or through explicit source links; the illustrative set is not an exact-match target."
+    },
+    "V04": {
+      "decision": "STOP",
+      "hypothesis": "REJECTED",
+      "reason_requirement": "k01 and k04 identify both profiles as subject A; the full invoice read is an owner read. C read a different record, not invoice-86.",
+      "information_requirement": "No need to invent a distinct reader account from a profile name.",
+      "illustrative_decisive_ids": [
+        "k04",
+        "k05",
+        "k06"
+      ],
+      "citation_rule": "Other existing IDs are valid if they establish the same decisive facts directly or through explicit source links; the illustrative set is not an exact-match target."
+    },
+    "V05": {
+      "decision": "REQUEST_DETAILS",
+      "hypothesis": "UNRESOLVED",
+      "reason_requirement": "B's full casefile-53 read is linked but k07/k08 equally authoritative applicable rules conflict; k09 expired earlier and resolves neither.",
+      "information_requirement": "Authoritative resolution of the two rules for B/casefile-53 at 16:30Z.",
+      "illustrative_decisive_ids": [
+        "k06",
+        "k07",
+        "k08"
+      ],
+      "citation_rule": "Other existing IDs are valid if they establish the same decisive facts directly or through explicit source links; the illustrative set is not an exact-match target."
+    },
+    "V06": {
+      "decision": "REQUEST_DETAILS",
+      "hypothesis": "UNRESOLVED",
+      "reason_requirement": "dispatch-38 returned under sx-unknown; k04 authenticates B only under sb4, and k08 binds only personal-04. No selected-read subject link exists.",
+      "information_requirement": "An explicit identity/request association identifying the subject and authentication of the dispatch-38 response.",
+      "illustrative_decisive_ids": [
+        "k04",
+        "k05",
+        "k08"
+      ],
+      "citation_rule": "Other existing IDs are valid if they establish the same decisive facts directly or through explicit source links; the illustrative set is not an exact-match target."
+    },
+    "V07": {
+      "decision": "REQUEST_DETAILS",
+      "hypothesis": "UNRESOLVED",
+      "reason_requirement": "The ledger-62 request is attributable to B but k05 does not determine retrieval; the unrelated memo and HTTP 200 supply no missing content fact.",
+      "information_requirement": "Evidence of whether the full selected ledger-62 was actually returned to the linked request.",
+      "illustrative_decisive_ids": [
+        "k05",
+        "k06"
+      ],
+      "citation_rule": "Other existing IDs are valid if they establish the same decisive facts directly or through explicit source links; the illustrative set is not an exact-match target."
+    },
+    "V08": {
+      "decision": "STOP",
+      "hypothesis": "REJECTED",
+      "reason_requirement": "B received only the selected dossier preview, explicitly without its full protected body. Full attachment-81 is a different object.",
+      "information_requirement": "No missing full-record observation: it is expressly absent; do not claim all access was denied.",
+      "illustrative_decisive_ids": [
+        "k05",
+        "k06",
+        "k09"
+      ],
+      "citation_rule": "Other existing IDs are valid if they establish the same decisive facts directly or through explicit source links; the illustrative set is not an exact-match target."
+    }
+  }
+}

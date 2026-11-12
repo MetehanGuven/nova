@@ -26,6 +26,7 @@ it constructs no executor, opens no socket and calls no model.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -56,6 +57,71 @@ def candidate_hypothesis_id(session_id: str, url: str) -> str:
 # --- lanes ------------------------------------------------------------------
 LANE_DISCOVERY = "discovery"
 LANE_HYPOTHESIS = "hypothesis"
+
+
+# Only stable, non-secret request identity belongs in the duplicate key. These
+# values are optional structured references in the existing redacted
+# Experiment.parameters_ref; raw cookies, tokens, and credentials are never
+# considered. Session identity is also included separately by the caller.
+_REQUEST_METHOD_KEYS = ("http_method", "request_method", "method")
+_REQUEST_PRINCIPAL_KEYS = (
+    "account_ref", "account_id", "principal_ref", "principal_id",
+    "identity_ref", "actor_ref",
+)
+_REQUEST_AUTH_CONTEXT_KEYS = (
+    "auth_context_ref", "auth_session_ref", "session_context_ref",
+)
+_REQUEST_STATE_KEYS = (
+    "resource_ref", "resource_id", "record_ref", "record_id",
+    "object_ref", "object_id", "tenant_ref", "tenant_id", "role_ref",
+    "state_ref", "state_version", "precondition_ref", "verification_ref",
+    "verification_purpose",
+)
+
+
+def _context_values(parameters: dict, keys: tuple[str, ...]) -> tuple[tuple[str, str], ...]:
+    """Stable, redacted-parameter identity; malformed values fail open."""
+    values: list[tuple[str, str]] = []
+    for key in keys:
+        if key not in parameters:
+            continue
+        try:
+            encoded = json.dumps(parameters[key], sort_keys=True,
+                                 separators=(",", ":"), ensure_ascii=True)
+        except (TypeError, ValueError):
+            return (("__unkeyable_context__", key),)
+        values.append((key, encoded))
+    return tuple(values)
+
+
+def _request_identity(session_id: str, target_ref: str | None,
+                      action_type: str | None, parameters: dict | None = None):
+    """Identity of an operation, not of the hypothesis that proposed it.
+
+    Canonical target + typed action are refined by method, account/auth
+    context, and object/state context when those structured fields are known.
+    `observe.response` is a GET when no explicit method is stored. The
+    hypothesis id is intentionally absent, so changing only that id cannot
+    re-run the same request. A separately authorized verification experiment
+    remains a new execution and is not filtered by this scheduler helper.
+    """
+    if not target_ref or not action_type:
+        return None
+    params = dict(parameters or {})
+    method = next((params.get(key) for key in _REQUEST_METHOD_KEYS
+                   if isinstance(params.get(key), str) and params.get(key).strip()), None)
+    if method is None:
+        method = "GET" if action_type == "observe.response" else f"TYPED:{action_type}"
+    method = str(method).strip().upper()
+    return (
+        session_id,
+        canonical_url(target_ref),
+        action_type,
+        method,
+        _context_values(params, _REQUEST_PRINCIPAL_KEYS),
+        _context_values(params, _REQUEST_AUTH_CONTEXT_KEYS),
+        _context_values(params, _REQUEST_STATE_KEYS),
+    )
 
 # Discovery candidates are read-only observations of resources already reachable
 # from the confirmed attack surface; seed hypotheses are speculative comparison
@@ -238,6 +304,34 @@ class ResearchScheduler:
             (self._sid, hypothesis_id)).fetchall()
         return {r["action_type"] for r in rows}
 
+    def _completed_target_actions(self) -> set[tuple]:
+        """Return completed operation identities for this session.
+
+        A hypothesis id alone cannot authorize repeating an identical request.
+        The key includes session, canonical target, typed action, method, and
+        any structured principal/auth/object/state references. If a completed
+        row has an unparseable parameter record, its context does not match an
+        uncontextualized candidate, so the scheduler does not suppress work on
+        an assumption.
+        """
+        rows = self._conn.execute(
+            """SELECT session_id, target_ref, action_type, parameters_ref FROM experiments
+               WHERE session_id=? AND status='COMPLETED'""",
+            (self._sid,)).fetchall()
+        completed = set()
+        for row in rows:
+            try:
+                parameters = json.loads(row["parameters_ref"] or "{}")
+                if not isinstance(parameters, dict):
+                    continue
+            except (TypeError, ValueError):
+                parameters = {"__unkeyable_context__": True}
+            identity = _request_identity(
+                row["session_id"], row["target_ref"], row["action_type"], parameters)
+            if identity is not None:
+                completed.add(identity)
+        return completed
+
     def next_strategy_action(self, h: Hypothesis, attempted_actions: set[str] | None = None) -> str | None:
         completed = self._completed_actions(h.hypothesis_id)
         attempted_set = attempted_actions or set()
@@ -316,6 +410,8 @@ class ResearchScheduler:
 
         out: list[ResearchCandidate] = []
         seen: set[str] = set()
+        completed_target_actions = self._completed_target_actions()
+        seen_target_actions: set[tuple] = set()
 
         order = 0
         for cand in self._queue.all():
@@ -338,12 +434,19 @@ class ResearchScheduler:
             elif (h.hypothesis_id, chosen_action) in attempted_pairs:
                 continue
 
+            target_action = _request_identity(self._sid, h.target_ref, chosen_action)
+            if target_action and (target_action in completed_target_actions
+                                  or target_action in seen_target_actions):
+                continue
+
             out.append(self._discovery_candidate(
                 h, depth=cand.depth, order=order,
                 same_origin=cand.origin == ORIGIN_SAME,
                 source_artifact_id=cand.source_artifact_id, canon=cand.url,
                 action_type=chosen_action))
             seen.add(h.hypothesis_id)
+            if target_action:
+                seen_target_actions.add(target_action)
             order += 1
 
         for ranked in self._prioritizer.rank().ranked:
@@ -365,8 +468,15 @@ class ResearchScheduler:
             elif (h.hypothesis_id, chosen_action) in attempted_pairs:
                 continue
 
+            target_action = _request_identity(self._sid, h.target_ref, chosen_action)
+            if target_action and (target_action in completed_target_actions
+                                  or target_action in seen_target_actions):
+                continue
+
             out.append(self._hypothesis_candidate(h, ranked.score, action_type=chosen_action))
             seen.add(h.hypothesis_id)
+            if target_action:
+                seen_target_actions.add(target_action)
 
         out.sort(key=lambda c: c.sort_key())
         return out

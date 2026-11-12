@@ -82,7 +82,13 @@ def execute_local_campaign(entry, body, service):
         if not burp:
             from .source_observation_plan import source_observation_urls
             from ..scope.rules_model import CandidateStatus
-            observation_urls = tuple(account.public[k] for k in ('identity_url','object_url','public_url')) if account else source_observation_urls(candidate, policy, target)
+            if entry.get("local_task_mode") == "model_guided_choice":
+                # The initial TargetSpec contains only the known landing page.
+                # Linked paths remain discoveries from its recorded response;
+                # no route is copied into the deterministic starting plan.
+                observation_urls = (target,)
+            else:
+                observation_urls = tuple(account.public[k] for k in ('identity_url','object_url','public_url')) if account else source_observation_urls(candidate, policy, target)
             source_private_recheck = any(r.category == "private_resource_expectation" for r in candidate.testing_rules)
             if source_private_recheck:
                 private = [r.action_or_condition.split(":anonymous:403")[0] for r in candidate.testing_rules
@@ -109,6 +115,8 @@ def execute_local_campaign(entry, body, service):
         "source_private_recheck": source_private_recheck,
         "local_burp_task": burp, "production_burp_task": production_burp,
         "local_auth_boundary": entry.get("local_auth_boundary", "off"),
+        "local_task_mode": entry.get("local_task_mode"),
+        "local_model_guided_task": entry.get("local_task_mode") == "model_guided_choice",
         "local_fixture_oracle": fixture_oracle,
         "account_boundary_contract": account.public if account else None,
         "account_environment": "KALI" if kali_account else "MACOS",
@@ -123,16 +131,25 @@ def execute_local_campaign(entry, body, service):
         service._policy = policy  # request-local only; the worker reloads the persisted session policy
         command = CreateResearch.from_input(target=target, objective=entry["task_text"][:500], scope="127.0.0.1", backend="lab")
         summary_sid = service.create_research(command).session_id
+        if entry.get("local_task_mode") == "model_guided_choice":
+            # This task has exactly two permitted target HTTP observations. The
+            # durable session budget is the execution gate, not a prompt value.
+            from ..budget.limits import BudgetScope, LimitSet
+            from ..budget.store import BudgetStore
+            from ..research.ai.config import OPENAI_LAB_GUIDED_HTTP_CAP
+            BudgetStore(service._settings.db_path).set_limit(
+                BudgetScope.SESSION, summary_sid,
+                LimitSet(call_limit=OPENAI_LAB_GUIDED_HTTP_CAP))
         if body.get("prepare_only"):
             if not (burp or kali_account):
                 raise ValueError("Viewer preparation applies only to Kali capabilities.")
             entry["prepared_session_id"] = summary_sid
             return {"status": "VIEWER_PREPARING", "session_id": summary_sid}
     result = {"task_id": "task-program-" + uuid.uuid4().hex[:12], "session_id": summary_sid,
-        "capability": "program.research_campaign", "task_plan": entry["task_plan"].to_dict(), "status": "RUNNING", "executable": "Controlled Kali Burp" if burp else "Controlled Kali Chromium" if kali_account else "Controlled browser",
+        "capability": "program.research_campaign", "task_plan": entry["task_plan"].to_dict(), "status": "RUNNING", "executable": "Controlled Kali Burp" if burp else "Controlled Kali Chromium" if kali_account else "Nova HTTP Observer over owned loopback" if entry.get("local_task_mode") == "model_guided_choice" else "Controlled browser",
         "args": ["observe.response"], "exit_code": 0, "stdout": "", "stderr": "", "duration_ms": 0,
         "presentation_pid": None, "completed_at": "", "started_at": utc_now_iso(), "interfaces": [], "target": target,
-        "summary": "Kaynak onaylandı; yalnız bu projede bounded read-only Kali/Burp gözlemi çalışıyor." if burp else "Kaynak onaylandı; yalnız bu projede bounded read-only browser araştırması çalışıyor.",
+        "summary": "Kaynak onaylandı; yalnız bu projede bounded read-only Kali/Burp gözlemi çalışıyor." if burp else "Kaynak onaylandı; model önerileri mevcut doğrulama ve yürütme kapılarından geçerek yalnız loopback HTTP Observer ile uygulanır." if entry.get("local_task_mode") == "model_guided_choice" else "Kaynak onaylandı; yalnız bu projede bounded read-only browser araştırması çalışıyor.",
         "sources": list(candidate.source_documents), "tool": "burp" if burp else "browser"}
     store = ChatStore(service._conn)
     store.record_result(cid, body.get("message_id"), result)

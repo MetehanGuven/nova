@@ -1,0 +1,25 @@
+{
+  "version": "presentation99-development-v1",
+  "author": "Codex (AI)",
+  "human_expert_review": "PENDING",
+  "model_calls": 0,
+  "status": "OFFLINE_PREPARED_NOT_RUN",
+  "targeted_tests": {
+    "command": ".venv/bin/python -m pytest bugbounty_ai/tests/test_presentation_99.py -q",
+    "passed": 14,
+    "seconds": 0.07
+  },
+  "files": {
+    "transform.py": "1466091fedd9730af5c2731afeaeba12b6ce5a7ee94b9a84ac5ea66759545ee9",
+    "FORMAT.md": "a4e8b07830c808d169b54eeb43f55e29c227d3c0b7dfba22f3e98765b468f049",
+    "system.txt": "fade499da2363bc4a82b4b42a641a287b607fc30eca5cb9d16807c6b8a65b2f7",
+    "response_schema.base.json": "241bd57622f02db683f4b58d9bdee5c9c50c033c0a842ba74872f3af636de4cc",
+    "held11.development.request.json": "e718258ac7af5640b2256f9e8eca13ab7d5351e2bcd9799a93725f7b6aa06616",
+    "held11.provenance.json": "f8acc82ca28501dde64dab9d06b35b253906b085edca73a0431ee906011dda42",
+    "presentation.lock.json": "24bfc2bd12680f1d95af6bd8e5878dd5d48884c346da992d1ee8ca02c8b40571",
+    "comparison.inputs.json": "48636b2c77b7cd2c67bf22cc35a4d31d6d958dbab971362dec4a5275813ade78",
+    "comparison.expectations.json": "f872c8030290ca8e325f2cdea3a1ad0ae7ee8ba9494eb51e520edf7ac197030f",
+    "README.md": "1d73ddd74b3239242b92216bec288ac34701c15713959dc4a0ae58251898da85"
+  },
+  "test_file_sha256": "f29cd3808a1bc69812d2573de257fd727a7ac6e52ec5b502c4867174a7a9b5b4"
+}

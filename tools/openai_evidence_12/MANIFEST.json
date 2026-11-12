@@ -1,0 +1,20 @@
+{
+  "files": {
+    "CORRECTION_NOTE_TR.md": "b9e10633788d7c15ce5b0a3d4f2be33912d0a5e8896ce246f7e8a15aaea9f96d",
+    "FREEZE.json": "e57acb8875d78033080f32b7ec5b2e1acb7bb9f742ebbf9e1b0efd46f1a8e786",
+    "GOLD_REVIEW_TR.md": "5d298e349690b73c1b4e2c2b6eef8e71a869c274d3ff299e23f3179dd6507be2",
+    "README_TR.md": "b13b0e365230b9fa94eddf6dfaba30439818f42a4f79a231cad7ccc44069ea9d",
+    "RUBRIC.json": "24c1dca763c81ae5a3733d05eb409f0435006fc122113e15088cfb9cd4606acb",
+    "SETTINGS.json": "96615ac93560cea405e59383630f4b26e11296f3decf4d8e9f5dfdd1caea29f9",
+    "expectations.json": "2cf775b661bda998483a440a54874e91ae3514d4dd5f6317636b48ac90e18499",
+    "inputs.json": "68d8dc34ac82139b02b783a48e1a49bedfd8adcaf9199defe02529b6c2fb970a",
+    "pilot.py": "fc838090031429b8d1e186e19aeda7417da5368ad33134fff2cca32855bb7826",
+    "test_package.py": "70d40d6b076e971d720896a3cb052756fcb1a4e0f3f73781dea38e012d99a844"
+  },
+  "source_files": {
+    "tools/openai_pilot_4_r2/MANIFEST.json": "3ad2fbaf0b5e43d572461500f00343a9413ebdf6ce37ebd870745140ae883554",
+    "tools/openai_pilot_4_r2/README_TR.md": "bec11971e541e185b65d6f755c96a0d42de25342af82ce854120d3e5f8e99102",
+    "tools/openai_pilot_4_r2/inputs.json": "dd447b775dca056cc04f3b800def290ce8ce5d1ed055cbea29a55d2634f2fd0d",
+    "tools/openai_pilot_4_r2/pilot.py": "7c4666b1265b4575f9d9bee09fc2a9ed2cd884e4821af016158b0ca0feefffd1"
+  }
+}

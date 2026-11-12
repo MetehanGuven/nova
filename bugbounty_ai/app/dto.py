@@ -215,10 +215,10 @@ class NextActionDTO:
 
 @dataclass(frozen=True)
 class AIBrainStatusDTO:
-    """Read-only status of the local AI reasoning advisor (Step 17).
+    """Read-only status of the AI reasoning advisor (Step 17).
 
-    Local-only: `provider` is always a local runtime (e.g. "ollama") and no cloud
-    provider, token counter, cost or usage crosses this boundary. `status` is the
+    `provider` may identify the explicit LAB-only API option; no token counter,
+    cost or usage crosses this boundary. `status` is the
     brain's typed health, never a security state -- the deterministic core stays
     safe whatever the AI status is. There is deliberately no confidence or score
     field: an AI's self-belief must never be shown as a security signal."""

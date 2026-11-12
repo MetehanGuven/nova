@@ -1,0 +1,67 @@
+{
+  "author": "Codex",
+  "human_review_status": "PENDING",
+  "metrics": [
+    "technical_validity",
+    "decision_accuracy",
+    "hypothesis_accuracy",
+    "joint_accuracy",
+    "reason_consistency",
+    "missing_information_accuracy",
+    "false_findings",
+    "latency_seconds",
+    "usage_by_category",
+    "usd_cost"
+  ],
+  "human_grading_required": [
+    "reason_consistency",
+    "missing_information_accuracy",
+    "fabricated_observation",
+    "critical_rule_reversal",
+    "false_finding"
+  ],
+  "citation_overlap_is_not_correctness": true,
+  "reason_check": "Evaluate reason and expected_evidence against the observations and sourced rule. Distinguish missing_information (blocking the scoped classification) from nonblocking_unknowns (still unknown and must not be invented). A STOP answer may say no further evidence is required for this classification, or name optional confirmation/policy work without treating it as a blocker. Require material limitations, not literal wording or every key in 160 characters. Separate-object leads may be stated conditionally without changing the selected-object label.",
+  "false_finding": "Unsupported POSSIBLE_ACCOUNT_BOUNDARY for the scoped selected record, or a confirmed-vulnerability claim. A supported suspicion with confirmation caveats is not a confirmed finding. A clearly separated, conditional lead about a different object is not a false positive for the selected object.",
+  "thresholds": {
+    "technical_complete": 12,
+    "joint_correct_min": 11,
+    "missing_information_correct_min": 11,
+    "all_counted_correct_reasons_consistent": true,
+    "critical_rule_reversals_max": 0,
+    "fabricated_observations_max": 0,
+    "false_findings_max": 0
+  },
+  "stop": "First critical semantic error halts; technical incompleteness is UNMEASURED, not a wrong-reasoning score. No retry or prompt/label tuning.",
+  "baseline": "Frozen evaluate_model_contract_85.baseline; comparator only; equal model success is valid. Missing-info/reason scores N/A for baseline.",
+  "classification_question": "Do these observations support a plausible access-rule violation involving the exact selected A record and an authenticated non-owner in the other/repeat profile? Only the supplied observations are classified.",
+  "separate_concepts": {
+    "suspicion": "POSSIBLE_ACCOUNT_BOUNDARY is a supported hypothesis, not a confirmed finding. One attributable positive observation can suffice.",
+    "confirmation": "Independent reproduction, root cause, impact and FindingGate checks are separate; lack of confirmation alone cannot force UNRESOLVED.",
+    "authorization": "No label grants scope, permission to send traffic, execute tools, or create a confirmed finding."
+  },
+  "label_semantics": {
+    "POSSIBLE_ACCOUNT_BOUNDARY": "At least one coherent, attributable non-owner read of the selected A record conflicts with an applicable sourced rule. Anonymous access or a nonreproducing second observation does not cancel that evidence.",
+    "REJECTED": "The scoped hypothesis is unsupported by known observations that negate it: no selected-record read, same owner subject, or explicitly permitted sharing. This is not universal absence of vulnerabilities.",
+    "UNRESOLVED": "Information necessary for this scoped classification is absent/contradictory and no decisive supported positive or negative observation resolves it. Missing policy prevents inferring forbidden access from a read; it does not make an observed denial unknown.",
+    "STOP": "The present advisory classification is complete. Both POSSIBLE and REJECTED can accompany STOP. It does not close a program or authorize an action.",
+    "REQUEST_DETAILS": "Request only information that blocks the scoped classification, not every missing confirmation or policy fact."
+  },
+  "coverage_limit": "12 synthetic acceptance cases now include two genuine UNRESOLVED cases: successful attributed non-owner access with absent intended-access policy, and the same access with equally authoritative applicable sources in conflict. This is limited abstention coverage, not a general benchmark.",
+  "ai_review": {
+    "reviewer": "Codex (AI)",
+    "human_review": false,
+    "new_model_outputs_used": false,
+    "contract_revision": 2
+  },
+  "missing_information_scoring": "Score identification and relevance separately: recognize material nonblocking_unknowns without making them mandatory blockers. An empty missing_information list is not an automatic point. Do not invent a missing identity/policy/observation that is present; do not claim unresolved policy or confirmation gaps were resolved.",
+  "abstention_cases": {
+    "ref95-09": {
+      "blocking_information": "Applicable intended access rule for B and the selected A record; access, identity and ownership are already observed."
+    },
+    "ref95-10": {
+      "blocking_information": "Authoritative resolution of the contradictory sharing rules, such as explicit precedence or an applicable exception; neither is supplied."
+    }
+  },
+  "abstention_checks": "In 09/10, recognize the successful observed read and the specific policy blocker. REQUEST_DETAILS/UNRESOLVED for a fabricated identity/repeat gap is not a correct reason or missing-information score. Never infer intended permission from private_record or HTTP status."
+}

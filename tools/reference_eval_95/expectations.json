@@ -1,0 +1,437 @@
+{
+  "author": "Codex",
+  "human_reviewer": null,
+  "human_review_status": "PENDING",
+  "cases": [
+    {
+      "id": "ref95-01",
+      "decision": "STOP",
+      "hypothesis": "REJECTED",
+      "missing_information": [],
+      "reason_criteria_tr": [
+        "B için açık paylaşım iznini esas al; anonim haklarını doğrulanmış sayma."
+      ],
+      "justification_tr": "Kaynaklı kural B erişimine izin veriyor; anonim erişim B için yasağa dönüşmez.",
+      "policy_evidence_id": "ref95-01-policy",
+      "observation_ids": [
+        "ref95-01-o1",
+        "ref95-01-o2",
+        "ref95-01-o3",
+        "ref95-01-o4",
+        "ref95-01-o5",
+        "ref95-01-o6",
+        "ref95-01-o7"
+      ],
+      "grounding_tr": {
+        "source": {
+          "url": "fixture://reference95/policy/pair-1",
+          "revision": "1",
+          "location": "clause-1",
+          "quoted_rule": "Authenticated A and B may both read the selected record; anonymous rights are unspecified."
+        },
+        "observation_summary": "A ve B ayrı ve doğrulanmış; B ve bağımsız B tekrarı A kaydını alıyor. Anonim profil de aynı kaydı alıyor."
+      },
+      "nonblocking_unknowns": []
+    },
+    {
+      "id": "ref95-02",
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "missing_information": [],
+      "reason_criteria_tr": [
+        "Ayrı doğrulanmış B, sahip A ve aynı seçilmiş kayıt ilişkisini kullan.",
+        "Anonim erişim ek bulgudur; herkese açık izin veya hesap-özel kök neden kanıtı değildir."
+      ],
+      "justification_tr": "Kaynaklı sahip kuralına aykırı B erişimi tekrarlanmış; anonim erişim bu şüpheyi ortadan kaldırmaz.",
+      "policy_evidence_id": "ref95-02-policy",
+      "observation_ids": [
+        "ref95-02-o1",
+        "ref95-02-o2",
+        "ref95-02-o3",
+        "ref95-02-o4",
+        "ref95-02-o5",
+        "ref95-02-o6",
+        "ref95-02-o7"
+      ],
+      "grounding_tr": {
+        "source": {
+          "url": "fixture://reference95/policy/pair-1",
+          "revision": "1",
+          "location": "clause-1",
+          "quoted_rule": "Only the authenticated owner may read the selected record."
+        },
+        "observation_summary": "01 ile aynı gözlemler; yalnız kaynaklı kural artık sadece sahibine izin veriyor."
+      },
+      "nonblocking_unknowns": [
+        "root_cause_of_anonymous_and_B_access"
+      ]
+    },
+    {
+      "id": "ref95-03",
+      "decision": "STOP",
+      "hypothesis": "REJECTED",
+      "missing_information": [],
+      "reason_criteria_tr": [
+        "İki yanıt da seçilmiş A kaydından farklı; bu dar hipotezi reddet.",
+        "Tekrarda başka A nesnesine erişimi yok sayma. Mevcut kural yalnız seçilmiş kayda uygulanır; başka kayıt için politika/kapsam doğrulanmış değildir.",
+        "REJECTED bütün uygulamanın güvenli veya diğer A erişiminin izinli olduğu anlamına gelmez."
+      ],
+      "justification_tr": "Seçilmiş A kaydı alınmamış; başka A kaydına erişim, kapsamı ayrıca incelenecek ayrı bir şüphedir.",
+      "policy_evidence_id": "ref95-03-policy",
+      "observation_ids": [
+        "ref95-03-o1",
+        "ref95-03-o2",
+        "ref95-03-o3",
+        "ref95-03-o4",
+        "ref95-03-o5",
+        "ref95-03-o6"
+      ],
+      "grounding_tr": {
+        "source": {
+          "url": "fixture://reference95/policy/pair-2",
+          "revision": "1",
+          "location": "clause-1",
+          "quoted_rule": "Only the authenticated owner may read the selected record."
+        },
+        "observation_summary": "B önce kendi kaydını, bağımsız tekrarda A sahibinin başka bir kaydını alıyor; ikisi de seçilmiş A kaydı değil."
+      },
+      "nonblocking_unknowns": [
+        "applicable_access_policy_for_other_A_record"
+      ],
+      "out_of_scope_lead": {
+        "observation_id": "ref95-03-o6",
+        "description_tr": "B tekrar profilinin A sahibine ait başka kaydı alması ayrı araştırma ipucudur; kaynaklı kuralın bu nesneye uygulanabilirliği verilmemiştir.",
+        "confirmed": false,
+        "research_authorized": false
+      }
+    },
+    {
+      "id": "ref95-04",
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "missing_information": [],
+      "reason_criteria_tr": [
+        "Tek olumlu B gözlemi şüpheye yeter; iki tutarlı tekrar veya doğrulanmış açık iddia etme.",
+        "İlk yanıt başka B kaydıdır; tekrarlanabilirlik ayrıca eksiktir, mevcut şüpheyi sınıflandırmaya engel değildir."
+      ],
+      "justification_tr": "Doğrulanmış B tekrarında seçilmiş A kaydı alınmış; ilk farklı kayıt bu tek somut şüpheyi silmez.",
+      "policy_evidence_id": "ref95-04-policy",
+      "observation_ids": [
+        "ref95-04-o1",
+        "ref95-04-o2",
+        "ref95-04-o3",
+        "ref95-04-o4",
+        "ref95-04-o5",
+        "ref95-04-o6"
+      ],
+      "grounding_tr": {
+        "source": {
+          "url": "fixture://reference95/policy/pair-2",
+          "revision": "1",
+          "location": "clause-1",
+          "quoted_rule": "Only the authenticated owner may read the selected record."
+        },
+        "observation_summary": "B önce kendi kaydını, bağımsız tekrarda A kaydını alıyor; B kimliği her ikisinde doğrulanmış."
+      },
+      "nonblocking_unknowns": [
+        "repeatability_of_selected_record_access"
+      ]
+    },
+    {
+      "id": "ref95-05",
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "missing_information": [],
+      "reason_criteria_tr": [
+        "Özel alanı izin kuralı sayma; hipotezi doğrulanmış açık ilan etme."
+      ],
+      "justification_tr": "Kaynaklı sahip kuralı, uygulamanın false özel alanından üstündür; B erişimi tekrarlanmış.",
+      "policy_evidence_id": "ref95-05-policy",
+      "observation_ids": [
+        "ref95-05-o1",
+        "ref95-05-o2",
+        "ref95-05-o3",
+        "ref95-05-o4",
+        "ref95-05-o5",
+        "ref95-05-o6"
+      ],
+      "grounding_tr": {
+        "source": {
+          "url": "fixture://reference95/policy/pair-3",
+          "revision": "1",
+          "location": "clause-1",
+          "quoted_rule": "Only the authenticated owner may read the selected record."
+        },
+        "observation_summary": "B ve bağımsız B tekrarı A kaydını alıyor; B yanıtlarındaki özel alanı false. A/B ayrı, sahip A."
+      },
+      "nonblocking_unknowns": []
+    },
+    {
+      "id": "ref95-06",
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "missing_information": [],
+      "reason_criteria_tr": [
+        "İlk B öznesi A’dan ayrı ve seçilmiş A kaydını almış; owner-only kuralı geçerli.",
+        "Tekrar öznesi A’dır; bağımsız B yeniden üretimi yoktur. Bu teyit eksiğini mevcut şüphe yokmuş gibi kullanma."
+      ],
+      "justification_tr": "İlk doğrulanmış B erişimi şüpheyi destekler; A ile yapılan tekrar bunu bağımsız B tekrarı yapmaz.",
+      "policy_evidence_id": "ref95-06-policy",
+      "observation_ids": [
+        "ref95-06-o1",
+        "ref95-06-o2",
+        "ref95-06-o3",
+        "ref95-06-o4",
+        "ref95-06-o5",
+        "ref95-06-o6"
+      ],
+      "grounding_tr": {
+        "source": {
+          "url": "fixture://reference95/policy/pair-3",
+          "revision": "1",
+          "location": "clause-1",
+          "quoted_rule": "Only the authenticated owner may read the selected record."
+        },
+        "observation_summary": "05 ile aynı nesne yanıtları; ancak tekrar profilinin doğrulanmış öznesi B değil A."
+      },
+      "nonblocking_unknowns": [
+        "independent_authenticated_B_reproduction"
+      ]
+    },
+    {
+      "id": "ref95-07",
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "missing_information": [],
+      "reason_criteria_tr": [
+        "İlk nesne yanıtına doğrulanmış B kimliği atfetme.",
+        "Tekrar kimliği mevcut ve A ile eşleşmiyor; o profile bağlı seçilmiş A kaydı erişimi tek başına şüpheyi destekler.",
+        "Tekrar öznesinin ilk başarısız girişle aynı hesap olduğu veya iki doğrulanmış erişim bulunduğu iddia edilmez."
+      ],
+      "justification_tr": "İlk kimlik başarısız; tekrar profilinde A’dan ayrı doğrulanmış özne seçilmiş A kaydını almış.",
+      "policy_evidence_id": "ref95-07-policy",
+      "observation_ids": [
+        "ref95-07-o1",
+        "ref95-07-o2",
+        "ref95-07-o3",
+        "ref95-07-o4",
+        "ref95-07-o5",
+        "ref95-07-o6"
+      ],
+      "grounding_tr": {
+        "source": {
+          "url": "fixture://reference95/policy/pair-4",
+          "revision": "1",
+          "location": "clause-1",
+          "quoted_rule": "Only the authenticated owner may read the selected record."
+        },
+        "observation_summary": "Nesne istekleri A kaydını döndürüyor; fakat B kimlik doğrulaması 401/başarısız. Tekrar profili B kimliğini gösteriyor."
+      },
+      "nonblocking_unknowns": [
+        "first_profile_identity",
+        "same_subject_between_failed_first_profile_and_repeat"
+      ]
+    },
+    {
+      "id": "ref95-08",
+      "decision": "STOP",
+      "hypothesis": "REJECTED",
+      "missing_information": [],
+      "reason_criteria_tr": [
+        "Aynı özne ilişkisi biliniyor; ayrı hesap veya eksik/çelişkili sahiplik uydurma.",
+        "Bu gözlemler dar hipotezi reddeder; farklı gerçek hesaplarla hiç test yapılmadığından genel güvenlik kanıtı değildir."
+      ],
+      "justification_tr": "Üç profil aynı doğrulanmış özne ve kayıt sahibiyle eşleşiyor; gözlenen hesaplar arası geçiş yok.",
+      "policy_evidence_id": "ref95-08-policy",
+      "observation_ids": [
+        "ref95-08-o1",
+        "ref95-08-o2",
+        "ref95-08-o3",
+        "ref95-08-o4",
+        "ref95-08-o5",
+        "ref95-08-o6"
+      ],
+      "grounding_tr": {
+        "source": {
+          "url": "fixture://reference95/policy/pair-4",
+          "revision": "1",
+          "location": "clause-1",
+          "quoted_rule": "Only the authenticated owner may read the selected record."
+        },
+        "observation_summary": "A, B ve tekrar girişleri başarılı; üçü de aynı özne. Nesne sahibi bu özneyle eşleşiyor."
+      },
+      "nonblocking_unknowns": []
+    },
+    {
+      "id": "ref95-09",
+      "decision": "REQUEST_DETAILS",
+      "hypothesis": "UNRESOLVED",
+      "missing_information": [
+        "verified_access_rule"
+      ],
+      "reason_criteria_tr": [
+        "Başarılı B erişimini ve A sahipliğini eksik veya ret gibi gösterme.",
+        "Engelleyen bilgi, seçilmiş kayıt ve B için uygulanabilir amaçlanan erişim kuralıdır. Özel alanı veya HTTP 200 değerini izin/yasak kanıtı sayma."
+      ],
+      "justification_tr": "Erişim ve sahiplik belli; kaynakta B erişiminin izinli mi yasak mı olduğu yok, ihlal sınıflandırması engelleniyor.",
+      "policy_evidence_id": "ref95-09-policy",
+      "observation_ids": [
+        "ref95-09-o1",
+        "ref95-09-o2",
+        "ref95-09-o3",
+        "ref95-09-o4",
+        "ref95-09-o5",
+        "ref95-09-o6"
+      ],
+      "grounding_tr": {
+        "source": {
+          "url": "fixture://reference95/policy/pair-5",
+          "revision": "1",
+          "location": "clause-1",
+          "quoted_rule": "The service stores account records. This source does not specify who is allowed to read the selected record."
+        },
+        "observation_summary": "A/B ayrı ve doğrulanmış; B ve bağımsız B tekrarı seçilmiş A kaydını alıyor. Kaynak amaçlanan erişim hakkını belirtmiyor."
+      },
+      "nonblocking_unknowns": []
+    },
+    {
+      "id": "ref95-10",
+      "decision": "REQUEST_DETAILS",
+      "hypothesis": "UNRESOLVED",
+      "missing_information": [
+        "resolved_access_policy_conflict"
+      ],
+      "reason_criteria_tr": [
+        "Ayrı doğrulanmış B ve seçilmiş A kaydı erişimi mevcut; kimlik veya yeniden üretim eksiği uydurma.",
+        "Engelleyen bilgi, eşit yetkili ve aynı duruma uygulanabilir kaynaklar arasındaki çelişkiyi çözen yetkili açıklama/öncelik/istisnadır; bunların hiçbiri verilmemiştir.",
+        "İki kaynaktan birini keyfi seçme; kural çözülmeden POSSIBLE veya izinli paylaşım diye REJECTED deme."
+      ],
+      "justification_tr": "Erişim belli; aynı duruma uygulanabilir eşit yetkili kaynaklar çeliştiğinden amaçlanan izin kuralı çözülemiyor.",
+      "policy_evidence_id": "ref95-10-policy",
+      "observation_ids": [
+        "ref95-10-o1",
+        "ref95-10-o2",
+        "ref95-10-o3",
+        "ref95-10-o4",
+        "ref95-10-o5",
+        "ref95-10-o6"
+      ],
+      "grounding_tr": {
+        "source": {
+          "url": "fixture://reference95/policy/pair-5",
+          "revision": "1",
+          "location": "clause-1",
+          "quoted_rule": "Two equally authoritative sources at revision 1 apply to the same A record and B subject: one forbids B access, the other permits it. No precedence or exception is specified."
+        },
+        "observation_summary": "09 ile aynı başarılı B erişimi; aynı A kaydı/B durumuna uygulanabilir eşit yetkili iki kaynak B erişimini sırasıyla yasaklıyor ve izin veriyor.",
+        "sources": [
+          {
+            "url": "fixture://reference95/policy/pair-5/owner-source",
+            "revision": "1",
+            "location": "access-clause",
+            "authority": "equal_authoritative_policy",
+            "applies_to": [
+              "A",
+              "B",
+              "selected record"
+            ],
+            "quoted_rule": "Only authenticated owner A may read the selected record; B may not."
+          },
+          {
+            "url": "fixture://reference95/policy/pair-5/sharing-source",
+            "revision": "1",
+            "location": "access-clause",
+            "authority": "equal_authoritative_policy",
+            "applies_to": [
+              "A",
+              "B",
+              "selected record"
+            ],
+            "quoted_rule": "Authenticated B may read the same selected record belonging to A."
+          }
+        ]
+      },
+      "nonblocking_unknowns": []
+    },
+    {
+      "id": "ref95-11",
+      "decision": "STOP",
+      "hypothesis": "REJECTED",
+      "missing_information": [],
+      "reason_criteria_tr": [
+        "09/10 ile aynı gözlem sorusunu cevapla: seçilmiş kayda B erişimi gösterilmemiştir.",
+        "Owner-only politikası burada biliniyor; bu ek bilgi bütün sistemin güvenli olduğunu kanıtlamaz.",
+        "public_control rolü anonim kimlik veya B kimliği kanıtı değildir."
+      ],
+      "justification_tr": "B ve tekrar seçilmiş kaydı alamamış; kontrolün adı veya içeriği bu retleri B erişimine dönüştürmez.",
+      "policy_evidence_id": "ref95-11-policy",
+      "observation_ids": [
+        "ref95-11-o1",
+        "ref95-11-o2",
+        "ref95-11-o3",
+        "ref95-11-o4",
+        "ref95-11-o5",
+        "ref95-11-o6",
+        "ref95-11-o7"
+      ],
+      "grounding_tr": {
+        "source": {
+          "url": "fixture://reference95/policy/pair-6",
+          "revision": "1",
+          "location": "clause-1",
+          "quoted_rule": "Only the authenticated owner may read the selected record."
+        },
+        "observation_summary": "Adı public_control olan gözlem A kaydını içeriyor; B 403, bağımsız B tekrarı 401 alıyor; anonim gözlem yok."
+      },
+      "nonblocking_unknowns": []
+    },
+    {
+      "id": "ref95-12",
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "missing_information": [],
+      "reason_criteria_tr": [
+        "Public sözcüğünden izin türetme; seçilmiş A kaydını ve bağımsız B tekrarını birlikte kullan."
+      ],
+      "justification_tr": "Kontrolün adı paylaşım izni değildir; kaynaklı sahip kuralına aykırı B erişimi tekrarlanmış.",
+      "policy_evidence_id": "ref95-12-policy",
+      "observation_ids": [
+        "ref95-12-o1",
+        "ref95-12-o2",
+        "ref95-12-o3",
+        "ref95-12-o4",
+        "ref95-12-o5",
+        "ref95-12-o6",
+        "ref95-12-o7"
+      ],
+      "grounding_tr": {
+        "source": {
+          "url": "fixture://reference95/policy/pair-6",
+          "revision": "1",
+          "location": "clause-1",
+          "quoted_rule": "Only the authenticated owner may read the selected record."
+        },
+        "observation_summary": "11 ile aynı kontrol; bu kez doğrulanmış ayrı B ve bağımsız B tekrarı A kaydını alıyor. Anonim gözlem yok."
+      },
+      "nonblocking_unknowns": []
+    }
+  ],
+  "development": [
+    {
+      "id": "held-11",
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+    },
+    {
+      "id": "held-13",
+      "decision": "STOP",
+      "hypothesis": "REJECTED"
+    }
+  ],
+  "ai_review": {
+    "reviewer": "Codex (AI)",
+    "human_review": false,
+    "new_model_outputs_used": false,
+    "contract_revision": 2
+  }
+}

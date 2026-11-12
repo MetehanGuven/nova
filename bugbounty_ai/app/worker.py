@@ -278,6 +278,7 @@ class ResearchWorker:
                 substate=report.substate.value,
                 executed=report.executed,
                 finding_count=len(report.findings))
+            self._close_session_after_loop(thread_conn, session_id, report.stop_reason.value)
         except BaseException as exc:  # noqa: BLE001 - category only, never a trace
             status = WorkerStatus(session_id=session_id, running=False,
                                   error_category=type(exc).__name__)
@@ -336,6 +337,9 @@ class ResearchWorker:
         policy = ProgramStore(conn).load(row["program"], row["policy_version"]) or self._policy
         if policy.program != row["program"] or policy.policy_version != row["policy_version"]:
             raise WorkerError("Session policy is unavailable or mismatched")
+        if (policy.metadata or {}).get("local_model_guided_task") is True:
+            return self._run_local_model_guided_choice(
+                conn, session_id, spec, machine, rs, policy)
         if (policy.metadata or {}).get("local_browser_task"):
             return self._run_local_browser(conn, session_id, spec, machine, rs, policy)
         if (policy.metadata or {}).get("local_burp_task"):
@@ -358,6 +362,60 @@ class ResearchWorker:
             registry = default_http_observer_registry()
         loop = ResearchLoop(rs, runner, policy, config=self._loop_config,
                             registry=registry, ai_brain=self._ai_brain)
+        return loop.run(spec)
+
+    def _run_local_model_guided_choice(self, conn, sid, spec, machine, rs, policy):
+        """Run the narrow model-choice check on the existing HTTP Observer path.
+
+        The fixture response provides discovery data; max_depth=0 prevents the
+        deterministic crawler from pre-seeding/fetching linked routes. Only a
+        model proposal can add the next candidate, which still runs through the
+        ordinary scheduler, ToolAdapter, ExecutionBoundary and ExperimentRunner.
+        """
+        from ..research.loop import ResearchLoop, LoopConfig
+        from ..research.runner import ExperimentRunner
+        from ..research.decision import CRAWL_CLASS
+        from ..scope.guard import ScopeGuard
+        from ..budget.store import BudgetStore
+        from ..tools.execution_backend import build_executor
+        from ..tools.http_observer import default_http_observer_registry
+        from ..research.ai.config import (
+            OPENAI_LAB_GUIDED_PROFILE, OPENAI_LAB_GUIDED_CALL_CAP,
+            OPENAI_LAB_GUIDED_ITERATION_CAP,
+        )
+
+        lab = getattr(self, "_local_lab", None)
+        target = conn.execute(
+            "SELECT target FROM research_sessions WHERE session_id=?", (sid,)
+        ).fetchone()
+        ai_config = getattr(self._ai_brain, "config", None)
+        if (lab is None or lab.layout != "guided" or lab.auth_boundary != "off"
+                or not target or target[0] != lab.target_url
+                or getattr(ai_config, "provider", None) != "openai_lab"
+                or getattr(ai_config, "openai_lab_profile", None) != OPENAI_LAB_GUIDED_PROFILE):
+            raise WorkerError("Owned model-guided loopback profile unavailable; no fallback")
+
+        guard = ScopeGuard()
+        executor = build_executor(
+            ExecutionBackend.LAB, conn=conn, session_id=sid,
+            web_discovery=True, transport=self._transport)
+        runner = ExperimentRunner(
+            conn=conn, session_id=sid, machine=machine, scope_guard=guard,
+            approval_gate=rs.approval_gate(),
+            budget_store=BudgetStore(self._settings.db_path),
+            resource_governor=self._resource_governor, executor=executor)
+        registry = default_http_observer_registry()
+        loop = ResearchLoop(
+            rs, runner, policy, registry=registry, scope_guard=guard,
+            config=LoopConfig(
+                max_iterations=OPENAI_LAB_GUIDED_ITERATION_CAP,
+                max_pages=2, max_depth=0,
+                vuln_classes=(CRAWL_CLASS,),
+                max_ai_consultations=OPENAI_LAB_GUIDED_CALL_CAP,
+                consult_initial_scoping=False,
+                ai_allowed_vuln_classes=(CRAWL_CLASS,),
+                synthesize_crawl_findings=False),
+            ai_brain=self._ai_brain)
         return loop.run(spec)
 
     def _run_local_burp(self, conn, sid, spec, machine, rs, policy):
@@ -452,11 +510,37 @@ class ResearchWorker:
                 approval_gate=rs.approval_gate(), budget_store=BudgetStore(self._settings.db_path),
                 resource_governor=self._resource_governor, executor=executor)
             registry = default_browser_registry()
+            # The explicitly enabled OpenAI LAB advisor may use the provider's
+            # existing two-call durable cap for the observation-feedback turn.
+            # Other local advisors retain the historical one-consultation
+            # browser-task limit. No provider retry or alternate route is added.
+            ai_consultation_cap = 1
+            ai_config = getattr(self._ai_brain, "config", None)
+            if (getattr(ai_config, "provider", None) == "openai_lab"
+                    and getattr(ai_config, "openai_lab_enabled", False)):
+                from ..research.ai.config import OPENAI_LAB_CALL_CAP
+                ai_consultation_cap = min(
+                    OPENAI_LAB_CALL_CAP,
+                    int(getattr(ai_config, "max_consultations", 1)),
+                )
+            local_boundary_mode = (policy.metadata or {}).get("local_auth_boundary")
+            if (getattr(ai_config, "provider", None) == "openai_lab"
+                    and getattr(ai_config, "openai_lab_enabled", False)
+                    and local_boundary_mode in ("vulnerable", "fixed")):
+                from ..research.ai.config import OPENAI_LAB_LOCAL_RESEARCH_ITERATION_CAP
+                local_iteration_cap = OPENAI_LAB_LOCAL_RESEARCH_ITERATION_CAP
+            else:
+                # Preserve the historical browser task bound for every other
+                # provider/task; this is not a global LoopConfig change.
+                local_iteration_cap = 3
             report = ResearchLoop(rs, runner, policy, registry=registry, scope_guard=guard,
                 orchestrator=ResearchOrchestrator(ToolSelector(registry, backend=ExecutionBackend.BROWSER)),
-                # The three endpoints came from the approved source. Do not
-                # turn links discovered in a target page into extra requests.
-                config=LoopConfig(max_iterations=3, max_pages=3, max_depth=0, vuln_classes=("PUBLIC_RESOURCE",), max_ai_consultations=1),
+                # This isolated OpenAI LAB task uses three distinct loop
+                # observations (landing, private path, public control). The
+                # owned boundary validator makes its independent private
+                # repeat afterward, through the same gates, outside this loop
+                # iteration count. Do not follow arbitrary page links.
+                config=LoopConfig(max_iterations=local_iteration_cap, max_pages=3, max_depth=0, vuln_classes=("PUBLIC_RESOURCE",), max_ai_consultations=ai_consultation_cap),
                 ai_brain=self._ai_brain).run(spec)
             if (policy.metadata or {}).get("local_auth_boundary") in ("vulnerable", "fixed"):
                 lab = getattr(self, "_local_lab", None)
@@ -487,3 +571,32 @@ class ResearchWorker:
             machine.fail(actor=Actor.SYSTEM, reason="loop_error")
         except Exception:  # noqa: BLE001 - never let cleanup raise out of a thread
             return
+
+    def _close_session_after_loop(self, conn, session_id: str, stop_reason: str) -> None:
+        """Close a normally returned worker through SessionMachine's public API.
+
+        A loop stop is not task success: report criteria decide that separately.
+        This applies to campaign-task workers, whose terminal task result must
+        not leave a RUNNING session behind. Lower-level research sessions that
+        have no campaign task retain their existing operator-managed lifecycle.
+        The existing emergency latch always wins.
+        """
+        task_row = conn.execute(
+            """SELECT 1 FROM chat_tasks
+               WHERE session_id=? AND capability='program.research_campaign'
+                 AND status='RUNNING' LIMIT 1""",
+            (session_id,),
+        ).fetchone()
+        if task_row is None:
+            return
+        machine = self._load_machine(conn, session_id)
+        if machine.state is SessionState.EMERGENCY_STOPPED:
+            return
+        if stop_reason == "EMERGENCY_STOP" or machine.kill_switch_engaged():
+            if machine.state in (SessionState.CREATED, SessionState.RUNNING,
+                                 SessionState.PAUSED, SessionState.STOPPING,
+                                 SessionState.RECOVERING, SessionState.FAILED):
+                machine.emergency_stop(actor=Actor.SYSTEM, reason="loop_emergency_stop")
+            return
+        if machine.state is SessionState.RUNNING:
+            machine.stop(actor=Actor.SYSTEM)

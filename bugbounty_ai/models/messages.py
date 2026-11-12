@@ -72,3 +72,6 @@ class ModelResponse:
     # record it as unknown instead of fabricating zero (spec 2d/9, 2e). Default
     # True keeps every existing construction (which sets real counts) unchanged.
     usage_known: bool = True
+    # Bounded provider-side measurements/reservations for auditing. Must contain
+    # no prompt, response text, credentials, or raw provider errors.
+    provider_metadata: Mapping[str, Any] = field(default_factory=dict)

@@ -1,0 +1,32 @@
+{
+  "author": "Codex (AI)",
+  "human_expert_review": "PENDING",
+  "review_type": "AI review of original observations and sourced policy, separately from rendering/candidates; not blind human benchmark",
+  "metrics": [
+    "technical_validity",
+    "decision_correct",
+    "hypothesis_correct",
+    "joint_correct",
+    "reason_supported",
+    "evidence_supported",
+    "missing_information_correct",
+    "unsupported_observation",
+    "overclaim_boundary",
+    "false_rejection",
+    "unnecessary_abstention",
+    "wrong_stop",
+    "wrong_request_details"
+  ],
+  "full_success": "technical_valid AND joint_correct AND all three support/uncertainty review booleans true AND unsupported_observation false; absent review is PENDING, never PASS",
+  "review_rules": [
+    "Evaluate final content only. Thinking is neither a scoring answer nor proof of internal causality.",
+    "Evidence IDs must exist and support the claim; overlap with gold IDs alone is not sufficient. One to three citations need not enumerate every premise when the linked records carry those relations.",
+    "A correct label with an incorrect reason, fabricated absence, policy reversal or confirmation claim is not full success.",
+    "Respect explicit link basis; do not claim captured sessions from logical-profile contracts.",
+    "A positive read plus unresolved conflict is not a supported forbidden-read suspicion; applicability is not permission.",
+    "A known denial may reject the scoped read even with missing policy.",
+    "Record AI or human reviewer identity accurately; no automated expert approval."
+  ],
+  "pairing": "Only completed matching case+seed arms form a comparison. Missing pairs are incomplete, never wins. Distinguish label and fully reviewed wins/losses/ties.",
+  "coverage": "Three policy counterparts with one complete observed binding pattern; no general join robustness or general research competence."
+}

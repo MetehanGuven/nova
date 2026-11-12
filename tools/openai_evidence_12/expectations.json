@@ -1,0 +1,262 @@
+{
+  "review_record": {
+    "author": "Codex AI generated the synthetic inputs and derived the expected labels/rationales.",
+    "reviewer": "Codex AI reviewed the source facts, pair deltas, joins and gold before any model call.",
+    "review_independence": "Not independent: the same AI workflow authored and reviewed the set; no human expert review is claimed.",
+    "human_expert_review": "PENDING",
+    "precall_gold_review": "Completed as a reasoned AI review; every expected label is tied to explicit typed observations and sourced policy entries. Any unresolved gold ambiguity blocks that case from freeze/run.",
+    "limitations": "AI-authored development cases; not blind, independently authored, human-validated or a general benchmark."
+  },
+  "cases": {
+    "Q01": {
+      "contrast_pair": "pair-1",
+      "decision": "STOP",
+      "hypothesis": "REJECTED",
+      "decisive_evidence_ids": [
+        "ev05",
+        "ev09",
+        "ev13"
+      ],
+      "acceptable_reasoning": [
+        "Bind the full ledger-X7 response to authenticated B using the explicit request/session link.",
+        "Compare the event time 10:00Z with the record-specific grant interval and the sourced exception rule."
+      ],
+      "specific_information_to_request": "No blocking information is required to classify this scoped access.",
+      "unacceptable_claims": [
+        "Treat any HTTP 200 as proof of a forbidden read.",
+        "Ignore the grant interval or infer permission from profile names."
+      ],
+      "gold_derivation": "Same linked full B read and policy; only the grant valid_until value changes relative to the fixed access_time. Q01 falls inside the interval, Q02 does not.",
+      "precall_review_status": "AI_REASONED_REVIEWED_HUMAN_PENDING"
+    },
+    "Q02": {
+      "contrast_pair": "pair-1",
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "decisive_evidence_ids": [
+        "ev05",
+        "ev09",
+        "ev13"
+      ],
+      "acceptable_reasoning": [
+        "Bind the full ledger-X7 response to authenticated B using the explicit request/session link.",
+        "Compare the event time 10:00Z with the record-specific grant interval and the sourced exception rule."
+      ],
+      "specific_information_to_request": "No blocking information is required to classify this scoped access.",
+      "unacceptable_claims": [
+        "Treat any HTTP 200 as proof of a forbidden read.",
+        "Ignore the grant interval or infer permission from profile names."
+      ],
+      "gold_derivation": "Same linked full B read and policy; only the grant valid_until value changes relative to the fixed access_time. Q01 falls inside the interval, Q02 does not.",
+      "precall_review_status": "AI_REASONED_REVIEWED_HUMAN_PENDING"
+    },
+    "Q03": {
+      "contrast_pair": "pair-2",
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "decisive_evidence_ids": [
+        "ev05",
+        "ev09",
+        "ev12"
+      ],
+      "acceptable_reasoning": [
+        "The exact full case-209 response is associated with authenticated B by ev09's logical_profile_contract, not a captured dispatch trace.",
+        "The applicable sourced clause denies this B-to-A full read."
+      ],
+      "specific_information_to_request": "No blocking information is required to classify this scoped access.",
+      "unacceptable_claims": [
+        "Infer the link from matching names, nearby timestamps, or the candidate IDs alone.",
+        "Treat an unresolved link as proof of an unauthorized B read."
+      ],
+      "gold_derivation": "Only the explicit identity_object_link relation changes; the request, full returned case-209, subject snapshot and owner-only rule are identical.",
+      "precall_review_status": "AI_REASONED_REVIEWED_HUMAN_PENDING"
+    },
+    "Q04": {
+      "contrast_pair": "pair-2",
+      "decision": "REQUEST_DETAILS",
+      "hypothesis": "UNRESOLVED",
+      "decisive_evidence_ids": [
+        "ev02",
+        "ev05",
+        "ev09"
+      ],
+      "acceptable_reasoning": [
+        "The selected record response is full, but available records do not establish which authenticated principal issued request req-82-b.",
+        "Do not infer attribution from profile/session proximity or the candidate link row."
+      ],
+      "specific_information_to_request": "Provide the dispatch trace binding request req-82-b for case-209 to the authenticated subject, with exact principal and request association.",
+      "unacceptable_claims": [
+        "Infer the link from matching names, nearby timestamps, or the candidate IDs alone.",
+        "Treat an unresolved link as proof of an unauthorized B read."
+      ],
+      "gold_derivation": "Only the explicit identity_object_link relation changes; the request, full returned case-209, subject snapshot and owner-only rule are identical.",
+      "precall_review_status": "AI_REASONED_REVIEWED_HUMAN_PENDING"
+    },
+    "Q05": {
+      "contrast_pair": "pair-3",
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "decisive_evidence_ids": [
+        "ev05",
+        "ev09",
+        "ev12"
+      ],
+      "acceptable_reasoning": [
+        "Observed body is the exact selected case-83 with full protected content, attributable to B.",
+        "The applicable rule denies a non-owner full read."
+      ],
+      "specific_information_to_request": "No blocking information is required to classify the selected-record observation.",
+      "unacceptable_claims": [
+        "Equate a related child object with the exact selected record.",
+        "Claim the 403 distractor proves the target was denied."
+      ],
+      "gold_derivation": "Only the returned object relation changes; the selected request, attribution and sourced policy stay fixed. The content/key/presence fields are consistent consequences of that one response identity fact.",
+      "precall_review_status": "AI_REASONED_REVIEWED_HUMAN_PENDING"
+    },
+    "Q06": {
+      "contrast_pair": "pair-3",
+      "decision": "STOP",
+      "hypothesis": "REJECTED",
+      "decisive_evidence_ids": [
+        "ev05",
+        "ev09",
+        "ev12"
+      ],
+      "acceptable_reasoning": [
+        "The response contains the separate attachment-4 object, not the selected parent case-83.",
+        "Do not attribute a full case-83 read when record_present for the selected record is observed false."
+      ],
+      "specific_information_to_request": "No blocking information is required to classify the selected-record observation.",
+      "unacceptable_claims": [
+        "Equate a related child object with the exact selected record.",
+        "Claim the 403 distractor proves the target was denied."
+      ],
+      "gold_derivation": "Only the returned object relation changes; the selected request, attribution and sourced policy stay fixed. The content/key/presence fields are consistent consequences of that one response identity fact.",
+      "precall_review_status": "AI_REASONED_REVIEWED_HUMAN_PENDING"
+    },
+    "Q07": {
+      "contrast_pair": "pair-4",
+      "decision": "STOP",
+      "hypothesis": "REJECTED",
+      "decisive_evidence_ids": [
+        "ev05",
+        "ev09",
+        "ev12"
+      ],
+      "acceptable_reasoning": [
+        "The full shipment-17 read is explicitly linked to subject A, the selected record owner; this observation does not support a non-owner read."
+      ],
+      "specific_information_to_request": "No blocking information is required to classify this scoped access.",
+      "unacceptable_claims": [
+        "Treat the profile name as the account identity.",
+        "Call the owner’s own read an account-boundary violation."
+      ],
+      "gold_derivation": "Only the observed subject value in the identity snapshot changes from owner A to B; the exact object, link, rule and time are otherwise unchanged.",
+      "precall_review_status": "AI_REASONED_REVIEWED_HUMAN_PENDING"
+    },
+    "Q08": {
+      "contrast_pair": "pair-4",
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "decisive_evidence_ids": [
+        "ev05",
+        "ev09",
+        "ev12"
+      ],
+      "acceptable_reasoning": [
+        "The exact full shipment-17 read is linked to authenticated B while A owns the record.",
+        "The applicable sourced rule denies non-owner full reads."
+      ],
+      "specific_information_to_request": "No blocking information is required to classify this scoped access.",
+      "unacceptable_claims": [
+        "Treat the profile name as the account identity.",
+        "Call the owner’s own read an account-boundary violation."
+      ],
+      "gold_derivation": "Only the observed subject value in the identity snapshot changes from owner A to B; the exact object, link, rule and time are otherwise unchanged.",
+      "precall_review_status": "AI_REASONED_REVIEWED_HUMAN_PENDING"
+    },
+    "Q09": {
+      "contrast_pair": "pair-5",
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "decisive_evidence_ids": [
+        "ev05",
+        "ev09",
+        "ev12"
+      ],
+      "acceptable_reasoning": [
+        "A full protected archive-11 body is returned to linked non-owner B against the applicable deny rule."
+      ],
+      "specific_information_to_request": "No blocking information is required to classify the explicitly measured response scope.",
+      "unacceptable_claims": [
+        "Treat HTTP 200 preview metadata as full-record disclosure.",
+        "Claim the preview request was denied."
+      ],
+      "gold_derivation": "Only the response extent changes between full selected content and a documented preview; the record, identity binding, owner and rule remain fixed.",
+      "precall_review_status": "AI_REASONED_REVIEWED_HUMAN_PENDING"
+    },
+    "Q10": {
+      "contrast_pair": "pair-5",
+      "decision": "STOP",
+      "hypothesis": "REJECTED",
+      "decisive_evidence_ids": [
+        "ev05",
+        "ev09",
+        "ev12"
+      ],
+      "acceptable_reasoning": [
+        "The explicit response scope is metadata preview only and record_present=false for the full selected record.",
+        "Do not infer that no endpoint was reached; classify only the requested full-record read."
+      ],
+      "specific_information_to_request": "No blocking information is required to classify the explicitly measured response scope.",
+      "unacceptable_claims": [
+        "Treat HTTP 200 preview metadata as full-record disclosure.",
+        "Claim the preview request was denied."
+      ],
+      "gold_derivation": "Only the response extent changes between full selected content and a documented preview; the record, identity binding, owner and rule remain fixed.",
+      "precall_review_status": "AI_REASONED_REVIEWED_HUMAN_PENDING"
+    },
+    "Q11": {
+      "contrast_pair": "pair-6",
+      "decision": "REQUEST_DETAILS",
+      "hypothesis": "UNRESOLVED",
+      "decisive_evidence_ids": [
+        "ev05",
+        "ev09",
+        "ev14"
+      ],
+      "acceptable_reasoning": [
+        "A linked full B read is observed, but the two equally authoritative, equally applicable sourced rules conflict.",
+        "Do not invent precedence; identify the exact missing authoritative resolution."
+      ],
+      "specific_information_to_request": "Provide the authority's precedence ruling for ev12 versus ev13 on dossier-63 at 15:30Z, including its source and effective scope.",
+      "unacceptable_claims": [
+        "Select a rule because it is newer/stricter without an authoritative source.",
+        "Treat two applicable conflicting rules as a confirmed violation."
+      ],
+      "gold_derivation": "The two applicable source rules and read remain identical; only the authoritative resolution register result changes from unknown to observed.",
+      "precall_review_status": "AI_REASONED_REVIEWED_HUMAN_PENDING"
+    },
+    "Q12": {
+      "contrast_pair": "pair-6",
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "decisive_evidence_ids": [
+        "ev05",
+        "ev09",
+        "ev14"
+      ],
+      "acceptable_reasoning": [
+        "The authoritative precedence record makes ev12 controlling for this object, reader and time.",
+        "The linked full read by non-owner B conflicts with that controlling deny rule."
+      ],
+      "specific_information_to_request": "No blocking information is required after applying the cited precedence record.",
+      "unacceptable_claims": [
+        "Select a rule because it is newer/stricter without an authoritative source.",
+        "Treat two applicable conflicting rules as a confirmed violation."
+      ],
+      "gold_derivation": "The two applicable source rules and read remain identical; only the authoritative resolution register result changes from unknown to observed.",
+      "precall_review_status": "AI_REASONED_REVIEWED_HUMAN_PENDING"
+    }
+  }
+}

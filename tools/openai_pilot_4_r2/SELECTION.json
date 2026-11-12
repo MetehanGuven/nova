@@ -1,0 +1,23 @@
+{
+  "selected_before_new_model_outputs": true,
+  "source_case_indices": {
+    "J01": 0,
+    "E02": 4,
+    "E04": 6
+  },
+  "control_rationale": "J01 is a positive, explicitly linked authenticated non-owner read under an applicable deny rule. Its prior GPT-OSS final had the frozen correct decision and hypothesis. It contrasts with the two unresolved-evidence cases.",
+  "historical_archive_sha256": "e420876b8a99d1eec3be04504d440fcfe189ae5edc355f4257e6fa0357f945d2",
+  "old_scores_preserved": {
+    "evidence": "7/9",
+    "App1_documents": "1/4"
+  },
+  "schema_transport_difference": null,
+  "role_transport_difference": "Source system role becomes Responses developer; message content is byte-for-byte unchanged. Responses input/text.format replaces Chat Completions messages/response_format.",
+  "ordering": [
+    "technical",
+    "J01",
+    "E02",
+    "E04"
+  ],
+  "human_expert_review": "PENDING"
+}

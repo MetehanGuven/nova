@@ -16,6 +16,7 @@ under three hard rules:
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 from enum import Enum
 from urllib.parse import urlsplit
 
@@ -258,6 +259,7 @@ class ResearchContextBuilder:
     def build(self, rs, policy=None, decision=None, *,
               last_iteration=None, rejected_proposals=()) -> ResearchContext:
         cfg = self._cfg
+        guided = (getattr(policy, "metadata", None) or {}).get("local_task_mode") == "model_guided_choice"
         target = _r(rs.target or "")
         graph = rs.graph()
 
@@ -298,11 +300,21 @@ class ResearchContextBuilder:
         # Web discovery artifacts
         artifacts_lines = []
         try:
-            from ..artifact import WebArtifactStore
+            from ..artifact import WebArtifactStore, KIND_DISCOVERY
             art_store = WebArtifactStore(rs.conn, rs.session_id)
             for a in sorted(art_store.all(), key=lambda x: (x.kind, x.created_at, x.artifact_id)):
                 st = f"status={a.status}" if a.status is not None else "status=-"
-                artifacts_lines.append(_r(f"[{a.kind}] {a.source_url} -> {st} size={a.size}"))
+                line = f"[{a.kind}] {a.source_url} -> {st} size={a.size}"
+                if guided:
+                    line += f" artifact_id={a.artifact_id} experiment_id={a.experiment_id} truncated={a.truncated}"
+                    if a.kind == KIND_DISCOVERY:
+                        # Observed parser output, including empty collections,
+                        # not a ranked next-action recommendation or raw body.
+                        line += " parsed_discovery=" + json.dumps({
+                            "counts": a.summary.get("counts", {}),
+                            "endpoint_candidates": a.summary.get("endpoint_candidates", [])[:cfg.max_endpoints],
+                        }, ensure_ascii=False, sort_keys=True)
+                artifacts_lines.append(_r(line))
         except Exception:
             pass
         artifacts_lines = artifacts_lines[: cfg.max_artifacts]
@@ -682,7 +694,7 @@ class ResearchContextBuilder:
 
     # --- rendering with trust boundaries ------------------------------------
 
-    def render(self, ctx: ResearchContext) -> tuple[Message, ...]:
+    def render(self, ctx: ResearchContext, *, include_recommendations: bool = True) -> tuple[Message, ...]:
         # TRUSTED research context: Nova-derived, no target instructions. Target
         # host appears here only as an identifier; everything the target CONTROLS
         # (endpoints, hypotheses about it, observations, candidate URLs, graph nodes,
@@ -697,16 +709,18 @@ class ResearchContextBuilder:
             f"graph_edges_count: {len(ctx.graph_edges)}",
             f"findings_count: {len(ctx.findings)}",
             f"web_artifacts_count: {len(ctx.artifacts)}",
-            f"next_candidates (Nova's deterministic order):",
         ]
-        for c in ctx.candidates:
-            trusted.append(f"  - {c}")
+        if include_recommendations:
+            trusted.append("next_candidates (Nova's deterministic order):")
+            for c in ctx.candidates:
+                trusted.append(f"  - {c}")
 
         # Step 22: Target model summary in trusted context
         if ctx.target_model:
             trusted.append(f"application_target: {ctx.target_model.target_host} ({ctx.target_model.application})")
             trusted.append(f"surface_categories: {ctx.target_model.categories_summary}")
-            trusted.append(f"research_opportunities_count: {ctx.target_model.opportunities_count}")
+            if include_recommendations:
+                trusted.append(f"research_opportunities_count: {ctx.target_model.opportunities_count}")
 
         # Step 18: feedback loop metadata in trusted context
         if ctx.recent_experiment:
@@ -764,7 +778,7 @@ class ResearchContextBuilder:
         if ctx.surface_model:
             untrusted.append("target surface model (classified endpoints & signals):")
             untrusted += [f"  - {s}" for s in ctx.surface_model]
-        if ctx.research_opportunities:
+        if include_recommendations and ctx.research_opportunities:
             untrusted.append("deterministic research opportunities:")
             untrusted += [f"  - {o}" for o in ctx.research_opportunities]
         # Step 23: hypothesis coverage & research history in untrusted section
@@ -799,4 +813,6 @@ class ResearchContextBuilder:
                  last_iteration=None, rejected_proposals=()) -> tuple[Message, ...]:
         return self.render(self.build(rs, policy, decision,
                                       last_iteration=last_iteration,
-                                      rejected_proposals=rejected_proposals))
+                                      rejected_proposals=rejected_proposals),
+                           include_recommendations=(getattr(policy, "metadata", None) or {}).get(
+                               "local_task_mode") != "model_guided_choice")

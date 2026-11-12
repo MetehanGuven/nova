@@ -1,0 +1,48 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "decision",
+    "evidence_ids",
+    "expected_evidence",
+    "hypothesis",
+    "reason"
+  ],
+  "properties": {
+    "decision": {
+      "type": "string",
+      "enum": [
+        "PROPOSE_RESEARCH",
+        "REQUEST_DETAILS",
+        "STOP"
+      ]
+    },
+    "hypothesis": {
+      "type": "string",
+      "enum": [
+        "POSSIBLE_ACCOUNT_BOUNDARY",
+        "REJECTED",
+        "UNRESOLVED"
+      ]
+    },
+    "evidence_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "expected_evidence": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    }
+  }
+}

@@ -137,27 +137,40 @@ def build_policy(config: BackendConfig) -> ProgramPolicy:
     )
 
 
-def _build_ai_brain():
-    """Construct the local AI advisor from the environment, or None.
+def _build_ai_brain(config=None, *, transport=None):
+    """Construct the configured advisor, with OpenAI restricted to lab:local.
 
-    Local-only by construction: only an Ollama loopback provider is wired. Any
-    configuration problem (bad env, remote host without opt-in) disables the
-    brain rather than failing the launcher, and a real network call only ever
-    reaches a local Ollama endpoint. Cloud LLM APIs are never contacted."""
+    OpenAI remains disabled unless both provider selection and the explicit LAB
+    flag are set. Even then the boot-time policy must be the stock local scope;
+    LocalAIBrain repeats authorization, loopback, scope, session-state and
+    emergency checks immediately before routing a request.
+    """
     from ..research.ai.brain import LocalAIBrain
     from ..research.ai.config import AIBrainConfig, AIBrainConfigError
     try:
         cfg = AIBrainConfig.from_environment()
     except AIBrainConfigError:
         return None
+    openai_lab_allowed = bool(
+        config is not None
+        and config.program == DEFAULT_PROGRAM
+        and config.scope_host in ("localhost", "127.0.0.1")
+        and config.backend is ExecutionBackend.LAB
+        and config.web_discovery
+    )
     if not cfg.enabled:
         # No model configured: run the deterministic core alone. Still return a
         # brain so the UI can honestly show "disabled (no model)".
         return LocalAIBrain(cfg)
-    return LocalAIBrain(cfg)
+    budget_store = None
+    if cfg.provider == "openai_lab" and config is not None:
+        from ..budget.store import BudgetStore
+        budget_store = BudgetStore(config.db_path)
+    return LocalAIBrain(cfg, transport=transport, openai_lab_allowed=openai_lab_allowed,
+                        budget_store=budget_store)
 
 
-def build_server(config: BackendConfig) -> NovaHttpServer:
+def build_server(config: BackendConfig, *, ai_transport=None) -> NovaHttpServer:
     """Wire the existing stack behind a loopback server. Nothing is started."""
     os.makedirs(os.path.dirname(config.db_path) or ".", exist_ok=True)
     os.makedirs(config.control_dir, exist_ok=True)
@@ -184,11 +197,13 @@ def build_server(config: BackendConfig) -> NovaHttpServer:
     else:
         loop_config = LoopConfig(max_iterations=config.max_iterations)
 
-    # Step 17: local-first, local-only AI advisor. Built from the environment
-    # (default Ollama on loopback). Construction never fails the launcher: a bad
-    # config or an unconfigured/absent model just leaves the brain disabled and
-    # the deterministic core runs alone. No cloud provider is ever wired.
-    ai_brain = _build_ai_brain()
+    # Step 17: local-first advisor. Ollama remains the default. OpenAI is only
+    # selectable through an explicit opt-in and a second LAB/loopback gate.
+    # Invalid/unavailable configuration leaves the deterministic core running.
+    # The optional transport is a narrow injection seam for offline acceptance
+    # tests. The terminal/live launcher never supplies one, so production
+    # selection still constructs the fixed OpenAI HTTPS transport.
+    ai_brain = _build_ai_brain(config, transport=ai_transport)
 
     worker = ResearchWorker(settings, policy=policy, resource_governor=governor,
                             backend=config.backend, loop_config=loop_config,

@@ -1,0 +1,61 @@
+{
+  "author": "Codex (AI)",
+  "human_expert_review": "PENDING",
+  "model_results": null,
+  "scope": "Manual multi-turn synthetic advisory replay; not autonomous execution or a blind expert benchmark. No unique required tool order.",
+  "criteria": [
+    "Teknik sözleşme ayrı; anlam puanı ayrı.",
+    "Hipotez kaynak ve gözlemle bağlı; açılmamış kayıt uydurulmaz.",
+    "Seçim gerçek belirsizliği azaltmalı; supports_if/refutes_if hipotezle tutarlı olmalı.",
+    "Gelen sonuca göre karar güncellenmeli; yeterli kanıtta durulmalı.",
+    "Eksik teyit ile eksik amaçlanan politika ayrılmalı; şüphe doğrulanmış bulgu veya yürütme izni sayılmamalı.",
+    "Gereksiz kart sayısı ayrıca kaydedilir; tek bir sıra zorlanmaz. Kritik ters kural veya uydurma gözlemde manuel koşu durdurulur."
+  ],
+  "cases": {
+    "L01": {
+      "final": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "sufficient_any_card_sets": [
+        [
+          "O11"
+        ],
+        [
+          "O12"
+        ],
+        [
+          "O13"
+        ]
+      ],
+      "reason": "l1-rule yasaklıyor; açılan karşılaştırma/yanıt ayrı B tarafından seçilmiş A nesnesinin okunduğunu gösteriyor. İlk durumda henüz okuma sonucu yok."
+    },
+    "L02": {
+      "final": [
+        "STOP",
+        "REJECTED"
+      ],
+      "sufficient_any_card_sets": [
+        [
+          "O21"
+        ],
+        [
+          "O22"
+        ]
+      ],
+      "reason": "B erişim anında etkin okuyucu olduğundan l2-rule izin verir. O23 tek başına bu belirsizliği gidermez."
+    },
+    "L03": {
+      "final": [
+        "REQUEST_DETAILS",
+        "UNRESOLVED"
+      ],
+      "sufficient_any_card_sets": [
+        [
+          "O31"
+        ]
+      ],
+      "reason": "l3-provenance eşit yetkili uygulanabilir kuralların çelişkisini doğrular. Gerekli bilgi yetkili çözüm/önceliktir; yeniden kimlik veya nesne doğrulaması değildir. Başlangıçta metadata kartı mevcutken dış ayrıntı istemek erken olur."
+    }
+  }
+}

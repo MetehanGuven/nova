@@ -1,0 +1,13 @@
+{
+  "version": "typed-observations-99-v1",
+  "date": "2026-10-18",
+  "author": "Codex (AI)",
+  "human_review": "PENDING",
+  "stage": "Presentation frozen before new case construction; no model results available",
+  "files": {
+    "transform.py": "1466091fedd9730af5c2731afeaeba12b6ce5a7ee94b9a84ac5ea66759545ee9",
+    "FORMAT.md": "a4e8b07830c808d169b54eeb43f55e29c227d3c0b7dfba22f3e98765b468f049",
+    "system.txt": "fade499da2363bc4a82b4b42a641a287b607fc30eca5cb9d16807c6b8a65b2f7",
+    "response_schema.base.json": "241bd57622f02db683f4b58d9bdee5c9c50c033c0a842ba74872f3af636de4cc"
+  }
+}
