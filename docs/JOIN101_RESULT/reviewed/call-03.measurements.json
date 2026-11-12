@@ -1,0 +1,2628 @@
+{
+  "samples": [
+    {
+      "time": 1792569530.926686,
+      "gpu_free_mib": 48523,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 473349189632,
+      "host_available_percent": 87.55309058926628,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23501049856,
+      "effective_available_percent": 47.00210067460302,
+      "memory_guard_percent": 47.00210067460302,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26498949120
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569531.0131612,
+      "gpu_free_mib": 48515,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 473332809728,
+      "host_available_percent": 87.55006087832525,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23470243840,
+      "effective_available_percent": 46.940488641341204,
+      "memory_guard_percent": 46.940488641341204,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26529755136
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569532.0994577,
+      "gpu_free_mib": 48513,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 473446367232,
+      "host_available_percent": 87.57106505590191,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23464800256,
+      "effective_available_percent": 46.92960147311824,
+      "memory_guard_percent": 46.92960147311824,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26535198720
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569533.2726705,
+      "gpu_free_mib": 48523,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 473491636224,
+      "host_available_percent": 87.57943824052813,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23480352768,
+      "effective_available_percent": 46.96070649775527,
+      "memory_guard_percent": 46.96070649775527,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26519646208
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569534.3768861,
+      "gpu_free_mib": 48271,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 473698111488,
+      "host_available_percent": 87.61762896291532,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23346855936,
+      "effective_available_percent": 46.69371282828724,
+      "memory_guard_percent": 46.69371282828724,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26653143040
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569535.4408097,
+      "gpu_free_mib": 27099,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 473189584896,
+      "host_available_percent": 87.52356927980688,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23056572416,
+      "effective_available_percent": 46.113145776397225,
+      "memory_guard_percent": 46.113145776397225,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26943426560
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569536.5378304,
+      "gpu_free_mib": 27099,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 473247969280,
+      "host_available_percent": 87.53436835451392,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23055351808,
+      "effective_available_percent": 46.11070456034723,
+      "memory_guard_percent": 46.11070456034723,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26944647168
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569537.6406343,
+      "gpu_free_mib": 27099,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 473166544896,
+      "host_available_percent": 87.51930768339695,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23055724544,
+      "effective_available_percent": 46.1114500323625,
+      "memory_guard_percent": 46.1114500323625,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26944274432
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569538.7562087,
+      "gpu_free_mib": 23045,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472915877888,
+      "host_available_percent": 87.47294302969124,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22637477888,
+      "effective_available_percent": 45.27495670323111,
+      "memory_guard_percent": 45.27495670323111,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27362521088
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569539.9913044,
+      "gpu_free_mib": 23041,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472655425536,
+      "host_available_percent": 87.42476842863917,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22561886208,
+      "effective_available_percent": 45.123773340134875,
+      "memory_guard_percent": 45.123773340134875,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27438112768
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569541.2873092,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472559251456,
+      "host_available_percent": 87.40697957820272,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22474588160,
+      "effective_available_percent": 44.94917724055915,
+      "memory_guard_percent": 44.94917724055915,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27525410816
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569542.6911135,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472647536640,
+      "host_available_percent": 87.42330925802841,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22474674176,
+      "effective_available_percent": 44.94934927256267,
+      "memory_guard_percent": 44.94934927256267,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27525324800
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569543.9917872,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472721285120,
+      "host_available_percent": 87.43695015462588,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22474522624,
+      "effective_available_percent": 44.949046168556464,
+      "memory_guard_percent": 44.949046168556464,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27525476352
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569545.3057854,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472576040960,
+      "host_available_percent": 87.4100850508577,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22473789440,
+      "effective_available_percent": 44.947579800526434,
+      "memory_guard_percent": 44.947579800526434,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27526209536
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569546.8833253,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472500699136,
+      "host_available_percent": 87.39614944119296,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22474776576,
+      "effective_available_percent": 44.94955407256687,
+      "memory_guard_percent": 44.94955407256687,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27525222400
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569548.2019198,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472473554944,
+      "host_available_percent": 87.39112871240921,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22475194368,
+      "effective_available_percent": 44.95038965658398,
+      "memory_guard_percent": 44.95038965658398,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27524804608
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569549.5782692,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472385056768,
+      "host_available_percent": 87.37475963649227,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22475124736,
+      "effective_available_percent": 44.950250392581125,
+      "memory_guard_percent": 44.950250392581125,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27524874240
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569550.8787508,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472415588352,
+      "host_available_percent": 87.38040691465041,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22474625024,
+      "effective_available_percent": 44.94925096856066,
+      "memory_guard_percent": 44.94925096856066,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27525373952
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569552.1948154,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472113496064,
+      "host_available_percent": 87.32453037775775,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22474264576,
+      "effective_available_percent": 44.94853007254589,
+      "memory_guard_percent": 44.94853007254589,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27525734400
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569553.4799654,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472032239616,
+      "host_available_percent": 87.30950076894352,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22474797056,
+      "effective_available_percent": 44.94959503256771,
+      "memory_guard_percent": 44.94959503256771,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27525201920
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569554.7796524,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472165785600,
+      "host_available_percent": 87.33420211816114,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22474973184,
+      "effective_available_percent": 44.94994728857492,
+      "memory_guard_percent": 44.94994728857492,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27525025792
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569556.2810233,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 471976140800,
+      "host_available_percent": 87.29912444460035,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22475087872,
+      "effective_available_percent": 44.950176664579615,
+      "memory_guard_percent": 44.950176664579615,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27524911104
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569557.5071824,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472203968512,
+      "host_available_percent": 87.34126462513596,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22474870784,
+      "effective_available_percent": 44.94974248857073,
+      "memory_guard_percent": 44.94974248857073,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27525128192
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569558.9785695,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472221282304,
+      "host_available_percent": 87.34446707278481,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22475038720,
+      "effective_available_percent": 44.950078360577606,
+      "memory_guard_percent": 44.950078360577606,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27524960256
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569560.1916752,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 471999696896,
+      "host_available_percent": 87.30348150076985,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22474137600,
+      "effective_available_percent": 44.9482761205407,
+      "memory_guard_percent": 44.9482761205407,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27525861376
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569561.4808216,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 471966920704,
+      "host_available_percent": 87.29741904841923,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22474723328,
+      "effective_available_percent": 44.94944757656469,
+      "memory_guard_percent": 44.94944757656469,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27525275648
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569562.7807713,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472007356416,
+      "host_available_percent": 87.30489824482079,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22475153408,
+      "effective_available_percent": 44.9503077365823,
+      "memory_guard_percent": 44.9503077365823,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27524845568
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569564.091558,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 471981142016,
+      "host_available_percent": 87.30004949512772,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22475096064,
+      "effective_available_percent": 44.950193048579955,
+      "memory_guard_percent": 44.950193048579955,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27524902912
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569565.3852136,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 471963807744,
+      "host_available_percent": 87.29684325939319,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476320768,
+      "effective_available_percent": 44.952642456630116,
+      "memory_guard_percent": 44.952642456630116,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523678208
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569566.7844012,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472021565440,
+      "host_available_percent": 87.30752641867787,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476181504,
+      "effective_available_percent": 44.952363928624415,
+      "memory_guard_percent": 44.952363928624415,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523817472
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569568.3051271,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472019165184,
+      "host_available_percent": 87.30708245503409,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476345344,
+      "effective_available_percent": 44.95269160863113,
+      "memory_guard_percent": 44.95269160863113,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523653632
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569569.7889023,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472221245440,
+      "host_available_percent": 87.34446025423055,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476218368,
+      "effective_available_percent": 44.952437656625925,
+      "memory_guard_percent": 44.952437656625925,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523780608
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569571.1835694,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472079126528,
+      "host_available_percent": 87.31817321233986,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476488704,
+      "effective_available_percent": 44.952978328636995,
+      "memory_guard_percent": 44.952978328636995,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523510272
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569572.477687,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472125448192,
+      "host_available_percent": 87.32674110457094,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476115968,
+      "effective_available_percent": 44.95223285662173,
+      "memory_guard_percent": 44.95223285662173,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523883008
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569573.686278,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472121589760,
+      "host_available_percent": 87.32602742922549,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476185600,
+      "effective_available_percent": 44.95237212062458,
+      "memory_guard_percent": 44.95237212062458,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523813376
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569575.1809309,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472355270656,
+      "host_available_percent": 87.36925024465351,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476050432,
+      "effective_available_percent": 44.952101784619046,
+      "memory_guard_percent": 44.952101784619046,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523948544
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569576.6771224,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472271536128,
+      "host_available_percent": 87.35376227746985,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22475554816,
+      "effective_available_percent": 44.95111055259874,
+      "memory_guard_percent": 44.95111055259874,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27524444160
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569578.0893128,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472351506432,
+      "host_available_percent": 87.36855399450228,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22475669504,
+      "effective_available_percent": 44.95133992860344,
+      "memory_guard_percent": 44.95133992860344,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27524329472
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569579.5812445,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472172810240,
+      "host_available_percent": 87.33550143155547,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476316672,
+      "effective_available_percent": 44.95263426462995,
+      "memory_guard_percent": 44.95263426462995,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523682304
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569580.8997898,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472219066368,
+      "host_available_percent": 87.34405720191232,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476042240,
+      "effective_available_percent": 44.95208540061871,
+      "memory_guard_percent": 44.95208540061871,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523956736
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569582.2829068,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472226369536,
+      "host_available_percent": 87.34540803327212,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476214272,
+      "effective_available_percent": 44.95242946462576,
+      "memory_guard_percent": 44.95242946462576,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523784704
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569583.7012744,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472284364800,
+      "host_available_percent": 87.3561351343509,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476103680,
+      "effective_available_percent": 44.95220828062123,
+      "memory_guard_percent": 44.95220828062123,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523895296
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569585.004672,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472343330816,
+      "host_available_percent": 87.36704179069174,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476222464,
+      "effective_available_percent": 44.95244584862609,
+      "memory_guard_percent": 44.95244584862609,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523776512
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569586.3786812,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472420945920,
+      "host_available_percent": 87.38139787786893,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476509184,
+      "effective_available_percent": 44.95301928863783,
+      "memory_guard_percent": 44.95301928863783,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523489792
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569587.697056,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472588918784,
+      "host_available_percent": 87.41246699914443,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22475927552,
+      "effective_available_percent": 44.95185602461401,
+      "memory_guard_percent": 44.95185602461401,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27524071424
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569588.9794297,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472572428288,
+      "host_available_percent": 87.40941683254063,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22475845632,
+      "effective_available_percent": 44.95169218461066,
+      "memory_guard_percent": 44.95169218461066,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27524153344
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569590.2900362,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472609456128,
+      "host_available_percent": 87.41626569148208,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22475988992,
+      "effective_available_percent": 44.95197890461653,
+      "memory_guard_percent": 44.95197890461653,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27524009984
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569591.6810627,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472751218688,
+      "host_available_percent": 87.44248682068165,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476050432,
+      "effective_available_percent": 44.952101784619046,
+      "memory_guard_percent": 44.952101784619046,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523948544
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569593.0859227,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472742215680,
+      "host_available_percent": 87.44082157820893,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476427264,
+      "effective_available_percent": 44.95285544863448,
+      "memory_guard_percent": 44.95285544863448,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523571712
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569594.4849322,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472273002496,
+      "host_available_percent": 87.3540335044058,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22475997184,
+      "effective_available_percent": 44.951995288616864,
+      "memory_guard_percent": 44.951995288616864,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27524001792
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569595.975749,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472040783872,
+      "host_available_percent": 87.3110811582966,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22476140544,
+      "effective_available_percent": 44.95228200862274,
+      "memory_guard_percent": 44.95228200862274,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27523858432
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569597.3018284,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 471949168640,
+      "host_available_percent": 87.29413553573646,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22448361472,
+      "effective_available_percent": 44.89672386348491,
+      "memory_guard_percent": 44.89672386348491,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27551637504
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569598.6774144,
+      "gpu_free_mib": 23039,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 472120344576,
+      "host_available_percent": 87.32579711361507,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 22448754688,
+      "effective_available_percent": 44.897510295501014,
+      "memory_guard_percent": 44.897510295501014,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 27551244288
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569600.0037315,
+      "gpu_free_mib": 48524,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 473263587328,
+      "host_available_percent": 87.53725714866698,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23497826304,
+      "effective_available_percent": 46.995653570470985,
+      "memory_guard_percent": 46.995653570470985,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26502172672
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    }
+  ],
+  "allocations": [
+    {
+      "time": 1792569531.0665252,
+      "models": [],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569532.1702747,
+      "models": [],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569533.3485181,
+      "models": [],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569534.4110384,
+      "models": [],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569535.5062172,
+      "models": [],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569536.6105278,
+      "models": [],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569537.730075,
+      "models": [],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569538.8045933,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:58:58.804087906Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569540.1130056,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:00.112546357Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569541.5856464,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:01.584947371Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569542.8839684,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:02.88315976Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569544.192214,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:04.1914387Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569545.691895,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:05.691078367Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569547.1055136,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:07.104951558Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569548.392782,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:08.392038808Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569549.7753432,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:09.705213663Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569551.0924766,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:11.091821281Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569552.3864942,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:12.385705996Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569553.596383,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:13.595806401Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569555.0928743,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:14.991367329Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569556.4012275,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:16.400530428Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569557.7034073,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:17.70290214Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569559.088482,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:19.087751605Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569560.3076046,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:20.306816736Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569561.6784503,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:21.67781873Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569562.8951037,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:22.894380953Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569564.2851622,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:24.28382791Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569565.585567,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:25.584919607Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569567.0885212,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:27.087840927Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569568.4985502,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:28.486562574Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569569.9921637,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:29.991351336Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569571.2948463,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:31.294110959Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569572.5758162,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:32.574837725Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569573.9867563,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:33.985758289Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569575.3767738,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:35.375945448Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569576.9011152,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:36.90056892Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569578.2888293,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:38.288209248Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569579.782565,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:39.782012412Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569581.090491,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:41.089860061Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569582.5991075,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:42.581682639Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569583.8970366,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:43.896439024Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569585.2062519,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:45.205735819Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569586.5876791,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:46.586985353Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569587.8753424,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:47.874782744Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569589.1775184,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:49.176958677Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569590.502905,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:50.502262101Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569591.882113,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:51.881659443Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569593.2891772,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:53.288457961Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569594.6911075,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:54.690527553Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569596.1966686,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:56.182462031Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569597.4960396,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:57.495451581Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    },
+    {
+      "time": 1792569598.8800578,
+      "models": [
+        {
+          "name": "qwen3.6:35b-a3b-q4_K_M",
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "size": 25329517197,
+          "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35moe",
+            "families": [
+              "qwen35moe"
+            ],
+            "parameter_size": "36.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-21T07:59:58.87953632Z",
+          "size_vram": 25329517197,
+          "context_length": 131072
+        }
+      ],
+      "cpu_offload": "UNVERIFIED",
+      "full_gpu_placement": "NOT_CLAIMED",
+      "source": "Ollama /api/ps size/size_vram; not a layer placement trace"
+    }
+  ],
+  "runtime_metadata": {
+    "version": {
+      "version": "0.35.0"
+    },
+    "inventory": [
+      {
+        "name": "qwen3.6:35b-a3b-q4_K_M",
+        "model": "qwen3.6:35b-a3b-q4_K_M",
+        "modified_at": "2026-10-21T07:51:50.79361048Z",
+        "size": 23938333577,
+        "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen35moe",
+          "families": [
+            "qwen35moe"
+          ],
+          "parameter_size": "36.0B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 262144,
+          "embedding_length": 2048
+        },
+        "capabilities": [
+          "completion",
+          "vision",
+          "tools",
+          "thinking"
+        ]
+      }
+    ],
+    "template": "{{ .Prompt }}",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen35moe",
+      "families": [
+        "qwen35moe"
+      ],
+      "parameter_size": "36.0B",
+      "quantization_level": "Q4_K_M"
+    },
+    "tokenizer": {
+      "tokenizer.ggml.model": "gpt2",
+      "tokenizer.ggml.pre": "qwen35"
+    },
+    "thinking": {
+      "values": [
+        false,
+        true
+      ],
+      "default": true
+    },
+    "license": "\n                                Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n",
+    "server_settings": {
+      "OLLAMA_HOST": "127.0.0.1:11434",
+      "OLLAMA_NUM_PARALLEL": "1",
+      "OLLAMA_MAX_LOADED_MODELS": "1",
+      "OLLAMA_KV_CACHE_TYPE": "f16",
+      "OLLAMA_FLASH_ATTENTION": "1"
+    }
+  }
+}

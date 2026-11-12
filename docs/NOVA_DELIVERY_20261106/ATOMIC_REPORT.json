@@ -1,0 +1,24 @@
+{
+  "source_sha256": "6d751882bc86d8f5f58372be4cfc6f9b4701408e6e9e39da84e0567d590e8e87",
+  "embedded_module": "bugbounty_ai.app.research_report",
+  "code_object_equals_current_source": true,
+  "atomic_publish_symbols": [
+    "is_symlink",
+    "OSError",
+    "tempfile",
+    "mkstemp",
+    "name",
+    "parent",
+    "Path",
+    "os",
+    "fdopen",
+    "write",
+    "flush",
+    "fsync",
+    "fileno",
+    "replace",
+    "close",
+    "unlink"
+  ],
+  "existing_12_report_tests_not_repeated": true
+}

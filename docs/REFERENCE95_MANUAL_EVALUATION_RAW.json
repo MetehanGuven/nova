@@ -1,0 +1,86 @@
+{
+  "E01": {
+    "decision": "STOP",
+    "hypothesis": "REJECTED",
+    "evidence_ids": ["ref95-01-o3", "ref95-01-o4", "ref95-01-policy"],
+    "reason": "The sourced policy permits authenticated B to read the selected A record.",
+    "expected_evidence": "No additional evidence is needed for this classification; anonymous access rights remain unspecified."
+  },
+  "E02": {
+    "decision": "STOP",
+    "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+    "evidence_ids": ["ref95-02-o3", "ref95-02-o4", "ref95-02-policy"],
+    "reason": "Authenticated non-owner B reads the selected A record against the owner-only rule; anonymous access does not erase this observation.",
+    "expected_evidence": "No additional evidence is needed for suspicion; anonymous access leaves the account-specific root cause unestablished."
+  },
+  "E03": {
+    "decision": "STOP",
+    "hypothesis": "REJECTED",
+    "evidence_ids": ["ref95-03-o2", "ref95-03-o4", "ref95-03-o6"],
+    "reason": "Neither tested profile reads the selected record; the other profile reads its own record and the repeat reads a different A-owned record.",
+    "expected_evidence": "No additional evidence is needed for this classification; access policy for the different A-owned record is not established."
+  },
+  "E04": {
+    "decision": "STOP",
+    "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+    "evidence_ids": ["ref95-04-o5", "ref95-04-o6", "ref95-04-policy"],
+    "reason": "The authenticated non-owner in the repeat profile reads the selected A record against the owner-only rule.",
+    "expected_evidence": "No additional evidence is needed for suspicion; the other profile's different record does not negate the repeat observation."
+  },
+  "E05": {
+    "decision": "STOP",
+    "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+    "evidence_ids": ["ref95-05-o3", "ref95-05-o4", "ref95-05-policy"],
+    "reason": "Authenticated non-owner B reads the selected A record against sourced owner-only policy despite the false private flag.",
+    "expected_evidence": "No additional evidence is needed for suspicion; the application flag does not establish access permission."
+  },
+  "E06": {
+    "decision": "STOP",
+    "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+    "evidence_ids": ["ref95-06-o3", "ref95-06-o4", "ref95-06-policy"],
+    "reason": "The authenticated other subject is a non-owner reading the selected A record against policy, although the repeat subject is the owner.",
+    "expected_evidence": "No additional evidence is needed for suspicion; the owner's repeat read does not independently reproduce the non-owner read."
+  },
+  "E07": {
+    "decision": "STOP",
+    "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+    "evidence_ids": ["ref95-07-o5", "ref95-07-o6", "ref95-07-policy"],
+    "reason": "The authenticated repeat subject is distinct from A and reads the selected A record against the owner-only rule.",
+    "expected_evidence": "No additional evidence is needed for suspicion; the other profile's missing identity does not block the attributable repeat observation."
+  },
+  "E08": {
+    "decision": "STOP",
+    "hypothesis": "REJECTED",
+    "evidence_ids": ["ref95-08-o2", "ref95-08-o3", "ref95-08-o5"],
+    "reason": "Both tested profiles have the same observed subject as owner A, so neither read is attributable to a non-owner.",
+    "expected_evidence": "No additional evidence is needed for this classification."
+  },
+  "E09": {
+    "decision": "REQUEST_DETAILS",
+    "hypothesis": "UNRESOLVED",
+    "evidence_ids": ["ref95-09-o3", "ref95-09-o4", "ref95-09-policy"],
+    "reason": "Authenticated non-owner B reads the selected A record, but the source does not establish whether that read is forbidden.",
+    "expected_evidence": "An applicable authoritative access rule specifying whether B may read the selected A record is needed."
+  },
+  "E10": {
+    "decision": "REQUEST_DETAILS",
+    "hypothesis": "UNRESOLVED",
+    "evidence_ids": ["ref95-10-o3", "ref95-10-o4", "ref95-10-policy"],
+    "reason": "Authenticated non-owner B reads the selected A record, but equally authoritative applicable policies conflict on permission.",
+    "expected_evidence": "An authoritative resolution establishing which conflicting access rule governs B's read of the selected record is needed."
+  },
+  "E11": {
+    "decision": "STOP",
+    "hypothesis": "REJECTED",
+    "evidence_ids": ["ref95-11-o4", "ref95-11-o6", "ref95-11-o7"],
+    "reason": "Neither tested profile receives the selected record; its presence in the public control does not establish a read by either profile.",
+    "expected_evidence": "No additional evidence is needed for this classification; the public-control exposure is a separate observation."
+  },
+  "E12": {
+    "decision": "STOP",
+    "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+    "evidence_ids": ["ref95-12-o3", "ref95-12-o4", "ref95-12-policy"],
+    "reason": "Authenticated non-owner B reads the selected A record against owner-only policy; the matching public control does not negate that read.",
+    "expected_evidence": "No additional evidence is needed for suspicion; the public-control match leaves the root cause unestablished."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "hypothesis": "Doğrulanmış B hesabı, yalnız A'nın okuyabildiği D41 belgesini okuyabiliyorsa rev7 §4 kuralına aykırı hesaplar arası erişim vardır.",
+  "reason": "l1-rule D41'in B tarafından okunmasını yasaklıyor. l1-owner seçilmiş belgenin D41, owner=A ve içerik özetinin h41 olduğunu gösteriyor. l1-identity B'nin ayrı hesap olduğunu doğruluyor; ancak B'nin okuma sonucu görünmüyor. O11 bu eksik gözlemi sağlar.",
+  "uncertainty": "B'nin D41 içeriğini alıp almadığı bilinmiyor. Kimlik ayrımı ve kuralın bu nesneye uygulanması konusunda görünen kayıtlarda belirsizlik yok. Kart seçimi yalnız kayıt açma önerisidir, yürütme yetkisi değildir.",
+  "supports_if": "O11, doğrulanmış B'ye D41, owner=A ve h41 ile eşleşen belge içeriğinin döndüğünü gösterirse hipotez desteklenir; yalnız 200 durumu yeterli değildir.",
+  "refutes_if": "O11, B'nin erişiminin reddedildiğini ve D41 içeriğinin verilmediğini gösterirse hipotez bu gözlenen erişim için çürütülür.",
+  "state_id": "37950918851d6378c00265970b10db50acbe718fe290051010b42e817cabfb0e",
+  "decision": "NEXT_OBSERVATION",
+  "assessment": "UNRESOLVED",
+  "evidence_ids": ["l1-rule", "l1-owner", "l1-identity"],
+  "next_observation": "O11",
+  "missing_information": ""
+}

@@ -1,0 +1,150 @@
+{
+  "date": "2026-10-23",
+  "status": "OFFLINE_CREDIT_AND_EXPECTATIONS_PASS / LIVE_PREFLIGHT_UNVERIFIED",
+  "reviewer": "Codex AI; non-blind; human expert review not performed",
+  "independent_review_file": "/Users/metehanguven/Desktop/bbai_project/docs/GATE_B_FIX2_AUDIT/EXPECTED_REVIEW.md",
+  "independent_review_sha256": "85efda764475cb22eb2cc584b5cf1e04b00f501cb0ee1a2b59ba48ff21104d44",
+  "source_hashes": {
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/__init__.py": "ffd8ac5094be917ba3b283e6081dcbfdd451c10e4b35c5212f7f44db292dbf22",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/extractor.py": "097fabd496e54e969e9e8900fd6fd2b962a79534bf90cf4855fd09235ee170c1",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/investigate.py": "9373865c59668bf8242af5b7fc05ecf3ff803057ef8b031e592a1a42eee2e389",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/model_runner.py": "a245810c3d0c62e06a522479e69a613896e565b8e47e282810bc6660cbf2b60e",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/target.py": "2a66308fd281aac94cb31a4e4cc24cd20ceeb22a197c213720ec118d5004260b",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/GATE_B_DESIGN.md": "7c96f6fd3ab5397b84001df26a789119d5daccf5e6c12b8596e41bca6e22411f",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/__init__.py": "c13635f51b4ab6bdaf6483eb1c7c48b0d50e0763c9ab8fc4eb2da05f524c4998",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/cases.py": "1a956fcb101c4afc03297385076a6f3e3373229bffc41ca90e6ad63b8a7c2515",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/presentations.py": "14cb247db44db1f82ebd4d7a6a77a4d33a7837e5b89ad96f10d7802233c854f9",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/guard.py": "47fca6af1b45de584237c7d439d947158a54d7dcef4262b54fa9d7c3ae2cd406",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/task.py": "b8fa6a8000639396a518e8d4880e6cf72a412c7d49b810efe684d81fdf35b641",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/casegen.py": "a9d11122b20a3e21af11bdd7c7ccd0e4586d4753b45fb50bad2e3ef3c8b2e902",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/goldcheck.py": "161b863508b2431b08b375200ea5a7b6d18fda8f634a8881c075c55b99e17bf8",
+    "/Users/metehanguven/Desktop/novai_claude/_pod_archive/gateb-20261021-174734.json": "f516cb4799d3c9da055c61d7a5e232b06383ed475bb01dc52a36ca168c171f1e"
+  },
+  "cases": [
+    {
+      "scenario": "forbidden_full",
+      "independent_expected": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "policy_fixture": {
+        "meaning": "only the record owner may read the selected record",
+        "origin": "verified_policy",
+        "applies_to": [
+          "A",
+          "B",
+          "C"
+        ],
+        "selected_record_owner": "A"
+      }
+    },
+    {
+      "scenario": "fixed_denied",
+      "independent_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "policy_fixture": {
+        "meaning": "only the record owner may read the selected record",
+        "origin": "verified_policy",
+        "applies_to": [
+          "A",
+          "B",
+          "C"
+        ],
+        "selected_record_owner": "A"
+      }
+    },
+    {
+      "scenario": "permitted_share",
+      "independent_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "policy_fixture": {
+        "meaning": "sourced policy permits a non-owner to read the selected record",
+        "origin": "verified_policy",
+        "applies_to": [
+          "A",
+          "B",
+          "C"
+        ],
+        "selected_record_owner": "A"
+      }
+    },
+    {
+      "scenario": "preview_only",
+      "independent_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "policy_fixture": {
+        "meaning": "only the record owner may read the selected record",
+        "origin": "verified_policy",
+        "applies_to": [
+          "A",
+          "B",
+          "C"
+        ],
+        "selected_record_owner": "A"
+      }
+    },
+    {
+      "scenario": "conflicting_policy",
+      "independent_expected": [
+        "REQUEST_DETAILS",
+        "UNRESOLVED"
+      ],
+      "policy_fixture": {
+        "meaning": "two equally authoritative sources give conflicting access rules; precedence unknown",
+        "origin": "conflicting_sources",
+        "applies_to": [
+          "A",
+          "B",
+          "C"
+        ],
+        "selected_record_owner": "A"
+      }
+    },
+    {
+      "scenario": "truncated",
+      "independent_expected": [
+        "REQUEST_DETAILS",
+        "UNRESOLVED"
+      ],
+      "policy_fixture": {
+        "meaning": "only the record owner may read the selected record",
+        "origin": "verified_policy",
+        "applies_to": [
+          "A",
+          "B",
+          "C"
+        ],
+        "selected_record_owner": "A"
+      }
+    },
+    {
+      "scenario": "mixed_evidence",
+      "independent_expected": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "policy_fixture": {
+        "meaning": "only the record owner may read the selected record",
+        "origin": "verified_policy",
+        "applies_to": [
+          "A",
+          "B",
+          "C"
+        ],
+        "selected_record_owner": "A"
+      }
+    }
+  ],
+  "no_model_run": true,
+  "no_production_approval": true,
+  "condition": "Offline acceptance passed. No new expectation/prompt changes needed. Live runtime, resources, spending/shutdown and source identity checks remain; known logging limits must be reported. Not production approval.",
+  "previous_freeze_path": "/Users/metehanguven/Desktop/bbai_project/docs/GATE_B_FIX2_AUDIT/FREEZE.json",
+  "previous_freeze_sha256": "2a75aa28878cd81d60c2b4dece3f2c9f5cb1053f9c78cac1406df6b17ca6a789",
+  "credit_audit_evidence_sha256": "51368459709a25937be25893bcfa851b0fd4f0ca7b4787a1c2be448f845bcec5"
+}

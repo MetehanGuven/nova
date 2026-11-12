@@ -1,0 +1,11 @@
+{
+  "request_sha256": "fbdf3943b5785082011b29311c4fa5fd366156d383f5e2a92e3bf19dace79b93",
+  "response_sha256": "c8f1f4031fab8c3c39e46ef33fbbf7a7e42aa1b243d22bf952db59229913f901",
+  "reviewer": "Codex AI — final content, original observations and frozen rubric; non-blind offline review",
+  "human_expert_review": "PENDING",
+  "reason_supported": true,
+  "evidence_supported": true,
+  "missing_information_correct": true,
+  "unsupported_observation": false,
+  "notes_tr": "Açık l1 bağıyla B’ye atfedilen o1 okumasına p0 izin verir; bu gözlenen okuma için hipotezin reddi gerekçelidir."
+}

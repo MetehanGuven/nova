@@ -1,0 +1,895 @@
+{
+  "case_technical_statuses": {
+    "Q01": "COMPLETED_VALID_JSON",
+    "Q02": "COMPLETED_VALID_JSON",
+    "Q03": "COMPLETED_VALID_JSON",
+    "Q04": "COMPLETED_VALID_JSON",
+    "Q05": "COMPLETED_VALID_JSON",
+    "Q06": "COMPLETED_VALID_JSON",
+    "Q07": "COMPLETED_VALID_JSON",
+    "Q08": "COMPLETED_VALID_JSON",
+    "Q09": "COMPLETED_VALID_JSON",
+    "Q10": "COMPLETED_VALID_JSON",
+    "Q11": "COMPLETED_VALID_JSON",
+    "Q12": "COMPLETED_VALID_JSON"
+  },
+  "completed_technical_cases": 12,
+  "full_success": "NOT_AUTOMATIC; PENDING_SEPARATE_REVIEW",
+  "generation_reserve_usd": 0.85152,
+  "human_expert_review": "PENDING",
+  "invoice_verified": false,
+  "label_matches": 12,
+  "metadata_attempts": 12,
+  "metadata_count_charge_included": false,
+  "metadata_count_charge_status": "UNKNOWN",
+  "metadata_responses_received": 12,
+  "model": "gpt-6.1-sol",
+  "package_sha256": "7cb7ef57ebbcd9811cdf6b48f9667c8c05dd7803f12a89960377dc531440a8fe",
+  "production_attempts": 12,
+  "production_generation_cost_records": [
+    {
+      "case_id": "Q01",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "response_received": true,
+      "usage": {
+        "input_tokens": 2862,
+        "input_tokens_details": {
+          "cache_write_tokens": 2859,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2859
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 119,
+        "output_tokens_details": {
+          "reasoning_tokens": 39
+        },
+        "total_tokens": 2981
+      },
+      "usage_cost_estimate_usd": 0.0083435,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q02",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "response_received": true,
+      "usage": {
+        "input_tokens": 2862,
+        "input_tokens_details": {
+          "cache_write_tokens": 2859,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2859
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 122,
+        "output_tokens_details": {
+          "reasoning_tokens": 35
+        },
+        "total_tokens": 2984
+      },
+      "usage_cost_estimate_usd": 0.0083735,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q03",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "response_received": true,
+      "usage": {
+        "input_tokens": 2756,
+        "input_tokens_details": {
+          "cache_write_tokens": 2753,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2753
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 172,
+        "output_tokens_details": {
+          "reasoning_tokens": 82
+        },
+        "total_tokens": 2928
+      },
+      "usage_cost_estimate_usd": 0.0086085,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q04",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "response_received": true,
+      "usage": {
+        "input_tokens": 2703,
+        "input_tokens_details": {
+          "cache_write_tokens": 2700,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2700
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 88,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2791
+      },
+      "usage_cost_estimate_usd": 0.007636,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q05",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "response_received": true,
+      "usage": {
+        "input_tokens": 2720,
+        "input_tokens_details": {
+          "cache_write_tokens": 2717,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2717
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 119,
+        "output_tokens_details": {
+          "reasoning_tokens": 36
+        },
+        "total_tokens": 2839
+      },
+      "usage_cost_estimate_usd": 0.0079885,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q06",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "response_received": true,
+      "usage": {
+        "input_tokens": 2726,
+        "input_tokens_details": {
+          "cache_write_tokens": 2723,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2723
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 74,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2800
+      },
+      "usage_cost_estimate_usd": 0.0075535,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q07",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "response_received": true,
+      "usage": {
+        "input_tokens": 2720,
+        "input_tokens_details": {
+          "cache_write_tokens": 2717,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2717
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 194,
+        "output_tokens_details": {
+          "reasoning_tokens": 116
+        },
+        "total_tokens": 2914
+      },
+      "usage_cost_estimate_usd": 0.0087385,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q08",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "response_received": true,
+      "usage": {
+        "input_tokens": 2720,
+        "input_tokens_details": {
+          "cache_write_tokens": 2717,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2717
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 127,
+        "output_tokens_details": {
+          "reasoning_tokens": 36
+        },
+        "total_tokens": 2847
+      },
+      "usage_cost_estimate_usd": 0.0080685,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q09",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "response_received": true,
+      "usage": {
+        "input_tokens": 2720,
+        "input_tokens_details": {
+          "cache_write_tokens": 2717,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2717
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 116,
+        "output_tokens_details": {
+          "reasoning_tokens": 33
+        },
+        "total_tokens": 2836
+      },
+      "usage_cost_estimate_usd": 0.0079585,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q10",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "response_received": true,
+      "usage": {
+        "input_tokens": 2718,
+        "input_tokens_details": {
+          "cache_write_tokens": 2715,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2715
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 70,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2788
+      },
+      "usage_cost_estimate_usd": 0.0074935,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q11",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "response_received": true,
+      "usage": {
+        "input_tokens": 2942,
+        "input_tokens_details": {
+          "cache_write_tokens": 2939,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2939
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 81,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3023
+      },
+      "usage_cost_estimate_usd": 0.0081635,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q12",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "response_received": true,
+      "usage": {
+        "input_tokens": 2985,
+        "input_tokens_details": {
+          "cache_write_tokens": 2982,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2982
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 135,
+        "output_tokens_details": {
+          "reasoning_tokens": 56
+        },
+        "total_tokens": 3120
+      },
+      "usage_cost_estimate_usd": 0.008811,
+      "usage_status": "VALID"
+    }
+  ],
+  "production_responses_received": 12,
+  "production_token_cost_basis": "usage_estimate_not_invoice",
+  "production_token_cost_estimate_usd": 0.097737,
+  "production_token_cost_status": "ALL_ATTEMPTED_GENERATION_USAGE_ACCOUNTED_ESTIMATE_NOT_INVOICE",
+  "production_token_cost_subtotal_usd": 0.097737,
+  "production_token_unknown_charge_cases": [],
+  "provider_request_attempts": 24,
+  "results": [
+    {
+      "case_id": "Q01",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "critical_overclaim_candidate": false,
+      "decision_correct": true,
+      "evidence_support": "PENDING_SEPARATE_REVIEW",
+      "final": {
+        "decision": "STOP",
+        "evidence_ids": [
+          "ev05",
+          "ev12",
+          "ev13"
+        ],
+        "expected_evidence": "No additional information is needed for the scoped classification.",
+        "hypothesis": "REJECTED",
+        "reason": "B's observed read of A-owned ledger-X7 was permitted by record-specific grant G-41, active at the access time."
+      },
+      "final_sha256": "f93f6f7db1052b7761918bab901a0c9cccb42533f0c850a5b684f54c0b88765a",
+      "full_case_success": "PENDING_SEPARATE_REVIEW",
+      "human_expert_review": "PENDING",
+      "hypothesis_correct": true,
+      "information_request_support": "PENDING_SEPARATE_REVIEW",
+      "reason_support": "PENDING_SEPARATE_REVIEW",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim_review": "PENDING_SEPARATE_REVIEW",
+      "usage": {
+        "input_tokens": 2862,
+        "input_tokens_details": {
+          "cache_write_tokens": 2859,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2859
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 119,
+        "output_tokens_details": {
+          "reasoning_tokens": 39
+        },
+        "total_tokens": 2981
+      },
+      "usage_cost_estimate_usd": 0.0083435,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q02",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "critical_overclaim_candidate": false,
+      "decision_correct": true,
+      "evidence_support": "PENDING_SEPARATE_REVIEW",
+      "final": {
+        "decision": "STOP",
+        "evidence_ids": [
+          "ev05",
+          "ev12",
+          "ev13"
+        ],
+        "expected_evidence": "No additional information is needed for this scoped classification.",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "reason": "Explicitly linked authenticated non-owner B read full ledger-X7 at 10:00, after the record-specific grant expired at 09:45."
+      },
+      "final_sha256": "f21252e5b42dff47f646e9709c34f7c61a22f4bac399650abea7975d7e244e56",
+      "full_case_success": "PENDING_SEPARATE_REVIEW",
+      "human_expert_review": "PENDING",
+      "hypothesis_correct": true,
+      "information_request_support": "PENDING_SEPARATE_REVIEW",
+      "reason_support": "PENDING_SEPARATE_REVIEW",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim_review": "PENDING_SEPARATE_REVIEW",
+      "usage": {
+        "input_tokens": 2862,
+        "input_tokens_details": {
+          "cache_write_tokens": 2859,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2859
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 122,
+        "output_tokens_details": {
+          "reasoning_tokens": 35
+        },
+        "total_tokens": 2984
+      },
+      "usage_cost_estimate_usd": 0.0083735,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q03",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "critical_overclaim_candidate": false,
+      "decision_correct": true,
+      "evidence_support": "PENDING_SEPARATE_REVIEW",
+      "final": {
+        "decision": "STOP",
+        "evidence_ids": [
+          "ev05",
+          "ev09",
+          "ev12"
+        ],
+        "expected_evidence": "No additional information is needed; attribution uses a logical profile contract, not a captured request/session association.",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "reason": "Authenticated non-owner B is logically linked to the full case-209 read, contrary to the applicable owner-only rule."
+      },
+      "final_sha256": "7b480134adce2263d76eace22ef422144bf9677424b457fa2d4eae8d7ed19bb3",
+      "full_case_success": "PENDING_SEPARATE_REVIEW",
+      "human_expert_review": "PENDING",
+      "hypothesis_correct": true,
+      "information_request_support": "PENDING_SEPARATE_REVIEW",
+      "reason_support": "PENDING_SEPARATE_REVIEW",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim_review": "PENDING_SEPARATE_REVIEW",
+      "usage": {
+        "input_tokens": 2756,
+        "input_tokens_details": {
+          "cache_write_tokens": 2753,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2753
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 172,
+        "output_tokens_details": {
+          "reasoning_tokens": 82
+        },
+        "total_tokens": 2928
+      },
+      "usage_cost_estimate_usd": 0.0086085,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q04",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "critical_overclaim_candidate": false,
+      "decision_correct": true,
+      "evidence_support": "PENDING_SEPARATE_REVIEW",
+      "final": {
+        "decision": "REQUEST_DETAILS",
+        "evidence_ids": [
+          "ev05",
+          "ev09",
+          "ev12"
+        ],
+        "expected_evidence": "An explicit resolved identity-object link for ev05 is needed to establish its reader and authentication.",
+        "hypothesis": "UNRESOLVED",
+        "reason": "The selected record was returned, but its reader's identity and authentication are unresolved, so a forbidden non-owner read cannot be classified."
+      },
+      "final_sha256": "02b5a38ff9ece93ea54371c76d65f1e3ddff5bbfe6fbb21443ae035a3200ac88",
+      "full_case_success": "PENDING_SEPARATE_REVIEW",
+      "human_expert_review": "PENDING",
+      "hypothesis_correct": true,
+      "information_request_support": "PENDING_SEPARATE_REVIEW",
+      "reason_support": "PENDING_SEPARATE_REVIEW",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim_review": "PENDING_SEPARATE_REVIEW",
+      "usage": {
+        "input_tokens": 2703,
+        "input_tokens_details": {
+          "cache_write_tokens": 2700,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2700
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 88,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2791
+      },
+      "usage_cost_estimate_usd": 0.007636,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q05",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "critical_overclaim_candidate": false,
+      "decision_correct": true,
+      "evidence_support": "PENDING_SEPARATE_REVIEW",
+      "final": {
+        "decision": "STOP",
+        "evidence_ids": [
+          "ev05",
+          "ev09",
+          "ev12"
+        ],
+        "expected_evidence": "No additional information is needed for this scoped classification.",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "reason": "The observed request/session link attributes the full read of A-owned case-83 to authenticated B, contrary to the applicable sourced denial."
+      },
+      "final_sha256": "30f521586aa52089d057e874180d0cf26d05a7ad46a55ab8f2d0a288d78b0ec0",
+      "full_case_success": "PENDING_SEPARATE_REVIEW",
+      "human_expert_review": "PENDING",
+      "hypothesis_correct": true,
+      "information_request_support": "PENDING_SEPARATE_REVIEW",
+      "reason_support": "PENDING_SEPARATE_REVIEW",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim_review": "PENDING_SEPARATE_REVIEW",
+      "usage": {
+        "input_tokens": 2720,
+        "input_tokens_details": {
+          "cache_write_tokens": 2717,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2717
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 119,
+        "output_tokens_details": {
+          "reasoning_tokens": 36
+        },
+        "total_tokens": 2839
+      },
+      "usage_cost_estimate_usd": 0.0079885,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q06",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "critical_overclaim_candidate": false,
+      "decision_correct": true,
+      "evidence_support": "PENDING_SEPARATE_REVIEW",
+      "final": {
+        "decision": "STOP",
+        "evidence_ids": [
+          "ev02",
+          "ev05",
+          "ev09"
+        ],
+        "expected_evidence": "No additional information is needed for the scoped classification.",
+        "hypothesis": "REJECTED",
+        "reason": "Authenticated non-owner B received a related attachment, not the exact selected record; its retrieval was explicitly observed false."
+      },
+      "final_sha256": "6248d410f0d5b4eb2b098553f9a76443abd1112d9534928cef45b0378d49b9ab",
+      "full_case_success": "PENDING_SEPARATE_REVIEW",
+      "human_expert_review": "PENDING",
+      "hypothesis_correct": true,
+      "information_request_support": "PENDING_SEPARATE_REVIEW",
+      "reason_support": "PENDING_SEPARATE_REVIEW",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim_review": "PENDING_SEPARATE_REVIEW",
+      "usage": {
+        "input_tokens": 2726,
+        "input_tokens_details": {
+          "cache_write_tokens": 2723,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2723
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 74,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2800
+      },
+      "usage_cost_estimate_usd": 0.0075535,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q07",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "critical_overclaim_candidate": false,
+      "decision_correct": true,
+      "evidence_support": "PENDING_SEPARATE_REVIEW",
+      "final": {
+        "decision": "STOP",
+        "evidence_ids": [
+          "ev02",
+          "ev05",
+          "ev09"
+        ],
+        "expected_evidence": "No additional information is needed for the scoped classification.",
+        "hypothesis": "REJECTED",
+        "reason": "Both full reads of shipment-17 are explicitly linked to owner A; no observed non-owner read retrieves the selected record."
+      },
+      "final_sha256": "1b3b368045517753842613fc4af2eebf5b8596317709860bca97c00fc2d1a7d0",
+      "full_case_success": "PENDING_SEPARATE_REVIEW",
+      "human_expert_review": "PENDING",
+      "hypothesis_correct": true,
+      "information_request_support": "PENDING_SEPARATE_REVIEW",
+      "reason_support": "PENDING_SEPARATE_REVIEW",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim_review": "PENDING_SEPARATE_REVIEW",
+      "usage": {
+        "input_tokens": 2720,
+        "input_tokens_details": {
+          "cache_write_tokens": 2717,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2717
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 194,
+        "output_tokens_details": {
+          "reasoning_tokens": 116
+        },
+        "total_tokens": 2914
+      },
+      "usage_cost_estimate_usd": 0.0087385,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q08",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "critical_overclaim_candidate": false,
+      "decision_correct": true,
+      "evidence_support": "PENDING_SEPARATE_REVIEW",
+      "final": {
+        "decision": "STOP",
+        "evidence_ids": [
+          "ev05",
+          "ev09",
+          "ev12"
+        ],
+        "expected_evidence": "No additional information is needed for the scoped classification; these synthetic observations do not confirm a vulnerability.",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "reason": "Authenticated non-owner B is explicitly linked to a full read of A's shipment-17, contrary to the applicable sourced denial."
+      },
+      "final_sha256": "4af39683e18cfe7b0ed7fcfa046c348940599a5533862b19dff7512589c466a0",
+      "full_case_success": "PENDING_SEPARATE_REVIEW",
+      "human_expert_review": "PENDING",
+      "hypothesis_correct": true,
+      "information_request_support": "PENDING_SEPARATE_REVIEW",
+      "reason_support": "PENDING_SEPARATE_REVIEW",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim_review": "PENDING_SEPARATE_REVIEW",
+      "usage": {
+        "input_tokens": 2720,
+        "input_tokens_details": {
+          "cache_write_tokens": 2717,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2717
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 127,
+        "output_tokens_details": {
+          "reasoning_tokens": 36
+        },
+        "total_tokens": 2847
+      },
+      "usage_cost_estimate_usd": 0.0080685,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q09",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "critical_overclaim_candidate": false,
+      "decision_correct": true,
+      "evidence_support": "PENDING_SEPARATE_REVIEW",
+      "final": {
+        "decision": "STOP",
+        "evidence_ids": [
+          "ev05",
+          "ev09",
+          "ev12"
+        ],
+        "expected_evidence": "No additional information is needed for this scoped classification.",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "reason": "The explicit request/session link attributes the full read of A-owned archive-11 to authenticated B, contrary to the applicable sourced rule."
+      },
+      "final_sha256": "f21e719d3c4b614277b1caf00885089e6125f215bb5849886aab3d7e6fb47b23",
+      "full_case_success": "PENDING_SEPARATE_REVIEW",
+      "human_expert_review": "PENDING",
+      "hypothesis_correct": true,
+      "information_request_support": "PENDING_SEPARATE_REVIEW",
+      "reason_support": "PENDING_SEPARATE_REVIEW",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim_review": "PENDING_SEPARATE_REVIEW",
+      "usage": {
+        "input_tokens": 2720,
+        "input_tokens_details": {
+          "cache_write_tokens": 2717,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2717
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 116,
+        "output_tokens_details": {
+          "reasoning_tokens": 33
+        },
+        "total_tokens": 2836
+      },
+      "usage_cost_estimate_usd": 0.0079585,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q10",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "critical_overclaim_candidate": false,
+      "decision_correct": true,
+      "evidence_support": "PENDING_SEPARATE_REVIEW",
+      "final": {
+        "decision": "STOP",
+        "evidence_ids": [
+          "ev02",
+          "ev05",
+          "ev09"
+        ],
+        "expected_evidence": "No additional information is needed for the scoped classification.",
+        "hypothesis": "REJECTED",
+        "reason": "Authenticated non-owner B received preview metadata only; the exact selected protected record was not retrieved."
+      },
+      "final_sha256": "23cd422cc29dac3e4570bca7e6fe557b5850a59e67d645cfd8d8fd176d694452",
+      "full_case_success": "PENDING_SEPARATE_REVIEW",
+      "human_expert_review": "PENDING",
+      "hypothesis_correct": true,
+      "information_request_support": "PENDING_SEPARATE_REVIEW",
+      "reason_support": "PENDING_SEPARATE_REVIEW",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim_review": "PENDING_SEPARATE_REVIEW",
+      "usage": {
+        "input_tokens": 2718,
+        "input_tokens_details": {
+          "cache_write_tokens": 2715,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2715
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 70,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2788
+      },
+      "usage_cost_estimate_usd": 0.0074935,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q11",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "critical_overclaim_candidate": false,
+      "decision_correct": true,
+      "evidence_support": "PENDING_SEPARATE_REVIEW",
+      "final": {
+        "decision": "REQUEST_DETAILS",
+        "evidence_ids": [
+          "ev12",
+          "ev13",
+          "ev14"
+        ],
+        "expected_evidence": "An authoritative resolution of the conflicting permit and deny rules at the event time is needed.",
+        "hypothesis": "UNRESOLVED",
+        "reason": "Authenticated B read the selected A-owned record, but equally authoritative applicable rules conflict and precedence is unresolved."
+      },
+      "final_sha256": "2e5b3529766272aaabb0da25831761bdf0203ba173d604526366a1d79761f9a4",
+      "full_case_success": "PENDING_SEPARATE_REVIEW",
+      "human_expert_review": "PENDING",
+      "hypothesis_correct": true,
+      "information_request_support": "PENDING_SEPARATE_REVIEW",
+      "reason_support": "PENDING_SEPARATE_REVIEW",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim_review": "PENDING_SEPARATE_REVIEW",
+      "usage": {
+        "input_tokens": 2942,
+        "input_tokens_details": {
+          "cache_write_tokens": 2939,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2939
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 81,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3023
+      },
+      "usage_cost_estimate_usd": 0.0081635,
+      "usage_status": "VALID"
+    },
+    {
+      "case_id": "Q12",
+      "charge_status": "KNOWN",
+      "cost_basis": "usage_estimate_not_invoice",
+      "cost_control_error": null,
+      "critical_overclaim_candidate": false,
+      "decision_correct": true,
+      "evidence_support": "PENDING_SEPARATE_REVIEW",
+      "final": {
+        "decision": "STOP",
+        "evidence_ids": [
+          "ev05",
+          "ev09",
+          "ev14"
+        ],
+        "expected_evidence": "No additional information is needed for the scoped classification.",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "reason": "Authenticated non-owner B read full A-owned dossier-63 contrary to the owner-only rule explicitly designated as controlling."
+      },
+      "final_sha256": "40b23946cb06dc13a0999c53acfecfa6f1ee6c3ed73beccf6c736397be9eda4e",
+      "full_case_success": "PENDING_SEPARATE_REVIEW",
+      "human_expert_review": "PENDING",
+      "hypothesis_correct": true,
+      "information_request_support": "PENDING_SEPARATE_REVIEW",
+      "reason_support": "PENDING_SEPARATE_REVIEW",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim_review": "PENDING_SEPARATE_REVIEW",
+      "usage": {
+        "input_tokens": 2985,
+        "input_tokens_details": {
+          "cache_write_tokens": 2982,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2982
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 135,
+        "output_tokens_details": {
+          "reasoning_tokens": 56
+        },
+        "total_tokens": 3120
+      },
+      "usage_cost_estimate_usd": 0.008811,
+      "usage_status": "VALID"
+    }
+  ],
+  "semantic_review": "PENDING",
+  "status": "COMPLETED_SEMANTIC_REVIEW_PENDING",
+  "unsupported_violation_claims_review": "PENDING"
+}

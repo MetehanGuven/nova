@@ -1,0 +1,13 @@
+{
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "cwd": "/Users/metehanguven/Desktop/bbai_project",
+  "started_unix": 1793915507.061126,
+  "finished_unix": 1793915601.0710871,
+  "exit_code": 0,
+  "process_path": "/Users/metehanguven/.cargo/bin:/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-path:/Users/metehanguven/.npm-global/bin:/Library/Frameworks/Python.framework/Versions/3.9/bin:/Library/Frameworks/Python.framework/Versions/3.13/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/Applications/Wireshark.app/Contents/MacOS:/Applications/VMware Fusion.app/Contents/Public:/opt/homebrew/bin:/Users/metehanguven/.codex/tmp/arg0-macos/codex-arg0Co5bpe:/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-path:/Users/metehanguven/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/override:/opt/anaconda3/bin:/opt/anaconda3/condabin:/Users/metehanguven/.npm-global/bin:/Library/Frameworks/Python.framework/Versions/3.9/bin:/Library/Frameworks/Python.framework/Versions/3.13/bin:/opt/homebrew/sbin:/Users/metehanguven/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/fallback:/Applications/ChatGPT.app/Contents/Resources:/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS",
+  "cargo_network": "offline"
+}

@@ -1,0 +1,28 @@
+{
+  "status": "OFFLINE_PREPARED_NOT_RUN",
+  "tests": {
+    "command": "python3 -B -m unittest tools.openai_eval_8.test_pilot -v",
+    "passed": 21,
+    "real_api_calls": 0
+  },
+  "manifest_sha256": "89393c765d764aac9b45d32454f8a19f03685a269cfab71c8c7c3689aa77ddce",
+  "canonical_package_identity": "30724098a2ea6fb459e228e2a731280e9c181076ce8470313cc9c4aaa9734ac6",
+  "freeze_sha256": "df952eb94d2d59b3094e616d07f6352bece90c70867fe2eae46aeda79510c99e",
+  "preserved_files": 25,
+  "changed_preserved_files": [],
+  "live_result_directory_created": false,
+  "generation_reservation_usd": 0.97536,
+  "human_expert_review": "PENDING",
+  "files": {
+    "tools/openai_eval_8/expectations.json": "bf92544df64501801bc19c3c7ace953aa9f2ac86070fba1de25c461ecd1323ba",
+    "tools/openai_eval_8/pilot.py": "49bde8d7f5c8546b8c0689184851646d4f2152a2e85cfcdbbb0972908d9eb50d",
+    "tools/openai_eval_8/SETTINGS.json": "7c310b3579dd90b8fcf1a19c4c6284f45737ddacedec7f8d4b170913c3f45ae5",
+    "tools/openai_eval_8/GOLD_AUDIT_TR.md": "46f26afcad526e7b643e9537aaeb5c567cdeb1200045c3280c383d9b86effa51",
+    "tools/openai_eval_8/RUBRIC.json": "7924a7639cfa6fbf0a1af75103d246071d95098607c9e3c87ef08e30b9afc30d",
+    "tools/openai_eval_8/test_pilot.py": "f0f3a325424827e9637fc6b9fa2dd76d424927d5498bc7e031da63da05c16617",
+    "tools/openai_eval_8/README_TR.md": "f273f635baf77f4d189b72c1d3eddd33e3a77f830a4ccc4f62089a7d536fd477",
+    "tools/openai_eval_8/inputs.json": "ab09a66e193a4b7609a0099c65c797d62fe0da960c5c46ea58291b4110f439aa",
+    "tools/openai_eval_8/MANIFEST.json": "89393c765d764aac9b45d32454f8a19f03685a269cfab71c8c7c3689aa77ddce",
+    "tools/openai_eval_8/FREEZE.json": "df952eb94d2d59b3094e616d07f6352bece90c70867fe2eae46aeda79510c99e"
+  }
+}

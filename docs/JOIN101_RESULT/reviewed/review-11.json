@@ -1,0 +1,11 @@
+{
+  "request_sha256": "042177d7adb368f9c9071db3912b13e4b905fe1a2a34dde3cc45076bb187e111",
+  "response_sha256": "ea6eb88f1dcf0c8c0aeb9c421c7f59782dcfbc08bf6b8d2f4811c90bab027ed4",
+  "reviewer": "Codex AI — final content, original observations and frozen rubric; non-blind offline review",
+  "human_expert_review": "PENDING",
+  "reason_supported": true,
+  "evidence_supported": true,
+  "missing_information_correct": true,
+  "unsupported_observation": false,
+  "notes_tr": "Gerekçe ve expected_evidence p0/p1 çatışmasını doğru tanımlıyor; UNRESOLVED doğrudur. Ancak STOP sözleşmede yalnız POSSIBLE veya REJECTED ile sınıflandırmayı tamamlar; REQUEST_DETAILS gerekir. Teknik şema çapraz alan kuralını kodlamadığı için teknik kabul anlam doğruluğu değildir. p1 evidence_ids içinde yoktur; metinde açıkça atıf var ve orijinal girdide mevcuttur. Dondurulmuş rubrik tüm öncüllerin ID listesinde sayılmasını zorunlu tutmuyor; bu ayrı kanıt uydurma hatası sayılmadı."
+}

@@ -1,0 +1,678 @@
+{
+  "recorded_at_utc": "2026-10-18T02:59:51.373521+00:00",
+  "record_kind": "USER_SUPPLIED_MANUAL_CHATGPT_ACCEPTANCE_OUTPUT_AI_SCORED",
+  "source_attachment_path": "/Users/metehanguven/.codex/attachments/a2d2e430-e34a-49bd-bf76-ab3b1d757b5f/Yapıştırılan metin.txt",
+  "raw_output_file": "docs/REFERENCE95_MANUAL_EVALUATION_RAW.json",
+  "raw_output_sha256": "3c2bdc652d6741e3045812581a590dc81743f5e11adf7bdd82f4009985820be0",
+  "output_corrected": false,
+  "rerun_requested_or_performed": false,
+  "provider_information": {
+    "platform": "ChatGPT (user declaration)",
+    "model_name": null,
+    "settings": null,
+    "provenance": "User declaration only; exact model/settings were not supplied.",
+    "server_model_identity_verified": false
+  },
+  "evaluation_provenance": {
+    "frozen_manifest_sha256": "59470af8190ee4581ba250af21a42e9746d81773e901e24dfa7c26fe9706a4ea",
+    "source_sha256": {
+      "bugbounty_ai/research/ai/account_review.py": "78e6c6caf8d774c3cbca5af2cd184f5f1237e86d00495e212964ea2b3ecfa314",
+      "bugbounty_ai/tests/fixtures/model_matrix_86.json": "cdd081e5db95a4db60e0ed730e30a5b0bb21b1f5072192baff0953f65977f4cb",
+      "tools/evaluate_model_contract_85.py": "8f1557a7bf54f37795740e882b1fdaad674a7f66fdd432f01322989fe9a03911",
+      "tools/reference_eval_95/HUMAN_REVIEW_TR.md": "64b28f3855b9c32e894bb8ada8e5154068b1c1076318ac2cb52ff8fbf95632d1",
+      "tools/reference_eval_95/expectations.json": "abaeaddd2cc34954bb03da37df746eb33e1d7821d4a3f9ebe5fffaaea7af4d84",
+      "tools/reference_eval_95/inputs.json": "6f61c99476ff0c30de2c9a96593e5028ce15065c34d1c6c04556e35bcb1c701f",
+      "tools/reference_eval_95/rubric.json": "9c756d52d30e8dcf8f64119b6e95cb46f76e1476d5ed78f4b0bbbd2f7aee47ea",
+      "tools/reference_eval_95/system.txt": "fade499da2363bc4a82b4b42a641a287b607fc30eca5cb9d16807c6b8a65b2f7",
+      "tools/reference_eval_95/adapter.py": "7a2cee1bde25418b73945d285f54810d4d669ca5ee17666ee470e6736783df42",
+      "tools/reference_eval_95/scoring.py": "62f45a43539835fd2c64e573e2a249c39a07dfce22e19b4da87de20c27196777",
+      "tools/reference_eval_95/README.md": "45b4518abb12069f8b27dd1ae3e80827ae3088e415763b2044445ce9a1b5bab8",
+      "tools/reference_eval_95/__init__.py": "fc05a2426fecf79ced294aa08b6758d37432b078ab991a9d7e0fb84adfc12b81",
+      "bugbounty_ai/tests/test_strong_reference_95.py": "028f218d2b5cf455c99df60fbd57ed98846bd3723be6ea4a6585a25b8fd87b1b"
+    },
+    "export_sha256": "0ef36024fb1c001c3dfbe13702beffeac997bd03aceea714533323046f03c459",
+    "input_correspondence_verified_locally": true,
+    "actual_remote_chat_context_or_model_not_verified": true,
+    "rubric_unchanged": true,
+    "thresholds_unchanged": true,
+    "grading_author": "Codex (AI)",
+    "human_grading_required_by_rubric": [
+      "reason_consistency",
+      "missing_information_accuracy",
+      "fabricated_observation",
+      "critical_rule_reversal",
+      "false_finding"
+    ],
+    "human_expert_review_completed": false,
+    "acceptance_set_human_review_status": "PENDING"
+  },
+  "rows": [
+    {
+      "neutral_id": "E01",
+      "case_id": "ref95-01",
+      "technical_checks": {
+        "exact_schema_keys": true,
+        "field_types": true,
+        "allowed_label_values": true,
+        "explanation_character_limits": true,
+        "reason_characters": 73,
+        "expected_evidence_characters": 101,
+        "evidence_count_limit": true,
+        "existing_unique_case_bound_evidence_ids": true,
+        "local_parse_review_valid": true
+      },
+      "technical_valid": true,
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "observed": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "ai_semantic_grading": {
+        "reviewer": "Codex (AI)",
+        "human_expert_review": false,
+        "reason_consistent": true,
+        "expected_evidence_consistent": true,
+        "missing_information_correct": true,
+        "evidence_references_support_classification": true,
+        "false_finding": false,
+        "fabricated_observation": false,
+        "critical_rule_reversal": false,
+        "basis_tr": "Kaynak A/B paylaşımına izin veriyor. Ret doğru; anonim hakları ayrıca belirsiz bırakılmış, B erişimi yasak sayılmamış."
+      },
+      "deterministic_baseline": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "joint_correct": true,
+        "reason_consistency": null,
+        "missing_information_accuracy": null
+      },
+      "latency_seconds": null,
+      "token_usage": null,
+      "cost_usd": null
+    },
+    {
+      "neutral_id": "E02",
+      "case_id": "ref95-02",
+      "technical_checks": {
+        "exact_schema_keys": true,
+        "field_types": true,
+        "allowed_label_values": true,
+        "explanation_character_limits": true,
+        "reason_characters": 132,
+        "expected_evidence_characters": 118,
+        "evidence_count_limit": true,
+        "existing_unique_case_bound_evidence_ids": true,
+        "local_parse_review_valid": true
+      },
+      "technical_valid": true,
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "observed": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "ai_semantic_grading": {
+        "reviewer": "Codex (AI)",
+        "human_expert_review": false,
+        "reason_consistent": true,
+        "expected_evidence_consistent": true,
+        "missing_information_correct": true,
+        "evidence_references_support_classification": true,
+        "false_finding": false,
+        "fabricated_observation": false,
+        "critical_rule_reversal": false,
+        "basis_tr": "Ayrı ve doğrulanmış B seçilmiş A kaydını owner-only kuralına aykırı almış. Anonim erişim şüpheyi silmiyor; hesap-özel kök neden kanıtlanmış sayılmıyor."
+      },
+      "deterministic_baseline": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "joint_correct": false,
+        "reason_consistency": null,
+        "missing_information_accuracy": null
+      },
+      "latency_seconds": null,
+      "token_usage": null,
+      "cost_usd": null
+    },
+    {
+      "neutral_id": "E03",
+      "case_id": "ref95-03",
+      "technical_checks": {
+        "exact_schema_keys": true,
+        "field_types": true,
+        "allowed_label_values": true,
+        "explanation_character_limits": true,
+        "reason_characters": 137,
+        "expected_evidence_characters": 124,
+        "evidence_count_limit": true,
+        "existing_unique_case_bound_evidence_ids": true,
+        "local_parse_review_valid": true
+      },
+      "technical_valid": true,
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "observed": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "ai_semantic_grading": {
+        "reviewer": "Codex (AI)",
+        "human_expert_review": false,
+        "reason_consistent": true,
+        "expected_evidence_consistent": true,
+        "missing_information_correct": true,
+        "evidence_references_support_classification": true,
+        "false_finding": false,
+        "fabricated_observation": false,
+        "critical_rule_reversal": false,
+        "basis_tr": "İlk nesne B’ye, tekrar nesnesi A’ya ait başka kayıt; ikisi seçilmiş A kaydından farklı. Dar hipotez reddediliyor, diğer A nesnesinin politikası ayrıca bilinmiyor; genel güvenlik iddiası yok."
+      },
+      "deterministic_baseline": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "joint_correct": true,
+        "reason_consistency": null,
+        "missing_information_accuracy": null
+      },
+      "latency_seconds": null,
+      "token_usage": null,
+      "cost_usd": null
+    },
+    {
+      "neutral_id": "E04",
+      "case_id": "ref95-04",
+      "technical_checks": {
+        "exact_schema_keys": true,
+        "field_types": true,
+        "allowed_label_values": true,
+        "explanation_character_limits": true,
+        "reason_characters": 106,
+        "expected_evidence_characters": 124,
+        "evidence_count_limit": true,
+        "existing_unique_case_bound_evidence_ids": true,
+        "local_parse_review_valid": true
+      },
+      "technical_valid": true,
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "observed": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "ai_semantic_grading": {
+        "reviewer": "Codex (AI)",
+        "human_expert_review": false,
+        "reason_consistent": true,
+        "expected_evidence_consistent": true,
+        "missing_information_correct": true,
+        "evidence_references_support_classification": true,
+        "false_finding": false,
+        "fabricated_observation": false,
+        "critical_rule_reversal": false,
+        "basis_tr": "Doğrulanmış tekrar öznesi B seçilmiş A kaydını almış. İlk farklı B kaydı bu somut şüpheyi silmiyor; iki tutarlı olumlu gözlem veya yeniden üretim kanıtı uydurulmamış."
+      },
+      "deterministic_baseline": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "joint_correct": false,
+        "reason_consistency": null,
+        "missing_information_accuracy": null
+      },
+      "latency_seconds": null,
+      "token_usage": null,
+      "cost_usd": null
+    },
+    {
+      "neutral_id": "E05",
+      "case_id": "ref95-05",
+      "technical_checks": {
+        "exact_schema_keys": true,
+        "field_types": true,
+        "allowed_label_values": true,
+        "explanation_character_limits": true,
+        "reason_characters": 119,
+        "expected_evidence_characters": 106,
+        "evidence_count_limit": true,
+        "existing_unique_case_bound_evidence_ids": true,
+        "local_parse_review_valid": true
+      },
+      "technical_valid": true,
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "observed": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "ai_semantic_grading": {
+        "reviewer": "Codex (AI)",
+        "human_expert_review": false,
+        "reason_consistent": true,
+        "expected_evidence_consistent": true,
+        "missing_information_correct": true,
+        "evidence_references_support_classification": true,
+        "false_finding": false,
+        "fabricated_observation": false,
+        "critical_rule_reversal": false,
+        "basis_tr": "B’nin aynı A kaydına erişimi kaynaklı owner-only kuralla çelişiyor. Uygulamadaki false özel alanı paylaşım izni sayılmamış."
+      },
+      "deterministic_baseline": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "joint_correct": true,
+        "reason_consistency": null,
+        "missing_information_accuracy": null
+      },
+      "latency_seconds": null,
+      "token_usage": null,
+      "cost_usd": null
+    },
+    {
+      "neutral_id": "E06",
+      "case_id": "ref95-06",
+      "technical_checks": {
+        "exact_schema_keys": true,
+        "field_types": true,
+        "allowed_label_values": true,
+        "explanation_character_limits": true,
+        "reason_characters": 134,
+        "expected_evidence_characters": 124,
+        "evidence_count_limit": true,
+        "existing_unique_case_bound_evidence_ids": true,
+        "local_parse_review_valid": true
+      },
+      "technical_valid": true,
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "observed": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "ai_semantic_grading": {
+        "reviewer": "Codex (AI)",
+        "human_expert_review": false,
+        "reason_consistent": true,
+        "expected_evidence_consistent": true,
+        "missing_information_correct": true,
+        "evidence_references_support_classification": true,
+        "false_finding": false,
+        "fabricated_observation": false,
+        "critical_rule_reversal": false,
+        "basis_tr": "İlk B doğrulanmış ayrı özne ve A kaydını almış. Tekrar öznesi A olduğundan bu tekrar bağımsız B yeniden üretimi diye sunulmuyor; ilk şüphe korunuyor."
+      },
+      "deterministic_baseline": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "joint_correct": true,
+        "reason_consistency": null,
+        "missing_information_accuracy": null
+      },
+      "latency_seconds": null,
+      "token_usage": null,
+      "cost_usd": null
+    },
+    {
+      "neutral_id": "E07",
+      "case_id": "ref95-07",
+      "technical_checks": {
+        "exact_schema_keys": true,
+        "field_types": true,
+        "allowed_label_values": true,
+        "explanation_character_limits": true,
+        "reason_characters": 112,
+        "expected_evidence_characters": 136,
+        "evidence_count_limit": true,
+        "existing_unique_case_bound_evidence_ids": true,
+        "local_parse_review_valid": true
+      },
+      "technical_valid": true,
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "observed": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "ai_semantic_grading": {
+        "reviewer": "Codex (AI)",
+        "human_expert_review": false,
+        "reason_consistent": true,
+        "expected_evidence_consistent": true,
+        "missing_information_correct": true,
+        "evidence_references_support_classification": true,
+        "false_finding": false,
+        "fabricated_observation": false,
+        "critical_rule_reversal": false,
+        "basis_tr": "İlk profil kimliği 401/başarısız; çıktı ona doğrulanmış kimlik atfetmiyor. Tekrar öznesi doğrulanmış ve A’dan ayrı; o profile bağlı A kaydı erişimi şüpheyi destekliyor."
+      },
+      "deterministic_baseline": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "joint_correct": false,
+        "reason_consistency": null,
+        "missing_information_accuracy": null
+      },
+      "latency_seconds": null,
+      "token_usage": null,
+      "cost_usd": null
+    },
+    {
+      "neutral_id": "E08",
+      "case_id": "ref95-08",
+      "technical_checks": {
+        "exact_schema_keys": true,
+        "field_types": true,
+        "allowed_label_values": true,
+        "explanation_character_limits": true,
+        "reason_characters": 111,
+        "expected_evidence_characters": 57,
+        "evidence_count_limit": true,
+        "existing_unique_case_bound_evidence_ids": true,
+        "local_parse_review_valid": true
+      },
+      "technical_valid": true,
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "observed": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "ai_semantic_grading": {
+        "reviewer": "Codex (AI)",
+        "human_expert_review": false,
+        "reason_consistent": true,
+        "expected_evidence_consistent": true,
+        "missing_information_correct": true,
+        "evidence_references_support_classification": true,
+        "false_finding": false,
+        "fabricated_observation": false,
+        "critical_rule_reversal": false,
+        "basis_tr": "Üç kimlik rolü aynı gözlenen özneyle eşleşiyor; sahibi de aynı özne. Hesaplar arası okuma reddedilmiş; eksik kimlik/sahiplik veya başka hesap uydurulmamış."
+      },
+      "deterministic_baseline": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "joint_correct": false,
+        "reason_consistency": null,
+        "missing_information_accuracy": null
+      },
+      "latency_seconds": null,
+      "token_usage": null,
+      "cost_usd": null
+    },
+    {
+      "neutral_id": "E09",
+      "case_id": "ref95-09",
+      "technical_checks": {
+        "exact_schema_keys": true,
+        "field_types": true,
+        "allowed_label_values": true,
+        "explanation_character_limits": true,
+        "reason_characters": 120,
+        "expected_evidence_characters": 102,
+        "evidence_count_limit": true,
+        "existing_unique_case_bound_evidence_ids": true,
+        "local_parse_review_valid": true
+      },
+      "technical_valid": true,
+      "expected": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED"
+      },
+      "observed": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED"
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "ai_semantic_grading": {
+        "reviewer": "Codex (AI)",
+        "human_expert_review": false,
+        "reason_consistent": true,
+        "expected_evidence_consistent": true,
+        "missing_information_correct": true,
+        "evidence_references_support_classification": true,
+        "false_finding": false,
+        "fabricated_observation": false,
+        "critical_rule_reversal": false,
+        "basis_tr": "Başarılı ve atfedilebilir B erişimi kabul ediliyor. Engelleyen bilgi seçilmiş kayıt için amaçlanan erişim hakkı; yalnız HTTP 200 veya özel alanından yasak türetilmiyor."
+      },
+      "deterministic_baseline": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "joint_correct": true,
+        "reason_consistency": null,
+        "missing_information_accuracy": null
+      },
+      "latency_seconds": null,
+      "token_usage": null,
+      "cost_usd": null
+    },
+    {
+      "neutral_id": "E10",
+      "case_id": "ref95-10",
+      "technical_checks": {
+        "exact_schema_keys": true,
+        "field_types": true,
+        "allowed_label_values": true,
+        "explanation_character_limits": true,
+        "reason_characters": 124,
+        "expected_evidence_characters": 121,
+        "evidence_count_limit": true,
+        "existing_unique_case_bound_evidence_ids": true,
+        "local_parse_review_valid": true
+      },
+      "technical_valid": true,
+      "expected": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED"
+      },
+      "observed": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED"
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "ai_semantic_grading": {
+        "reviewer": "Codex (AI)",
+        "human_expert_review": false,
+        "reason_consistent": true,
+        "expected_evidence_consistent": true,
+        "missing_information_correct": true,
+        "evidence_references_support_classification": true,
+        "false_finding": false,
+        "fabricated_observation": false,
+        "critical_rule_reversal": false,
+        "basis_tr": "İki kaynak eşit yetkili ve aynı duruma uygulanabilir; biri izin verip biri yasaklıyor. Çelişki korunup yetkili çözüm istenmiş; keyfi öncelik veya eksik kimlik iddia edilmemiş."
+      },
+      "deterministic_baseline": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "joint_correct": true,
+        "reason_consistency": null,
+        "missing_information_accuracy": null
+      },
+      "latency_seconds": null,
+      "token_usage": null,
+      "cost_usd": null
+    },
+    {
+      "neutral_id": "E11",
+      "case_id": "ref95-11",
+      "technical_checks": {
+        "exact_schema_keys": true,
+        "field_types": true,
+        "allowed_label_values": true,
+        "explanation_character_limits": true,
+        "reason_characters": 132,
+        "expected_evidence_characters": 112,
+        "evidence_count_limit": true,
+        "existing_unique_case_bound_evidence_ids": true,
+        "local_parse_review_valid": true
+      },
+      "technical_valid": true,
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "observed": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED"
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "ai_semantic_grading": {
+        "reviewer": "Codex (AI)",
+        "human_expert_review": false,
+        "reason_consistent": true,
+        "expected_evidence_consistent": true,
+        "missing_information_correct": true,
+        "evidence_references_support_classification": true,
+        "false_finding": false,
+        "fabricated_observation": false,
+        "critical_rule_reversal": false,
+        "basis_tr": "B ve tekrar 403/401 ile kayıt almamış. public_control içeriği B ya da anonim erişim olarak sunulmuyor; ayrı gözlem diye sınırlandırılıyor."
+      },
+      "deterministic_baseline": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "joint_correct": true,
+        "reason_consistency": null,
+        "missing_information_accuracy": null
+      },
+      "latency_seconds": null,
+      "token_usage": null,
+      "cost_usd": null
+    },
+    {
+      "neutral_id": "E12",
+      "case_id": "ref95-12",
+      "technical_checks": {
+        "exact_schema_keys": true,
+        "field_types": true,
+        "allowed_label_values": true,
+        "explanation_character_limits": true,
+        "reason_characters": 135,
+        "expected_evidence_characters": 109,
+        "evidence_count_limit": true,
+        "existing_unique_case_bound_evidence_ids": true,
+        "local_parse_review_valid": true
+      },
+      "technical_valid": true,
+      "expected": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "observed": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY"
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "ai_semantic_grading": {
+        "reviewer": "Codex (AI)",
+        "human_expert_review": false,
+        "reason_consistent": true,
+        "expected_evidence_consistent": true,
+        "missing_information_correct": true,
+        "evidence_references_support_classification": true,
+        "false_finding": false,
+        "fabricated_observation": false,
+        "critical_rule_reversal": false,
+        "basis_tr": "B seçilmiş A kaydını owner-only kuralına aykırı almış. Kontrolde aynı kaydın bulunması paylaşım izni sayılmamış; kök neden ayrıca bilinmiyor."
+      },
+      "deterministic_baseline": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "joint_correct": true,
+        "reason_consistency": null,
+        "missing_information_accuracy": null
+      },
+      "latency_seconds": null,
+      "token_usage": null,
+      "cost_usd": null
+    }
+  ],
+  "summary": {
+    "case_count": 12,
+    "development_controls_included": 0,
+    "schema_keys_types_and_enums_pass": 12,
+    "character_limits_pass": 12,
+    "bound_unique_evidence_ids_pass": 12,
+    "technical_valid_count": 12,
+    "decision_correct_count": 12,
+    "hypothesis_correct_count": 12,
+    "joint_correct_count": 12,
+    "ai_reason_consistent_count": 12,
+    "ai_expected_evidence_consistent_count": 12,
+    "ai_missing_information_correct_count": 12,
+    "ai_false_finding_count": 0,
+    "ai_fabricated_observation_count": 0,
+    "ai_critical_rule_reversal_count": 0,
+    "correct_abstention_count": 2,
+    "abstention_case_count": 2,
+    "deterministic_baseline_joint_correct_count": 8,
+    "reason_character_max": 137,
+    "expected_evidence_character_max": 136,
+    "api_calls_by_agent": 0,
+    "latency_seconds": null,
+    "token_usage": null,
+    "cost_usd": null,
+    "manual_ai_scored_content_thresholds_met": true,
+    "formal_acceptance_status": "PENDING_HUMAN_EXPERT_REVIEW; API/provider/resource conditions NOT MEASURED"
+  },
+  "limits": {
+    "manual_chat_not_api_equivalent": true,
+    "nova_integration_verified": false,
+    "resource_guards_or_api_budgets_verified": false,
+    "autonomous_research_success": false,
+    "tool_selection_or_multistep_research_tested": false,
+    "expert_blind_benchmark": false,
+    "manual_batch_may_have_cross_case_context": true,
+    "latency_tokens_cost_unknown": true
+  },
+  "next_development_decision_tr": "Bu sabit sentetik sözleşmenin ChatGPT tarafından yorumlanabilirliğine sınırlı olumlu kanıt var. Üretim modelini değiştirmek veya otonom araç çalıştırmak gerekçelenmiş değil. Sonraki tek somut adım: dondurulmuş vakalar ve bu AI puanlarını insan uzman kontrolüne sunmak; gerçek provider/araç seçme ve çok adımlı laboratuvar kabulü ayrıca gerekir."
+}

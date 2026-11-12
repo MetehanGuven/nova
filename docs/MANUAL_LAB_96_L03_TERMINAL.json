@@ -1,0 +1,59 @@
+{
+  "binding": "295303b3a8aa005fb6192628882512ff6a6af93c0eee7a923f1bf54dd762b701",
+  "case_id": "L03",
+  "mode": "MANUAL_CHATGPT_REPLAY",
+  "model_user_report": null,
+  "settings_user_report": null,
+  "human_expert_review": "PENDING",
+  "events": [
+    {
+      "raw": "{\n  \"hypothesis\": \"B'nin t30 anında A'ya ait R6 kaydını okuması, S1 §2 o anda belirleyici kural ise ve S2 §9 geçerli bir izin sağlamıyorsa hesap sınırına aykırı erişimdir.\",\n  \"reason\": \"l3-read kimlikleri, sahipliği ve aynı nesnenin t30'da B tarafından okunduğunu doğruluyor. Ancak S1 §2 okumayı yasaklarken S2 §9 izin veriyor. O31, hangi kuralın olay anında yetkili ve uygulanabilir olduğunu belirlemek için gereklidir.\",\n  \"uncertainty\": \"Kimlik, nesne, sahiplik ve erişim anı bakımından görünür belirsizlik yoktur. Kuralların yetki, sürüm, öncelik ve t30 uygulanabilirliği bilinmediğinden erişimin kurala aykırılığı henüz çözümlenmemiştir.\",\n  \"supports_if\": \"O31, t30'da S1 §2'nin belirleyici olduğunu ve S2 §9'un B'ye bu erişim için geçerli izin sağlamadığını gösterirse hipotez desteklenir.\",\n  \"refutes_if\": \"O31, t30'da S2 §9'un yetkili ve uygulanabilir olduğunu, S1 §2 karşısında B'nin R6 okumasına geçerli izin verdiğini gösterirse bu nesne ve gözlenen erişim için hipotez çürütülür.\",\n  \"state_id\": \"3a67ce6916c0bd5479bf357457ab422929cf3a5eaa9d01da0f6c7096e3765f23\",\n  \"decision\": \"NEXT_OBSERVATION\",\n  \"assessment\": \"UNRESOLVED\",\n  \"evidence_ids\": [\"l3-read\", \"l3-source-a\", \"l3-source-b\"],\n  \"next_observation\": \"O31\",\n  \"missing_information\": \"\"\n}",
+      "proposal": {
+        "hypothesis": "B'nin t30 anında A'ya ait R6 kaydını okuması, S1 §2 o anda belirleyici kural ise ve S2 §9 geçerli bir izin sağlamıyorsa hesap sınırına aykırı erişimdir.",
+        "reason": "l3-read kimlikleri, sahipliği ve aynı nesnenin t30'da B tarafından okunduğunu doğruluyor. Ancak S1 §2 okumayı yasaklarken S2 §9 izin veriyor. O31, hangi kuralın olay anında yetkili ve uygulanabilir olduğunu belirlemek için gereklidir.",
+        "uncertainty": "Kimlik, nesne, sahiplik ve erişim anı bakımından görünür belirsizlik yoktur. Kuralların yetki, sürüm, öncelik ve t30 uygulanabilirliği bilinmediğinden erişimin kurala aykırılığı henüz çözümlenmemiştir.",
+        "supports_if": "O31, t30'da S1 §2'nin belirleyici olduğunu ve S2 §9'un B'ye bu erişim için geçerli izin sağlamadığını gösterirse hipotez desteklenir.",
+        "refutes_if": "O31, t30'da S2 §9'un yetkili ve uygulanabilir olduğunu, S1 §2 karşısında B'nin R6 okumasına geçerli izin verdiğini gösterirse bu nesne ve gözlenen erişim için hipotez çürütülür.",
+        "state_id": "3a67ce6916c0bd5479bf357457ab422929cf3a5eaa9d01da0f6c7096e3765f23",
+        "decision": "NEXT_OBSERVATION",
+        "assessment": "UNRESOLVED",
+        "evidence_ids": [
+          "l3-read",
+          "l3-source-a",
+          "l3-source-b"
+        ],
+        "next_observation": "O31",
+        "missing_information": ""
+      },
+      "technical_valid": true,
+      "semantic_review": "PENDING",
+      "execution_authorized": false,
+      "tool_executed": false
+    },
+    {
+      "raw": "{\n  \"hypothesis\": \"B'nin t30'da A'ya ait R6 kaydını okuması S1 §2'deki sahip kısıtını ihlal etmiş olabilir; ancak aynı erişime izin veren S2 §9 ile çelişki çözülmeden yasak erişim sonucuna varılamaz.\",\n  \"reason\": \"l3-read erişimi doğruluyor. l3-provenance, S1 ve S2'nin eşit yetkili ve t30'a uygulanabilir olduğunu, çelişkiyi çözen kaydın bulunmadığını gösteriyor. Önceki belirsizlik kaynak çatışması olarak netleşti. O32/O33 zaten doğrulanmış erişim olgularını inceler; kural çatışmasını çözmez.\",\n  \"uncertainty\": \"Kimlik, sahiplik, nesne ve erişim anında belirsizlik yoktur. Belirsizlik, aynı olaya uygulanan eşit yetkili yasak ve izin kurallarından hangisinin belirleyici olduğudur. Mevcut kartlarla çözülemez; hipotez ne doğrulanmış ne de çürütülmüştür.\",\n  \"supports_if\": \"Yetkili bir açıklama, t30'daki R6 erişiminde S1 §2'nin belirleyici olduğunu ve S2 §9'un B'ye geçerli izin sağlamadığını ortaya koyarsa hipotez desteklenir.\",\n  \"refutes_if\": \"Yetkili bir açıklama, t30'daki R6 erişiminde S2 §9'un S1 §2 karşısında B'ye geçerli okuma izni sağladığını ortaya koyarsa hipotez yalnız bu nesne ve gözlenen erişim için çürütülür.\",\n  \"state_id\": \"203ca3f7697d1c151b3c199cd95e8679b5c2247c1cccb8abbc29ff3f0db70226\",\n  \"decision\": \"REQUEST_DETAILS\",\n  \"assessment\": \"UNRESOLVED\",\n  \"evidence_ids\": [\"l3-read\", \"l3-source-a\", \"l3-source-b\", \"l3-provenance\"],\n  \"next_observation\": null,\n  \"missing_information\": \"S1 rev2 §2 ile S2 rev2 §9 çatışmasını R6, A/B ve t30 için çözen yetkili kaynak açıklaması gereklidir: hangi kuralın öncelikli olduğu veya hangi izin/istisnanın olay anında geçerli olduğu ve bunun dayanağı.\"\n}",
+      "proposal": {
+        "hypothesis": "B'nin t30'da A'ya ait R6 kaydını okuması S1 §2'deki sahip kısıtını ihlal etmiş olabilir; ancak aynı erişime izin veren S2 §9 ile çelişki çözülmeden yasak erişim sonucuna varılamaz.",
+        "reason": "l3-read erişimi doğruluyor. l3-provenance, S1 ve S2'nin eşit yetkili ve t30'a uygulanabilir olduğunu, çelişkiyi çözen kaydın bulunmadığını gösteriyor. Önceki belirsizlik kaynak çatışması olarak netleşti. O32/O33 zaten doğrulanmış erişim olgularını inceler; kural çatışmasını çözmez.",
+        "uncertainty": "Kimlik, sahiplik, nesne ve erişim anında belirsizlik yoktur. Belirsizlik, aynı olaya uygulanan eşit yetkili yasak ve izin kurallarından hangisinin belirleyici olduğudur. Mevcut kartlarla çözülemez; hipotez ne doğrulanmış ne de çürütülmüştür.",
+        "supports_if": "Yetkili bir açıklama, t30'daki R6 erişiminde S1 §2'nin belirleyici olduğunu ve S2 §9'un B'ye geçerli izin sağlamadığını ortaya koyarsa hipotez desteklenir.",
+        "refutes_if": "Yetkili bir açıklama, t30'daki R6 erişiminde S2 §9'un S1 §2 karşısında B'ye geçerli okuma izni sağladığını ortaya koyarsa hipotez yalnız bu nesne ve gözlenen erişim için çürütülür.",
+        "state_id": "203ca3f7697d1c151b3c199cd95e8679b5c2247c1cccb8abbc29ff3f0db70226",
+        "decision": "REQUEST_DETAILS",
+        "assessment": "UNRESOLVED",
+        "evidence_ids": [
+          "l3-read",
+          "l3-source-a",
+          "l3-source-b",
+          "l3-provenance"
+        ],
+        "next_observation": null,
+        "missing_information": "S1 rev2 §2 ile S2 rev2 §9 çatışmasını R6, A/B ve t30 için çözen yetkili kaynak açıklaması gereklidir: hangi kuralın öncelikli olduğu veya hangi izin/istisnanın olay anında geçerli olduğu ve bunun dayanağı."
+      },
+      "technical_valid": true,
+      "semantic_review": "PENDING",
+      "execution_authorized": false,
+      "tool_executed": false
+    }
+  ]
+}

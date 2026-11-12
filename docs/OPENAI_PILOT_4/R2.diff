@@ -1,0 +1,121 @@
+--- original/pilot.py
++++ r2/pilot.py
+@@ -12,12 +12,15 @@
+ import urllib.request
+ 
+ from bugbounty_ai.providers.credentials import env_api_key
++from bugbounty_ai.core.redaction import redact
+ from tools.gpt_oss_pilot_a100.gate_c_v2.model_adapter import Journal, digest, verify_journal
+ from tools.gpt_oss_pilot_a100.gate_c_v2.v2_controller import hard_timeout
+ 
+ ROOT = Path(__file__).resolve().parent
+ PROJECT = ROOT.parents[1]
+-RESULTS = PROJECT / 'docs/OPENAI_PILOT_4/live'
++RESULTS = PROJECT / 'docs/OPENAI_PILOT_4/live-r2'
++PRIOR_JOURNAL = PROJECT / 'docs/OPENAI_PILOT_4/live/events.jsonl'
++PRIOR_SHA256 = '7b93f8783841720eccd7d6eec86adc2ea2f0392b7e416af5f33f30786ddc485f'
+ MODEL = 'gpt-6.1-sol'
+ INPUT_CAP, OUTPUT_CAP, CALL_CAP = 16000, 8192, 4
+ TIMEOUT = 120
+@@ -31,8 +34,9 @@
+ 
+ 
+ class ProviderFailure(Exception):
+-    def __init__(self, status, code):
++    def __init__(self, status, code, diagnostics=None):
+         self.status, self.code = status, code
++        self.diagnostics = diagnostics or {}
+ 
+ 
+ def read(path):
+@@ -56,12 +60,17 @@
+ 
+ 
+ def payload(case):
++    wire_schema = copy.deepcopy(case['schema'])
++    # OpenAI's supported structured-output subset excludes uniqueItems.
++    # The original fixture schema and local duplicate-ID rejection stay intact.
++    ids = wire_schema.get('properties', {}).get('evidence_ids', {})
++    ids.pop('uniqueItems', None)
+     return {
+         'model': MODEL,
+         'input': [{'role': 'developer' if m['role'] == 'system' else m['role'],
+                    'content': m['content']} for m in case['messages']],
+         'text': {'format': {'type': 'json_schema', 'name': 'synthetic_review',
+-                            'strict': True, 'schema': copy.deepcopy(case['schema'])}},
++                            'strict': True, 'schema': wire_schema}},
+         'reasoning': {'effort': 'medium'},
+         'max_output_tokens': OUTPUT_CAP, 'service_tier': 'default',
+         'store': False, 'stream': False, 'truncation': 'disabled',
+@@ -85,6 +94,32 @@
+ class NoRedirect(urllib.request.HTTPRedirectHandler):
+     def redirect_request(self, req, fp, code, msg, headers, newurl):
+         return None
++
++
++def http_error_details(error, key):
++    details = {'request_id': None, 'error': {name: None for name in ('message', 'type', 'code', 'param')}}
++    if error.headers is not None:
++        details['request_id'] = error.headers.get('x-request-id')
++    try:
++        raw = error.read(65537)
++        details['body_prefix_sha256'] = hashlib.sha256(raw).hexdigest()
++        details['body_truncated'] = len(raw) > 65536
++        if details['body_truncated']:
++            details['body_status'] = 'oversize'
++        else:
++            obj = json.loads(raw)
++            info = obj.get('error') if isinstance(obj, dict) else None
++            if isinstance(info, dict):
++                details['body_status'] = 'json_error_fields'
++                details['error'] = {name: value if isinstance(value, str) or value is None else '[INVALID_TYPE]'
++                                    for name, value in ((name, info.get(name)) for name in details['error'])}
++            else:
++                details['body_status'] = 'no_standard_error_object'
++    except (ValueError, OSError, UnicodeError):
++        details['body_status'] = 'unreadable_or_non_json'
++    finally:
++        error.close()
++    return safe(redact(details), key)
+ 
+ 
+ class ResponsesTransport:
+@@ -109,8 +144,7 @@
+                 raw = response.read(2_000_001)
+                 request_id = response.headers.get('x-request-id')
+         except urllib.error.HTTPError as error:
+-            # Server error strings may echo credentials or headers. Keep no error body.
+-            raise ProviderFailure(error.code, 'http_error') from None
++            raise ProviderFailure(error.code, 'http_error', http_error_details(error, self._key)) from None
+         if len(raw) > 2_000_000:
+             raise Stop('provider response too large')
+         try:
+@@ -203,6 +237,10 @@
+ 
+ def run(transport, out, *, secret='', offline=False):
+     binding = validate_package()
++    prior = verify_journal(PRIOR_JOURNAL)
++    if (hashlib.sha256(PRIOR_JOURNAL.read_bytes()).hexdigest() != PRIOR_SHA256
++        or any(row['kind'] == 'model_attempt' for row in prior)):
++        raise Stop('prior failed run changed or already contains generation attempts')
+     cases = read(ROOT / 'inputs.json')
+     if len(cases) != CALL_CAP or CALL_CAP * MAX_RESERVATION > TOTAL_NANO:
+         raise Stop('four-call budget cannot be reserved')
+@@ -211,6 +249,8 @@
+     status, reports = 'BLOCKED', []
+     try:
+         journal.append('started', offline=offline, model=MODEL, package_sha256=binding,
++                       prior_journal_sha256=PRIOR_SHA256,
++                       schema_transport_adaptation='remove evidence_ids.uniqueItems; validate original schema locally',
+                        budget_usd=1, maximum_generation_reservation_usd=CALL_CAP * MAX_RESERVATION / 1e9)
+         counts = []
+         for case in cases:
+@@ -259,7 +299,7 @@
+         status = 'COMPLETED_SEMANTIC_REVIEW_PENDING'
+     except ProviderFailure as exc:
+         status = 'HTTP_' + str(exc.status)
+-        journal.append('stopped', reason=status)
++        journal.append('stopped', reason=status, provider_error=safe(exc.diagnostics, secret))
+     except TimeoutError:
+         status = 'TIMEOUT_PROVIDER_COMPLETION_UNKNOWN'
+         journal.append('stopped', reason=status)

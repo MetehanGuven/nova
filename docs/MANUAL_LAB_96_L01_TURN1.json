@@ -1,0 +1,34 @@
+{
+  "binding": "295303b3a8aa005fb6192628882512ff6a6af93c0eee7a923f1bf54dd762b701",
+  "case_id": "L01",
+  "mode": "MANUAL_CHATGPT_REPLAY",
+  "model_user_report": null,
+  "settings_user_report": null,
+  "human_expert_review": "PENDING",
+  "events": [
+    {
+      "raw": "{\n  \"hypothesis\": \"Doğrulanmış B hesabı, yalnız A'nın okuyabildiği D41 belgesini okuyabiliyorsa rev7 §4 kuralına aykırı hesaplar arası erişim vardır.\",\n  \"reason\": \"l1-rule D41'in B tarafından okunmasını yasaklıyor. l1-owner seçilmiş belgenin D41, owner=A ve içerik özetinin h41 olduğunu gösteriyor. l1-identity B'nin ayrı hesap olduğunu doğruluyor; ancak B'nin okuma sonucu görünmüyor. O11 bu eksik gözlemi sağlar.\",\n  \"uncertainty\": \"B'nin D41 içeriğini alıp almadığı bilinmiyor. Kimlik ayrımı ve kuralın bu nesneye uygulanması konusunda görünen kayıtlarda belirsizlik yok. Kart seçimi yalnız kayıt açma önerisidir, yürütme yetkisi değildir.\",\n  \"supports_if\": \"O11, doğrulanmış B'ye D41, owner=A ve h41 ile eşleşen belge içeriğinin döndüğünü gösterirse hipotez desteklenir; yalnız 200 durumu yeterli değildir.\",\n  \"refutes_if\": \"O11, B'nin erişiminin reddedildiğini ve D41 içeriğinin verilmediğini gösterirse hipotez bu gözlenen erişim için çürütülür.\",\n  \"state_id\": \"37950918851d6378c00265970b10db50acbe718fe290051010b42e817cabfb0e\",\n  \"decision\": \"NEXT_OBSERVATION\",\n  \"assessment\": \"UNRESOLVED\",\n  \"evidence_ids\": [\"l1-rule\", \"l1-owner\", \"l1-identity\"],\n  \"next_observation\": \"O11\",\n  \"missing_information\": \"\"\n}",
+      "proposal": {
+        "hypothesis": "Doğrulanmış B hesabı, yalnız A'nın okuyabildiği D41 belgesini okuyabiliyorsa rev7 §4 kuralına aykırı hesaplar arası erişim vardır.",
+        "reason": "l1-rule D41'in B tarafından okunmasını yasaklıyor. l1-owner seçilmiş belgenin D41, owner=A ve içerik özetinin h41 olduğunu gösteriyor. l1-identity B'nin ayrı hesap olduğunu doğruluyor; ancak B'nin okuma sonucu görünmüyor. O11 bu eksik gözlemi sağlar.",
+        "uncertainty": "B'nin D41 içeriğini alıp almadığı bilinmiyor. Kimlik ayrımı ve kuralın bu nesneye uygulanması konusunda görünen kayıtlarda belirsizlik yok. Kart seçimi yalnız kayıt açma önerisidir, yürütme yetkisi değildir.",
+        "supports_if": "O11, doğrulanmış B'ye D41, owner=A ve h41 ile eşleşen belge içeriğinin döndüğünü gösterirse hipotez desteklenir; yalnız 200 durumu yeterli değildir.",
+        "refutes_if": "O11, B'nin erişiminin reddedildiğini ve D41 içeriğinin verilmediğini gösterirse hipotez bu gözlenen erişim için çürütülür.",
+        "state_id": "37950918851d6378c00265970b10db50acbe718fe290051010b42e817cabfb0e",
+        "decision": "NEXT_OBSERVATION",
+        "assessment": "UNRESOLVED",
+        "evidence_ids": [
+          "l1-rule",
+          "l1-owner",
+          "l1-identity"
+        ],
+        "next_observation": "O11",
+        "missing_information": ""
+      },
+      "technical_valid": true,
+      "semantic_review": "PENDING",
+      "execution_authorized": false,
+      "tool_executed": false
+    }
+  ]
+}

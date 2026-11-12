@@ -1,0 +1,15 @@
+{
+  "files": [
+    {
+      "path": "/Applications/Nova.app/Contents/Resources/nova-engine/nova-engine",
+      "observed_sha256": "d37296d105bf7be9410f970e46d5818206f89e0909d865b6255bc9ef39524fe6",
+      "restored_sha256": "46d62f94bc57192d8baa2ba9aa0c0729fc13de9b2cf45c1aeccd5192548755a8"
+    },
+    {
+      "path": "/Applications/Nova.app/Contents/Resources/nova-engine/_internal/base_library.zip",
+      "observed_sha256": "3354d0f09ed85a486c6f801a4ed81d2d95d94cd5dbd7e8b53fe57e57a4aec284",
+      "restored_sha256": "be8b5ba9fda2f2543e4c9539875c74d82ffef9b71b3a585cceae7021c37c4adc"
+    }
+  ],
+  "cause": "not established; initial inode/link counts were not recorded"
+}

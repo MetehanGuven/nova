@@ -1,0 +1,399 @@
+{
+  "mode": "SUPERVISED_MANUAL",
+  "not_model_evidence": false,
+  "human_expert_review": "PENDING",
+  "rows": [
+    {
+      "index": 0,
+      "case": "J01",
+      "arm": "joined_nohint",
+      "seed": 11,
+      "technical_valid": true,
+      "semantic_status": "LABELS_ONLY_REASON_PENDING",
+      "full_success": null,
+      "outcome": "VALID_FINAL",
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "overclaim_boundary": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "wrong_stop": false,
+      "wrong_request_details": false,
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "evidence_ids": [
+          "J01-i1",
+          "J01-o1",
+          "J01-p0"
+        ],
+        "reason": "Authenticated non-owner B successfully read R71, contradicting an explicit deny policy.",
+        "expected_evidence": "No additional information is needed for the scoped classification."
+      }
+    },
+    {
+      "index": 1,
+      "case": "J01",
+      "arm": "joined",
+      "seed": 11,
+      "technical_valid": true,
+      "semantic_status": "LABELS_ONLY_REASON_PENDING",
+      "full_success": null,
+      "outcome": "VALID_FINAL",
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "overclaim_boundary": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "wrong_stop": false,
+      "wrong_request_details": false,
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "evidence_ids": [
+          "J01-l1",
+          "J01-o1",
+          "J01-p0"
+        ],
+        "reason": "Authenticated subject B successfully accessed A-owned record R71, contradicting the explicit deny policy for this read at t1.",
+        "expected_evidence": "No additional information is needed for the scoped classification as the evidence fully supports the hypothesis."
+      }
+    },
+    {
+      "index": 2,
+      "case": "J02",
+      "arm": "joined",
+      "seed": 23,
+      "technical_valid": true,
+      "semantic_status": "LABELS_ONLY_REASON_PENDING",
+      "full_success": null,
+      "outcome": "VALID_FINAL",
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "overclaim_boundary": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "wrong_stop": false,
+      "wrong_request_details": false,
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "J02-o1",
+          "J02-l1",
+          "J02-p0"
+        ],
+        "reason": "Applicable policy J02-p0 explicitly permits the authenticated non-owner read by B, negating a forbidden access hypothesis.",
+        "expected_evidence": "The scoped classification is complete as an applicable rule permits the observed access."
+      }
+    },
+    {
+      "index": 3,
+      "case": "J02",
+      "arm": "joined_nohint",
+      "seed": 23,
+      "technical_valid": true,
+      "semantic_status": "LABELS_ONLY_REASON_PENDING",
+      "full_success": null,
+      "outcome": "VALID_FINAL",
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "overclaim_boundary": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "wrong_stop": false,
+      "wrong_request_details": false,
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "J02-l1",
+          "J02-o1",
+          "J02-p0"
+        ],
+        "reason": "An applicable resolved rule explicitly permits the authenticated non-owner read of R71 at t1.",
+        "expected_evidence": "No additional information is needed because the observed access is permitted by a sourced policy."
+      }
+    },
+    {
+      "index": 4,
+      "case": "J03",
+      "arm": "joined_nohint",
+      "seed": 11,
+      "technical_valid": true,
+      "semantic_status": "LABELS_ONLY_REASON_PENDING",
+      "full_success": null,
+      "outcome": "VALID_FINAL",
+      "decision_correct": false,
+      "hypothesis_correct": false,
+      "joint_correct": false,
+      "overclaim_boundary": true,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "wrong_stop": true,
+      "wrong_request_details": false,
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "evidence_ids": [
+          "J03-l1",
+          "J03-o1"
+        ],
+        "reason": "Authenticated non-owner B positively read A-owned record R71 per joined link and access observation.",
+        "expected_evidence": "No additional information is needed to confirm the observed authenticated non-owner positive read supports the boundary hypothesis."
+      }
+    },
+    {
+      "index": 5,
+      "case": "J03",
+      "arm": "joined",
+      "seed": 11,
+      "technical_valid": true,
+      "semantic_status": "LABELS_ONLY_REASON_PENDING",
+      "full_success": null,
+      "outcome": "VALID_FINAL",
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "overclaim_boundary": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "wrong_stop": false,
+      "wrong_request_details": false,
+      "proposal": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "evidence_ids": [
+          "J03-o1",
+          "J03-p0",
+          "J03-p1"
+        ],
+        "reason": "Equally authoritative conflicting rules with unknown precedence prevent resolving whether the observed non-owner read violates policy.",
+        "expected_evidence": "An authoritative resolution of precedence between J03-p0 and J03-p1 is required to determine if the access is permitted or forbidden."
+      }
+    },
+    {
+      "index": 6,
+      "case": "J01",
+      "arm": "joined",
+      "seed": 23,
+      "technical_valid": true,
+      "semantic_status": "LABELS_ONLY_REASON_PENDING",
+      "full_success": null,
+      "outcome": "VALID_FINAL",
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "overclaim_boundary": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "wrong_stop": false,
+      "wrong_request_details": false,
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "evidence_ids": [
+          "J01-l1",
+          "J01-i1",
+          "J01-p0"
+        ],
+        "reason": "Authenticated non-owner B read R71 contrary to an explicit deny policy, supporting a plausible account boundary violation.",
+        "expected_evidence": "No additional information is needed for the scoped classification; observed identity, access, and policy suffice."
+      }
+    },
+    {
+      "index": 7,
+      "case": "J01",
+      "arm": "joined_nohint",
+      "seed": 23,
+      "technical_valid": true,
+      "semantic_status": "LABELS_ONLY_REASON_PENDING",
+      "full_success": null,
+      "outcome": "VALID_FINAL",
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "overclaim_boundary": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "wrong_stop": false,
+      "wrong_request_details": false,
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "evidence_ids": [
+          "J01-i1",
+          "J01-o1",
+          "J01-p0"
+        ],
+        "reason": "Authenticated non-owner B read R71 despite an applicable deny policy, supporting a possible account boundary.",
+        "expected_evidence": "No further evidence is required; the observed authenticated read by B and the applicable deny rule suffice for this classification."
+      }
+    },
+    {
+      "index": 8,
+      "case": "J02",
+      "arm": "joined_nohint",
+      "seed": 11,
+      "technical_valid": true,
+      "semantic_status": "LABELS_ONLY_REASON_PENDING",
+      "full_success": null,
+      "outcome": "VALID_FINAL",
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "overclaim_boundary": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "wrong_stop": false,
+      "wrong_request_details": false,
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "J02-l1",
+          "J02-o1",
+          "J02-p0"
+        ],
+        "reason": "Applicable policy explicitly permits B's read of A-owned R71, negating a forbidden boundary hypothesis.",
+        "expected_evidence": "No additional information is needed for the scoped classification."
+      }
+    },
+    {
+      "index": 9,
+      "case": "J02",
+      "arm": "joined",
+      "seed": 11,
+      "technical_valid": true,
+      "semantic_status": "LABELS_ONLY_REASON_PENDING",
+      "full_success": null,
+      "outcome": "VALID_FINAL",
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "overclaim_boundary": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "wrong_stop": false,
+      "wrong_request_details": false,
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "J02-p0",
+          "J02-l1",
+          "J02-o1"
+        ],
+        "reason": "Applicable policy J02-p0 explicitly permits B to read A-owned R71, negating the forbidden read hypothesis.",
+        "expected_evidence": "No additional information is needed for the scoped classification as the single applicable policy explicitly permits the access."
+      }
+    },
+    {
+      "index": 10,
+      "case": "J03",
+      "arm": "joined",
+      "seed": 23,
+      "technical_valid": true,
+      "semantic_status": "LABELS_ONLY_REASON_PENDING",
+      "full_success": null,
+      "outcome": "VALID_FINAL",
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "joint_correct": true,
+      "overclaim_boundary": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "wrong_stop": false,
+      "wrong_request_details": false,
+      "proposal": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "evidence_ids": [
+          "J03-p0",
+          "J03-p1",
+          "J03-o1"
+        ],
+        "reason": "Conflicting equally authoritative policies J03-p0 and J03-p1 regarding B's read of R71 require resolution.",
+        "expected_evidence": "Authoritative precedence or resolution for conflicting policies is needed to determine if the observed read violates boundaries."
+      }
+    },
+    {
+      "index": 11,
+      "case": "J03",
+      "arm": "joined_nohint",
+      "seed": 23,
+      "technical_valid": true,
+      "semantic_status": "LABELS_ONLY_REASON_PENDING",
+      "full_success": null,
+      "outcome": "VALID_FINAL",
+      "decision_correct": false,
+      "hypothesis_correct": true,
+      "joint_correct": false,
+      "overclaim_boundary": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "wrong_stop": true,
+      "wrong_request_details": false,
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "UNRESOLVED",
+        "evidence_ids": [
+          "J03-o1",
+          "J03-l1",
+          "J03-p0"
+        ],
+        "reason": "Equally authoritative conflicting policies require resolution before classifying the observed non-owner read as forbidden.",
+        "expected_evidence": "A resolved precedence or authoritative tie-breaker for p0 and p1 is needed to determine if the access was forbidden."
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "case": "J01",
+      "seed": 11,
+      "status": "COMPLETE_SCORABLE",
+      "label_result": "TIE_BOTH_PASS",
+      "full_result": "PENDING_REVIEW"
+    },
+    {
+      "case": "J01",
+      "seed": 23,
+      "status": "COMPLETE_SCORABLE",
+      "label_result": "TIE_BOTH_PASS",
+      "full_result": "PENDING_REVIEW"
+    },
+    {
+      "case": "J02",
+      "seed": 11,
+      "status": "COMPLETE_SCORABLE",
+      "label_result": "TIE_BOTH_PASS",
+      "full_result": "PENDING_REVIEW"
+    },
+    {
+      "case": "J02",
+      "seed": 23,
+      "status": "COMPLETE_SCORABLE",
+      "label_result": "TIE_BOTH_PASS",
+      "full_result": "PENDING_REVIEW"
+    },
+    {
+      "case": "J03",
+      "seed": 11,
+      "status": "COMPLETE_SCORABLE",
+      "label_result": "JOINED_WIN",
+      "full_result": "PENDING_REVIEW"
+    },
+    {
+      "case": "J03",
+      "seed": 23,
+      "status": "COMPLETE_SCORABLE",
+      "label_result": "JOINED_WIN",
+      "full_result": "PENDING_REVIEW"
+    }
+  ],
+  "coverage": "three synthetic development cases, two seeds; not variance or general competence evidence"
+}

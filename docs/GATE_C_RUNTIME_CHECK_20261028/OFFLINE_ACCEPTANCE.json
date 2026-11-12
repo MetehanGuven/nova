@@ -1,0 +1,18 @@
+{
+  "offline_tests_passed": 15,
+  "real_model_calls": 0,
+  "ssh_calls": 0,
+  "rental_actions": 0,
+  "live_enabled": false,
+  "protected_file_count": 305,
+  "protected_file_mismatches": [],
+  "old_archive_sha256": "0667bd5e60312a83009b35fe8eecb87dc875c951805acbfde2fff7aa477c4c80",
+  "known_limits": [
+    "FA disabled is a hypothesis, not a confirmed fix",
+    "same historical requests, not an agentic continuation",
+    "fresh resident/cache differs from original warm state",
+    "manual resource acceptance; no automatic resource monitor",
+    "one successful sequence cannot establish reliability",
+    "future reviewed live copy and user execution approval still required"
+  ]
+}

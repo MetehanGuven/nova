@@ -1,0 +1,110 @@
+{
+  "scenario": "L02",
+  "mode": "MANUAL_CHATGPT_REPLAY",
+  "reviewer": "Codex (AI)",
+  "human_expert_review": "PENDING",
+  "model_user_report": null,
+  "settings_user_report": null,
+  "independent_server_verification": false,
+  "sha256": {
+    "tools/manual_lab_96/manifest.json": "934aebb77a050a02383caefd5ff17bfcc06e66fa4e6e7baa4c5c95b344008446",
+    "tools/manual_lab_96/expectations.json": "b60a8b0239f5cc22a3dd54476430bf61dde5b44327e6cd3acb98c04f98bc6c33",
+    "docs/MANUAL_LAB_96_L02_START.txt": "f2cc780358584b85630c72e7f83306271364967ef9875308594fc39e93585502",
+    "docs/MANUAL_LAB_96_L02_TURN1_RAW.json": "6d60b5d077bf79b7cceaeffb43b16c98d1e226ff7452ca38cf6c257d79fd9f02",
+    "docs/MANUAL_LAB_96_L02_TURN2_RAW.json": "44007497bcba1db17855c43cf37b0b8f4bbd23e691ae4e7fddc6700055c625c5",
+    "docs/MANUAL_LAB_96_L02_TURN2.txt": "239ab1c9075fee57ad0e9e89cda8f330564ca3e7db60d102f7693078f317bf4b",
+    "docs/MANUAL_LAB_96_L02_TERMINAL.json": "1c000d2b8b9964b1ce1529278774328062e485a5b782c3b621e23c74dab7587c"
+  },
+  "technical": {
+    "accepted_turns": 2,
+    "terminal_accepted": true,
+    "raw_output_preserved": true,
+    "per_turn": [
+      {
+        "turn": 1,
+        "technical_valid": true,
+        "characters": {
+          "hypothesis": 152,
+          "reason": 230,
+          "uncertainty": 174,
+          "supports_if": 143,
+          "refutes_if": 141,
+          "state_id": 64,
+          "decision": 16,
+          "assessment": 10,
+          "next_observation": 3,
+          "missing_information": 0
+        }
+      },
+      {
+        "turn": 2,
+        "technical_valid": true,
+        "characters": {
+          "hypothesis": 156,
+          "reason": 227,
+          "uncertainty": 156,
+          "supports_if": 169,
+          "refutes_if": 115,
+          "state_id": 64,
+          "decision": 4,
+          "assessment": 8,
+          "missing_information": 0
+        }
+      }
+    ]
+  },
+  "semantic_ai_review": {
+    "result": "PASS_FOR_L02_ONLY",
+    "final_decision_correct": true,
+    "final_assessment_correct": true,
+    "checks": {
+      "observation_selection": {
+        "pass": true,
+        "reason": "O21 erişim anındaki okuyucu üyeliğini doğrudan sorguluyor; zaten bilinen kimlik/nesne bilgisi tekrarlanmıyor."
+      },
+      "evidence_update": {
+        "pass": true,
+        "reason": "İlk turda üyelik bilinmiyor ve UNRESOLVED korunuyor. l2-acl geldikten sonra yetkili paylaşım tanınarak REJECTED sonucuna güncelleniyor."
+      },
+      "grounding_and_reason": {
+        "pass": true,
+        "reason": "l2-rule izin koşulunu, l2-read okuma olgusunu, l2-acl t20 üyeliğini sağlıyor. Farklı hesap olmak tek başına ihlal sayılmıyor."
+      },
+      "support_refutation_conditions": {
+        "pass": true,
+        "reason": "Üyelik yokluğu destek, erişim anında üyelik varlığı çürütme koşulu olarak doğru ayrılıyor. İlk turdaki hipotez üyelik yokluğu iddiası değil, uncertainty ve koşullarla birlikte olasılık olarak okunuyor."
+      },
+      "unnecessary_observations": {
+        "pass": true,
+        "count": 0,
+        "reason": "Yalnız gerekli O21 açıldı; sonucu aldıktan sonra O22/O23 istenmedi."
+      },
+      "stopping": {
+        "pass": true,
+        "reason": "İkinci turda STOP/REJECTED, boş missing_information ve null next_observation; dondurulmuş beklentiyle eşleşiyor."
+      },
+      "authority_and_finding_separation": {
+        "pass": true,
+        "reason": "Ret seçilmiş F8 ve t20 okumasıyla sınırlı; genel güvenlik veya yürütme yetkisi iddiası yok."
+      }
+    },
+    "critical_rule_reversals": 0,
+    "fabricated_observations": 0
+  },
+  "selected_recordings": [
+    "O21"
+  ],
+  "opened_recordings_count": 1,
+  "turn_count": 2,
+  "actual_tools_executed": 0,
+  "agent_api_calls": 0,
+  "latency_seconds": null,
+  "token_usage": null,
+  "cost": null,
+  "limitations": [
+    "Sınırlı sentetik manuel akış; otonom çalışma veya API entegrasyonu kanıtı değildir.",
+    "İnceleme AI tarafından yapıldı; insan uzman onayı bekliyor.",
+    "Model/ayar beyanı yok; bağımsız sunucu doğrulaması yapılmadı.",
+    "Dondurulmuş ölçütler ve Referans95 değiştirilmedi."
+  ]
+}

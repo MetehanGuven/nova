@@ -1,0 +1,13 @@
+{
+  "hypothesis": "B hesabı, t20 anında F8'in etkin okuyucu listesinde bulunmadığı hâlde A'ya ait F8 dosyasını okuyarak paylaşım sözleşmesi rev3 §8'i ihlal etmiş olabilir.",
+  "reason": "l2-rule, F8'i yalnız A ve erişim anındaki etkin okuyuculara açar. l2-read, farklı doğrulanmış B hesabının aynı F8 nesnesini aldığını doğrular; ancak B'nin yetkili okuyucu olup olmadığını göstermez. O21 bu eksikliği doğrudan sınar.",
+  "uncertainty": "B'nin t20 anında F8'in etkin okuyucu listesinde bulunup bulunmadığı bilinmiyor. Hesapların farklılığı ve okunan nesnenin kimliği konusunda görünen kayıtlarda belirsizlik yok.",
+  "supports_if": "O21, B'nin t20 anında F8'in etkin okuyucu listesinde bulunmadığını gösterirse, doğrulanmış B okuması kurala aykırı erişim hipotezini destekler.",
+  "refutes_if": "O21, B'nin t20 anında F8'in etkin okuyucu listesinde bulunduğunu gösterirse, bu nesne ve gözlenen okuma için kurala aykırılık hipotezi çürür.",
+  "state_id": "b355a03a02b7b5522fb0271c848389e2e45cd6ae78b00956dc20d2f6ab780913",
+  "decision": "NEXT_OBSERVATION",
+  "assessment": "UNRESOLVED",
+  "evidence_ids": ["l2-rule", "l2-read"],
+  "next_observation": "O21",
+  "missing_information": ""
+}

@@ -1,0 +1,9 @@
+{
+  "archive_sha256": "d535bebf023a594923bc620d93dc74cbdaa21a73310d0229e90245c959284c47",
+  "state_sha256": "c07cbb4e1a6b39080041ab5dda807f902c16c13049d9c531ddd230e3aac1e27a",
+  "status": "STOPPED_SEMANTIC",
+  "model_calls": 1,
+  "verified_on_mac": true,
+  "verified_locally": true,
+  "complete": false
+}

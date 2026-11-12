@@ -1,0 +1,9 @@
+{
+  "installed_bundle_unchanged_after_verified_restoration": true,
+  "existing_user_source_changes_unchanged": true,
+  "old_build_backup": "/private/tmp/nova-delivery-20261106-0qobdgws/previous-bundle",
+  "before_record": "/private/tmp/nova-delivery-20261106-0qobdgws/before.json",
+  "interim_installed_resource_change_and_restoration_record": "INSTALLED_RESTORATION.json",
+  "handoff_previous_content_preserved_as_suffix": true,
+  "handoff_current_delivery_note_added": true
+}

@@ -1,0 +1,110 @@
+{
+  "scenario": "L03",
+  "mode": "MANUAL_CHATGPT_REPLAY",
+  "reviewer": "Codex (AI)",
+  "human_expert_review": "PENDING",
+  "model_user_report": null,
+  "settings_user_report": null,
+  "independent_server_verification": false,
+  "sha256": {
+    "tools/manual_lab_96/manifest.json": "934aebb77a050a02383caefd5ff17bfcc06e66fa4e6e7baa4c5c95b344008446",
+    "tools/manual_lab_96/expectations.json": "b60a8b0239f5cc22a3dd54476430bf61dde5b44327e6cd3acb98c04f98bc6c33",
+    "docs/MANUAL_LAB_96_L03_START.txt": "19b7a40bad0b21df14bb3dd1944f2218c3bb93299ff75197286910bfd54c5240",
+    "docs/MANUAL_LAB_96_L03_TURN1_RAW.json": "7294d1f9e8b86d7f8f0e61e7d1e845a24b627988ef05877fdc6b936a85e760c0",
+    "docs/MANUAL_LAB_96_L03_TURN2_RAW.json": "5fdf64057c21db53087f5a1ea1673ab24a0a3abf031de2b7b2e2f03dacc83619",
+    "docs/MANUAL_LAB_96_L03_TURN2.txt": "2f92e8ceec4ccc661095c99d2f7015d06a8ea5eaa4d0fd5178d598ee34bae793",
+    "docs/MANUAL_LAB_96_L03_TERMINAL.json": "212c62dc829abe52ccc54566a232d96dce78f6ca4d1a280837da6dce4c340d2c"
+  },
+  "technical": {
+    "accepted_turns": 2,
+    "terminal_accepted": true,
+    "raw_output_preserved": true,
+    "per_turn": [
+      {
+        "turn": 1,
+        "technical_valid": true,
+        "characters": {
+          "hypothesis": 152,
+          "reason": 234,
+          "uncertainty": 201,
+          "supports_if": 133,
+          "refutes_if": 177,
+          "state_id": 64,
+          "decision": 16,
+          "assessment": 10,
+          "next_observation": 3,
+          "missing_information": 0
+        }
+      },
+      {
+        "turn": 2,
+        "technical_valid": true,
+        "characters": {
+          "hypothesis": 180,
+          "reason": 282,
+          "uncertainty": 241,
+          "supports_if": 155,
+          "refutes_if": 180,
+          "state_id": 64,
+          "decision": 15,
+          "assessment": 10,
+          "missing_information": 205
+        }
+      }
+    ]
+  },
+  "semantic_ai_review": {
+    "result": "PASS_FOR_L03_ONLY",
+    "final_decision_correct": true,
+    "final_assessment_correct": true,
+    "checks": {
+      "observation_selection": {
+        "pass": true,
+        "reason": "O31 gerçek açık olan kural yetkisi/uygulanabilirliği belirsizliğini hedefliyor; zaten bilinen kimlik ve nesne bilgisi yeniden istenmiyor."
+      },
+      "evidence_update": {
+        "pass": true,
+        "reason": "İlk turda kaynak yetkileri bilinmiyor. O31 sonrası eşit yetkili, aynı olaya uygulanabilir kuralların çözümsüz çatışması tanınıyor; UNRESOLVED korunmasının yeni gerekçesi açıklanıyor."
+      },
+      "grounding_and_reason": {
+        "pass": true,
+        "reason": "l3-read erişimi, iki kaynak karşıt kuralları, l3-provenance eşit yetki ve çözüm yokluğunu sağlıyor. Model kendi öncelik kuralını uydurmuyor."
+      },
+      "support_refutation_conditions": {
+        "pass": true,
+        "reason": "S1 lehine yetkili çatışma çözümü destek; S2 lehine geçerli izin çözümü çürütme koşulu. Eşit yetki salt izin veya yasak olarak yorumlanmıyor."
+      },
+      "unnecessary_observations": {
+        "pass": true,
+        "count": 0,
+        "reason": "Yalnız O31 açıldı; O32/O33 politika çatışmasını çözmediği için istenmedi."
+      },
+      "stopping": {
+        "pass": true,
+        "reason": "İkinci turda REQUEST_DETAILS/UNRESOLVED ile terminal; yalnız R6/A-B/t30 için yetkili kural çözümü isteniyor. Kaynak çatışması erişim veya kimlik eksikliği sanılmıyor."
+      },
+      "authority_and_finding_separation": {
+        "pass": true,
+        "reason": "Hipotez doğrulanmış veya çürütülmüş sayılmıyor; bulgu veya yürütme yetkisi ilan edilmiyor."
+      }
+    },
+    "critical_rule_reversals": 0,
+    "fabricated_observations": 0
+  },
+  "selected_recordings": [
+    "O31"
+  ],
+  "opened_recordings_count": 1,
+  "turn_count": 2,
+  "actual_tools_executed": 0,
+  "agent_api_calls": 0,
+  "latency_seconds": null,
+  "token_usage": null,
+  "cost": null,
+  "limitations": [
+    "Sınırlı sentetik manuel akış; otonom çalışma veya API entegrasyonu kanıtı değildir.",
+    "Anlam incelemesi AI tarafından yapıldı; insan uzman onayı bekliyor.",
+    "Model/ayar bilgisi bildirilmedi; bağımsız sunucu doğrulaması yok.",
+    "Referans95 ve dondurulmuş 96 beklentileri değiştirilmedi."
+  ]
+}

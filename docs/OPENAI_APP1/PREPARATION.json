@@ -1,0 +1,51 @@
+{
+  "status": "OFFLINE_PREPARED_LIVE_NOT_RUN",
+  "head": "1a89cd35c8eadc8be19bfd1cf5585c085e854c40",
+  "path_kind": "OWNED_APP1_LAB_BRIDGE_NOT_PRODUCTION_INTEGRATION",
+  "model": "gpt-6.1-sol",
+  "manifest_sha256": "89f6b21dd7970ac55d1e937faf1696dc34cd095a2f794f9a588bc9088b53429c",
+  "canonical_package_identity": "49d8fc55707360678125a3be3a982789e686623b67e1b609e260315c687bfdef",
+  "freeze_sha256": "e1cb37db65c57da12af81fe5c9e7534d3f698f449c73ca1589123c8df1f2788d",
+  "package_files": {
+    "run.py": "f6c6fefe5b9c9b844225e9ffe4a7149b58e0ca4000bf55a2d13ea201e9757924",
+    "PLAN.json": "6e00b9720cf4d14b510e10d20a87012c453fce5ce6fdf14ec0b64e428f168eaa",
+    "TASK.txt": "def5dd9d65dacb58dda77573e963009674534b469d61a38f0c6dbb4877e1244d",
+    "adapter.py": "4322702a9154860647d5856ae5403c1d26f1c817460648f54c38b138dec7fed4",
+    "README_TR.md": "29eed925855edd6ceaa02eb607da20ca153699a305bc8bd3cf6670cb5af11ce4",
+    "FREEZE.json": "e1cb37db65c57da12af81fe5c9e7534d3f698f449c73ca1589123c8df1f2788d",
+    "test_app1.py": "f602224712ac95fe47d7bad562081728cf3a24d213d790d67f00cf95e0aa1e50"
+  },
+  "reused_sources_verified": 49,
+  "preserved_files": 53,
+  "preserved_changed": [],
+  "tests": {
+    "command": "python3 -B -m unittest tools.openai_app1.test_app1 -v",
+    "passed": 22,
+    "real_api_or_socket_calls": 0
+  },
+  "rehearsal": {
+    "journal_verified": true,
+    "hashes_verified": true,
+    "scripted_model_calls": 7,
+    "mocked_handler_requests": 5,
+    "evidence_bound_drafts": 1,
+    "continued_after_first_report": true,
+    "real_model_capability_evidence": false
+  },
+  "live_directory_created": false,
+  "human_expert_review": "PENDING",
+  "budget": {
+    "HTTP": 28,
+    "reports": 8,
+    "model_attempts": 20,
+    "metadata_max": 20,
+    "input_cap": 12000,
+    "output_cap_including_reasoning": 1536,
+    "call_deadline_seconds": 120,
+    "wall_deadline_seconds": 1800,
+    "production_token_reservation_usd": 0.9072,
+    "invoice_verified": false
+  },
+  "build_required_for_this_CLI_bridge": false,
+  "installed_app_modified": false
+}

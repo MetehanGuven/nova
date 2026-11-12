@@ -1,0 +1,76 @@
+{
+  "mode": "SUPERVISED_MANUAL",
+  "model": "qwen3.6:35b-a3b-q4_K_M",
+  "model_digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+  "weight_digest": "f5ee307a2982106a6eb82b62b2c00b575c9072145a759ae4660378acda8dcf2d",
+  "options": {
+    "num_ctx": 131072,
+    "num_predict": 32768,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "presence_penalty": 1.5,
+    "repeat_penalty": 1.0,
+    "frequency_penalty": 0.0,
+    "seed": 97,
+    "num_batch": 256,
+    "draft_num_predict": 0
+  },
+  "limits": {
+    "max_calls": 2,
+    "call_seconds": 300,
+    "baseline_seconds": 60,
+    "transfer_reserve_seconds": 600,
+    "rental_seconds": 5400
+  },
+  "order": [
+    "held-11",
+    "held-13"
+  ],
+  "package_manifest_sha256": "695c25e5f99372fd5a3afb58d55b3de8762954643796f4be102a341062a7ae80",
+  "supervision": {
+    "rental_started_unix": 1792497240.0,
+    "local_deadline_unix": 1792502640.0,
+    "operator_present": true,
+    "provider_auto_delete": false,
+    "pod_deletion": "NOT_VERIFIED",
+    "rental_fee_stopped": false
+  },
+  "request_hashes": [
+    "84212723b30995d45c7233471482e83b593ad4f8110d86c9311a0d1df2c86ee4",
+    "1a1f9439b373bf3de629e7e133ee9fa0150398401d42637c3ce4edc9f8aab294"
+  ],
+  "native_fit": [
+    {
+      "method": "qwen35_b11081_gpt2_encoded_bytes_plus_BOS_EOS",
+      "rendered_sha256": "5da4571d7f6820e34bcb5a1b0af08e34b566c2877e2952d03b769502f8814469",
+      "rendered_utf8_bytes": 7376,
+      "gpt2_encoded_bytes_upper": 8142,
+      "input_tokens_upper": 8144,
+      "automatic_special_tokens_upper": 2,
+      "schema_prompt_tokens": 0,
+      "output_reserved": 32768,
+      "total_tokens_upper": 40912,
+      "context": 131072,
+      "exact_token_count": false
+    },
+    {
+      "method": "qwen35_b11081_gpt2_encoded_bytes_plus_BOS_EOS",
+      "rendered_sha256": "a987f0f0eb9f957905bb8653be147884c89b8d04831204552c3ba4b8220a2ffc",
+      "rendered_utf8_bytes": 7358,
+      "gpt2_encoded_bytes_upper": 8123,
+      "input_tokens_upper": 8125,
+      "automatic_special_tokens_upper": 2,
+      "schema_prompt_tokens": 0,
+      "output_reserved": 32768,
+      "total_tokens_upper": 40893,
+      "context": 131072,
+      "exact_token_count": false
+    }
+  ],
+  "thinking_in_output_budget": true,
+  "keep_alive": 0,
+  "unload_policy": "EACH_STAGE_ONLY_OWN_MODEL",
+  "human_expert_review": "PENDING"
+}

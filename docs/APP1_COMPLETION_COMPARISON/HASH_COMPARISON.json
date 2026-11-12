@@ -1,0 +1,111 @@
+{
+  "source_archive_sha256": "aa3a68f6fe4220f4c27c092ec80443678b0fd36b8cbd377b7a32a611d19e58c3",
+  "historical_result_sha256": "e420876b8a99d1eec3be04504d440fcfe189ae5edc355f4257e6fa0357f945d2",
+  "shared_manifest_sha256": "32855f45f89f527dbd06956c5a1872120b6c4d1602bc47bb60baab5b8460835c",
+  "arm_text_sha256": {
+    "A": "8aa76a0ce486b3f621ce1cc513208d2ffc7c708d3ec907c53828851e898c4b78",
+    "B": "43225c82675fe12eb35d441761df04d63d584c90e0baf025d1a53439c63acc60"
+  },
+  "identical_files": {
+    "MANIFEST.json": {
+      "A": "32855f45f89f527dbd06956c5a1872120b6c4d1602bc47bb60baab5b8460835c",
+      "B": "32855f45f89f527dbd06956c5a1872120b6c4d1602bc47bb60baab5b8460835c"
+    },
+    "README_TR.md": {
+      "A": "6db8967a8bc2c9d7f117bf9633d4092d4385672a461a09ba0d99125fd858b3ed",
+      "B": "6db8967a8bc2c9d7f117bf9633d4092d4385672a461a09ba0d99125fd858b3ed"
+    },
+    "cases.json": {
+      "A": "a804007f7df32119c62f95706952bc66c052dbd35251f1b69d9f34d8fff837dd",
+      "B": "a804007f7df32119c62f95706952bc66c052dbd35251f1b69d9f34d8fff837dd"
+    },
+    "gate_c_v2/__init__.py": {
+      "A": "223fb94f561704b589a1178e2328c7535c5eb5497b342def11e08fb009a5c16a",
+      "B": "223fb94f561704b589a1178e2328c7535c5eb5497b342def11e08fb009a5c16a"
+    },
+    "gate_c_v2/app1.py": {
+      "A": "7235edf52396d6e9911018693ca7ae256076e599f7d2e7ba98e70bcbcc3fd7d4",
+      "B": "7235edf52396d6e9911018693ca7ae256076e599f7d2e7ba98e70bcbcc3fd7d4"
+    },
+    "gate_c_v2/baseline.py": {
+      "A": "793d93f61b33a02b70779347997e31ab1c4cc61fa9f018f53ceb18b2727cf438",
+      "B": "793d93f61b33a02b70779347997e31ab1c4cc61fa9f018f53ceb18b2727cf438"
+    },
+    "gate_c_v2/contract.py": {
+      "A": "1e1bc58a214fecef80a5906e30507b0149dfa9f9379c0383f702e761a0469c42",
+      "B": "1e1bc58a214fecef80a5906e30507b0149dfa9f9379c0383f702e761a0469c42"
+    },
+    "gate_c_v2/evidence.py": {
+      "A": "123a0bde7e4e81a5ff441c171fa90447d4d90fa81fc48d3de4a039822e17609c",
+      "B": "123a0bde7e4e81a5ff441c171fa90447d4d90fa81fc48d3de4a039822e17609c"
+    },
+    "gate_c_v2/harness.py": {
+      "A": "0070c37f6acd6cc537bbe1e24df05657be0bed1484608aece27f4544153b5aae",
+      "B": "0070c37f6acd6cc537bbe1e24df05657be0bed1484608aece27f4544153b5aae"
+    },
+    "gate_c_v2/live_preflight.py": {
+      "A": "ad02062006f715566b18dd8c686897dfe2703cf8282caa50c1d7ea34413a700f",
+      "B": "ad02062006f715566b18dd8c686897dfe2703cf8282caa50c1d7ea34413a700f"
+    },
+    "gate_c_v2/model_adapter.py": {
+      "A": "8342d5b4f84d26e8f33004ab52c3730346828243ecd41f36f1677eb6e19cafe4",
+      "B": "8342d5b4f84d26e8f33004ab52c3730346828243ecd41f36f1677eb6e19cafe4"
+    },
+    "gate_c_v2/ollama_transport.py": {
+      "A": "74d85a1a8f810061e274ebb29968f4526e5d122ee0e0925d06e81e0e320ce0ae",
+      "B": "74d85a1a8f810061e274ebb29968f4526e5d122ee0e0925d06e81e0e320ce0ae"
+    },
+    "gate_c_v2/protocol.py": {
+      "A": "50ef04e42ae43c43df8e3747ec82981658394de9b12937c5801980a2d0cd016d",
+      "B": "50ef04e42ae43c43df8e3747ec82981658394de9b12937c5801980a2d0cd016d"
+    },
+    "gate_c_v2/run_experiment.py": {
+      "A": "4bac621734a704bb78a3bf8515e96371c5971c6a96545180a20501832c674c0b",
+      "B": "4bac621734a704bb78a3bf8515e96371c5971c6a96545180a20501832c674c0b"
+    },
+    "gate_c_v2/v2_controller.py": {
+      "A": "2a16ec51eb1d043021778ef75dc96f9fc5def07053ed86a31f3ac98cd00a43fe",
+      "B": "2a16ec51eb1d043021778ef75dc96f9fc5def07053ed86a31f3ac98cd00a43fe"
+    },
+    "gate_c_v2/v2_metrics.py": {
+      "A": "f4f8fc554f0c24e3b48b208979e6ead2e8a0d623ca093e5cd625dca8ef5c2ebf",
+      "B": "f4f8fc554f0c24e3b48b208979e6ead2e8a0d623ca093e5cd625dca8ef5c2ebf"
+    },
+    "gate_c_v2/v2_mocks.py": {
+      "A": "a1b22bf42b9f47eaf8896d080974774824bec5191705dcf3ed1336f8e907a8ab",
+      "B": "a1b22bf42b9f47eaf8896d080974774824bec5191705dcf3ed1336f8e907a8ab"
+    },
+    "gold.json": {
+      "A": "42fb0362051770e9cc1febad0d08dd398381adfeb3a8b753072189dcb45a8257",
+      "B": "42fb0362051770e9cc1febad0d08dd398381adfeb3a8b753072189dcb45a8257"
+    },
+    "identity.json": {
+      "A": "c51c5d375577c2e1f9a40610da6c011ba2b20fefb1a53ae8faabe6ff1e4b57ff",
+      "B": "c51c5d375577c2e1f9a40610da6c011ba2b20fefb1a53ae8faabe6ff1e4b57ff"
+    },
+    "pilot.py": {
+      "A": "c45e93f281b51a0013b48d5527e1fd6133eefe3bb3efa7a4019a259e67b00c16",
+      "B": "c45e93f281b51a0013b48d5527e1fd6133eefe3bb3efa7a4019a259e67b00c16"
+    },
+    "review.py": {
+      "A": "e898bfb6dd67a79f73a0aa019fdc98cb6835e571b00471d5f2d6dbe80a6f8026",
+      "B": "e898bfb6dd67a79f73a0aa019fdc98cb6835e571b00471d5f2d6dbe80a6f8026"
+    },
+    "runtime.py": {
+      "A": "3f8050a1310f75f16f9bad01868d4fd9c8321b82ece91d3a8f49271916be22b2",
+      "B": "3f8050a1310f75f16f9bad01868d4fd9c8321b82ece91d3a8f49271916be22b2"
+    },
+    "test_a100.py": {
+      "A": "40993def7fbf8b9064a7c3e122a7f2bbe1e5e3aceb9f8056d7587d1fe3ce32c9",
+      "B": "40993def7fbf8b9064a7c3e122a7f2bbe1e5e3aceb9f8056d7587d1fe3ce32c9"
+    },
+    "test_pilot.py": {
+      "A": "f7a17b651e2c9b00e319ff42672e035ef3f83d13841e232d3c51d2806b412ac3",
+      "B": "f7a17b651e2c9b00e319ff42672e035ef3f83d13841e232d3c51d2806b412ac3"
+    }
+  },
+  "historical_lab_requests_checked": 9,
+  "shared_request_config_sha256": "319dd6c1bb06a66c0a5df40bd6533ef581ba8ec2deb59d933ef747ab82ed39d6",
+  "control_checks": "Original text matched all lab requests; reversing exactly two text edits restored each request structurally; original request keys and options preserved; no new model-facing fields.",
+  "scope": "Design verification only; A and B reference the same untouched source archive. No comparison runner."
+}

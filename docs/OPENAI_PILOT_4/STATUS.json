@@ -1,0 +1,67 @@
+{
+  "date": "2026-11-05",
+  "status": "BLOCKED_NO_KEY",
+  "requested_model": "gpt-6.1-sol",
+  "official_model_documentation": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+  "api_key_present": false,
+  "model_access_verified": false,
+  "api_requests_sent": 0,
+  "production_calls": 0,
+  "actual_api_cost_usd": 0,
+  "maximum_generation_reservation_usd": 0.48768,
+  "maximum_input_tokens_per_call": 16000,
+  "maximum_output_including_reasoning_per_call": 8192,
+  "timeout_seconds_per_call": 120,
+  "total_spend_cap_usd": 1,
+  "preflight_input_counts": "PENDING: full-payload provider counts required before any generation",
+  "tests": {
+    "targeted_offline_tests_passed": 14,
+    "real_network_calls": 0
+  },
+  "package_manifest_sha256": "eb7011c30f0655795fe4186e1e4cc65d0352cd04df3db681344ccde5ec110734",
+  "cases": [
+    {
+      "id": "technical",
+      "request_sha256": "28eb132916097fb1b4e8e7c22c6074a289569b2754dadba88b20a085fc137426",
+      "request_utf8_bytes": 704,
+      "json_validity": "NOT_MEASURED",
+      "decision": "NOT_MEASURED",
+      "hypothesis": "NOT_MEASURED",
+      "reason_support": "NOT_MEASURED",
+      "evidence_support": "NOT_MEASURED"
+    },
+    {
+      "id": "J01",
+      "request_sha256": "0f700a07a8a398c68385910e907f2069f589dbfbbab48a9124bbfeaadf073341",
+      "request_utf8_bytes": 8442,
+      "json_validity": "NOT_MEASURED",
+      "decision": "NOT_MEASURED",
+      "hypothesis": "NOT_MEASURED",
+      "reason_support": "NOT_MEASURED",
+      "evidence_support": "NOT_MEASURED"
+    },
+    {
+      "id": "E02",
+      "request_sha256": "9979a5cb30eeed847c06866d852bd3e2f45f856320ee7a85c335789617ab4dc5",
+      "request_utf8_bytes": 7174,
+      "json_validity": "NOT_MEASURED",
+      "decision": "NOT_MEASURED",
+      "hypothesis": "NOT_MEASURED",
+      "reason_support": "NOT_MEASURED",
+      "evidence_support": "NOT_MEASURED"
+    },
+    {
+      "id": "E04",
+      "request_sha256": "a550035c621da11999c44dffa991e142b8daf58e8797aafe3f3aec6f19aa0a8f",
+      "request_utf8_bytes": 7424,
+      "json_validity": "NOT_MEASURED",
+      "decision": "NOT_MEASURED",
+      "hypothesis": "NOT_MEASURED",
+      "reason_support": "NOT_MEASURED",
+      "evidence_support": "NOT_MEASURED"
+    }
+  ],
+  "human_expert_review": "PENDING",
+  "production_and_historical_sources": "unchanged; A100 package files matched archived bytes",
+  "current_head": "1a89cd3"
+}

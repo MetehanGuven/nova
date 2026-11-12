@@ -1,0 +1,294 @@
+{
+  "Contents/Info.plist": {
+    "sha256": "41174fb2c336e8ecc5465d3e094a8ae62388e10359a93476379a9bfe930cdfc8",
+    "size": 1042
+  },
+  "Contents/MacOS/nova": {
+    "sha256": "47d12d951e22218e0b249f3e88836b0d881ef017fb08dba2fc3d4414976472ce",
+    "size": 9835152
+  },
+  "Contents/Resources/Nova.icns": {
+    "sha256": "a08f6405bcfbe0b9aa2019993062a04e504ed9f2f03d658cc8c85eb9c880168e",
+    "size": 15526
+  },
+  "Contents/Resources/nova-engine/_internal/Python": {
+    "sha256": "7c2f0fdc1a6898e14a839625e3ee29a3cbb544754d031f0ef7ed014a1f5b3e1d",
+    "size": 5050768
+  },
+  "Contents/Resources/nova-engine/_internal/Python.framework/Python": {
+    "sha256": "7c2f0fdc1a6898e14a839625e3ee29a3cbb544754d031f0ef7ed014a1f5b3e1d",
+    "size": 5050768
+  },
+  "Contents/Resources/nova-engine/_internal/Python.framework/Versions/3.13/Python": {
+    "sha256": "7c2f0fdc1a6898e14a839625e3ee29a3cbb544754d031f0ef7ed014a1f5b3e1d",
+    "size": 5050768
+  },
+  "Contents/Resources/nova-engine/_internal/Python.framework/Versions/3.13/Resources/Info.plist": {
+    "sha256": "808bbe58fa3a01d0de6c43805600f3f7d63821bf30a94f8bc14cc104441dc9cd",
+    "size": 972
+  },
+  "Contents/Resources/nova-engine/_internal/base_library.zip": {
+    "sha256": "3354d0f09ed85a486c6f801a4ed81d2d95d94cd5dbd7e8b53fe57e57a4aec284",
+    "size": 1402463
+  },
+  "Contents/Resources/nova-engine/_internal/bugbounty_ai/guest/__init__.py": {
+    "sha256": "11babb81621911a54edf9343c99105d0f63710dc606e85504238bd0da77eeee0",
+    "size": 48
+  },
+  "Contents/Resources/nova-engine/_internal/bugbounty_ai/guest/account_evidence.py": {
+    "sha256": "4192c92d74e781ba84df48e02372784ad4d69989495675015d8a0dcb58857098",
+    "size": 9645
+  },
+  "Contents/Resources/nova-engine/_internal/bugbounty_ai/guest/browser_client.py": {
+    "sha256": "0ed0f7d58205ad329d224e22b2c8ce243127c2a216a7f630500a01e421c2a63c",
+    "size": 13419
+  },
+  "Contents/Resources/nova-engine/_internal/bugbounty_ai/guest/burp_client.py": {
+    "sha256": "b7b469b9a531747db3e656aef5a8342ab3e50051f4ceb0be8b0a32286918e6f4",
+    "size": 14449
+  },
+  "Contents/Resources/nova-engine/_internal/bugbounty_ai/guest/burp_fixture.py": {
+    "sha256": "8342fdc81b979d0ef1131a79c94e712b0c1524423ef4f406281181143ac41cc0",
+    "size": 10627
+  },
+  "Contents/Resources/nova-engine/_internal/bugbounty_ai/guest/burp_probe.py": {
+    "sha256": "e6b068dcc391474601d9da5a7170abcc764ce77206518292e9c130786bf97066",
+    "size": 8816
+  },
+  "Contents/Resources/nova-engine/_internal/bugbounty_ai/guest/cdp_client.py": {
+    "sha256": "987f44e8951ff5154cad03adc176930275ab65190524e24f8a1f3da59cbbf15d",
+    "size": 8151
+  },
+  "Contents/Resources/nova-engine/_internal/bugbounty_ai/guest/noop_wait.py": {
+    "sha256": "5683a8f3a5df6d8f12b45954ee40747bfb6a0a312fa5d7b89386c2622bf00a04",
+    "size": 1664
+  },
+  "Contents/Resources/nova-engine/_internal/bugbounty_ai/guest/send_authority_client.py": {
+    "sha256": "6d2756107c0fa165ca844ef30a8f3b2d3dede2060c872d6c5067458362f45b54",
+    "size": 5397
+  },
+  "Contents/Resources/nova-engine/_internal/bugbounty_ai/guest/supervisor.py": {
+    "sha256": "725f1fb94112b3110189eb3df337ca3c97ba54cf4e7b777dcd9f3d576ab36121",
+    "size": 27912
+  },
+  "Contents/Resources/nova-engine/_internal/bugbounty_ai/guest/terminal_exec.py": {
+    "sha256": "a16162ea274368bad4f678e578b27c2113d7351831d2ceced2596156ca47462a",
+    "size": 16841
+  },
+  "Contents/Resources/nova-engine/_internal/bugbounty_ai/tools/burp_envelope.py": {
+    "sha256": "7aa2eaaf0aeb9cd3d25e8eac4deeba55297ccb02067dd397ac6794d61ea17e0b",
+    "size": 24749
+  },
+  "Contents/Resources/nova-engine/_internal/libcrypto.3.dylib": {
+    "sha256": "7ec42556f97ad43c268458419b58f4186aa11cf9b3ec1c69a026642a321bfc52",
+    "size": 4864016
+  },
+  "Contents/Resources/nova-engine/_internal/liblzma.5.dylib": {
+    "sha256": "adbea8c11257442ff2ecf2baa775dc1721258dd265256ed0ccb822baaa5f5d3d",
+    "size": 184560
+  },
+  "Contents/Resources/nova-engine/_internal/libmpdec.4.dylib": {
+    "sha256": "c95d10170fcca3f5cdef2a671440bf604d5df4ef4539bdb0aa1617779ddfe03e",
+    "size": 188480
+  },
+  "Contents/Resources/nova-engine/_internal/libsqlite3.dylib": {
+    "sha256": "fb7b896e478ea5b8c5c271286364b793ef959bea9d36c06bb3a117eaeabc7aab",
+    "size": 1286928
+  },
+  "Contents/Resources/nova-engine/_internal/libssl.3.dylib": {
+    "sha256": "e6ebaac4ef5b4a87b84895f0cca2dc07c93e9b3c5dc9b1b596d9ae043179c4d9",
+    "size": 903072
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_bisect.cpython-313-darwin.so": {
+    "sha256": "5d0bcb1e22f5329790ea0105e4c97c0ba71e30ad67c60ac737826819f54ca373",
+    "size": 70752
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_blake2.cpython-313-darwin.so": {
+    "sha256": "4a54f71314e689935c5965f78d2d6b186d07f29b5b130ae1aecb93d36bbf4680",
+    "size": 89088
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_bz2.cpython-313-darwin.so": {
+    "sha256": "66e39430b2c79653defb00e12b859b4f416246748c815d0e76ed16a72b34c982",
+    "size": 72736
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_codecs_cn.cpython-313-darwin.so": {
+    "sha256": "26c9739038406d4be4e87a5948508b48b70bef635bce06b072ae93f605f6241d",
+    "size": 185248
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_codecs_hk.cpython-313-darwin.so": {
+    "sha256": "b18661e1ee0c0d2356767cad9d0903f1c161a154b179b999d46afa0b9563cad7",
+    "size": 201760
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_codecs_iso2022.cpython-313-darwin.so": {
+    "sha256": "0629a3dacf70f65725cb7292d34cee08530a6a3fe1f13419b23ef7876db40140",
+    "size": 72000
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_codecs_jp.cpython-313-darwin.so": {
+    "sha256": "175893125f036a31c700fba05c41c7203de5ce005586f1ef883dc23ca2976b2d",
+    "size": 301088
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_codecs_kr.cpython-313-darwin.so": {
+    "sha256": "b933923fed675a5b7f0633e26f15c2ba0fed4ef9a8ac1bfc1f22858102dc339f",
+    "size": 168912
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_codecs_tw.cpython-313-darwin.so": {
+    "sha256": "969b573611ecc7b21ee83c6119db69b617585aa577a0969d6edbd63ef25bcc4d",
+    "size": 168416
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_contextvars.cpython-313-darwin.so": {
+    "sha256": "24541ad5aca1fd42baf03a2341ec5eb22d73a64f8babe3c07445e2342d6ce190",
+    "size": 68400
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_csv.cpython-313-darwin.so": {
+    "sha256": "9419723e83723b27c39baf7424df719e4fe0761a07b8595414b5ac35a8529fb7",
+    "size": 91248
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_ctypes.cpython-313-darwin.so": {
+    "sha256": "b8c78cd228a362bd3246670f84bf6bdacbf92fccd964fec6e1ec2e37b7460e0d",
+    "size": 160832
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_datetime.cpython-313-darwin.so": {
+    "sha256": "bd1c0c067dbdd90d47fb89d54ca91ce8f3e9266d596eaec1d95a8017065051f3",
+    "size": 134928
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_decimal.cpython-313-darwin.so": {
+    "sha256": "a3e9ea63a8390cbde21f14fa4ae15ceac8dccee36ca81e5f3ed42bd8d2a4bd13",
+    "size": 194064
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_hashlib.cpython-313-darwin.so": {
+    "sha256": "8945f16cec626810a5364c63784424344a44c2c622f9739dfc900294b3b4d4ff",
+    "size": 97840
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_heapq.cpython-313-darwin.so": {
+    "sha256": "f9f77f2dc59803f214b5ee5219043b34c0d9d64213b2b40c2a873e1295af6fc3",
+    "size": 69632
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_json.cpython-313-darwin.so": {
+    "sha256": "2cae9119c2694853bc42b5460635ce1bb671cb9c5670a8d9050aaf97220dd589",
+    "size": 90384
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_lzma.cpython-313-darwin.so": {
+    "sha256": "fd33ae9b3c047231a594e0699e3721432343b144b5c425f3e35bfffa4fedf352",
+    "size": 92000
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_md5.cpython-313-darwin.so": {
+    "sha256": "b6b202b967c6dd472148ec25c90cb3188526b13dc2f5fa4bbe25828212d2695e",
+    "size": 71472
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_multibytecodec.cpython-313-darwin.so": {
+    "sha256": "30c9c7e4e909e93e0c0fbb0fa719dae2cd69b17f762166ff8688606fa4b1a1c3",
+    "size": 96224
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_opcode.cpython-313-darwin.so": {
+    "sha256": "85aae777861b51071866606cc765f5cb26562dedbbc33aa67bb90d242e661383",
+    "size": 72512
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_pickle.cpython-313-darwin.so": {
+    "sha256": "0a7a3d984f5be091cbf268fe07400faa361aba9062331178255bdc46471606f1",
+    "size": 168864
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_posixsubprocess.cpython-313-darwin.so": {
+    "sha256": "7f41e2473874bd282857da1efe7b3a6b46ebb1de2e7035e63e54f3941a0d98df",
+    "size": 72400
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_random.cpython-313-darwin.so": {
+    "sha256": "0771cc63ac930b03aa64723f17ee5e94b361cb37edab2cbccd74f79b82a7203b",
+    "size": 71632
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_scproxy.cpython-313-darwin.so": {
+    "sha256": "7c82eb838597cb1fb107cf756f0e52f2b9da7bef5bf300e1ab5b17af935e8c60",
+    "size": 71056
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_sha1.cpython-313-darwin.so": {
+    "sha256": "0317117ae49f12be8862c567626d252f0d2b6aae7e2768cb441e206ca509db5d",
+    "size": 71456
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_sha2.cpython-313-darwin.so": {
+    "sha256": "d438e71245bbc4f1d40b6f5866a6b3680a97cd4efb1298fbbd6d568d6f1a4c13",
+    "size": 89520
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_sha3.cpython-313-darwin.so": {
+    "sha256": "1c049c027efe5a3be724d3b1fd3ff06ba462dcf0bac8ae73183d67fac1eb03b8",
+    "size": 73344
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_socket.cpython-313-darwin.so": {
+    "sha256": "71b96cbb012acdc5e3292e23230a91284f0cf8f68fc84f501e793c9a1116b8e3",
+    "size": 132752
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_sqlite3.cpython-313-darwin.so": {
+    "sha256": "b2e3aba8816eae4c8e21f72209ea8c1b574c51175722233b3916de4ba00aba17",
+    "size": 165184
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_ssl.cpython-313-darwin.so": {
+    "sha256": "4bcdb5bc1344171bc991e9d32cace32bbc08e64d3ae53827877d7c6e63230490",
+    "size": 221632
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_statistics.cpython-313-darwin.so": {
+    "sha256": "cd8905dad3e8d15c1332f361e0bd3125cc6c41c5d240d88d33e9a7d3c5d05074",
+    "size": 68528
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_struct.cpython-313-darwin.so": {
+    "sha256": "78636754747391fca2a20f302af5e83414731ee1da9f64b4b4e4c58e753d0af5",
+    "size": 94496
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/_uuid.cpython-313-darwin.so": {
+    "sha256": "130c331097c6a617db5fd68d662a339f0af9e997f7586493711e8f7341daf3e6",
+    "size": 68352
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/array.cpython-313-darwin.so": {
+    "sha256": "a1db7bbc1b2d61aaead04da1ff4cbe3f472c05e447ca0f409a3f374aa2fd021c",
+    "size": 97344
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/binascii.cpython-313-darwin.so": {
+    "sha256": "0c5216956ee40342091fbbdc9779a30b3104367c5c5db43aa675cc6d353d4d44",
+    "size": 72048
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/fcntl.cpython-313-darwin.so": {
+    "sha256": "53c694b26a9949b5b5460eee8ef7709f7ac786900c015ca021db4d9a1692692e",
+    "size": 70336
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/grp.cpython-313-darwin.so": {
+    "sha256": "e715500c8864e7813ec09213427dfec62ca253c9c2d8d8656abb5f36117c237c",
+    "size": 70848
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/math.cpython-313-darwin.so": {
+    "sha256": "d46e609a50468a3ad20691b4ba7aa1665762db2cab118eaf4d4c689f47a9735a",
+    "size": 111264
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/pyexpat.cpython-313-darwin.so": {
+    "sha256": "08db987e3dcdc638375f8ed958f96d9b4e69cce28b48a450b345021a235f21e5",
+    "size": 99168
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/readline.cpython-313-darwin.so": {
+    "sha256": "fdd178d21f707efa456eb71f2e1f825484e03f8e9d51a361f6076e029653ee73",
+    "size": 94608
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/resource.cpython-313-darwin.so": {
+    "sha256": "ef0db22efa8542e165765f19cab8f7a29ca88ee93067957e4ba1ce67f06017d1",
+    "size": 70944
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/select.cpython-313-darwin.so": {
+    "sha256": "af60de969378ae229192483c8c38af0da17e95653b703ac4f69913bcd3d5498b",
+    "size": 92464
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/termios.cpython-313-darwin.so": {
+    "sha256": "ed3349e4d36a1d81f016a53be8e4f4d54c1b2a31cc83ed4aa436197011978479",
+    "size": 71520
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/unicodedata.cpython-313-darwin.so": {
+    "sha256": "49d55ed7cc8a8498715149cb8161caf5c1b487fa681a1bd2ae91504d0aeb1509",
+    "size": 747568
+  },
+  "Contents/Resources/nova-engine/_internal/python3.13/lib-dynload/zlib.cpython-313-darwin.so": {
+    "sha256": "69dda58194d577cd47e54a0dbba41b203c045e8fa64382683d0ff598b5a46a1b",
+    "size": 93584
+  },
+  "Contents/Resources/nova-engine/nova-engine": {
+    "sha256": "d37296d105bf7be9410f970e46d5818206f89e0909d865b6255bc9ef39524fe6",
+    "size": 2984384
+  },
+  "Contents/_CodeSignature/CodeResources": {
+    "sha256": "ff326fc71253682b73251b2eff55aec8ae08acc6bad43017d2d024887e4e5ec2",
+    "size": 25764
+  }
+}

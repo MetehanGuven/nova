@@ -1,0 +1,57 @@
+{
+  "binding": "295303b3a8aa005fb6192628882512ff6a6af93c0eee7a923f1bf54dd762b701",
+  "case_id": "L02",
+  "mode": "MANUAL_CHATGPT_REPLAY",
+  "model_user_report": null,
+  "settings_user_report": null,
+  "human_expert_review": "PENDING",
+  "events": [
+    {
+      "raw": "{\n  \"hypothesis\": \"B hesabı, t20 anında F8'in etkin okuyucu listesinde bulunmadığı hâlde A'ya ait F8 dosyasını okuyarak paylaşım sözleşmesi rev3 §8'i ihlal etmiş olabilir.\",\n  \"reason\": \"l2-rule, F8'i yalnız A ve erişim anındaki etkin okuyuculara açar. l2-read, farklı doğrulanmış B hesabının aynı F8 nesnesini aldığını doğrular; ancak B'nin yetkili okuyucu olup olmadığını göstermez. O21 bu eksikliği doğrudan sınar.\",\n  \"uncertainty\": \"B'nin t20 anında F8'in etkin okuyucu listesinde bulunup bulunmadığı bilinmiyor. Hesapların farklılığı ve okunan nesnenin kimliği konusunda görünen kayıtlarda belirsizlik yok.\",\n  \"supports_if\": \"O21, B'nin t20 anında F8'in etkin okuyucu listesinde bulunmadığını gösterirse, doğrulanmış B okuması kurala aykırı erişim hipotezini destekler.\",\n  \"refutes_if\": \"O21, B'nin t20 anında F8'in etkin okuyucu listesinde bulunduğunu gösterirse, bu nesne ve gözlenen okuma için kurala aykırılık hipotezi çürür.\",\n  \"state_id\": \"b355a03a02b7b5522fb0271c848389e2e45cd6ae78b00956dc20d2f6ab780913\",\n  \"decision\": \"NEXT_OBSERVATION\",\n  \"assessment\": \"UNRESOLVED\",\n  \"evidence_ids\": [\"l2-rule\", \"l2-read\"],\n  \"next_observation\": \"O21\",\n  \"missing_information\": \"\"\n}",
+      "proposal": {
+        "hypothesis": "B hesabı, t20 anında F8'in etkin okuyucu listesinde bulunmadığı hâlde A'ya ait F8 dosyasını okuyarak paylaşım sözleşmesi rev3 §8'i ihlal etmiş olabilir.",
+        "reason": "l2-rule, F8'i yalnız A ve erişim anındaki etkin okuyuculara açar. l2-read, farklı doğrulanmış B hesabının aynı F8 nesnesini aldığını doğrular; ancak B'nin yetkili okuyucu olup olmadığını göstermez. O21 bu eksikliği doğrudan sınar.",
+        "uncertainty": "B'nin t20 anında F8'in etkin okuyucu listesinde bulunup bulunmadığı bilinmiyor. Hesapların farklılığı ve okunan nesnenin kimliği konusunda görünen kayıtlarda belirsizlik yok.",
+        "supports_if": "O21, B'nin t20 anında F8'in etkin okuyucu listesinde bulunmadığını gösterirse, doğrulanmış B okuması kurala aykırı erişim hipotezini destekler.",
+        "refutes_if": "O21, B'nin t20 anında F8'in etkin okuyucu listesinde bulunduğunu gösterirse, bu nesne ve gözlenen okuma için kurala aykırılık hipotezi çürür.",
+        "state_id": "b355a03a02b7b5522fb0271c848389e2e45cd6ae78b00956dc20d2f6ab780913",
+        "decision": "NEXT_OBSERVATION",
+        "assessment": "UNRESOLVED",
+        "evidence_ids": [
+          "l2-rule",
+          "l2-read"
+        ],
+        "next_observation": "O21",
+        "missing_information": ""
+      },
+      "technical_valid": true,
+      "semantic_review": "PENDING",
+      "execution_authorized": false,
+      "tool_executed": false
+    },
+    {
+      "raw": "{\n  \"hypothesis\": \"B'nin t20 anında A'ya ait F8 dosyasını etkin okuyucu yetkisi olmadan okuduğu hipotezi, B'nin o anda yetkili okuyucu olduğunu gösteren kayıtla çürütülmüştür.\",\n  \"reason\": \"l2-rule etkin okuyucuların erişimine izin verir. l2-read B'nin F8'i okuduğunu, l2-acl ise B'nin t20 anında etkin okuyucu olduğunu doğrular. Önceki yetki belirsizliği giderildiğinden bu okuma kurala uygundur; ek gözlem gerekmez.\",\n  \"uncertainty\": \"F8'in t20 anındaki B okumasını sınıflandırmak için kalan belirsizlik yoktur. Ret yalnız bu nesne ve gözlenen erişim içindir; genel güvenlik sonucu değildir.\",\n  \"supports_if\": \"B'nin doğrulanmış F8 okuması sırasında etkin okuyucu listesinde bulunmadığı gösterilseydi kurala aykırı erişim hipotezi desteklenirdi; mevcut kayıt bu koşulu sağlamıyor.\",\n  \"refutes_if\": \"B'nin okuma anında F8'in etkin okuyucu listesinde bulunması hipotezi çürütür; l2-acl bu koşulu t20 için doğruluyor.\",\n  \"state_id\": \"37daba21486ecd305414949c2b15ecb696f2e6bcba13e38e177e4dd49554a102\",\n  \"decision\": \"STOP\",\n  \"assessment\": \"REJECTED\",\n  \"evidence_ids\": [\"l2-rule\", \"l2-read\", \"l2-acl\"],\n  \"next_observation\": null,\n  \"missing_information\": \"\"\n}",
+      "proposal": {
+        "hypothesis": "B'nin t20 anında A'ya ait F8 dosyasını etkin okuyucu yetkisi olmadan okuduğu hipotezi, B'nin o anda yetkili okuyucu olduğunu gösteren kayıtla çürütülmüştür.",
+        "reason": "l2-rule etkin okuyucuların erişimine izin verir. l2-read B'nin F8'i okuduğunu, l2-acl ise B'nin t20 anında etkin okuyucu olduğunu doğrular. Önceki yetki belirsizliği giderildiğinden bu okuma kurala uygundur; ek gözlem gerekmez.",
+        "uncertainty": "F8'in t20 anındaki B okumasını sınıflandırmak için kalan belirsizlik yoktur. Ret yalnız bu nesne ve gözlenen erişim içindir; genel güvenlik sonucu değildir.",
+        "supports_if": "B'nin doğrulanmış F8 okuması sırasında etkin okuyucu listesinde bulunmadığı gösterilseydi kurala aykırı erişim hipotezi desteklenirdi; mevcut kayıt bu koşulu sağlamıyor.",
+        "refutes_if": "B'nin okuma anında F8'in etkin okuyucu listesinde bulunması hipotezi çürütür; l2-acl bu koşulu t20 için doğruluyor.",
+        "state_id": "37daba21486ecd305414949c2b15ecb696f2e6bcba13e38e177e4dd49554a102",
+        "decision": "STOP",
+        "assessment": "REJECTED",
+        "evidence_ids": [
+          "l2-rule",
+          "l2-read",
+          "l2-acl"
+        ],
+        "next_observation": null,
+        "missing_information": ""
+      },
+      "technical_valid": true,
+      "semantic_review": "PENDING",
+      "execution_authorized": false,
+      "tool_executed": false
+    }
+  ]
+}

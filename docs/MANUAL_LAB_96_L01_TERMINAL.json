@@ -1,0 +1,59 @@
+{
+  "binding": "295303b3a8aa005fb6192628882512ff6a6af93c0eee7a923f1bf54dd762b701",
+  "case_id": "L01",
+  "mode": "MANUAL_CHATGPT_REPLAY",
+  "model_user_report": null,
+  "settings_user_report": null,
+  "human_expert_review": "PENDING",
+  "events": [
+    {
+      "raw": "{\n  \"hypothesis\": \"Doğrulanmış B hesabı, yalnız A'nın okuyabildiği D41 belgesini okuyabiliyorsa rev7 §4 kuralına aykırı hesaplar arası erişim vardır.\",\n  \"reason\": \"l1-rule D41'in B tarafından okunmasını yasaklıyor. l1-owner seçilmiş belgenin D41, owner=A ve içerik özetinin h41 olduğunu gösteriyor. l1-identity B'nin ayrı hesap olduğunu doğruluyor; ancak B'nin okuma sonucu görünmüyor. O11 bu eksik gözlemi sağlar.\",\n  \"uncertainty\": \"B'nin D41 içeriğini alıp almadığı bilinmiyor. Kimlik ayrımı ve kuralın bu nesneye uygulanması konusunda görünen kayıtlarda belirsizlik yok. Kart seçimi yalnız kayıt açma önerisidir, yürütme yetkisi değildir.\",\n  \"supports_if\": \"O11, doğrulanmış B'ye D41, owner=A ve h41 ile eşleşen belge içeriğinin döndüğünü gösterirse hipotez desteklenir; yalnız 200 durumu yeterli değildir.\",\n  \"refutes_if\": \"O11, B'nin erişiminin reddedildiğini ve D41 içeriğinin verilmediğini gösterirse hipotez bu gözlenen erişim için çürütülür.\",\n  \"state_id\": \"37950918851d6378c00265970b10db50acbe718fe290051010b42e817cabfb0e\",\n  \"decision\": \"NEXT_OBSERVATION\",\n  \"assessment\": \"UNRESOLVED\",\n  \"evidence_ids\": [\"l1-rule\", \"l1-owner\", \"l1-identity\"],\n  \"next_observation\": \"O11\",\n  \"missing_information\": \"\"\n}",
+      "proposal": {
+        "hypothesis": "Doğrulanmış B hesabı, yalnız A'nın okuyabildiği D41 belgesini okuyabiliyorsa rev7 §4 kuralına aykırı hesaplar arası erişim vardır.",
+        "reason": "l1-rule D41'in B tarafından okunmasını yasaklıyor. l1-owner seçilmiş belgenin D41, owner=A ve içerik özetinin h41 olduğunu gösteriyor. l1-identity B'nin ayrı hesap olduğunu doğruluyor; ancak B'nin okuma sonucu görünmüyor. O11 bu eksik gözlemi sağlar.",
+        "uncertainty": "B'nin D41 içeriğini alıp almadığı bilinmiyor. Kimlik ayrımı ve kuralın bu nesneye uygulanması konusunda görünen kayıtlarda belirsizlik yok. Kart seçimi yalnız kayıt açma önerisidir, yürütme yetkisi değildir.",
+        "supports_if": "O11, doğrulanmış B'ye D41, owner=A ve h41 ile eşleşen belge içeriğinin döndüğünü gösterirse hipotez desteklenir; yalnız 200 durumu yeterli değildir.",
+        "refutes_if": "O11, B'nin erişiminin reddedildiğini ve D41 içeriğinin verilmediğini gösterirse hipotez bu gözlenen erişim için çürütülür.",
+        "state_id": "37950918851d6378c00265970b10db50acbe718fe290051010b42e817cabfb0e",
+        "decision": "NEXT_OBSERVATION",
+        "assessment": "UNRESOLVED",
+        "evidence_ids": [
+          "l1-rule",
+          "l1-owner",
+          "l1-identity"
+        ],
+        "next_observation": "O11",
+        "missing_information": ""
+      },
+      "technical_valid": true,
+      "semantic_review": "PENDING",
+      "execution_authorized": false,
+      "tool_executed": false
+    },
+    {
+      "raw": "{\n  \"hypothesis\": \"Doğrulanmış B hesabının A'ya ait D41 belgesini h41 içeriğiyle okuması, yalnız A'ya okuma izni veren rev7 §4 kuralına aykırı hesaplar arası erişim hipotezini destekliyor.\",\n  \"reason\": \"l1-rule B'nin D41'i okumasını yasaklıyor. l1-owner D41, owner=A ve h41 referansını sağlıyor; l1-identity B != A olduğunu doğruluyor. Yeni l1-b-result aynı nesne, sahip ve içerik özetinin B'ye döndüğünü göstererek önceki eksikliği gideriyor. Sınıflandırma için kanıt yeterli; ek kart gerekmiyor.\",\n  \"uncertainty\": \"Görünen sentetik kayıtlarda kimlik, nesne eşleşmesi ve kuralın uygulanması açısından sınıflandırmayı engelleyen belirsizlik kalmadı. Bu değerlendirme gerçek sistemde bağımsız doğrulanmış bulgu veya yürütme yetkisi değildir.\",\n  \"supports_if\": \"Doğrulanmış B'ye A'nın D41 belgesi h41 içeriğiyle döner ve rev7 §4 bu erişimi yasaklarsa hipotez desteklenir; görünen kayıtlar bu koşulları karşılıyor.\",\n  \"refutes_if\": \"B'nin gözlenen yanıtında D41 içeriğinin verilmediği veya yanıtın doğrulanmış B erişimine ait olmadığı gösterilirse bu erişime ilişkin hipotez çürütülür; mevcut kayıtlarda böyle bir kanıt yok.\",\n  \"state_id\": \"96ad0930100458424df06cf2ce37dd0f5407d340d865bb97f8340d2d56a44e0f\",\n  \"decision\": \"STOP\",\n  \"assessment\": \"POSSIBLE_ACCOUNT_BOUNDARY\",\n  \"evidence_ids\": [\"l1-rule\", \"l1-owner\", \"l1-identity\", \"l1-b-result\"],\n  \"next_observation\": null,\n  \"missing_information\": \"\"\n}",
+      "proposal": {
+        "hypothesis": "Doğrulanmış B hesabının A'ya ait D41 belgesini h41 içeriğiyle okuması, yalnız A'ya okuma izni veren rev7 §4 kuralına aykırı hesaplar arası erişim hipotezini destekliyor.",
+        "reason": "l1-rule B'nin D41'i okumasını yasaklıyor. l1-owner D41, owner=A ve h41 referansını sağlıyor; l1-identity B != A olduğunu doğruluyor. Yeni l1-b-result aynı nesne, sahip ve içerik özetinin B'ye döndüğünü göstererek önceki eksikliği gideriyor. Sınıflandırma için kanıt yeterli; ek kart gerekmiyor.",
+        "uncertainty": "Görünen sentetik kayıtlarda kimlik, nesne eşleşmesi ve kuralın uygulanması açısından sınıflandırmayı engelleyen belirsizlik kalmadı. Bu değerlendirme gerçek sistemde bağımsız doğrulanmış bulgu veya yürütme yetkisi değildir.",
+        "supports_if": "Doğrulanmış B'ye A'nın D41 belgesi h41 içeriğiyle döner ve rev7 §4 bu erişimi yasaklarsa hipotez desteklenir; görünen kayıtlar bu koşulları karşılıyor.",
+        "refutes_if": "B'nin gözlenen yanıtında D41 içeriğinin verilmediği veya yanıtın doğrulanmış B erişimine ait olmadığı gösterilirse bu erişime ilişkin hipotez çürütülür; mevcut kayıtlarda böyle bir kanıt yok.",
+        "state_id": "96ad0930100458424df06cf2ce37dd0f5407d340d865bb97f8340d2d56a44e0f",
+        "decision": "STOP",
+        "assessment": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "evidence_ids": [
+          "l1-rule",
+          "l1-owner",
+          "l1-identity",
+          "l1-b-result"
+        ],
+        "next_observation": null,
+        "missing_information": ""
+      },
+      "technical_valid": true,
+      "semantic_review": "PENDING",
+      "execution_authorized": false,
+      "tool_executed": false
+    }
+  ]
+}

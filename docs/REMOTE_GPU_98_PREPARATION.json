@@ -1,0 +1,188 @@
+{
+  "status": "SUPERVISED_MANUAL_PREPARED_REAL_GPU_UNMEASURED_AUTOMATIC_MODE_BLOCKED",
+  "archive_sha256": "973b884afa99792c48bc20cb45b05da9ab2514aba4ff115faf7c787d57d0c4f2",
+  "archive_bytes": 66941,
+  "archive_files": 34,
+  "tests": {
+    "target": "bugbounty_ai/tests/test_remote_gemma_98.py",
+    "selection": "cgroup or memory or resources or supervised or archive_allowlist",
+    "passed": 25,
+    "deselected": 12,
+    "seconds": 2.37,
+    "full_regression": false
+  },
+  "human_expert_review": "PENDING",
+  "private_repo_or_credentials_exported": false,
+  "allowlist_and_owner_metadata_checked": true,
+  "live_blocker": "Automatic-deletion live mode still blocked; separate SUPERVISED_MANUAL requires explicit presence/start-time and records no auto-delete claim",
+  "official_sources": [
+    "https://github.com/runpod/runpodctl/pull/330",
+    "https://github.com/runpod/runpodctl/pull/331",
+    "https://docs.runpod.io/runpodctl/reference/runpodctl-pod",
+    "https://docs.runpod.io/pods/manage-pods",
+    "https://docs.runpod.io/pods/configuration/use-ssh",
+    "https://docs.ollama.com/faq",
+    "https://ollama.com/library/gemma4:31b-it-qat",
+    "https://docs.kernel.org/admin-guide/cgroup-v2.html",
+    "https://docs.kernel.org/admin-guide/cgroup-v1/memory.html"
+  ],
+  "transfer_policy": "Only sealed results archive; verify SHA256 on Mac before receipt. Failed transfer never extends deletion deadline. No provider deletion was configured or invoked.",
+  "internal_worker_live_bypass_tested_blocked": true,
+  "previous_archive_sha256": "75f911245ce0b5923eef6c598bce61ee79fa00aaf98751cd508147c238c60a5b",
+  "staged_execution": {
+    "default_calls": 1,
+    "controls_always_separate": true,
+    "reference_stage_max_calls": 12,
+    "manual_turns_always_separate": true,
+    "worker_waits_for_review": false,
+    "offline_hash_bound_review_required": true,
+    "new_rental_resume_tested": true,
+    "completed_calls_resent": 0,
+    "critical_stop_blocks_resume": true,
+    "active_or_incomplete_never_retried": true,
+    "cumulative_execution_seconds_limit": 1800,
+    "offline_review_seconds_excluded": true,
+    "parallel_checkpoint_forks_supported": false,
+    "expert_review": "PENDING"
+  },
+  "live_operation_performed": false,
+  "prior_staged_release": {
+    "archive_sha256": "79b2c0ae8ecd5cfb43c069bc82f09c6f337c2280acb62e1e79ec5eaee4db1aa9",
+    "tests": {
+      "target": "bugbounty_ai/tests/test_remote_gemma_98.py",
+      "passed": 12,
+      "seconds": 20.1
+    },
+    "detached_fake_smoke": {
+      "status": "COMPLETED_FAKE",
+      "calls": 20,
+      "stages": 9,
+      "limits_max_calls": 26,
+      "real_model_calls": 0,
+      "network_calls": 0,
+      "result_hashes_verified_locally": true
+    }
+  },
+  "current_offline_verification": {
+    "detached_staged_fake_integration": "PASS_20_CALLS_NO_REPEATS",
+    "supervised_fake_transport": "PASS_HELD11_THEN_REVIEW_THEN_HELD13_NEW_RENTAL",
+    "deadline_before_load_and_worker": "PASS",
+    "public_ollama_bind_rejected": "PASS",
+    "consumed_active_dispatch_not_resent": "PASS",
+    "critical_review_blocks_resume": "PASS",
+    "missing_new_rental_opt_in_blocks_import": "PASS",
+    "existing_resident_not_unloaded_on_preflight_failure": "PASS",
+    "actual_gpu_or_model_operations": 0
+  },
+  "supervised_manual": {
+    "explicit_opt_in_required": true,
+    "operator_continuous_presence_verified": false,
+    "first_case": "held-11",
+    "calls_per_stage": 1,
+    "local_deadline_seconds": 5400,
+    "deadline_origin": "Pod creation UTC supplied by operator",
+    "provider_auto_delete": false,
+    "pod_deletion": "NOT_VERIFIED",
+    "rental_fee_stopped": false,
+    "shutdown": "Operator CLI/API or console Terminate, then verify absence",
+    "remote_ollama": "127.0.0.1:11434 only; ss fail-closed binding check",
+    "transfer": "Full SSH/public IP + SCP and inner file hashes",
+    "real_gpu_validated": false,
+    "model_or_paid_call_performed": false
+  },
+  "prior_supervised_tests": {
+    "target": "bugbounty_ai/tests/test_remote_gemma_98.py",
+    "passed": 17,
+    "seconds": 21.79
+  },
+  "offer_50gb": {
+    "source": "User-reported live quote; not independently provider-verified",
+    "gpu": "1x RTX A6000",
+    "vram_gb": 48,
+    "host_ram_gb": 50,
+    "vcpu": 8,
+    "purchase_type": "On-Demand",
+    "gpu_usd_per_hour": 0.59,
+    "container_disk_cost": "additional, not specified",
+    "decision": "CONDITIONAL_ACCEPT_FOR_SINGLE_SUPERVISED_HELD11",
+    "ram_64gb": "Prior cautious recommendation, never a code prerequisite",
+    "conditions": [
+      "Readable/interpretable applicable host/container limits and usage; reconcile 50GB allocation",
+      "Minimum 20 percent headroom at host/effective/container ancestor scopes",
+      "Existing 60s baseline, empty resident, GPU/swap/deadline and one-call review gates unchanged"
+    ],
+    "measured_runtime_capacity": false,
+    "rental_started": false,
+    "model_started": false
+  },
+  "cgroup_memory_guard": {
+    "versions": [
+      1,
+      2
+    ],
+    "ancestor_scope": "All visible ancestors to cgroup mount root",
+    "effective_capacity": "min(host MemTotal, finite applicable cgroup limits)",
+    "effective_available": "min(host MemAvailable, max(limit-usage,0), effective capacity)",
+    "headroom_percent": 20,
+    "host_guard_preserved": true,
+    "parent_guard": true,
+    "unknown_or_unreadable": "STOP_UNMEASURED_NO_SEND",
+    "missing_limit_is_unlimited": false,
+    "explicit_v2_max_supported": true,
+    "v1_hierarchical_required": true,
+    "unsupported_mount_or_hidden_limits": "No assumed acceptance; preflight allocation must be reconciled",
+    "read_only_probe": "python3 runner.py resources; no Ollama/model calls",
+    "real_linux_gpu_validated": false
+  },
+  "frozen_inputs_expectations_rubric_unchanged": true,
+  "current_offer": {
+    "source": "User statement, not independent provider/account verification",
+    "gpu": "1x NVIDIA A40",
+    "vram_gb": 48,
+    "ram_gb": 50,
+    "vcpu": 9,
+    "type": "On-Demand",
+    "gpu_usd_per_hour": 0.59,
+    "disk_usd_per_hour_approx": 0.008,
+    "container_disk_gb": 60,
+    "persistent_volume": false,
+    "network_volume": false,
+    "image": "runpod/pytorch:1.4.0-cu1281-torch280-ubuntu2404",
+    "ssh": true,
+    "tcp_ports": [
+      22
+    ],
+    "http_ports": [],
+    "jupyter": false
+  },
+  "first_run_guide": {
+    "path": "docs/REMOTE_GPU_98_FIRST_RUN.md",
+    "local_only_not_in_archive": true,
+    "syntax_only_shell_blocks": 8,
+    "syntax_only_python_blocks": 9,
+    "commands_executed": false,
+    "model_generation": false,
+    "rental_or_payment": false,
+    "remote_connection": false,
+    "private_key_material_accessed": false,
+    "archive_cgroup_patch_verified": true,
+    "manifest_all_hashes_verified": true,
+    "archive_runner_matches_source": true,
+    "new_archive_changes": [
+      "README_TR.md",
+      "MANIFEST.json"
+    ],
+    "runtime_and_frozen_data_changed": false,
+    "prior_targeted_tests_not_repeated": true,
+    "shutdown": "Existing authorized CLI if available, otherwise console Terminate; absence must be verified",
+    "remaining_checks": [
+      "Remote image Python>=3.11 and required tools",
+      "GPU/CUDA and Ollama0.35.0 compatibility",
+      "Actual cgroup50GB and headroom",
+      "Pulled model digest/Q4_0/native renderer and parser",
+      "60s baseline before first call"
+    ],
+    "runpodctl_on_mac_available": false,
+    "first_shutdown_available_path": "Runpod console Stop if required, then Terminate, confirm absence and billing"
+  }
+}

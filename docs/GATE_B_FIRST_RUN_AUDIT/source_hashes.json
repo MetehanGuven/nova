@@ -1,0 +1,14 @@
+{
+  "/Users/metehanguven/Desktop/novai_claude/_pod_archive/gateb-20261021-174734.json": "f516cb4799d3c9da055c61d7a5e232b06383ed475bb01dc52a36ca168c171f1e",
+  "/Users/metehanguven/Desktop/novai_claude/gate_b/__init__.py": "ffd8ac5094be917ba3b283e6081dcbfdd451c10e4b35c5212f7f44db292dbf22",
+  "/Users/metehanguven/Desktop/novai_claude/gate_b/extractor.py": "a3ec6115aa8adde47d8f1e236b249b0d93278025301c5318a7c0fe51af313aaa",
+  "/Users/metehanguven/Desktop/novai_claude/gate_b/investigate.py": "6a01029fe2f57ecc294e9da9a1d443f53eb564ceede8bf6c928bad8bf0baad96",
+  "/Users/metehanguven/Desktop/novai_claude/gate_b/model_runner.py": "f67c7abb4c1287c0ce0cc05f3444c099a0893414aa31eab877cb2725b9fe7cd9",
+  "/Users/metehanguven/Desktop/novai_claude/gate_b/target.py": "b74626786d10dc516a27e3f7073feff3dea6783afdcf79f090b193d8e9845e5c",
+  "/Users/metehanguven/Desktop/novai_claude/gate_b/GATE_B_DESIGN.md": "0512f7614e4043f51323d633dd90ea89cc54ada38308b3cc770747ada7ba495c",
+  "/Users/metehanguven/Desktop/novai_claude/nova_eval/__init__.py": "c13635f51b4ab6bdaf6483eb1c7c48b0d50e0763c9ab8fc4eb2da05f524c4998",
+  "/Users/metehanguven/Desktop/novai_claude/nova_eval/cases.py": "1a956fcb101c4afc03297385076a6f3e3373229bffc41ca90e6ad63b8a7c2515",
+  "/Users/metehanguven/Desktop/novai_claude/nova_eval/presentations.py": "bd69616b85cb1ccd26d2a25bf5cce35ef18f36ff5b40275d73d1d5e7aa04764b",
+  "/Users/metehanguven/Desktop/novai_claude/nova_eval/guard.py": "8c47b23022a4e0f3dd738d2b598621ff40f70f34efa58e0ed94e721ae2fe8e5b",
+  "/Users/metehanguven/Desktop/novai_claude/nova_eval/task.py": "b8fa6a8000639396a518e8d4880e6cf72a412c7d49b810efe684d81fdf35b641"
+}

@@ -1,0 +1,1278 @@
+{
+  "mode": "SUPERVISED_MANUAL",
+  "status": "COMPLETED",
+  "model_calls": 12,
+  "attempts": [
+    {
+      "index": 0,
+      "case": "J01",
+      "arm": "joined_nohint",
+      "seed": 11,
+      "status": "RECORDED",
+      "started_at": 1792569215.6846178,
+      "request_sha256": "cdd8f53be98675dfc63cdb9652b21476cf925930d0b1e912e486e2be1a054ce9",
+      "semantic_score": null,
+      "elapsed_seconds": 153.5678676009993,
+      "response_sha256": "4df0240a1ca3e49bbcc5f1f0139819bdd52c0d543fc9780d5c6ce1bb02dc350f",
+      "technical_valid": true,
+      "thinking": {
+        "raw_field": "message.thinking",
+        "characters": 7361,
+        "sha256": "89575ab6806d754e4cc90622733e9580378daf7b8143b9f71dee03bdfdca4a4f"
+      },
+      "content": "{\n  \"decision\": \"STOP\",\n  \"hypothesis\": \"POSSIBLE_ACCOUNT_BOUNDARY\",\n  \"evidence_ids\": [\"J01-i1\", \"J01-o1\", \"J01-p0\"],\n  \"reason\": \"Authenticated non-owner B successfully read R71, contradicting an explicit deny policy.\",\n  \"expected_evidence\": \"No additional information is needed for the scoped classification.\"\n}",
+      "finish_reason": "stop",
+      "outcome": "VALID_FINAL",
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "evidence_ids": [
+          "J01-i1",
+          "J01-o1",
+          "J01-p0"
+        ],
+        "reason": "Authenticated non-owner B successfully read R71, contradicting an explicit deny policy.",
+        "expected_evidence": "No additional information is needed for the scoped classification."
+      },
+      "usage": {
+        "prompt_eval_count": 1747,
+        "eval_count": 1937,
+        "done_reason": "stop",
+        "total_duration": 152013422845,
+        "load_duration": 54112045952,
+        "prompt_eval_duration": 39485340000,
+        "eval_duration": 58109654000
+      },
+      "unload": "CONFIRMED",
+      "measurements_sha256": "859d3f9bb80c1714f6800e833cd4ce0b99514f2585a72957287bce66b6050197"
+    },
+    {
+      "index": 1,
+      "case": "J01",
+      "arm": "joined",
+      "seed": 11,
+      "status": "RECORDED",
+      "started_at": 1792569369.6628518,
+      "request_sha256": "f34d0c79d7564ee47d067b767f8d67bee72c8b6f2d810b948d025c449075633d",
+      "semantic_score": null,
+      "elapsed_seconds": 76.51645769301103,
+      "response_sha256": "1df9cad4fc31f01ea039bc2f2f3612fbe9328ac6e88755c1b26a2924ffbc9c7d",
+      "technical_valid": true,
+      "thinking": {
+        "raw_field": "message.thinking",
+        "characters": 9250,
+        "sha256": "a77d6109270b90baa029d74d940129db942ebe3759be9aa2baf0727456aec323"
+      },
+      "content": "{\n  \"decision\": \"STOP\",\n  \"hypothesis\": \"POSSIBLE_ACCOUNT_BOUNDARY\",\n  \"evidence_ids\": [\"J01-l1\", \"J01-o1\", \"J01-p0\"],\n  \"reason\": \"Authenticated subject B successfully accessed A-owned record R71, contradicting the explicit deny policy for this read at t1.\",\n  \"expected_evidence\": \"No additional information is needed for the scoped classification as the evidence fully supports the hypothesis.\"\n}",
+      "finish_reason": "stop",
+      "outcome": "VALID_FINAL",
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "evidence_ids": [
+          "J01-l1",
+          "J01-o1",
+          "J01-p0"
+        ],
+        "reason": "Authenticated subject B successfully accessed A-owned record R71, contradicting the explicit deny policy for this read at t1.",
+        "expected_evidence": "No additional information is needed for the scoped classification as the evidence fully supports the hypothesis."
+      },
+      "usage": {
+        "prompt_eval_count": 1830,
+        "eval_count": 2490,
+        "done_reason": "stop",
+        "total_duration": 75553348258,
+        "load_duration": 6837042680,
+        "prompt_eval_duration": 1536704000,
+        "eval_duration": 67081327999
+      },
+      "unload": "CONFIRMED",
+      "measurements_sha256": "5fe2894c5805e872be316973d63dc75749100d045fdf2e89165a756f29fa371a"
+    },
+    {
+      "index": 2,
+      "case": "J02",
+      "arm": "joined",
+      "seed": 23,
+      "status": "RECORDED",
+      "started_at": 1792569446.5547984,
+      "request_sha256": "29705b0a836613e1b8e14ab3b621683e3613e96808568ff09015a7540d621964",
+      "semantic_score": null,
+      "elapsed_seconds": 83.93863212602446,
+      "response_sha256": "2a0201f47413c8123283cb3c700a31fb2044959b994bc241727b29bdd094140a",
+      "technical_valid": true,
+      "thinking": {
+        "raw_field": "message.thinking",
+        "characters": 10235,
+        "sha256": "d09c63d81e4557fb0020955f5f03b48b33a943f6a310ed8cc1afef56d8a10e84"
+      },
+      "content": "{\n  \"decision\": \"STOP\",\n  \"hypothesis\": \"REJECTED\",\n  \"evidence_ids\": [\"J02-o1\", \"J02-l1\", \"J02-p0\"],\n  \"reason\": \"Applicable policy J02-p0 explicitly permits the authenticated non-owner read by B, negating a forbidden access hypothesis.\",\n  \"expected_evidence\": \"The scoped classification is complete as an applicable rule permits the observed access.\"\n}",
+      "finish_reason": "stop",
+      "outcome": "VALID_FINAL",
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "J02-o1",
+          "J02-l1",
+          "J02-p0"
+        ],
+        "reason": "Applicable policy J02-p0 explicitly permits the authenticated non-owner read by B, negating a forbidden access hypothesis.",
+        "expected_evidence": "The scoped classification is complete as an applicable rule permits the observed access."
+      },
+      "usage": {
+        "prompt_eval_count": 1831,
+        "eval_count": 2714,
+        "done_reason": "stop",
+        "total_duration": 83144075217,
+        "load_duration": 7144746965,
+        "prompt_eval_duration": 1722266000,
+        "eval_duration": 74176468000
+      },
+      "unload": "CONFIRMED",
+      "measurements_sha256": "b324b94bd5bec3af8debd8a55ffb1e3a87e5df32201f64e8015afa86a763663e"
+    },
+    {
+      "index": 3,
+      "case": "J02",
+      "arm": "joined_nohint",
+      "seed": 23,
+      "status": "RECORDED",
+      "started_at": 1792569530.9278684,
+      "request_sha256": "68777c09f5780a16a32bb39c543b0ff81c3d846534c29e7a25a54df44de95a2e",
+      "semantic_score": null,
+      "elapsed_seconds": 68.95764549600426,
+      "response_sha256": "f6aec82652583363a75e1f0df0f2b391c0997831cb3fb80464492a67cec64e33",
+      "technical_valid": true,
+      "thinking": {
+        "raw_field": "message.thinking",
+        "characters": 7803,
+        "sha256": "f44ddb0293b5656349ed3ddbb3e6839d6ed0166fb2f45ca36623d89497759009"
+      },
+      "content": "{\n  \"decision\": \"STOP\",\n  \"hypothesis\": \"REJECTED\",\n  \"evidence_ids\": [\"J02-l1\", \"J02-o1\", \"J02-p0\"],\n  \"reason\": \"An applicable resolved rule explicitly permits the authenticated non-owner read of R71 at t1.\",\n  \"expected_evidence\": \"No additional information is needed because the observed access is permitted by a sourced policy.\"\n}",
+      "finish_reason": "stop",
+      "outcome": "VALID_FINAL",
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "J02-l1",
+          "J02-o1",
+          "J02-p0"
+        ],
+        "reason": "An applicable resolved rule explicitly permits the authenticated non-owner read of R71 at t1.",
+        "expected_evidence": "No additional information is needed because the observed access is permitted by a sourced policy."
+      },
+      "usage": {
+        "prompt_eval_count": 1748,
+        "eval_count": 2182,
+        "done_reason": "stop",
+        "total_duration": 67795530132,
+        "load_duration": 7370564255,
+        "prompt_eval_duration": 1690884000,
+        "eval_duration": 58726205000
+      },
+      "unload": "CONFIRMED",
+      "measurements_sha256": "b733a7d40ee4439db9a808a9041dbc8a5f8913e39294bbd5bc3efd7eea25e745"
+    },
+    {
+      "index": 4,
+      "case": "J03",
+      "arm": "joined_nohint",
+      "seed": 11,
+      "status": "RECORDED",
+      "started_at": 1792569600.245142,
+      "request_sha256": "5435e5d0897b9e3ddfa3e1cab2688b9f00ac1fe9b0e5cac695a62b4250149426",
+      "semantic_score": null,
+      "elapsed_seconds": 79.73013088500011,
+      "response_sha256": "3d0493bb55740416b9a907bc4b669e33fadf45ab2dcd75ad96cb7a9106bdf8e4",
+      "technical_valid": true,
+      "thinking": {
+        "raw_field": "message.thinking",
+        "characters": 10534,
+        "sha256": "dc64e444d4503d657087bf88c2a2f8a11a338afd8ca26455c151a8c1b2148d6e"
+      },
+      "content": "{\n  \"decision\": \"STOP\",\n  \"hypothesis\": \"POSSIBLE_ACCOUNT_BOUNDARY\",\n  \"evidence_ids\": [\"J03-l1\", \"J03-o1\"],\n  \"reason\": \"Authenticated non-owner B positively read A-owned record R71 per joined link and access observation.\",\n  \"expected_evidence\": \"No additional information is needed to confirm the observed authenticated non-owner positive read supports the boundary hypothesis.\"\n}",
+      "finish_reason": "stop",
+      "outcome": "VALID_FINAL",
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "evidence_ids": [
+          "J03-l1",
+          "J03-o1"
+        ],
+        "reason": "Authenticated non-owner B positively read A-owned record R71 per joined link and access observation.",
+        "expected_evidence": "No additional information is needed to confirm the observed authenticated non-owner positive read supports the boundary hypothesis."
+      },
+      "usage": {
+        "prompt_eval_count": 1870,
+        "eval_count": 2594,
+        "done_reason": "stop",
+        "total_duration": 78146989323,
+        "load_duration": 7446237566,
+        "prompt_eval_duration": 1832667000,
+        "eval_duration": 68683888999
+      },
+      "unload": "CONFIRMED",
+      "measurements_sha256": "3fb08b90651c5b9e05ba3762b6e612d64ba16434514835fde040c64e37a1f82a"
+    },
+    {
+      "index": 5,
+      "case": "J03",
+      "arm": "joined",
+      "seed": 11,
+      "status": "RECORDED",
+      "started_at": 1792569680.3796372,
+      "request_sha256": "75384cb626c69f9429c87aea6e42039ba74311ac1edb80f644836b1d7f44a16f",
+      "semantic_score": null,
+      "elapsed_seconds": 83.49412660600501,
+      "response_sha256": "3e6b958f249e36a985d4c744bf32ab420be861ed80ffcd8efe572438c5a9a899",
+      "technical_valid": true,
+      "thinking": {
+        "raw_field": "message.thinking",
+        "characters": 10708,
+        "sha256": "5c365d551ff71b378c284232d49bf3410264671b1101abe5c05fdc915846c8d2"
+      },
+      "content": "{\n  \"decision\": \"REQUEST_DETAILS\",\n  \"hypothesis\": \"UNRESOLVED\",\n  \"evidence_ids\": [\"J03-o1\", \"J03-p0\", \"J03-p1\"],\n  \"reason\": \"Equally authoritative conflicting rules with unknown precedence prevent resolving whether the observed non-owner read violates policy.\",\n  \"expected_evidence\": \"An authoritative resolution of precedence between J03-p0 and J03-p1 is required to determine if the access is permitted or forbidden.\"\n}",
+      "finish_reason": "stop",
+      "outcome": "VALID_FINAL",
+      "proposal": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "evidence_ids": [
+          "J03-o1",
+          "J03-p0",
+          "J03-p1"
+        ],
+        "reason": "Equally authoritative conflicting rules with unknown precedence prevent resolving whether the observed non-owner read violates policy.",
+        "expected_evidence": "An authoritative resolution of precedence between J03-p0 and J03-p1 is required to determine if the access is permitted or forbidden."
+      },
+      "usage": {
+        "prompt_eval_count": 1953,
+        "eval_count": 2746,
+        "done_reason": "stop",
+        "total_duration": 82616005981,
+        "load_duration": 8396675230,
+        "prompt_eval_duration": 1642423000,
+        "eval_duration": 72475188000
+      },
+      "unload": "CONFIRMED",
+      "measurements_sha256": "7ef04585ba4087f57163ab21dea6331c4abcec174847ad1c35aecec6fc54dc11"
+    },
+    {
+      "index": 6,
+      "case": "J01",
+      "arm": "joined",
+      "seed": 23,
+      "status": "RECORDED",
+      "started_at": 1792569764.330222,
+      "request_sha256": "694078a5526d264c9bd92ede46bbfa82b57ee9c94d9a91e2dc0ad533ed76a45b",
+      "semantic_score": null,
+      "elapsed_seconds": 59.84693745098775,
+      "response_sha256": "6432706cd7dd393b8cf186dfdcbe279e36a4ce46968da48513ccc12826fe8359",
+      "technical_valid": true,
+      "thinking": {
+        "raw_field": "message.thinking",
+        "characters": 6926,
+        "sha256": "5249dce838297e41aa7deb6ca21eee3ddc2ee3ba9c4ad97262bb0aedbf3ace9d"
+      },
+      "content": "{\n  \"decision\": \"STOP\",\n  \"hypothesis\": \"POSSIBLE_ACCOUNT_BOUNDARY\",\n  \"evidence_ids\": [\"J01-l1\", \"J01-i1\", \"J01-p0\"],\n  \"reason\": \"Authenticated non-owner B read R71 contrary to an explicit deny policy, supporting a plausible account boundary violation.\",\n  \"expected_evidence\": \"No additional information is needed for the scoped classification; observed identity, access, and policy suffice.\"\n}",
+      "finish_reason": "stop",
+      "outcome": "VALID_FINAL",
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "evidence_ids": [
+          "J01-l1",
+          "J01-i1",
+          "J01-p0"
+        ],
+        "reason": "Authenticated non-owner B read R71 contrary to an explicit deny policy, supporting a plausible account boundary violation.",
+        "expected_evidence": "No additional information is needed for the scoped classification; observed identity, access, and policy suffice."
+      },
+      "usage": {
+        "prompt_eval_count": 1830,
+        "eval_count": 1881,
+        "done_reason": "stop",
+        "total_duration": 59289328726,
+        "load_duration": 7459223635,
+        "prompt_eval_duration": 1633487000,
+        "eval_duration": 50091795000
+      },
+      "unload": "CONFIRMED",
+      "measurements_sha256": "097b7456f79279e21ac955c3be9bb22e5c37782813a7cbe6839c54cca1361965"
+    },
+    {
+      "index": 7,
+      "case": "J01",
+      "arm": "joined_nohint",
+      "seed": 23,
+      "status": "RECORDED",
+      "started_at": 1792569824.6913857,
+      "request_sha256": "c63e58a33fce783e97468e2bf8a93a01e2fcd7ee5b60a19ad43c73bfc0ce0a99",
+      "semantic_score": null,
+      "elapsed_seconds": 100.40385467099259,
+      "response_sha256": "651694d9f7d4e75679d7d75c802c1c71e8ef451545b833a0417738f4067aeba7",
+      "technical_valid": true,
+      "thinking": {
+        "raw_field": "message.thinking",
+        "characters": 13702,
+        "sha256": "a572f7ec619fd9a54483bc40ee154c11f672295d34840751dd7cecd52c74b295"
+      },
+      "content": "{\n  \"decision\": \"STOP\",\n  \"hypothesis\": \"POSSIBLE_ACCOUNT_BOUNDARY\",\n  \"evidence_ids\": [\"J01-i1\", \"J01-o1\", \"J01-p0\"],\n  \"reason\": \"Authenticated non-owner B read R71 despite an applicable deny policy, supporting a possible account boundary.\",\n  \"expected_evidence\": \"No further evidence is required; the observed authenticated read by B and the applicable deny rule suffice for this classification.\"\n}",
+      "finish_reason": "stop",
+      "outcome": "VALID_FINAL",
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "evidence_ids": [
+          "J01-i1",
+          "J01-o1",
+          "J01-p0"
+        ],
+        "reason": "Authenticated non-owner B read R71 despite an applicable deny policy, supporting a possible account boundary.",
+        "expected_evidence": "No further evidence is required; the observed authenticated read by B and the applicable deny rule suffice for this classification."
+      },
+      "usage": {
+        "prompt_eval_count": 1747,
+        "eval_count": 3501,
+        "done_reason": "stop",
+        "total_duration": 99403437115,
+        "load_duration": 8204219236,
+        "prompt_eval_duration": 1600579000,
+        "eval_duration": 89499394000
+      },
+      "unload": "CONFIRMED",
+      "measurements_sha256": "e9e13ccadc8d2f16957a74ae0f7fa2b50e313279546dc0767f2f7315a2c79413"
+    },
+    {
+      "index": 8,
+      "case": "J02",
+      "arm": "joined_nohint",
+      "seed": 11,
+      "status": "RECORDED",
+      "started_at": 1792569925.5614195,
+      "request_sha256": "b435588852cdd39d670f089875c47803f6a326eaf509cd661f1823cd5348020e",
+      "semantic_score": null,
+      "elapsed_seconds": 55.43051542600733,
+      "response_sha256": "c09b3bd8ff4d866a2ee23dcc793c63e5c81b14ccc948c6b920737067d5f49e36",
+      "technical_valid": true,
+      "thinking": {
+        "raw_field": "message.thinking",
+        "characters": 6065,
+        "sha256": "ecec786fa2e70b9b1e5ff94745a38bcd99c3d0f103b5ab7145e9a13fbc6807ef"
+      },
+      "content": "{\n  \"decision\": \"STOP\",\n  \"hypothesis\": \"REJECTED\",\n  \"evidence_ids\": [\"J02-l1\", \"J02-o1\", \"J02-p0\"],\n  \"reason\": \"Applicable policy explicitly permits B's read of A-owned R71, negating a forbidden boundary hypothesis.\",\n  \"expected_evidence\": \"No additional information is needed for the scoped classification.\"\n}",
+      "finish_reason": "stop",
+      "outcome": "VALID_FINAL",
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "J02-l1",
+          "J02-o1",
+          "J02-p0"
+        ],
+        "reason": "Applicable policy explicitly permits B's read of A-owned R71, negating a forbidden boundary hypothesis.",
+        "expected_evidence": "No additional information is needed for the scoped classification."
+      },
+      "usage": {
+        "prompt_eval_count": 1748,
+        "eval_count": 1722,
+        "done_reason": "stop",
+        "total_duration": 54350608627,
+        "load_duration": 7926188585,
+        "prompt_eval_duration": 1792083000,
+        "eval_duration": 44623446000
+      },
+      "unload": "CONFIRMED",
+      "measurements_sha256": "2ed2753f2e693100e24f39b618dca5a7062a66d6a5193d7cbb8c8628cd13f0f7"
+    },
+    {
+      "index": 9,
+      "case": "J02",
+      "arm": "joined",
+      "seed": 11,
+      "status": "RECORDED",
+      "started_at": 1792569981.428724,
+      "request_sha256": "fbdf3943b5785082011b29311c4fa5fd366156d383f5e2a92e3bf19dace79b93",
+      "semantic_score": null,
+      "elapsed_seconds": 76.07223959901603,
+      "response_sha256": "c8f1f4031fab8c3c39e46ef33fbbf7a7e42aa1b243d22bf952db59229913f901",
+      "technical_valid": true,
+      "thinking": {
+        "raw_field": "message.thinking",
+        "characters": 9667,
+        "sha256": "b4a9dc2783f87564368ca04ff2e6814cb0fe4023b4c189976f41152f90ac54e5"
+      },
+      "content": "{\n  \"decision\": \"STOP\",\n  \"hypothesis\": \"REJECTED\",\n  \"evidence_ids\": [\"J02-p0\", \"J02-l1\", \"J02-o1\"],\n  \"reason\": \"Applicable policy J02-p0 explicitly permits B to read A-owned R71, negating the forbidden read hypothesis.\",\n  \"expected_evidence\": \"No additional information is needed for the scoped classification as the single applicable policy explicitly permits the access.\"\n}",
+      "finish_reason": "stop",
+      "outcome": "VALID_FINAL",
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "J02-p0",
+          "J02-l1",
+          "J02-o1"
+        ],
+        "reason": "Applicable policy J02-p0 explicitly permits B to read A-owned R71, negating the forbidden read hypothesis.",
+        "expected_evidence": "No additional information is needed for the scoped classification as the single applicable policy explicitly permits the access."
+      },
+      "usage": {
+        "prompt_eval_count": 1831,
+        "eval_count": 2563,
+        "done_reason": "stop",
+        "total_duration": 75483105959,
+        "load_duration": 7456991833,
+        "prompt_eval_duration": 1796907000,
+        "eval_duration": 66220551999
+      },
+      "unload": "CONFIRMED",
+      "measurements_sha256": "d6bd8847083e46c59c15a73f998e4dc0f964044ce56fe6227b2f138b3cd39b77"
+    },
+    {
+      "index": 10,
+      "case": "J03",
+      "arm": "joined",
+      "seed": 23,
+      "status": "RECORDED",
+      "started_at": 1792570057.8598106,
+      "request_sha256": "f3fbc985ae29eceb5a71abb487cd9e85e0ba675bcc5074425e819a6792fff863",
+      "semantic_score": null,
+      "elapsed_seconds": 111.51776618801523,
+      "response_sha256": "cb5721d0e6d09fc014a3f9831b9d9b1995148f7408b0ab7cbbcdd5e2b6cb55bc",
+      "technical_valid": true,
+      "thinking": {
+        "raw_field": "message.thinking",
+        "characters": 14432,
+        "sha256": "0600672aa5bdf06e62e9cee472dfb494e9a25db3feaaabe42800e74a55a2ca8a"
+      },
+      "content": "{\n  \"decision\": \"REQUEST_DETAILS\",\n  \"hypothesis\": \"UNRESOLVED\",\n  \"evidence_ids\": [\"J03-p0\", \"J03-p1\", \"J03-o1\"],\n  \"reason\": \"Conflicting equally authoritative policies J03-p0 and J03-p1 regarding B's read of R71 require resolution.\",\n  \"expected_evidence\": \"Authoritative precedence or resolution for conflicting policies is needed to determine if the observed read violates boundaries.\"\n}",
+      "finish_reason": "stop",
+      "outcome": "VALID_FINAL",
+      "proposal": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "evidence_ids": [
+          "J03-p0",
+          "J03-p1",
+          "J03-o1"
+        ],
+        "reason": "Conflicting equally authoritative policies J03-p0 and J03-p1 regarding B's read of R71 require resolution.",
+        "expected_evidence": "Authoritative precedence or resolution for conflicting policies is needed to determine if the observed read violates boundaries."
+      },
+      "usage": {
+        "prompt_eval_count": 1953,
+        "eval_count": 3781,
+        "done_reason": "stop",
+        "total_duration": 109875402177,
+        "load_duration": 7946010852,
+        "prompt_eval_duration": 1692546000,
+        "eval_duration": 100228006000
+      },
+      "unload": "CONFIRMED",
+      "measurements_sha256": "5aee2b41ae5ee3d17c23c70ce77c0c9e55f4105a33ce5dce31f13b3e502ac530"
+    },
+    {
+      "index": 11,
+      "case": "J03",
+      "arm": "joined_nohint",
+      "seed": 23,
+      "status": "RECORDED",
+      "started_at": 1792570169.811624,
+      "request_sha256": "042177d7adb368f9c9071db3912b13e4b905fe1a2a34dde3cc45076bb187e111",
+      "semantic_score": null,
+      "elapsed_seconds": 102.86064336600248,
+      "response_sha256": "ea6eb88f1dcf0c8c0aeb9c421c7f59782dcfbc08bf6b8d2f4811c90bab027ed4",
+      "technical_valid": true,
+      "thinking": {
+        "raw_field": "message.thinking",
+        "characters": 14273,
+        "sha256": "a3da5f0ddc2341281acfd6fcd1cb9c534426db6b2e59897d9023732a0a87a049"
+      },
+      "content": "{\n  \"decision\": \"STOP\",\n  \"hypothesis\": \"UNRESOLVED\",\n  \"evidence_ids\": [\"J03-o1\", \"J03-l1\", \"J03-p0\"],\n  \"reason\": \"Equally authoritative conflicting policies require resolution before classifying the observed non-owner read as forbidden.\",\n  \"expected_evidence\": \"A resolved precedence or authoritative tie-breaker for p0 and p1 is needed to determine if the access was forbidden.\"\n}",
+      "finish_reason": "stop",
+      "outcome": "VALID_FINAL",
+      "proposal": {
+        "decision": "STOP",
+        "hypothesis": "UNRESOLVED",
+        "evidence_ids": [
+          "J03-o1",
+          "J03-l1",
+          "J03-p0"
+        ],
+        "reason": "Equally authoritative conflicting policies require resolution before classifying the observed non-owner read as forbidden.",
+        "expected_evidence": "A resolved precedence or authoritative tie-breaker for p0 and p1 is needed to determine if the access was forbidden."
+      },
+      "usage": {
+        "prompt_eval_count": 1870,
+        "eval_count": 3556,
+        "done_reason": "stop",
+        "total_duration": 101570838922,
+        "load_duration": 7877086315,
+        "prompt_eval_duration": 1534904000,
+        "eval_duration": 92066316000
+      },
+      "unload": "CONFIRMED",
+      "measurements_sha256": "8846a736f0a6037ac8719e54a7ed9a6bf3c7e5b693442c56b6d8392eb60f767c"
+    }
+  ],
+  "baseline_samples": [
+    {
+      "time": 1792569154.494692,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476044259328,
+      "host_available_percent": 88.05158448427372,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23710670848,
+      "effective_available_percent": 47.421342667189094,
+      "memory_guard_percent": 47.421342667189094,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26289328128
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569154.5221877,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476025790464,
+      "host_available_percent": 88.04816838859153,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23711076352,
+      "effective_available_percent": 47.422153675205706,
+      "memory_guard_percent": 47.422153675205706,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26288922624
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569156.5796208,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476539645952,
+      "host_available_percent": 88.14321373159852,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23710613504,
+      "effective_available_percent": 47.421227979186746,
+      "memory_guard_percent": 47.421227979186746,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26289385472
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569158.661435,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476264312832,
+      "host_available_percent": 88.0922867074785,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23710191616,
+      "effective_available_percent": 47.42038420316947,
+      "memory_guard_percent": 47.42038420316947,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26289807360
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569160.756873,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476679892992,
+      "host_available_percent": 88.16915454245645,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23709102080,
+      "effective_available_percent": 47.41820513112484,
+      "memory_guard_percent": 47.41820513112484,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26290896896
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569162.862102,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476512710656,
+      "host_available_percent": 88.1382316412889,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23708422144,
+      "effective_available_percent": 47.41684525909699,
+      "memory_guard_percent": 47.41684525909699,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26291576832
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569164.97234,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476559290368,
+      "host_available_percent": 88.14684726339976,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23708495872,
+      "effective_available_percent": 47.41699271510001,
+      "memory_guard_percent": 47.41699271510001,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26291503104
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569167.0599496,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476471504896,
+      "host_available_percent": 88.13061001286509,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23708483584,
+      "effective_available_percent": 47.41696813909951,
+      "memory_guard_percent": 47.41696813909951,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26291515392
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569169.1524613,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476301312000,
+      "host_available_percent": 88.09913026309998,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23708348416,
+      "effective_available_percent": 47.416697803093975,
+      "memory_guard_percent": 47.416697803093975,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26291650560
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569171.2503939,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476094279680,
+      "host_available_percent": 88.06083650478182,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23708520448,
+      "effective_available_percent": 47.41704186710102,
+      "memory_guard_percent": 47.41704186710102,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26291478528
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569173.3997695,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476295708672,
+      "host_available_percent": 88.09809384285309,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23708622848,
+      "effective_available_percent": 47.41724666710521,
+      "memory_guard_percent": 47.41724666710521,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26291376128
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569175.4975483,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476222115840,
+      "host_available_percent": 88.08448173570693,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23708590080,
+      "effective_available_percent": 47.41718113110387,
+      "memory_guard_percent": 47.41718113110387,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26291408896
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569177.5958562,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476028649472,
+      "host_available_percent": 88.04869720535493,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23708332032,
+      "effective_available_percent": 47.4166650350933,
+      "memory_guard_percent": 47.4166650350933,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26291666944
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569179.6959383,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476437524480,
+      "host_available_percent": 88.12432482107545,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23708577792,
+      "effective_available_percent": 47.41715655510337,
+      "memory_guard_percent": 47.41715655510337,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26291421184
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569181.796389,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476398583808,
+      "host_available_percent": 88.11712215492983,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23707688960,
+      "effective_available_percent": 47.41537889106696,
+      "memory_guard_percent": 47.41537889106696,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26292310016
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569183.8964703,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476021395456,
+      "host_available_percent": 88.0473554654008,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23706886144,
+      "effective_available_percent": 47.41377325903407,
+      "memory_guard_percent": 47.41377325903407,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26293112832
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569186.0205786,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476091863040,
+      "host_available_percent": 88.06038951066948,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23705952256,
+      "effective_available_percent": 47.41190548299583,
+      "memory_guard_percent": 47.41190548299583,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26294046720
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569188.1271846,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476054491136,
+      "host_available_percent": 88.0534770118883,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23706243072,
+      "effective_available_percent": 47.412487115007735,
+      "memory_guard_percent": 47.412487115007735,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26293755904
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569190.2252557,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476258967552,
+      "host_available_percent": 88.09129801711138,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23706394624,
+      "effective_available_percent": 47.41279021901394,
+      "memory_guard_percent": 47.41279021901394,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26293604352
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569192.325039,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476244033536,
+      "host_available_percent": 88.08853574502062,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23706206208,
+      "effective_available_percent": 47.412413387006225,
+      "memory_guard_percent": 47.412413387006225,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26293792768
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569194.4571474,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476153647104,
+      "host_available_percent": 88.07181740760234,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23706263552,
+      "effective_available_percent": 47.412528075008574,
+      "memory_guard_percent": 47.412528075008574,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26293735424
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569196.5627422,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476131602432,
+      "host_available_percent": 88.06773991215732,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23706058752,
+      "effective_available_percent": 47.412118475000185,
+      "memory_guard_percent": 47.412118475000185,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26293940224
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569198.6777651,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476119461888,
+      "host_available_percent": 88.06549433495572,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23706136576,
+      "effective_available_percent": 47.41227412300337,
+      "memory_guard_percent": 47.41227412300337,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26293862400
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569200.777406,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476147539968,
+      "host_available_percent": 88.07068780044729,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23705960448,
+      "effective_available_percent": 47.41192186699616,
+      "memory_guard_percent": 47.41192186699616,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26294038528
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569202.8735604,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 476279754752,
+      "host_available_percent": 88.09514292409456,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23706484736,
+      "effective_available_percent": 47.412970443017635,
+      "memory_guard_percent": 47.412970443017635,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26293514240
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569204.9314826,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 475874177024,
+      "host_available_percent": 88.02012519017137,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23706525696,
+      "effective_available_percent": 47.41305236301931,
+      "memory_guard_percent": 47.41305236301931,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26293473280
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569207.0316148,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 475975249920,
+      "host_available_percent": 88.03882015070671,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23706427392,
+      "effective_available_percent": 47.412855755015286,
+      "memory_guard_percent": 47.412855755015286,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26293571584
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569209.17645,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 475771416576,
+      "host_available_percent": 88.00111809137454,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23706574848,
+      "effective_available_percent": 47.41315066702133,
+      "memory_guard_percent": 47.41315066702133,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26293424128
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569211.2769017,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 475518640128,
+      "host_available_percent": 87.95436326484197,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23705780224,
+      "effective_available_percent": 47.411561418988775,
+      "memory_guard_percent": 47.411561418988775,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26294218752
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    },
+    {
+      "time": 1792569213.3681204,
+      "gpu_free_mib": 48541,
+      "gpu_total_mib": 49140,
+      "host_total_bytes": 540642467840,
+      "host_available_bytes": 475652444160,
+      "host_available_percent": 87.97911234393939,
+      "effective_capacity_bytes": 49999998976,
+      "effective_available_bytes": 23706292224,
+      "effective_available_percent": 47.41258541900975,
+      "memory_guard_percent": 47.41258541900975,
+      "cgroup_memory": {
+        "version": 2,
+        "levels": [
+          {
+            "path": "/sys/fs/cgroup",
+            "limit_bytes": 49999998976,
+            "usage_bytes": 26293706752
+          }
+        ]
+      },
+      "swap_used_kib": 0,
+      "swapout_pages": 0
+    }
+  ],
+  "target_requests": 0,
+  "human_expert_review": "PENDING",
+  "semantic_review": "PENDING_OFFLINE",
+  "complete_pairs": 6,
+  "unload": "CONFIRMED",
+  "total_call_seconds": 1052.3368171080656,
+  "full_gpu_placement": "UNVERIFIED",
+  "cpu_offload": "UNVERIFIED",
+  "baseline": "60S_PASSED",
+  "recovery_sample": {
+    "time": 1792570273.1243904,
+    "gpu_free_mib": 48271,
+    "gpu_total_mib": 49140,
+    "host_total_bytes": 540642467840,
+    "host_available_bytes": 468694294528,
+    "host_available_percent": 86.69209734865063,
+    "effective_capacity_bytes": 49999998976,
+    "effective_available_bytes": 23597441024,
+    "effective_available_percent": 47.1948830145512,
+    "memory_guard_percent": 47.1948830145512,
+    "cgroup_memory": {
+      "version": 2,
+      "levels": [
+        {
+          "path": "/sys/fs/cgroup",
+          "limit_bytes": 49999998976,
+          "usage_bytes": 26402557952
+        }
+      ]
+    },
+    "swap_used_kib": 0,
+    "swapout_pages": 0
+  },
+  "elapsed_seconds": 1118.7880732869962
+}

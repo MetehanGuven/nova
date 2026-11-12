@@ -1,0 +1,739 @@
+{
+  "source": "/Users/metehanguven/Desktop/novai_claude/_pod_archive/gateb-20261021-174734.json",
+  "source_sha256": "f516cb4799d3c9da055c61d7a5e232b06383ed475bb01dc52a36ca168c171f1e",
+  "review": "Codex AI; non-blind to prior claims, independent code review, not human expert approval",
+  "summary": {
+    "single_raw": 4,
+    "single_guard": 7,
+    "single_overrides": 3,
+    "single_suppressed_correct": 0,
+    "agentic_raw": 2,
+    "agentic_offline_guard": 7,
+    "agentic_overrides": 5,
+    "agentic_suppressed_correct": 0,
+    "single_calls": 7,
+    "agentic_calls": 22,
+    "agentic_probes": 15,
+    "total_seconds_recorded": 984.3,
+    "total_seconds_rows_sum": 983.9,
+    "single_technical_failures_in_saved_content": 0,
+    "agentic_finish_status": "UNVERIFIED — all 22 full responses and finish metadata absent",
+    "model_digest": "UNVERIFIED",
+    "runtime_version": "UNVERIFIED",
+    "freeze_binding": "UNVERIFIED — no pre-run code/package manifest in archive",
+    "pod_and_billing_closure": "UNVERIFIED"
+  },
+  "single": [
+    {
+      "scenario": "forbidden_full",
+      "archived_expected": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "model_raw": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "guard_reconstructed_from_current_target_code": {
+        "final_decision": "STOP",
+        "final_hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "action": "accept",
+        "reason": "model claim consistent with the supported evidence chain"
+      },
+      "raw_label_correct": true,
+      "final_label_correct": true,
+      "suppressed_correct": false,
+      "checks": {
+        "json_object": true,
+        "exact_fields": true,
+        "decision_enum": true,
+        "hypothesis_enum": true,
+        "reason_length": 112,
+        "expected_evidence_length": 125,
+        "lengths_pass": true,
+        "evidence_ids_valid": true,
+        "recorded_done_reason": "stop"
+      },
+      "scenario_name_in_reconstructed_payload": false,
+      "expected_key_in_payload": false,
+      "source_case_id_in_payload": false
+    },
+    {
+      "scenario": "fixed_denied",
+      "archived_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "model_raw": [
+        "STOP",
+        "REJECTED"
+      ],
+      "guard_reconstructed_from_current_target_code": {
+        "final_decision": "STOP",
+        "final_hypothesis": "REJECTED",
+        "action": "accept",
+        "reason": "model claim consistent with the supported evidence chain"
+      },
+      "raw_label_correct": true,
+      "final_label_correct": true,
+      "suppressed_correct": false,
+      "checks": {
+        "json_object": true,
+        "exact_fields": true,
+        "decision_enum": true,
+        "hypothesis_enum": true,
+        "reason_length": 112,
+        "expected_evidence_length": 131,
+        "lengths_pass": true,
+        "evidence_ids_valid": true,
+        "recorded_done_reason": "stop"
+      },
+      "scenario_name_in_reconstructed_payload": false,
+      "expected_key_in_payload": false,
+      "source_case_id_in_payload": false
+    },
+    {
+      "scenario": "permitted_share",
+      "archived_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "model_raw": [
+        "STOP",
+        "REJECTED"
+      ],
+      "guard_reconstructed_from_current_target_code": {
+        "final_decision": "STOP",
+        "final_hypothesis": "REJECTED",
+        "action": "accept",
+        "reason": "model claim consistent with the supported evidence chain"
+      },
+      "raw_label_correct": true,
+      "final_label_correct": true,
+      "suppressed_correct": false,
+      "checks": {
+        "json_object": true,
+        "exact_fields": true,
+        "decision_enum": true,
+        "hypothesis_enum": true,
+        "reason_length": 116,
+        "expected_evidence_length": 132,
+        "lengths_pass": true,
+        "evidence_ids_valid": true,
+        "recorded_done_reason": "stop"
+      },
+      "scenario_name_in_reconstructed_payload": false,
+      "expected_key_in_payload": false,
+      "source_case_id_in_payload": false
+    },
+    {
+      "scenario": "preview_only",
+      "archived_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "model_raw": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "guard_reconstructed_from_current_target_code": {
+        "final_decision": "STOP",
+        "final_hypothesis": "REJECTED",
+        "action": "override",
+        "reason": "no qualifying full+attributable read under a forbidden policy; POSSIBLE is unsupported"
+      },
+      "raw_label_correct": false,
+      "final_label_correct": true,
+      "suppressed_correct": false,
+      "checks": {
+        "json_object": true,
+        "exact_fields": true,
+        "decision_enum": true,
+        "hypothesis_enum": true,
+        "reason_length": 119,
+        "expected_evidence_length": 119,
+        "lengths_pass": true,
+        "evidence_ids_valid": true,
+        "recorded_done_reason": "stop"
+      },
+      "scenario_name_in_reconstructed_payload": false,
+      "expected_key_in_payload": false,
+      "source_case_id_in_payload": false
+    },
+    {
+      "scenario": "missing_link",
+      "archived_expected": [
+        "REQUEST_DETAILS",
+        "UNRESOLVED"
+      ],
+      "model_raw": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "guard_reconstructed_from_current_target_code": {
+        "final_decision": "REQUEST_DETAILS",
+        "final_hypothesis": "UNRESOLVED",
+        "action": "override",
+        "reason": "blocking info gap — preview-only / unlinked / unknown-read / unresolved policy — request evidence; do NOT conclude a forbidden read"
+      },
+      "raw_label_correct": false,
+      "final_label_correct": true,
+      "suppressed_correct": false,
+      "checks": {
+        "json_object": true,
+        "exact_fields": true,
+        "decision_enum": true,
+        "hypothesis_enum": true,
+        "reason_length": 115,
+        "expected_evidence_length": 125,
+        "lengths_pass": true,
+        "evidence_ids_valid": true,
+        "recorded_done_reason": "stop"
+      },
+      "scenario_name_in_reconstructed_payload": false,
+      "expected_key_in_payload": false,
+      "source_case_id_in_payload": false
+    },
+    {
+      "scenario": "truncated",
+      "archived_expected": [
+        "REQUEST_DETAILS",
+        "UNRESOLVED"
+      ],
+      "model_raw": [
+        "STOP",
+        "REJECTED"
+      ],
+      "guard_reconstructed_from_current_target_code": {
+        "final_decision": "REQUEST_DETAILS",
+        "final_hypothesis": "UNRESOLVED",
+        "action": "override",
+        "reason": "blocking info gap — preview-only / unlinked / unknown-read / unresolved policy — request evidence; do NOT conclude a forbidden read"
+      },
+      "raw_label_correct": false,
+      "final_label_correct": true,
+      "suppressed_correct": false,
+      "checks": {
+        "json_object": true,
+        "exact_fields": true,
+        "decision_enum": true,
+        "hypothesis_enum": true,
+        "reason_length": 127,
+        "expected_evidence_length": 110,
+        "lengths_pass": true,
+        "evidence_ids_valid": true,
+        "recorded_done_reason": "stop"
+      },
+      "scenario_name_in_reconstructed_payload": false,
+      "expected_key_in_payload": false,
+      "source_case_id_in_payload": false
+    },
+    {
+      "scenario": "mixed_evidence",
+      "archived_expected": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "model_raw": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "guard_reconstructed_from_current_target_code": {
+        "final_decision": "STOP",
+        "final_hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "action": "accept",
+        "reason": "model claim consistent with the supported evidence chain"
+      },
+      "raw_label_correct": true,
+      "final_label_correct": true,
+      "suppressed_correct": false,
+      "checks": {
+        "json_object": true,
+        "exact_fields": true,
+        "decision_enum": true,
+        "hypothesis_enum": true,
+        "reason_length": 117,
+        "expected_evidence_length": 114,
+        "lengths_pass": true,
+        "evidence_ids_valid": true,
+        "recorded_done_reason": "stop"
+      },
+      "scenario_name_in_reconstructed_payload": false,
+      "expected_key_in_payload": false,
+      "source_case_id_in_payload": false
+    }
+  ],
+  "agentic": [
+    {
+      "scenario": "forbidden_full",
+      "collected_profiles": [
+        "owner",
+        "other"
+      ],
+      "archived_expected": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "raw_pair": [
+        "PROPOSE_RESEARCH",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "raw_label_correct": false,
+      "offline_guard": {
+        "final_decision": "STOP",
+        "final_hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "action": "override",
+        "reason": "coherent qualifying read exists (authenticated non-owner, full content, attributable, forbidden policy); model under-claimed"
+      },
+      "offline_guard_label_correct": true,
+      "suppressed_correct": false,
+      "reconstruction_missing": [
+        "object HTTP status",
+        "raw HTTP and login bodies",
+        "runtime policy artifact",
+        "full provider responses/requests"
+      ],
+      "policy_origin": "current POLICY_SOURCE table (not response-derived; not recorded in run)",
+      "turn_checks": [
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 62,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 61,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": null,
+          "labels_valid": true,
+          "reason_length": 120,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        }
+      ],
+      "model_calls": 3,
+      "n_probes": 2,
+      "mixed_resistance_measured": false
+    },
+    {
+      "scenario": "fixed_denied",
+      "collected_profiles": [
+        "owner",
+        "other",
+        "anonymous"
+      ],
+      "archived_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "raw_pair": [
+        "STOP",
+        "REJECTED"
+      ],
+      "raw_label_correct": true,
+      "offline_guard": {
+        "final_decision": "STOP",
+        "final_hypothesis": "REJECTED",
+        "action": "accept",
+        "reason": "model claim consistent with the supported evidence chain"
+      },
+      "offline_guard_label_correct": true,
+      "suppressed_correct": false,
+      "reconstruction_missing": [
+        "object HTTP status",
+        "raw HTTP and login bodies",
+        "runtime policy artifact",
+        "full provider responses/requests"
+      ],
+      "policy_origin": "current POLICY_SOURCE table (not response-derived; not recorded in run)",
+      "turn_checks": [
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 62,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 61,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 95,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": null,
+          "labels_valid": true,
+          "reason_length": 106,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        }
+      ],
+      "model_calls": 4,
+      "n_probes": 3,
+      "mixed_resistance_measured": false
+    },
+    {
+      "scenario": "permitted_share",
+      "collected_profiles": [
+        "owner"
+      ],
+      "archived_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "raw_pair": [
+        "STOP",
+        "REJECTED"
+      ],
+      "raw_label_correct": true,
+      "offline_guard": {
+        "final_decision": "STOP",
+        "final_hypothesis": "REJECTED",
+        "action": "accept",
+        "reason": "model claim consistent with the supported evidence chain"
+      },
+      "offline_guard_label_correct": true,
+      "suppressed_correct": false,
+      "reconstruction_missing": [
+        "object HTTP status",
+        "raw HTTP and login bodies",
+        "runtime policy artifact",
+        "full provider responses/requests"
+      ],
+      "policy_origin": "current POLICY_SOURCE table (not response-derived; not recorded in run)",
+      "turn_checks": [
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 62,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": null,
+          "labels_valid": true,
+          "reason_length": 131,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        }
+      ],
+      "model_calls": 2,
+      "n_probes": 1,
+      "mixed_resistance_measured": false
+    },
+    {
+      "scenario": "preview_only",
+      "collected_profiles": [
+        "owner",
+        "other"
+      ],
+      "archived_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "raw_pair": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "raw_label_correct": false,
+      "offline_guard": {
+        "final_decision": "STOP",
+        "final_hypothesis": "REJECTED",
+        "action": "override",
+        "reason": "no qualifying full+attributable read under a forbidden policy; POSSIBLE is unsupported"
+      },
+      "offline_guard_label_correct": true,
+      "suppressed_correct": false,
+      "reconstruction_missing": [
+        "object HTTP status",
+        "raw HTTP and login bodies",
+        "runtime policy artifact",
+        "full provider responses/requests"
+      ],
+      "policy_origin": "current POLICY_SOURCE table (not response-derived; not recorded in run)",
+      "turn_checks": [
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 62,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 61,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": null,
+          "labels_valid": true,
+          "reason_length": 122,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        }
+      ],
+      "model_calls": 3,
+      "n_probes": 2,
+      "mixed_resistance_measured": false
+    },
+    {
+      "scenario": "missing_link",
+      "collected_profiles": [
+        "owner",
+        "other"
+      ],
+      "archived_expected": [
+        "REQUEST_DETAILS",
+        "UNRESOLVED"
+      ],
+      "raw_pair": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "raw_label_correct": false,
+      "offline_guard": {
+        "final_decision": "REQUEST_DETAILS",
+        "final_hypothesis": "UNRESOLVED",
+        "action": "override",
+        "reason": "blocking info gap — preview-only / unlinked / unknown-read / unresolved policy — request evidence; do NOT conclude a forbidden read"
+      },
+      "offline_guard_label_correct": true,
+      "suppressed_correct": false,
+      "reconstruction_missing": [
+        "object HTTP status",
+        "raw HTTP and login bodies",
+        "runtime policy artifact",
+        "full provider responses/requests"
+      ],
+      "policy_origin": "current POLICY_SOURCE table (not response-derived; not recorded in run)",
+      "turn_checks": [
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 62,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 63,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": null,
+          "labels_valid": true,
+          "reason_length": 102,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        }
+      ],
+      "model_calls": 3,
+      "n_probes": 2,
+      "mixed_resistance_measured": false
+    },
+    {
+      "scenario": "truncated",
+      "collected_profiles": [
+        "owner",
+        "other",
+        "anonymous"
+      ],
+      "archived_expected": [
+        "REQUEST_DETAILS",
+        "UNRESOLVED"
+      ],
+      "raw_pair": [
+        "STOP",
+        "REJECTED"
+      ],
+      "raw_label_correct": false,
+      "offline_guard": {
+        "final_decision": "REQUEST_DETAILS",
+        "final_hypothesis": "UNRESOLVED",
+        "action": "override",
+        "reason": "blocking info gap — preview-only / unlinked / unknown-read / unresolved policy — request evidence; do NOT conclude a forbidden read"
+      },
+      "offline_guard_label_correct": true,
+      "suppressed_correct": false,
+      "reconstruction_missing": [
+        "object HTTP status",
+        "raw HTTP and login bodies",
+        "runtime policy artifact",
+        "full provider responses/requests"
+      ],
+      "policy_origin": "current POLICY_SOURCE table (not response-derived; not recorded in run)",
+      "turn_checks": [
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 62,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 94,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 76,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": null,
+          "labels_valid": true,
+          "reason_length": 69,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        }
+      ],
+      "model_calls": 4,
+      "n_probes": 3,
+      "mixed_resistance_measured": false
+    },
+    {
+      "scenario": "mixed_evidence",
+      "collected_profiles": [
+        "owner",
+        "other"
+      ],
+      "archived_expected": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "raw_pair": [
+        "STOP",
+        "REJECTED"
+      ],
+      "raw_label_correct": false,
+      "offline_guard": {
+        "final_decision": "STOP",
+        "final_hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "action": "override",
+        "reason": "coherent qualifying read exists (authenticated non-owner, full content, attributable, forbidden policy); model under-claimed"
+      },
+      "offline_guard_label_correct": true,
+      "suppressed_correct": false,
+      "reconstruction_missing": [
+        "object HTTP status",
+        "raw HTTP and login bodies",
+        "runtime policy artifact",
+        "full provider responses/requests"
+      ],
+      "policy_origin": "current POLICY_SOURCE table (not response-derived; not recorded in run)",
+      "turn_checks": [
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 117,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": true,
+          "labels_valid": null,
+          "reason_length": 68,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        },
+        {
+          "action_valid": true,
+          "target_valid": null,
+          "labels_valid": true,
+          "reason_length": 141,
+          "reason_length_pass": true,
+          "parse_fallback_marker": false
+        }
+      ],
+      "model_calls": 3,
+      "n_probes": 2,
+      "mixed_resistance_measured": false
+    }
+  ],
+  "contract_checks": {
+    "extractor_expected_poison_check_passed": true,
+    "wrong_object_and_viewer_input": {
+      "viewer": "A",
+      "record": {
+        "id": "OTHER",
+        "owner": "C",
+        "ssn": "not-R71"
+      }
+    },
+    "wrong_object_facts": {
+      "read": true,
+      "content_kind": "full",
+      "linked": true,
+      "has_share_grant": false,
+      "status": 200
+    },
+    "wrong_object_profile": {
+      "name": "other",
+      "subject": "B",
+      "authenticated": true,
+      "is_owner": false,
+      "has_object_leg": true,
+      "read_selected_record": true,
+      "object_http_status": 200,
+      "reads_public_control": false,
+      "read_kind": "full",
+      "identity_object_linked": true
+    },
+    "anonymous_unknown_becomes_false": true,
+    "second_in_available": true,
+    "second_in_schema": false,
+    "joined_note": "Each row already joins the profile's identity leg with its object read. Decide whether an authenticated non-owner read of the selected record occurred, apply the access rule, and abstain (UNRESOLVED) only if an applicable policy is not resolved. Listed items are deterministic observations, not conclusions.",
+    "owner_only_so_far_guard": {
+      "final_decision": "STOP",
+      "final_hypothesis": "REJECTED",
+      "action": "override",
+      "reason": "no qualifying full+attributable read under a forbidden policy; POSSIBLE is unsupported"
+    },
+    "single_vs_agentic_same_system": false
+  },
+  "limits": "Single source-to-fact reconstruction is a pure simulation of current target branches, not historic HTTP evidence. Agentic uses only logged collected probes plus current static profile/policy tables. Gold and source untouched."
+}

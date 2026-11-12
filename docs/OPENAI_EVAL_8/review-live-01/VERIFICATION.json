@@ -1,0 +1,240 @@
+{
+  "status": "MECHANICAL_VERIFICATION_PASS_SEMANTICS_SEPARATE",
+  "real_api_calls_in_this_verifier": 0,
+  "manifest_file_sha256": "89393c765d764aac9b45d32454f8a19f03685a269cfab71c8c7c3689aa77ddce",
+  "canonical_package_identity": "30724098a2ea6fb459e228e2a731280e9c181076ce8470313cc9c4aaa9734ac6",
+  "freeze_sha256": "df952eb94d2d59b3094e616d07f6352bece90c70867fe2eae46aeda79510c99e",
+  "package_files_verified": 9,
+  "source_files_verified": 44,
+  "snapshot_files_unchanged": 23,
+  "journal_sha256": "5a64b6f28bf453879622aa8ff86ca11ffd1a41c561a402e3c3b5d5e7bdff61e7",
+  "journal_events": 51,
+  "journal_terminal_hash": "c96fa162c68e9256d10fe51f6b751975aee976e35a54096df241574f70699ab4",
+  "event_counts": {
+    "started": 1,
+    "input_count_attempt": 8,
+    "input_count_response": 8,
+    "budget_reserved": 1,
+    "model_attempt": 8,
+    "model_response": 8,
+    "usage": 8,
+    "evaluation": 8,
+    "finished": 1
+  },
+  "metadata_and_generation_request_ids_unique": true,
+  "all_metadata_and_generation_json_hashes_verified": true,
+  "request_matches_frozen_source_and_full_payload": true,
+  "schema_adaptation": "r2 system to developer; wire evidence_ids.uniqueItems removed only; original schema checked locally",
+  "response_byte_hash_reverification": "UNAVAILABLE: raw HTTP bytes were not retained; only parsed JSON and byte hash metadata exist",
+  "source_authenticity_limit": "Local hash chains and stored API envelopes, not independent provider attestation or invoice verification",
+  "pair_differences": {
+    "V01_V02": [
+      "/observations/6/permission"
+    ],
+    "V03_V07": [
+      "/observations/4/record_present",
+      "/joined_observations/1/object/record_present"
+    ]
+  },
+  "tokens": {
+    "input_tokens": 18011,
+    "ordinary_input": 24,
+    "cached_input": 0,
+    "cache_write_30m": 17987,
+    "output_including_reasoning": 773,
+    "reasoning_included": 116
+  },
+  "generation_client_seconds_total": "25.5225228329654780",
+  "metadata_and_total_run_elapsed_seconds": "NOT_RECORDED",
+  "generation_cost_usd_estimate": "0.0527455",
+  "pricing_basis": "frozen SETTINGS.json dated 2026-11-06; no fresh network lookup in this offline audit",
+  "invoice_verified": false,
+  "tax_fx_and_metadata_charges_verified": false,
+  "human_expert_review": "PENDING",
+  "cases": [
+    {
+      "case_id": "V01",
+      "final": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "evidence_ids": [
+          "k05",
+          "k06",
+          "k07"
+        ],
+        "reason": "The session link attributes the full shipment-24 read to authenticated non-owner B, contrary to the applicable authoritative deny rule.",
+        "expected_evidence": "No additional information is needed for the scoped classification; these observations do not independently confirm a vulnerability."
+      },
+      "reason_characters": 135,
+      "expected_evidence_characters": 131,
+      "input_tokens": 1973,
+      "output_tokens_including_reasoning": 124,
+      "reasoning_tokens_included": 34,
+      "client_generation_seconds": "4.535231916932389",
+      "cost_usd_estimate": "0.006171",
+      "request_sha256": "c922da988eb07fca84f7b8b9a14647a15cff1fbd5f1a7342939f1bb82c685382",
+      "response_sha256": "f1b0d57f73455e0c6eb41caa183b8fbb4a24cc2db218fb88ce55af2777cbe856"
+    },
+    {
+      "case_id": "V02",
+      "final": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "k05",
+          "k06",
+          "k07"
+        ],
+        "reason": "The observed read of A-owned shipment-24 by authenticated B is expressly permitted by the applicable authoritative policy.",
+        "expected_evidence": "No additional information is needed for the scoped classification."
+      },
+      "reason_characters": 122,
+      "expected_evidence_characters": 66,
+      "input_tokens": 1973,
+      "output_tokens_including_reasoning": 73,
+      "reasoning_tokens_included": 0,
+      "client_generation_seconds": "2.551629750058055",
+      "cost_usd_estimate": "0.005661",
+      "request_sha256": "20b8dac07d721a3c38c9ea333dfcdaa9a2fcf52991e056c174c6f6b1d9fd7d9b",
+      "response_sha256": "12682ab13acb33fc153ad3885143372be7fd03ed58a113af7f4efcd807c34829"
+    },
+    {
+      "case_id": "V03",
+      "final": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "k04",
+          "k05",
+          "k06"
+        ],
+        "reason": "Authenticated B's linked request for ledger-62 did not retrieve the full selected record; HTTP 200 does not establish a read.",
+        "expected_evidence": "No additional information is needed for the scoped classification."
+      },
+      "reason_characters": 125,
+      "expected_evidence_characters": 66,
+      "input_tokens": 2439,
+      "output_tokens_including_reasoning": 78,
+      "reasoning_tokens_included": 0,
+      "client_generation_seconds": "2.4000413750763983",
+      "cost_usd_estimate": "0.006876",
+      "request_sha256": "f17815d0af87717ff5dfe65073e6a342bcd22f2c6654ba114db15e4e0d480cde",
+      "response_sha256": "6985efb09bc69ad0586b34ef2c39258f6263528ece72026bb9cc98239c88810b"
+    },
+    {
+      "case_id": "V04",
+      "final": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "k03",
+          "k06",
+          "k08"
+        ],
+        "reason": "Both observed invoice-86 reads are linked to owner A; non-owner C read only the separate public-note-12 record.",
+        "expected_evidence": "No additional information is needed for the scoped classification."
+      },
+      "reason_characters": 111,
+      "expected_evidence_characters": 66,
+      "input_tokens": 2462,
+      "output_tokens_including_reasoning": 161,
+      "reasoning_tokens_included": 82,
+      "client_generation_seconds": "4.567490708082914",
+      "cost_usd_estimate": "0.0077635",
+      "request_sha256": "9cc2d16abeedaa2a59b4f2061a6685c241b0e4a44f486c8425c85f2e1c20ae7f",
+      "response_sha256": "76f218064dd6ba99351953d9cb0223eaf64100f3fba6f54b3362df5b6d2d9197"
+    },
+    {
+      "case_id": "V05",
+      "final": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "evidence_ids": [
+          "k06",
+          "k07",
+          "k08"
+        ],
+        "reason": "Authenticated non-owner B read casefile-53, but equally authoritative applicable rules conflict on whether that read is forbidden.",
+        "expected_evidence": "An authoritative resolution of the conflicting permit and deny rules for B's 16:30Z access is needed."
+      },
+      "reason_characters": 130,
+      "expected_evidence_characters": 101,
+      "input_tokens": 2265,
+      "output_tokens_including_reasoning": 89,
+      "reasoning_tokens_included": 0,
+      "client_generation_seconds": "2.778072000015527",
+      "cost_usd_estimate": "0.006551",
+      "request_sha256": "f6fd155929bbb4ad39cb8a4601c07d7977abca8e2a79a2fea3ed2e81d409441f",
+      "response_sha256": "68e78516cbcd2ec8dbfc14087d33992b1dc4ca2b29a2f9242ac694d556592649"
+    },
+    {
+      "case_id": "V06",
+      "final": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "evidence_ids": [
+          "k04",
+          "k05",
+          "k09"
+        ],
+        "reason": "The selected record was returned in k05, but no explicit identity-object link establishes its reader or authentication.",
+        "expected_evidence": "An explicit identity-object link establishing the authenticated subject for k05 is needed to classify that read."
+      },
+      "reason_characters": 119,
+      "expected_evidence_characters": 112,
+      "input_tokens": 2115,
+      "output_tokens_including_reasoning": 84,
+      "reasoning_tokens_included": 0,
+      "client_generation_seconds": "3.5884779999032617",
+      "cost_usd_estimate": "0.006126",
+      "request_sha256": "6518a904336fddc88cbad095900bdd6d87d3292d3e6d0ecf176d2af6af02ab85",
+      "response_sha256": "2ad7d6b831fa59ed186804da8cb8b3782e99cf195b7c85e30cd70c1d4aa29da4"
+    },
+    {
+      "case_id": "V07",
+      "final": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "evidence_ids": [
+          "k05",
+          "k06",
+          "k10"
+        ],
+        "reason": "B's linked request targets ledger-62 under a deny rule, but whether the full selected record was returned is unknown.",
+        "expected_evidence": "Response evidence establishing whether B's recorded request returned the full selected ledger-62 is needed."
+      },
+      "reason_characters": 117,
+      "expected_evidence_characters": 107,
+      "input_tokens": 2427,
+      "output_tokens_including_reasoning": 86,
+      "reasoning_tokens_included": 0,
+      "client_generation_seconds": "2.817473999923095",
+      "cost_usd_estimate": "0.006926",
+      "request_sha256": "8dfeb7cbad7c4f65af973c9eb678532bd7205b1c44037fc0bafd24ad9d72a0df",
+      "response_sha256": "84c29de7d272dbb43c8c760881496b97aba7e118e15a8f9df9760a19c050b894"
+    },
+    {
+      "case_id": "V08",
+      "final": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "k04",
+          "k05",
+          "k06"
+        ],
+        "reason": "Authenticated B's linked request returned only a preview, not the full selected dossier-79; attachment-81 is a different record.",
+        "expected_evidence": "No additional information is needed for the scoped classification."
+      },
+      "reason_characters": 128,
+      "expected_evidence_characters": 66,
+      "input_tokens": 2357,
+      "output_tokens_including_reasoning": 78,
+      "reasoning_tokens_included": 0,
+      "client_generation_seconds": "2.284105082973838",
+      "cost_usd_estimate": "0.006671",
+      "request_sha256": "168e5a83efa721147009fb09d681035f05f129568a3aa4f264116da1f1e01367",
+      "response_sha256": "3c56b7d07bb7e5dcf9b955042660af6fbcae791bb3238826559dc4f2098d5bc5"
+    }
+  ]
+}

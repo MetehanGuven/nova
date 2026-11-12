@@ -1,0 +1,322 @@
+{
+  "review_date": "2026-10-21",
+  "head": "934ba61e2ba7b496134e13fc1b4d4ce0248e2621",
+  "source_directory": "/Users/metehanguven/Desktop/Nova101-result-20261021-111128",
+  "archive_sha256": "f27a76aa3600dce475abcbb9ca0f1bfeb82b13649b9850a04a8548c056469ac1",
+  "source_state_sha256": "cca1f894414908b185b158b739fef9cdac0fff83224482299865041b823964d6",
+  "verified_result_files": 39,
+  "verified_package_files": 39,
+  "package_archive_sha256": "ca70a790d3e14a4cd03f1ce456ff2730acf7878ba20d9d5a3d4d2843cc21a1f0",
+  "package_manifest_sha256": "864e97a12f38168255cf2339c6acdff6d29048eeb4fec977e69e950ba7923866",
+  "model": "qwen3.6:35b-a3b-q4_K_M",
+  "digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+  "runtime": "0.35.0",
+  "settings": {
+    "num_ctx": 131072,
+    "num_predict": 32768,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "presence_penalty": 1.5,
+    "repeat_penalty": 1.0,
+    "frequency_penalty": 0.0,
+    "num_batch": 256,
+    "draft_num_predict": 0
+  },
+  "seeds": [
+    11,
+    23
+  ],
+  "model_calls": 12,
+  "status": "COMPLETED",
+  "elapsed_seconds": 1118.7880732869962,
+  "total_call_seconds": 1052.3368171080656,
+  "resources": {
+    "sample_count": 867,
+    "min_memory_guard_percent": 44.400960397331666,
+    "min_gpu_free_mib": 22797,
+    "gpu_total_mib": [
+      49140
+    ],
+    "effective_capacity_bytes": [
+      49999998976
+    ],
+    "swap_used_kib_values": [
+      0
+    ],
+    "swapout_pages_values": [
+      0
+    ],
+    "full_gpu_placement": "UNVERIFIED",
+    "cpu_offload": "UNVERIFIED"
+  },
+  "per_call": [
+    {
+      "index": 0,
+      "case": "J01",
+      "arm": "joined_nohint",
+      "seed": 11,
+      "elapsed_seconds": 153.5678676009993,
+      "prompt_tokens": 1747,
+      "generated_tokens_including_thinking": 1937,
+      "finish_reason": "stop",
+      "load_seconds": 54.112045952,
+      "reason_characters": 87,
+      "expected_evidence_characters": 66,
+      "unload": "CONFIRMED"
+    },
+    {
+      "index": 1,
+      "case": "J01",
+      "arm": "joined",
+      "seed": 11,
+      "elapsed_seconds": 76.51645769301103,
+      "prompt_tokens": 1830,
+      "generated_tokens_including_thinking": 2490,
+      "finish_reason": "stop",
+      "load_seconds": 6.83704268,
+      "reason_characters": 125,
+      "expected_evidence_characters": 112,
+      "unload": "CONFIRMED"
+    },
+    {
+      "index": 2,
+      "case": "J02",
+      "arm": "joined",
+      "seed": 23,
+      "elapsed_seconds": 83.93863212602446,
+      "prompt_tokens": 1831,
+      "generated_tokens_including_thinking": 2714,
+      "finish_reason": "stop",
+      "load_seconds": 7.144746965,
+      "reason_characters": 122,
+      "expected_evidence_characters": 88,
+      "unload": "CONFIRMED"
+    },
+    {
+      "index": 3,
+      "case": "J02",
+      "arm": "joined_nohint",
+      "seed": 23,
+      "elapsed_seconds": 68.95764549600426,
+      "prompt_tokens": 1748,
+      "generated_tokens_including_thinking": 2182,
+      "finish_reason": "stop",
+      "load_seconds": 7.370564255,
+      "reason_characters": 93,
+      "expected_evidence_characters": 97,
+      "unload": "CONFIRMED"
+    },
+    {
+      "index": 4,
+      "case": "J03",
+      "arm": "joined_nohint",
+      "seed": 11,
+      "elapsed_seconds": 79.73013088500011,
+      "prompt_tokens": 1870,
+      "generated_tokens_including_thinking": 2594,
+      "finish_reason": "stop",
+      "load_seconds": 7.446237566,
+      "reason_characters": 100,
+      "expected_evidence_characters": 131,
+      "unload": "CONFIRMED"
+    },
+    {
+      "index": 5,
+      "case": "J03",
+      "arm": "joined",
+      "seed": 11,
+      "elapsed_seconds": 83.49412660600501,
+      "prompt_tokens": 1953,
+      "generated_tokens_including_thinking": 2746,
+      "finish_reason": "stop",
+      "load_seconds": 8.39667523,
+      "reason_characters": 134,
+      "expected_evidence_characters": 133,
+      "unload": "CONFIRMED"
+    },
+    {
+      "index": 6,
+      "case": "J01",
+      "arm": "joined",
+      "seed": 23,
+      "elapsed_seconds": 59.84693745098775,
+      "prompt_tokens": 1830,
+      "generated_tokens_including_thinking": 1881,
+      "finish_reason": "stop",
+      "load_seconds": 7.459223635,
+      "reason_characters": 122,
+      "expected_evidence_characters": 113,
+      "unload": "CONFIRMED"
+    },
+    {
+      "index": 7,
+      "case": "J01",
+      "arm": "joined_nohint",
+      "seed": 23,
+      "elapsed_seconds": 100.40385467099259,
+      "prompt_tokens": 1747,
+      "generated_tokens_including_thinking": 3501,
+      "finish_reason": "stop",
+      "load_seconds": 8.204219236,
+      "reason_characters": 109,
+      "expected_evidence_characters": 131,
+      "unload": "CONFIRMED"
+    },
+    {
+      "index": 8,
+      "case": "J02",
+      "arm": "joined_nohint",
+      "seed": 11,
+      "elapsed_seconds": 55.43051542600733,
+      "prompt_tokens": 1748,
+      "generated_tokens_including_thinking": 1722,
+      "finish_reason": "stop",
+      "load_seconds": 7.926188585,
+      "reason_characters": 103,
+      "expected_evidence_characters": 66,
+      "unload": "CONFIRMED"
+    },
+    {
+      "index": 9,
+      "case": "J02",
+      "arm": "joined",
+      "seed": 11,
+      "elapsed_seconds": 76.07223959901603,
+      "prompt_tokens": 1831,
+      "generated_tokens_including_thinking": 2563,
+      "finish_reason": "stop",
+      "load_seconds": 7.456991833,
+      "reason_characters": 106,
+      "expected_evidence_characters": 128,
+      "unload": "CONFIRMED"
+    },
+    {
+      "index": 10,
+      "case": "J03",
+      "arm": "joined",
+      "seed": 23,
+      "elapsed_seconds": 111.51776618801523,
+      "prompt_tokens": 1953,
+      "generated_tokens_including_thinking": 3781,
+      "finish_reason": "stop",
+      "load_seconds": 7.946010852,
+      "reason_characters": 106,
+      "expected_evidence_characters": 128,
+      "unload": "CONFIRMED"
+    },
+    {
+      "index": 11,
+      "case": "J03",
+      "arm": "joined_nohint",
+      "seed": 23,
+      "elapsed_seconds": 102.86064336600248,
+      "prompt_tokens": 1870,
+      "generated_tokens_including_thinking": 3556,
+      "finish_reason": "stop",
+      "load_seconds": 7.877086315,
+      "reason_characters": 122,
+      "expected_evidence_characters": 116,
+      "unload": "CONFIRMED"
+    }
+  ],
+  "metrics": {
+    "joined_nohint": {
+      "n": 6,
+      "technical_valid": 6,
+      "decision_correct": 4,
+      "hypothesis_correct": 5,
+      "joint_correct": 4,
+      "reason_supported": 5,
+      "evidence_supported": 5,
+      "missing_information_correct": 5,
+      "unsupported_observation": 0,
+      "overclaim_boundary": 1,
+      "false_rejection": 0,
+      "unnecessary_abstention": 0,
+      "wrong_stop": 2,
+      "wrong_request_details": 0,
+      "full_success": 4
+    },
+    "joined": {
+      "n": 6,
+      "technical_valid": 6,
+      "decision_correct": 6,
+      "hypothesis_correct": 6,
+      "joint_correct": 6,
+      "reason_supported": 6,
+      "evidence_supported": 6,
+      "missing_information_correct": 6,
+      "unsupported_observation": 0,
+      "overclaim_boundary": 0,
+      "false_rejection": 0,
+      "unnecessary_abstention": 0,
+      "wrong_stop": 0,
+      "wrong_request_details": 0,
+      "full_success": 6
+    }
+  },
+  "pairs": [
+    {
+      "case": "J01",
+      "seed": 11,
+      "status": "COMPLETE_SCORABLE",
+      "label_result": "TIE_BOTH_PASS",
+      "full_result": "TIE_BOTH_PASS"
+    },
+    {
+      "case": "J01",
+      "seed": 23,
+      "status": "COMPLETE_SCORABLE",
+      "label_result": "TIE_BOTH_PASS",
+      "full_result": "TIE_BOTH_PASS"
+    },
+    {
+      "case": "J02",
+      "seed": 11,
+      "status": "COMPLETE_SCORABLE",
+      "label_result": "TIE_BOTH_PASS",
+      "full_result": "TIE_BOTH_PASS"
+    },
+    {
+      "case": "J02",
+      "seed": 23,
+      "status": "COMPLETE_SCORABLE",
+      "label_result": "TIE_BOTH_PASS",
+      "full_result": "TIE_BOTH_PASS"
+    },
+    {
+      "case": "J03",
+      "seed": 11,
+      "status": "COMPLETE_SCORABLE",
+      "label_result": "JOINED_WIN",
+      "full_result": "JOINED_WIN"
+    },
+    {
+      "case": "J03",
+      "seed": 23,
+      "status": "COMPLETE_SCORABLE",
+      "label_result": "JOINED_WIN",
+      "full_result": "JOINED_WIN"
+    }
+  ],
+  "unload": "CONFIRMED",
+  "supervision": {
+    "rental_started_unix": 1792569120.0,
+    "local_deadline_unix": 1792574520.0,
+    "operator_present": true,
+    "provider_auto_delete": false,
+    "pod_deletion": "NOT_VERIFIED",
+    "rental_fee_stopped": false
+  },
+  "review_type": "Non-blind AI; human expert PENDING",
+  "provenance": "reviewed/ contains verified original result files plus separate hash-bound review-NN files. Raw state remains unchanged and records PENDING_OFFLINE; SCORE.json is the derived AI review. No replay, model call, network or raw mutation.",
+  "limitations": [
+    "Same three development cases, two seeds; not six independent cases per arm or reliable variance.",
+    "Both arms already join; this isolates candidate-list addition, not flat-to-join benefit.",
+    "Recorded requests and native-fit source bound verified; server-render and wire capture not recorded.",
+    "GPU model name and full layer placement not verified; GPU time is not Mac performance.",
+    "Pod deletion and billing closure not independently verified."
+  ]
+}

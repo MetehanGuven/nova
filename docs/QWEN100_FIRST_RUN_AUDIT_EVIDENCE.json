@@ -1,0 +1,43 @@
+{
+  "audit_date": "2026-10-20",
+  "git_head": "934ba61e2ba7b496134e13fc1b4d4ce0248e2621",
+  "blind": false,
+  "raw_result_directory": "/Users/metehanguven/Desktop/Nova100-result-20261020-150839",
+  "raw_archive_sha256": "82c35d77eaa41c0fe97f2bf1c4295d04b1ecc007360ecdd3c881be4296ca9f07",
+  "raw_inner_hashes": {
+    "call-00.request.json": "84212723b30995d45c7233471482e83b593ad4f8110d86c9311a0d1df2c86ee4",
+    "call-00.response.json": "e1cf3a475fd4e9f84942edcb1edea558f6024af64821ec2f304e95c27db701bd",
+    "call-01.request.json": "1a1f9439b373bf3de629e7e133ee9fa0150398401d42637c3ce4edc9f8aab294",
+    "package.json": "ec682762a028c2ac00128284cd9fc9df1a8211cae73e7918bfff95abca665646",
+    "plan.json": "1ab0be2da71a8968203727a63451c7f2fd476cee5b858aef1e7321abb8c13b09",
+    "state.json": "e937114d5b2f7c9fcc03ac9ea8bdf58153575fa01b344ac31d5651c552fe2247"
+  },
+  "raw_received_files_all_match": true,
+  "package_archive_sha256": "c8d98a95fa213dcc6b7cc773668129981de5c6ec0f293ff57ebdd9bc7f186a14",
+  "package_files_verified": 34,
+  "manifest_sha256": "695c25e5f99372fd5a3afb58d55b3de8762954643796f4be102a341062a7ae80",
+  "frozen_requests_plan_reconstruction": "PASS",
+  "transmitted_wire_bytes_capture": "NOT_RECORDED; saved request JSON is reserialized by worker; content equivalence verified in code",
+  "server_render": "NOT_RECORDED",
+  "presentation99_manifest": "all hashes match",
+  "presentation99_reconstructed_cases": [
+    "held-11",
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06"
+  ],
+  "pod_termination": "USER_REPORTED_ONLY",
+  "billing_stop": "NOT_INDEPENDENTLY_VERIFIED",
+  "new_model_calls": 0,
+  "review_state": "STOPPED_SEMANTIC",
+  "reviewed_model_calls": 1,
+  "approved_checkpoint_check": "REVIEW_NOT_APPROVED",
+  "review_archive_sha256": "d535bebf023a594923bc620d93dc74cbdaa21a73310d0229e90245c959284c47",
+  "review_archive_hashes_verified": true,
+  "original_archive_and_received_unchanged": true,
+  "review_file_sha256": "1ea461f9839bc3a38ea01fdf602c9e151240222dc7438be5afd342f1d6f78645",
+  "review_state_sha256": "c07cbb4e1a6b39080041ab5dda807f902c16c13049d9c531ddd230e3aac1e27a"
+}

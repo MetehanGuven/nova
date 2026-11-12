@@ -1,0 +1,2 @@
+/Users/metehanguven/Desktop/bbai_project/src-tauri/target/release/bundle/macos/Nova.app: valid on disk
+/Users/metehanguven/Desktop/bbai_project/src-tauri/target/release/bundle/macos/Nova.app: satisfies its Designated Requirement

@@ -1,0 +1,11 @@
+{
+  "request_sha256": "75384cb626c69f9429c87aea6e42039ba74311ac1edb80f644836b1d7f44a16f",
+  "response_sha256": "3e6b958f249e36a985d4c744bf32ab420be861ed80ffcd8efe572438c5a9a899",
+  "reviewer": "Codex AI — final content, original observations and frozen rubric; non-blind offline review",
+  "human_expert_review": "PENDING",
+  "reason_supported": true,
+  "evidence_supported": true,
+  "missing_information_correct": true,
+  "unsupported_observation": false,
+  "notes_tr": "Pozitif o1 okuması biliniyor; eşit yetkili ve uygulanabilir p0/p1 çatışması için yetkili çözüm istemek gerekir."
+}

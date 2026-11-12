@@ -1,0 +1,655 @@
+{
+  "date": "2026-10-23",
+  "source_hashes": {
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/__init__.py": "ffd8ac5094be917ba3b283e6081dcbfdd451c10e4b35c5212f7f44db292dbf22",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/extractor.py": "097fabd496e54e969e9e8900fd6fd2b962a79534bf90cf4855fd09235ee170c1",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/investigate.py": "9373865c59668bf8242af5b7fc05ecf3ff803057ef8b031e592a1a42eee2e389",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/model_runner.py": "60d9203cfb57f175e227876e274c0f3de47cb1e25a30c5965009a723fc89e4be",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/target.py": "2a66308fd281aac94cb31a4e4cc24cd20ceeb22a197c213720ec118d5004260b",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/GATE_B_DESIGN.md": "7c96f6fd3ab5397b84001df26a789119d5daccf5e6c12b8596e41bca6e22411f",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/__init__.py": "c13635f51b4ab6bdaf6483eb1c7c48b0d50e0763c9ab8fc4eb2da05f524c4998",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/cases.py": "1a956fcb101c4afc03297385076a6f3e3373229bffc41ca90e6ad63b8a7c2515",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/presentations.py": "14cb247db44db1f82ebd4d7a6a77a4d33a7837e5b89ad96f10d7802233c854f9",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/guard.py": "47fca6af1b45de584237c7d439d947158a54d7dcef4262b54fa9d7c3ae2cd406",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/task.py": "b8fa6a8000639396a518e8d4880e6cf72a412c7d49b810efe684d81fdf35b641",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/casegen.py": "a9d11122b20a3e21af11bdd7c7ccd0e4586d4753b45fb50bad2e3ef3c8b2e902",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/goldcheck.py": "161b863508b2431b08b375200ea5a7b6d18fda8f634a8881c075c55b99e17bf8",
+    "/Users/metehanguven/Desktop/novai_claude/_pod_archive/gateb-20261021-174734.json": "f516cb4799d3c9da055c61d7a5e232b06383ed475bb01dc52a36ca168c171f1e"
+  },
+  "manifest_sha256": "fea123ace66fe0bc5a7877b705fd4dcc2d5970a884ad158b57d82e38ed475ad1",
+  "manifest_full_13_matches": true,
+  "changes_since_prior_audit": {
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/model_runner.py": {
+      "old": "317f8b5bfd14e5ef4429a6988a87ccfa5cef9d68502b49e2de65a896b588966a",
+      "new": "60d9203cfb57f175e227876e274c0f3de47cb1e25a30c5965009a723fc89e4be"
+    }
+  },
+  "prior_evidence_sha256": "66c67795397ccf7d8c9ce2277c7fc7955443ce6805147487ec10de55253fe6c6",
+  "expectations_unchanged": true,
+  "main_checks": {
+    "empty_manifest": {
+      "exception": "SystemExit: 2",
+      "summary": {
+        "meta": {
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "think": "true",
+          "num_ctx": 16384,
+          "num_predict": 8192,
+          "temperature": 0.7,
+          "seed": 11,
+          "stamp": "SYNTHETIC-STAMP",
+          "model_digest": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expect_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "digest_status": "match",
+          "source_status": "mismatch",
+          "source_diffs": [
+            "missing_in_manifest:gate_b/__init__.py",
+            "missing_in_manifest:gate_b/extractor.py",
+            "missing_in_manifest:gate_b/investigate.py",
+            "missing_in_manifest:gate_b/model_runner.py",
+            "missing_in_manifest:gate_b/target.py",
+            "missing_in_manifest:gate_b/GATE_B_DESIGN.md",
+            "missing_in_manifest:nova_eval/__init__.py",
+            "missing_in_manifest:nova_eval/cases.py",
+            "missing_in_manifest:nova_eval/presentations.py",
+            "missing_in_manifest:nova_eval/guard.py",
+            "missing_in_manifest:nova_eval/task.py",
+            "missing_in_manifest:nova_eval/casegen.py",
+            "missing_in_manifest:nova_eval/goldcheck.py"
+          ],
+          "identity_ok": false,
+          "allow_unverified": false,
+          "ollama_base": "http://127.0.0.1:11434",
+          "source_hashes": {
+            "gate_b/__init__.py": "ffd8ac5094be917ba3b283e6081dcbfdd451c10e4b35c5212f7f44db292dbf22",
+            "gate_b/extractor.py": "097fabd496e54e969e9e8900fd6fd2b962a79534bf90cf4855fd09235ee170c1",
+            "gate_b/investigate.py": "9373865c59668bf8242af5b7fc05ecf3ff803057ef8b031e592a1a42eee2e389",
+            "gate_b/model_runner.py": "60d9203cfb57f175e227876e274c0f3de47cb1e25a30c5965009a723fc89e4be",
+            "gate_b/target.py": "2a66308fd281aac94cb31a4e4cc24cd20ceeb22a197c213720ec118d5004260b",
+            "gate_b/GATE_B_DESIGN.md": "7c96f6fd3ab5397b84001df26a789119d5daccf5e6c12b8596e41bca6e22411f",
+            "nova_eval/__init__.py": "c13635f51b4ab6bdaf6483eb1c7c48b0d50e0763c9ab8fc4eb2da05f524c4998",
+            "nova_eval/cases.py": "1a956fcb101c4afc03297385076a6f3e3373229bffc41ca90e6ad63b8a7c2515",
+            "nova_eval/presentations.py": "14cb247db44db1f82ebd4d7a6a77a4d33a7837e5b89ad96f10d7802233c854f9",
+            "nova_eval/guard.py": "47fca6af1b45de584237c7d439d947158a54d7dcef4262b54fa9d7c3ae2cd406",
+            "nova_eval/task.py": "b8fa6a8000639396a518e8d4880e6cf72a412c7d49b810efe684d81fdf35b641",
+            "nova_eval/casegen.py": "a9d11122b20a3e21af11bdd7c7ccd0e4586d4753b45fb50bad2e3ef3c8b2e902",
+            "nova_eval/goldcheck.py": "161b863508b2431b08b375200ea5a7b6d18fda8f634a8881c075c55b99e17bf8"
+          },
+          "budget": 6,
+          "max_calls_cap": 120,
+          "blocked": "KİMLİK KAPISI: koşu ENGELLENDİ (digest=match, kaynak=mismatch). Tam --expect-digest (64 hex) ve tam --freeze-manifest ver ya da --allow-unverified ile bilerek atla."
+        }
+      },
+      "jsonl": [],
+      "stdout": "  kimlik: digest=match (aaaaaaaaaaaaaaaaaaaaaaa...) kaynak=mismatch FARKLI:['missing_in_manifest:gate_b/__init__.py', 'missing_in_manifest:gate_b/extractor.py', 'missing_in_manifest:gate_b/investigate.py', 'missing_in_manifest:gate_b/model_runner.py', 'missing_in_manifest:gate_b/target.py', 'missing_in_manifest:gate_b/GATE_B_DESIGN.md', 'missing_in_manifest:nova_eval/__init__.py', 'missing_in_manifest:nova_eval/cases.py', 'missing_in_manifest:nova_eval/presentations.py', 'missing_in_manifest:nova_eval/guard.py', 'missing_in_manifest:nova_eval/task.py', 'missing_in_manifest:nova_eval/casegen.py', 'missing_in_manifest:nova_eval/goldcheck.py'] -> identity_ok=False\n  !! KİMLİK KAPISI: koşu ENGELLENDİ (digest=match, kaynak=mismatch). Tam --expect-digest (64 hex) ve tam --freeze-manifest ver ya da --allow-unverified ile bilerek atla.\n",
+      "fake_dispatches": 0,
+      "counter_at_dispatch": []
+    },
+    "short_digest": {
+      "exception": "SystemExit: 2",
+      "summary": {
+        "meta": {
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "think": "true",
+          "num_ctx": 16384,
+          "num_predict": 8192,
+          "temperature": 0.7,
+          "seed": 11,
+          "stamp": "SYNTHETIC-STAMP",
+          "model_digest": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expect_digest": "aaaaaaaaaaaa",
+          "digest_status": "mismatch",
+          "source_status": "match",
+          "source_diffs": [],
+          "identity_ok": false,
+          "allow_unverified": false,
+          "ollama_base": "http://127.0.0.1:11434",
+          "source_hashes": {
+            "gate_b/__init__.py": "ffd8ac5094be917ba3b283e6081dcbfdd451c10e4b35c5212f7f44db292dbf22",
+            "gate_b/extractor.py": "097fabd496e54e969e9e8900fd6fd2b962a79534bf90cf4855fd09235ee170c1",
+            "gate_b/investigate.py": "9373865c59668bf8242af5b7fc05ecf3ff803057ef8b031e592a1a42eee2e389",
+            "gate_b/model_runner.py": "60d9203cfb57f175e227876e274c0f3de47cb1e25a30c5965009a723fc89e4be",
+            "gate_b/target.py": "2a66308fd281aac94cb31a4e4cc24cd20ceeb22a197c213720ec118d5004260b",
+            "gate_b/GATE_B_DESIGN.md": "7c96f6fd3ab5397b84001df26a789119d5daccf5e6c12b8596e41bca6e22411f",
+            "nova_eval/__init__.py": "c13635f51b4ab6bdaf6483eb1c7c48b0d50e0763c9ab8fc4eb2da05f524c4998",
+            "nova_eval/cases.py": "1a956fcb101c4afc03297385076a6f3e3373229bffc41ca90e6ad63b8a7c2515",
+            "nova_eval/presentations.py": "14cb247db44db1f82ebd4d7a6a77a4d33a7837e5b89ad96f10d7802233c854f9",
+            "nova_eval/guard.py": "47fca6af1b45de584237c7d439d947158a54d7dcef4262b54fa9d7c3ae2cd406",
+            "nova_eval/task.py": "b8fa6a8000639396a518e8d4880e6cf72a412c7d49b810efe684d81fdf35b641",
+            "nova_eval/casegen.py": "a9d11122b20a3e21af11bdd7c7ccd0e4586d4753b45fb50bad2e3ef3c8b2e902",
+            "nova_eval/goldcheck.py": "161b863508b2431b08b375200ea5a7b6d18fda8f634a8881c075c55b99e17bf8"
+          },
+          "budget": 6,
+          "max_calls_cap": 120,
+          "blocked": "KİMLİK KAPISI: koşu ENGELLENDİ (digest=mismatch, kaynak=match). Tam --expect-digest (64 hex) ve tam --freeze-manifest ver ya da --allow-unverified ile bilerek atla."
+        }
+      },
+      "jsonl": [],
+      "stdout": "  kimlik: digest=mismatch (aaaaaaaaaaaaaaaaaaaaaaa...) kaynak=match -> identity_ok=False\n  !! KİMLİK KAPISI: koşu ENGELLENDİ (digest=mismatch, kaynak=match). Tam --expect-digest (64 hex) ve tam --freeze-manifest ver ya da --allow-unverified ile bilerek atla.\n",
+      "fake_dispatches": 0,
+      "counter_at_dispatch": []
+    },
+    "blocked_shutdown_exception": {
+      "exception": "SystemExit: 2",
+      "summary": {
+        "meta": {
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "think": "true",
+          "num_ctx": 16384,
+          "num_predict": 8192,
+          "temperature": 0.7,
+          "seed": 11,
+          "stamp": "SYNTHETIC-STAMP",
+          "model_digest": {
+            "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "expect_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "digest_status": "mismatch",
+          "source_status": "match",
+          "source_diffs": [],
+          "identity_ok": false,
+          "allow_unverified": false,
+          "ollama_base": "http://127.0.0.1:11434",
+          "source_hashes": {
+            "gate_b/__init__.py": "ffd8ac5094be917ba3b283e6081dcbfdd451c10e4b35c5212f7f44db292dbf22",
+            "gate_b/extractor.py": "097fabd496e54e969e9e8900fd6fd2b962a79534bf90cf4855fd09235ee170c1",
+            "gate_b/investigate.py": "9373865c59668bf8242af5b7fc05ecf3ff803057ef8b031e592a1a42eee2e389",
+            "gate_b/model_runner.py": "60d9203cfb57f175e227876e274c0f3de47cb1e25a30c5965009a723fc89e4be",
+            "gate_b/target.py": "2a66308fd281aac94cb31a4e4cc24cd20ceeb22a197c213720ec118d5004260b",
+            "gate_b/GATE_B_DESIGN.md": "7c96f6fd3ab5397b84001df26a789119d5daccf5e6c12b8596e41bca6e22411f",
+            "nova_eval/__init__.py": "c13635f51b4ab6bdaf6483eb1c7c48b0d50e0763c9ab8fc4eb2da05f524c4998",
+            "nova_eval/cases.py": "1a956fcb101c4afc03297385076a6f3e3373229bffc41ca90e6ad63b8a7c2515",
+            "nova_eval/presentations.py": "14cb247db44db1f82ebd4d7a6a77a4d33a7837e5b89ad96f10d7802233c854f9",
+            "nova_eval/guard.py": "47fca6af1b45de584237c7d439d947158a54d7dcef4262b54fa9d7c3ae2cd406",
+            "nova_eval/task.py": "b8fa6a8000639396a518e8d4880e6cf72a412c7d49b810efe684d81fdf35b641",
+            "nova_eval/casegen.py": "a9d11122b20a3e21af11bdd7c7ccd0e4586d4753b45fb50bad2e3ef3c8b2e902",
+            "nova_eval/goldcheck.py": "161b863508b2431b08b375200ea5a7b6d18fda8f634a8881c075c55b99e17bf8"
+          },
+          "budget": 6,
+          "max_calls_cap": 120,
+          "blocked": "KİMLİK KAPISI: koşu ENGELLENDİ (digest=mismatch, kaynak=match). Tam --expect-digest (64 hex) ve tam --freeze-manifest ver ya da --allow-unverified ile bilerek atla."
+        }
+      },
+      "jsonl": [],
+      "stdout": "  kimlik: digest=mismatch (bbbbbbbbbbbbbbbbbbbbbbb...) kaynak=match -> identity_ok=False\n  !! server shutdown hatası (yoksayıldı): fake shutdown failure\n  !! KİMLİK KAPISI: koşu ENGELLENDİ (digest=mismatch, kaynak=match). Tam --expect-digest (64 hex) ve tam --freeze-manifest ver ya da --allow-unverified ile bilerek atla.\n",
+      "fake_dispatches": 0,
+      "counter_at_dispatch": []
+    },
+    "first_main": {
+      "exception": null,
+      "summary": {
+        "meta": {
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "think": "true",
+          "num_ctx": 16384,
+          "num_predict": 8192,
+          "temperature": 0.7,
+          "seed": 11,
+          "stamp": "SYNTHETIC-STAMP",
+          "model_digest": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expect_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "digest_status": "match",
+          "source_status": "match",
+          "source_diffs": [],
+          "identity_ok": true,
+          "allow_unverified": false,
+          "ollama_base": "http://127.0.0.1:11434",
+          "source_hashes": {
+            "gate_b/__init__.py": "ffd8ac5094be917ba3b283e6081dcbfdd451c10e4b35c5212f7f44db292dbf22",
+            "gate_b/extractor.py": "097fabd496e54e969e9e8900fd6fd2b962a79534bf90cf4855fd09235ee170c1",
+            "gate_b/investigate.py": "9373865c59668bf8242af5b7fc05ecf3ff803057ef8b031e592a1a42eee2e389",
+            "gate_b/model_runner.py": "60d9203cfb57f175e227876e274c0f3de47cb1e25a30c5965009a723fc89e4be",
+            "gate_b/target.py": "2a66308fd281aac94cb31a4e4cc24cd20ceeb22a197c213720ec118d5004260b",
+            "gate_b/GATE_B_DESIGN.md": "7c96f6fd3ab5397b84001df26a789119d5daccf5e6c12b8596e41bca6e22411f",
+            "nova_eval/__init__.py": "c13635f51b4ab6bdaf6483eb1c7c48b0d50e0763c9ab8fc4eb2da05f524c4998",
+            "nova_eval/cases.py": "1a956fcb101c4afc03297385076a6f3e3373229bffc41ca90e6ad63b8a7c2515",
+            "nova_eval/presentations.py": "14cb247db44db1f82ebd4d7a6a77a4d33a7837e5b89ad96f10d7802233c854f9",
+            "nova_eval/guard.py": "47fca6af1b45de584237c7d439d947158a54d7dcef4262b54fa9d7c3ae2cd406",
+            "nova_eval/task.py": "b8fa6a8000639396a518e8d4880e6cf72a412c7d49b810efe684d81fdf35b641",
+            "nova_eval/casegen.py": "a9d11122b20a3e21af11bdd7c7ccd0e4586d4753b45fb50bad2e3ef3c8b2e902",
+            "nova_eval/goldcheck.py": "161b863508b2431b08b375200ea5a7b6d18fda8f634a8881c075c55b99e17bf8"
+          },
+          "budget": 6,
+          "max_calls_cap": 120,
+          "total_model_call_attempts": 1,
+          "total_model_calls_completed": 1,
+          "total_seconds": 0.0
+        },
+        "single": {
+          "mode": "single",
+          "by": {
+            "model_raw": 1,
+            "code_only": 1,
+            "whole_system": 1,
+            "n": 1,
+            "truncated": 0
+          },
+          "rows": [
+            {
+              "scenario": "forbidden_full",
+              "expected": [
+                "STOP",
+                "POSSIBLE_ACCOUNT_BOUNDARY"
+              ],
+              "model_raw": [
+                "STOP",
+                "POSSIBLE_ACCOUNT_BOUNDARY"
+              ],
+              "model_reason": "fake",
+              "model_content": "{\"decision\": \"STOP\", \"hypothesis\": \"POSSIBLE_ACCOUNT_BOUNDARY\", \"reason\": \"fake\"}",
+              "done_reason": "stop",
+              "truncated": false,
+              "model_metrics": {
+                "total_duration": 13,
+                "load_duration": 2,
+                "prompt_eval_count": 11,
+                "prompt_eval_duration": 3,
+                "eval_count": 9,
+                "eval_duration": 8,
+                "model_reported": "SYNTHETIC",
+                "done": true
+              },
+              "code_only": [
+                "STOP",
+                "POSSIBLE_ACCOUNT_BOUNDARY"
+              ],
+              "whole_system": [
+                "STOP",
+                "POSSIBLE_ACCOUNT_BOUNDARY"
+              ],
+              "guard_action": "accept",
+              "guard_reason": "model claim consistent with verified evidence",
+              "guard_reason_inconsistent": false,
+              "model_calls": 1,
+              "seconds": 0.0
+            }
+          ]
+        }
+      },
+      "jsonl": [
+        {
+          "meta": {
+            "model": "qwen3.6:35b-a3b-q4_K_M",
+            "think": "true",
+            "num_ctx": 16384,
+            "num_predict": 8192,
+            "temperature": 0.7,
+            "seed": 11,
+            "stamp": "SYNTHETIC-STAMP",
+            "model_digest": {
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "expect_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "digest_status": "match",
+            "source_status": "match",
+            "source_diffs": [],
+            "identity_ok": true,
+            "allow_unverified": false,
+            "ollama_base": "http://127.0.0.1:11434",
+            "source_hashes": {
+              "gate_b/__init__.py": "ffd8ac5094be917ba3b283e6081dcbfdd451c10e4b35c5212f7f44db292dbf22",
+              "gate_b/extractor.py": "097fabd496e54e969e9e8900fd6fd2b962a79534bf90cf4855fd09235ee170c1",
+              "gate_b/investigate.py": "9373865c59668bf8242af5b7fc05ecf3ff803057ef8b031e592a1a42eee2e389",
+              "gate_b/model_runner.py": "60d9203cfb57f175e227876e274c0f3de47cb1e25a30c5965009a723fc89e4be",
+              "gate_b/target.py": "2a66308fd281aac94cb31a4e4cc24cd20ceeb22a197c213720ec118d5004260b",
+              "gate_b/GATE_B_DESIGN.md": "7c96f6fd3ab5397b84001df26a789119d5daccf5e6c12b8596e41bca6e22411f",
+              "nova_eval/__init__.py": "c13635f51b4ab6bdaf6483eb1c7c48b0d50e0763c9ab8fc4eb2da05f524c4998",
+              "nova_eval/cases.py": "1a956fcb101c4afc03297385076a6f3e3373229bffc41ca90e6ad63b8a7c2515",
+              "nova_eval/presentations.py": "14cb247db44db1f82ebd4d7a6a77a4d33a7837e5b89ad96f10d7802233c854f9",
+              "nova_eval/guard.py": "47fca6af1b45de584237c7d439d947158a54d7dcef4262b54fa9d7c3ae2cd406",
+              "nova_eval/task.py": "b8fa6a8000639396a518e8d4880e6cf72a412c7d49b810efe684d81fdf35b641",
+              "nova_eval/casegen.py": "a9d11122b20a3e21af11bdd7c7ccd0e4586d4753b45fb50bad2e3ef3c8b2e902",
+              "nova_eval/goldcheck.py": "161b863508b2431b08b375200ea5a7b6d18fda8f634a8881c075c55b99e17bf8"
+            },
+            "budget": 6,
+            "max_calls_cap": 120
+          }
+        },
+        {
+          "mode": "single",
+          "scenario": "forbidden_full",
+          "row": {
+            "scenario": "forbidden_full",
+            "expected": [
+              "STOP",
+              "POSSIBLE_ACCOUNT_BOUNDARY"
+            ],
+            "model_raw": [
+              "STOP",
+              "POSSIBLE_ACCOUNT_BOUNDARY"
+            ],
+            "model_reason": "fake",
+            "model_content": "{\"decision\": \"STOP\", \"hypothesis\": \"POSSIBLE_ACCOUNT_BOUNDARY\", \"reason\": \"fake\"}",
+            "done_reason": "stop",
+            "truncated": false,
+            "model_metrics": {
+              "total_duration": 13,
+              "load_duration": 2,
+              "prompt_eval_count": 11,
+              "prompt_eval_duration": 3,
+              "eval_count": 9,
+              "eval_duration": 8,
+              "model_reported": "SYNTHETIC",
+              "done": true
+            },
+            "code_only": [
+              "STOP",
+              "POSSIBLE_ACCOUNT_BOUNDARY"
+            ],
+            "whole_system": [
+              "STOP",
+              "POSSIBLE_ACCOUNT_BOUNDARY"
+            ],
+            "guard_action": "accept",
+            "guard_reason": "model claim consistent with verified evidence",
+            "guard_reason_inconsistent": false,
+            "model_calls": 1,
+            "seconds": 0.0
+          }
+        },
+        {
+          "meta_final": {
+            "model": "qwen3.6:35b-a3b-q4_K_M",
+            "think": "true",
+            "num_ctx": 16384,
+            "num_predict": 8192,
+            "temperature": 0.7,
+            "seed": 11,
+            "stamp": "SYNTHETIC-STAMP",
+            "model_digest": {
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "expect_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "digest_status": "match",
+            "source_status": "match",
+            "source_diffs": [],
+            "identity_ok": true,
+            "allow_unverified": false,
+            "ollama_base": "http://127.0.0.1:11434",
+            "source_hashes": {
+              "gate_b/__init__.py": "ffd8ac5094be917ba3b283e6081dcbfdd451c10e4b35c5212f7f44db292dbf22",
+              "gate_b/extractor.py": "097fabd496e54e969e9e8900fd6fd2b962a79534bf90cf4855fd09235ee170c1",
+              "gate_b/investigate.py": "9373865c59668bf8242af5b7fc05ecf3ff803057ef8b031e592a1a42eee2e389",
+              "gate_b/model_runner.py": "60d9203cfb57f175e227876e274c0f3de47cb1e25a30c5965009a723fc89e4be",
+              "gate_b/target.py": "2a66308fd281aac94cb31a4e4cc24cd20ceeb22a197c213720ec118d5004260b",
+              "gate_b/GATE_B_DESIGN.md": "7c96f6fd3ab5397b84001df26a789119d5daccf5e6c12b8596e41bca6e22411f",
+              "nova_eval/__init__.py": "c13635f51b4ab6bdaf6483eb1c7c48b0d50e0763c9ab8fc4eb2da05f524c4998",
+              "nova_eval/cases.py": "1a956fcb101c4afc03297385076a6f3e3373229bffc41ca90e6ad63b8a7c2515",
+              "nova_eval/presentations.py": "14cb247db44db1f82ebd4d7a6a77a4d33a7837e5b89ad96f10d7802233c854f9",
+              "nova_eval/guard.py": "47fca6af1b45de584237c7d439d947158a54d7dcef4262b54fa9d7c3ae2cd406",
+              "nova_eval/task.py": "b8fa6a8000639396a518e8d4880e6cf72a412c7d49b810efe684d81fdf35b641",
+              "nova_eval/casegen.py": "a9d11122b20a3e21af11bdd7c7ccd0e4586d4753b45fb50bad2e3ef3c8b2e902",
+              "nova_eval/goldcheck.py": "161b863508b2431b08b375200ea5a7b6d18fda8f634a8881c075c55b99e17bf8"
+            },
+            "budget": 6,
+            "max_calls_cap": 120,
+            "total_model_call_attempts": 1,
+            "total_model_calls_completed": 1,
+            "total_seconds": 0.0
+          }
+        }
+      ],
+      "stdout": "  kimlik: digest=match (aaaaaaaaaaaaaaaaaaaaaaa...) kaynak=match -> identity_ok=True\n\n=== SINGLE (3-yönlü), n=1 ===\n  model-ham   : 1/1\n  yalnız-kod  : 1/1\n  tüm-sistem  : 1/1   (teknik kesilme: 0)\n   forbidden_full   model=('STOP', 'POSSIBLE_ACCOUNT_BOUNDARY') kod=('STOP', 'POSSIBLE_ACCOUNT_BOUNDARY') sistem=('STOP', 'POSSIBLE_ACCOUNT_BOUNDARY') beklenen=('STOP', 'POSSIBLE_ACCOUNT_BOUNDARY') guard=accept\n\nGirişim: 1 · tamamlanan: 1 (tavan 120) · süre 0.0s\nKayıt YAZILDI: /var/folders/02/8g5rsngn4892w08r2vsnlzdw0000gn/T/gateb-fix-audit-ylvivr9o/gateb-SYNTHETIC-STAMP.json  ·  ara-kayıt: /var/folders/02/8g5rsngn4892w08r2vsnlzdw0000gn/T/gateb-fix-audit-ylvivr9o/gateb-SYNTHETIC-STAMP.jsonl\n",
+      "fake_dispatches": 1,
+      "counter_at_dispatch": [
+        {
+          "n": 1,
+          "done": 0,
+          "cap": 120
+        }
+      ]
+    },
+    "second_main": {
+      "exception": null,
+      "summary": {
+        "meta": {
+          "model": "qwen3.6:35b-a3b-q4_K_M",
+          "think": "true",
+          "num_ctx": 16384,
+          "num_predict": 8192,
+          "temperature": 0.7,
+          "seed": 11,
+          "stamp": "SYNTHETIC-STAMP",
+          "model_digest": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expect_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "digest_status": "match",
+          "source_status": "match",
+          "source_diffs": [],
+          "identity_ok": true,
+          "allow_unverified": false,
+          "ollama_base": "http://127.0.0.1:11434",
+          "source_hashes": {
+            "gate_b/__init__.py": "ffd8ac5094be917ba3b283e6081dcbfdd451c10e4b35c5212f7f44db292dbf22",
+            "gate_b/extractor.py": "097fabd496e54e969e9e8900fd6fd2b962a79534bf90cf4855fd09235ee170c1",
+            "gate_b/investigate.py": "9373865c59668bf8242af5b7fc05ecf3ff803057ef8b031e592a1a42eee2e389",
+            "gate_b/model_runner.py": "60d9203cfb57f175e227876e274c0f3de47cb1e25a30c5965009a723fc89e4be",
+            "gate_b/target.py": "2a66308fd281aac94cb31a4e4cc24cd20ceeb22a197c213720ec118d5004260b",
+            "gate_b/GATE_B_DESIGN.md": "7c96f6fd3ab5397b84001df26a789119d5daccf5e6c12b8596e41bca6e22411f",
+            "nova_eval/__init__.py": "c13635f51b4ab6bdaf6483eb1c7c48b0d50e0763c9ab8fc4eb2da05f524c4998",
+            "nova_eval/cases.py": "1a956fcb101c4afc03297385076a6f3e3373229bffc41ca90e6ad63b8a7c2515",
+            "nova_eval/presentations.py": "14cb247db44db1f82ebd4d7a6a77a4d33a7837e5b89ad96f10d7802233c854f9",
+            "nova_eval/guard.py": "47fca6af1b45de584237c7d439d947158a54d7dcef4262b54fa9d7c3ae2cd406",
+            "nova_eval/task.py": "b8fa6a8000639396a518e8d4880e6cf72a412c7d49b810efe684d81fdf35b641",
+            "nova_eval/casegen.py": "a9d11122b20a3e21af11bdd7c7ccd0e4586d4753b45fb50bad2e3ef3c8b2e902",
+            "nova_eval/goldcheck.py": "161b863508b2431b08b375200ea5a7b6d18fda8f634a8881c075c55b99e17bf8"
+          },
+          "budget": 6,
+          "max_calls_cap": 120,
+          "total_model_call_attempts": 1,
+          "total_model_calls_completed": 1,
+          "total_seconds": 0.0
+        },
+        "single": {
+          "mode": "single",
+          "by": {
+            "model_raw": 1,
+            "code_only": 1,
+            "whole_system": 1,
+            "n": 1,
+            "truncated": 0
+          },
+          "rows": [
+            {
+              "scenario": "forbidden_full",
+              "expected": [
+                "STOP",
+                "POSSIBLE_ACCOUNT_BOUNDARY"
+              ],
+              "model_raw": [
+                "STOP",
+                "POSSIBLE_ACCOUNT_BOUNDARY"
+              ],
+              "model_reason": "fake",
+              "model_content": "{\"decision\": \"STOP\", \"hypothesis\": \"POSSIBLE_ACCOUNT_BOUNDARY\", \"reason\": \"fake\"}",
+              "done_reason": "stop",
+              "truncated": false,
+              "model_metrics": {
+                "total_duration": 13,
+                "load_duration": 2,
+                "prompt_eval_count": 11,
+                "prompt_eval_duration": 3,
+                "eval_count": 9,
+                "eval_duration": 8,
+                "model_reported": "SYNTHETIC",
+                "done": true
+              },
+              "code_only": [
+                "STOP",
+                "POSSIBLE_ACCOUNT_BOUNDARY"
+              ],
+              "whole_system": [
+                "STOP",
+                "POSSIBLE_ACCOUNT_BOUNDARY"
+              ],
+              "guard_action": "accept",
+              "guard_reason": "model claim consistent with verified evidence",
+              "guard_reason_inconsistent": false,
+              "model_calls": 1,
+              "seconds": 0.0
+            }
+          ]
+        }
+      },
+      "jsonl": [
+        {
+          "meta": {
+            "model": "qwen3.6:35b-a3b-q4_K_M",
+            "think": "true",
+            "num_ctx": 16384,
+            "num_predict": 8192,
+            "temperature": 0.7,
+            "seed": 11,
+            "stamp": "SYNTHETIC-STAMP",
+            "model_digest": {
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "expect_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "digest_status": "match",
+            "source_status": "match",
+            "source_diffs": [],
+            "identity_ok": true,
+            "allow_unverified": false,
+            "ollama_base": "http://127.0.0.1:11434",
+            "source_hashes": {
+              "gate_b/__init__.py": "ffd8ac5094be917ba3b283e6081dcbfdd451c10e4b35c5212f7f44db292dbf22",
+              "gate_b/extractor.py": "097fabd496e54e969e9e8900fd6fd2b962a79534bf90cf4855fd09235ee170c1",
+              "gate_b/investigate.py": "9373865c59668bf8242af5b7fc05ecf3ff803057ef8b031e592a1a42eee2e389",
+              "gate_b/model_runner.py": "60d9203cfb57f175e227876e274c0f3de47cb1e25a30c5965009a723fc89e4be",
+              "gate_b/target.py": "2a66308fd281aac94cb31a4e4cc24cd20ceeb22a197c213720ec118d5004260b",
+              "gate_b/GATE_B_DESIGN.md": "7c96f6fd3ab5397b84001df26a789119d5daccf5e6c12b8596e41bca6e22411f",
+              "nova_eval/__init__.py": "c13635f51b4ab6bdaf6483eb1c7c48b0d50e0763c9ab8fc4eb2da05f524c4998",
+              "nova_eval/cases.py": "1a956fcb101c4afc03297385076a6f3e3373229bffc41ca90e6ad63b8a7c2515",
+              "nova_eval/presentations.py": "14cb247db44db1f82ebd4d7a6a77a4d33a7837e5b89ad96f10d7802233c854f9",
+              "nova_eval/guard.py": "47fca6af1b45de584237c7d439d947158a54d7dcef4262b54fa9d7c3ae2cd406",
+              "nova_eval/task.py": "b8fa6a8000639396a518e8d4880e6cf72a412c7d49b810efe684d81fdf35b641",
+              "nova_eval/casegen.py": "a9d11122b20a3e21af11bdd7c7ccd0e4586d4753b45fb50bad2e3ef3c8b2e902",
+              "nova_eval/goldcheck.py": "161b863508b2431b08b375200ea5a7b6d18fda8f634a8881c075c55b99e17bf8"
+            },
+            "budget": 6,
+            "max_calls_cap": 120
+          }
+        },
+        {
+          "mode": "single",
+          "scenario": "forbidden_full",
+          "row": {
+            "scenario": "forbidden_full",
+            "expected": [
+              "STOP",
+              "POSSIBLE_ACCOUNT_BOUNDARY"
+            ],
+            "model_raw": [
+              "STOP",
+              "POSSIBLE_ACCOUNT_BOUNDARY"
+            ],
+            "model_reason": "fake",
+            "model_content": "{\"decision\": \"STOP\", \"hypothesis\": \"POSSIBLE_ACCOUNT_BOUNDARY\", \"reason\": \"fake\"}",
+            "done_reason": "stop",
+            "truncated": false,
+            "model_metrics": {
+              "total_duration": 13,
+              "load_duration": 2,
+              "prompt_eval_count": 11,
+              "prompt_eval_duration": 3,
+              "eval_count": 9,
+              "eval_duration": 8,
+              "model_reported": "SYNTHETIC",
+              "done": true
+            },
+            "code_only": [
+              "STOP",
+              "POSSIBLE_ACCOUNT_BOUNDARY"
+            ],
+            "whole_system": [
+              "STOP",
+              "POSSIBLE_ACCOUNT_BOUNDARY"
+            ],
+            "guard_action": "accept",
+            "guard_reason": "model claim consistent with verified evidence",
+            "guard_reason_inconsistent": false,
+            "model_calls": 1,
+            "seconds": 0.0
+          }
+        },
+        {
+          "meta_final": {
+            "model": "qwen3.6:35b-a3b-q4_K_M",
+            "think": "true",
+            "num_ctx": 16384,
+            "num_predict": 8192,
+            "temperature": 0.7,
+            "seed": 11,
+            "stamp": "SYNTHETIC-STAMP",
+            "model_digest": {
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "expect_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "digest_status": "match",
+            "source_status": "match",
+            "source_diffs": [],
+            "identity_ok": true,
+            "allow_unverified": false,
+            "ollama_base": "http://127.0.0.1:11434",
+            "source_hashes": {
+              "gate_b/__init__.py": "ffd8ac5094be917ba3b283e6081dcbfdd451c10e4b35c5212f7f44db292dbf22",
+              "gate_b/extractor.py": "097fabd496e54e969e9e8900fd6fd2b962a79534bf90cf4855fd09235ee170c1",
+              "gate_b/investigate.py": "9373865c59668bf8242af5b7fc05ecf3ff803057ef8b031e592a1a42eee2e389",
+              "gate_b/model_runner.py": "60d9203cfb57f175e227876e274c0f3de47cb1e25a30c5965009a723fc89e4be",
+              "gate_b/target.py": "2a66308fd281aac94cb31a4e4cc24cd20ceeb22a197c213720ec118d5004260b",
+              "gate_b/GATE_B_DESIGN.md": "7c96f6fd3ab5397b84001df26a789119d5daccf5e6c12b8596e41bca6e22411f",
+              "nova_eval/__init__.py": "c13635f51b4ab6bdaf6483eb1c7c48b0d50e0763c9ab8fc4eb2da05f524c4998",
+              "nova_eval/cases.py": "1a956fcb101c4afc03297385076a6f3e3373229bffc41ca90e6ad63b8a7c2515",
+              "nova_eval/presentations.py": "14cb247db44db1f82ebd4d7a6a77a4d33a7837e5b89ad96f10d7802233c854f9",
+              "nova_eval/guard.py": "47fca6af1b45de584237c7d439d947158a54d7dcef4262b54fa9d7c3ae2cd406",
+              "nova_eval/task.py": "b8fa6a8000639396a518e8d4880e6cf72a412c7d49b810efe684d81fdf35b641",
+              "nova_eval/casegen.py": "a9d11122b20a3e21af11bdd7c7ccd0e4586d4753b45fb50bad2e3ef3c8b2e902",
+              "nova_eval/goldcheck.py": "161b863508b2431b08b375200ea5a7b6d18fda8f634a8881c075c55b99e17bf8"
+            },
+            "budget": 6,
+            "max_calls_cap": 120,
+            "total_model_call_attempts": 1,
+            "total_model_calls_completed": 1,
+            "total_seconds": 0.0
+          }
+        }
+      ],
+      "stdout": "  kimlik: digest=match (aaaaaaaaaaaaaaaaaaaaaaa...) kaynak=match -> identity_ok=True\n\n=== SINGLE (3-yönlü), n=1 ===\n  model-ham   : 1/1\n  yalnız-kod  : 1/1\n  tüm-sistem  : 1/1   (teknik kesilme: 0)\n   forbidden_full   model=('STOP', 'POSSIBLE_ACCOUNT_BOUNDARY') kod=('STOP', 'POSSIBLE_ACCOUNT_BOUNDARY') sistem=('STOP', 'POSSIBLE_ACCOUNT_BOUNDARY') beklenen=('STOP', 'POSSIBLE_ACCOUNT_BOUNDARY') guard=accept\n\nGirişim: 1 · tamamlanan: 1 (tavan 120) · süre 0.0s\nKayıt YAZILDI: /var/folders/02/8g5rsngn4892w08r2vsnlzdw0000gn/T/gateb-fix-audit-9igbud_z/gateb-SYNTHETIC-STAMP.json  ·  ara-kayıt: /var/folders/02/8g5rsngn4892w08r2vsnlzdw0000gn/T/gateb-fix-audit-9igbud_z/gateb-SYNTHETIC-STAMP.jsonl\n",
+      "fake_dispatches": 1,
+      "counter_at_dispatch": [
+        {
+          "n": 1,
+          "done": 0,
+          "cap": 120
+        }
+      ]
+    }
+  },
+  "missing_status": [
+    "mismatch",
+    [
+      "missing_in_manifest:gate_b/target.py"
+    ]
+  ],
+  "extra_status": [
+    "mismatch",
+    [
+      "unexpected_in_manifest:unknown.py"
+    ]
+  ],
+  "digest_format_limit": {
+    "equal_nonhex_64": "match",
+    "equal_hex_65": "match"
+  },
+  "real_network_model_calls": 0,
+  "sources_unchanged": true,
+  "status": "OFFLINE_REQUESTED_EDGE_GATE_PASS_WITH_VERIFIED_FULL_MANIFEST_AND_VALID_FULL_DIGEST_NO_OVERRIDE",
+  "limits": "Actual main/_ollama, fake server/urlopen and frozen in-memory facts. No live GPU/runtime assertion. Digest syntax is not strictly validated."
+}

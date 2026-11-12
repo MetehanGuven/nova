@@ -1,0 +1,9 @@
+{
+  "archive_sha256": "f27a76aa3600dce475abcbb9ca0f1bfeb82b13649b9850a04a8548c056469ac1",
+  "state_sha256": "cca1f894414908b185b158b739fef9cdac0fff83224482299865041b823964d6",
+  "status": "COMPLETED",
+  "model_calls": 12,
+  "verified_on_mac": true,
+  "verified_locally": true,
+  "complete": true
+}

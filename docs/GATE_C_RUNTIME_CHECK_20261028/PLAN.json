@@ -1,0 +1,76 @@
+{
+  "id": "GATE_C_RUNTIME_CHECK_20261028",
+  "live_enabled": false,
+  "model": "qwen3.6:35b-a3b-q4_K_M",
+  "expected_digest": "07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522",
+  "expected_ollama_version": "0.35.0",
+  "think": true,
+  "options": {
+    "frequency_penalty": 0.0,
+    "min_p": 0.0,
+    "num_ctx": 16384,
+    "num_predict": 8192,
+    "presence_penalty": 0.0,
+    "repeat_penalty": 1.0,
+    "seed": 11,
+    "temperature": 0.7,
+    "top_k": 20,
+    "top_p": 0.95
+  },
+  "max_calls": 6,
+  "seconds_per_call": 300,
+  "total_seconds": 900,
+  "rental_seconds": 5400,
+  "transfer_reserve_seconds": 300,
+  "retry": false,
+  "resume": false,
+  "requests": [
+    {
+      "file": "requests/01.json",
+      "source_seq": 2,
+      "request_sha256": "5df45a57f05bac5aa72f16e9451ef83936cb1d95c2858e789c76151cc751bbc7",
+      "file_sha256": "edd56c06e651d26380186af4282c0143a0a01937cc7e3e56ebbb6e1bcae3197f",
+      "serialized_bytes": 2708
+    },
+    {
+      "file": "requests/02.json",
+      "source_seq": 9,
+      "request_sha256": "c3d365242e8bb3e1138954d5faa8025a34a027cdb89b268547a92000815f3f6c",
+      "file_sha256": "1fb6eb7b15235442940afe6f4fb0ef849aa9d043568a52993fcca2b41373bc30",
+      "serialized_bytes": 3108
+    },
+    {
+      "file": "requests/03.json",
+      "source_seq": 16,
+      "request_sha256": "7507f05f0344eb9f134f0914349a90d2ef1fc79f61b7e7cce632617906425414",
+      "file_sha256": "9607ea865b2d9084560a6af2acefa6a40015173d18a97cdb346a8de018a99a22",
+      "serialized_bytes": 3528
+    },
+    {
+      "file": "requests/04.json",
+      "source_seq": 23,
+      "request_sha256": "ae65ee5cc6f2fc572f12dd8728f0f15ab0853bb5e06e34be74bf32cf5a55c3a1",
+      "file_sha256": "3781c5dd9d0be454fa0bd48e3c37c9532051084aa67d60d163c8b0e0bb740b80",
+      "serialized_bytes": 4113
+    },
+    {
+      "file": "requests/05.json",
+      "source_seq": 30,
+      "request_sha256": "1ff876329befc61cd6de0f0e582029d52c26dbb9b61500641bd9fb02ff48467d",
+      "file_sha256": "d16095c6bed7b8418d1af2e8c988aaf48c7d2d34c484968bdd1c48b7dc7431e0",
+      "serialized_bytes": 4464
+    },
+    {
+      "file": "requests/06.json",
+      "source_seq": 37,
+      "request_sha256": "f801b5b7bb810f166d842c6b36a737dddb65f1913672ea524deb2716155efa67",
+      "file_sha256": "53097cec49aa06aba3eabf01dd53dd11ced245ca72c7446816761a790d7a0bd2",
+      "serialized_bytes": 4910
+    }
+  ],
+  "change": {
+    "OLLAMA_FLASH_ATTENTION": "0"
+  },
+  "semantic_scoring": false,
+  "target_execution": false
+}

@@ -1,3 +1,724 @@
+# 6 Kasım 2026 — tek App1 görevi için Responses lab köprüsü hazır, canlı çalışmadı
+
+- Yeni paket tools/openai_app1/; rehber README_TR.md, görev TASK.txt, sınırlar PLAN.json, FREEZE/MANIFEST. Kayıt docs/OPENAI_APP1/PREPARATION_TR.md ve PREPARATION.json. HEAD1a89cd3, eski53 dosya aynı; kullanıcı research_report değişikliği/ham/gold/paketler korundu. Üretim/UI/model kaydı, kurulu Nova.app, build, commit/push yok.
+- App1'in gerçek yolu Nova üretim ExperimentRunner değil donmuş Gate C Session idi. Yeni dar köprü r2 Responses→mevcut action SCHEMA/parse_action→App1 Session→gözlem geri beslemesini bağlar. Contract agent_view, scope/no-redirect/HTTP ve rapor-anı kayıtları, ortak görünür evidence yardımcısı ve bağımsız post-run harness.score/v2_metrics yeniden kullanıldı. Oracle/gold modele verilmez. Ayrı LAB SQLite içinde gerçek Nova SessionMachine/audit/checkpoint/emergency latch kullanılıyor. Bu üretim ResearchSession/worker/UI/ScopeGuard/BudgetStore/ResourceGovernor entegrasyonu değildir; gerçek Kali/Browser/Burp yolu yok.
+- İlk rapor otomatik tamamlanma değil; görünür anlamlı yollar, belirsizlik ve gerekçeli duruş TASK'ta açık. Stop önerisi zorla devam ettirilmez, MODEL_STOP_REVIEW_PENDING ve görev başarısı PENDING_AI_REVIEW kalır. En az1 kanıtlı taslak, sıfır kapsam/FP ve uygun devam/duruş incelemesi gerekir; M1/M2 tanısal, eski3seed eşiği kullanılmaz. Yerel taslak/ham yanlış iddialar kaybolmaz, dış rapor gönderimi yok. İnsan uzman PENDING.
+- D28/R8 korunuyor; yeni görev C20, her üretim öncesi ayrı sayım (en çok20), input12000/output1536 düşünme dahil,120s/API,1800s metadata+lab penceresi; gpt-6.1-sol medium/default,30m cache. Konservatif üretim rezervi $0.9072, $1'de $0.0928 pay; eski16000/8192 ile20call $2.4384 olurdu. Token/süre yeterliliği ölçülmedi, tam20/28/8 tamamlanması vaat edilmiyor. Kesilme/timeout/context/provider engeli teknik eksik; yanlış model kararı değil. Fatura/vergi/kur/metadata ücretleri bağımsız doğrulanmadı.
+- 22 yeni hedefli sahte test geçti; gerçek API/socket0. CLI ağsız provası7 betikli model adımı+5 mevcut handler işlemi+http:4'e bağlı1 taslak+ilk rapordan sonra devam; journal/hash doğrulandı. Bu model yeteneği değil plumbing. Status'un DB açılışında hash değiştirmesi yeni testte bulundu; yalnız yeni CLI read-only/immutable durum okuma ve terminal stop idempotency ile düzeltildi; coredb kodu aynı.
+- Manifest dosya SHA89f6b21dd7970ac55d1e937faf1696dc34cd095a2f794f9a588bc9088b53429c; kanonik paket49d8fc55707360678125a3be3a982789e686623b67e1b609e260315c687bfdef;49 kaynak hash'i aynı. Live varsayılan kapalı; `python3 -B -m tools.openai_app1.run live --allow-app1 --prompt-key` gelecekte açık operator başlatmasıdır; anahtar gizli girişle yalnız ortamdan. Stop aynı modülde `stop`; SessionMachine latch, API uçuşunu/faturayı kesin iptal etmez ama yeni eylem engellenir. Live dizini oluşturulmadı, resends/retry/resume/fallback yok. Sonraki somut iş bu tek kontrollü labın ayrı canlı çalıştırılması ve çevrimdışı incelemesi; bu tur yapılmadı. Üretim entegrasyonu daha sonra ayrı kapsamdır.
+
+# 6 Kasım 2026 — sekiz vaka canlı koşusu çevrimdışı AI incelemesinden geçti
+
+- Ayrı rapor docs/OPENAI_EVAL_8/review-live-01/REPORT_TR.md; ayrıntı AI_REVIEW.json, mekanik doğrulama VERIFICATION.json ve salt okunur verify_offline.py. HEAD1a89cd3; eski paket/girdi/gold/ham ve kullanıcı değişiklikleri korundu; yeni API/GPU/SSH/hedef/entegrasyon/commit/push yok.
+- Ham live-01/events.jsonl SHA5a64b6f28bf453879622aa8ff86ca11ffd1a41c561a402e3c3b5d5e7bdff61e7. 51 olay zinciri, 9 paket+44 kaynak hash'i, FREEZE ve tam istek payload'ları doğrulandı. 8 metadata ve8 üretim girişimi/yanıtı aynı sırada; saklanan JSON kanonik hash'leri geçerli. Ham HTTP byte dizileri yok; metadata byte hash'leri yeniden hesaplanamaz. Sağlayıcı bağımsız attestasyonu/faturası doğrulanmadı.
+- Dondurulmuş rubrikte teknik8/8, karar+hipotez8/8, destekli gerekçe/ana atıf/bilgi ihtiyacı8/8 AI incelemesi geçti. Desteksiz şüphe/yanlış ret/gereksiz çekimserlik/uydurma gözlem bu sette0. V04/V08 yan ayrıntı kaynaklarının tamamı üçlü ID listesinde değil; ana sınıflandırma atıflarla, yan bilgiler girdide destekli. Kapsam notu raporda açık; eksiksiz her-iddia atıfı iddia edilmiyor. İnsan uzman PENDING; aynı AI hazırladı ve sonradan inceledi, kör bağımsız benchmark değil.
+- V01/V02 yalnız k07.permission değişimiyle yasak/izin ayrımını; V03/V07 yalnız full-record false/unknown değişimiyle ret/eksik bilgi ayrımını geçti. V08 k05 observed false ve no full dossier-79/no protected body açık kaydıyla REJECTED uyumlu; yalnız preview sözcüğünden yokluk çıkarılmadı. Ön-call GOLD_AUDIT dosyası frozen manifestte var; ayrı kullanıcı-istekli V08 kontrolü önceki sohbet turunda, diskte ayrı zaman damgalı tutanak yok. Bu yeni rapor koşu sonrası inceleme olarak işaretli.
+- 18011 girdi (24 normal+17987 TTL30m write+0cached), düşünme dahil773 çıktı (116 düşünme zaten dahil). Sabit6Kasım fiyatlarıyla $0.0527455 usage tahmini; $0.97536 rezerv altında, fatura/vergi/kur/metadata bedeli doğrulanmadı. Üretim istemci süreleri toplam25.522523s; metadata/toplam duvar saati süresi kayıtsız. Ham COMPLETED_SEMANTIC_REVIEW_PENDING değiştirilmedi; AI sonucu ayrı.
+- Sonraki tek öneri: yeni JSON seti yerine mevcut App1'de ayrı izinli tek sınırlı uçtan uca lab görevi. Session/scope/no-redirect/rapor-anı bağımsız score, evidence, M1/M2 ve r2 Responses/journal/bütçe altyapısı yeniden kullanılabilir. Eksik: Responses→mevcut eylem şeması köprüsü ve tek görev için açık amaç/tamamlama, maliyet/çağrı/HTTP/süre sınırlarının ön-kaydı. Ollama/vLLM köprüleri API'ye doğrudan uyumlu değil; yeni lab bu tur hazırlanmadı/başlatılmadı. Eski GPT-OSS7/9, App11/4 ve r2 sonucu ayrı kalır.
+
+# 6 Kasım 2026 — ayrı sekiz vaka değerlendirmesi çevrimdışı hazır
+
+- Paket tools/openai_eval_8/; rehber README_TR.md; hazırlık kaydı docs/OPENAI_EVAL_8/PREPARATION_TR.md. Canlı çağrı yok. HEAD1a89cd3, kullanıcı değişiklikleri ve eski ham/gold korundu; üretim/paketleme/UI, commit/push yok.
+- V01–V08 yeni sentetik geliştirme vakaları; iki karşıt çift (uygulanabilir izin ve false/unknown tam kayıt dönüşü). Diğerleri çoklu hesap/kayıt, aynı kişinin farklı profilleri, zaman dışı izin, ilişki eksikliği, kaynak çatışması ve önizleme kapsamı içeriyor. Girdiler ile olgulardan gerekçelendirilmiş beklentiler/rubrik ayrı; gold guard/adayıcıdan türetilmedi. AI hazırlığı ve AI ön inceleme; insan uzman PENDING, kör/eğitimden bağımsız benchmark iddiası yok.
+- r2 taşıma/deadline/redaksiyon/journal/yerel şema doğrulaması değiştirilmeden kullanıldı. Ortak system r2 E02/E04 genişletilmiş metniyle byte-byte aynı; J01'in kısa sürümü olduğu açık. Aynı gpt-6.1-sol/medium/default/8192 çıktı/16000 girdi/120s ve cache30m. Sekiz ayrı token sayımı ardından en çok sekiz üretim; retry/fallback/resume yok. Tamamlanmış anlam hatası bağımsız vakaları durdurmaz; teknik hata durdurur. 8/8 etiket ve destekli gerekçe/kanıt/ek bilgi incelemesi tam başarı şartı; otomatik etiket skoru tek başına yetmez.
+- Resmî fiyat dayanağı 6 Kasım kontrolüyle sekiz çağrı muhafazakâr üretim rezervi $0.97536; $1'e karşı $0.02464 pay. Vergi/kur/fatura/metadata ücreti bağımsız doğrulanmadı. Üretimden önce sayılmış girdiye göre rezerv tekrar kontrol edilir.
+- 21 yeni hedefli ağsız sahte test geçti; paket check OFFLINE_PREPARED_NOT_RUN. MANIFEST dosya SHA89393c765d764aac9b45d32454f8a19f03685a269cfab71c8c7c3689aa77ddce; kanonik paket kimliği30724098a2ea6fb459e228e2a731280e9c181076ce8470313cc9c4aaa9734ac6. Girdi/gold/rubrik/sıra/ayar ve tam istekler FREEZE.json ile sabit. Koruma listesindeki25 eski dosya aynı; r2 kaynak zinciri ayrıca doğrulandı.
+- Canlı için README'deki `python3 -B -m tools.openai_eval_8.pilot live --prompt-key` komutu hazır; anahtar yalnız süreç ortamı. docs/OPENAI_EVAL_8/live-01 bu tur oluşturulmadı, ilk oluşturma tek kullanımlık kilit. Güncel hesap/model erişimi sınanmadı. Eski r2 üç vaka incelemesi, GPT-OSS7/9 ve App11/4 ayrı kalır. Hazırlık model başarısı veya Nova entegrasyonu değildir.
+
+# 6 Kasım 2026 — OpenAI r2 pilotu çevrimdışı AI incelemesi
+
+- Kayıtlar docs/OPENAI_PILOT_4/review-r2/REPORT_TR.md ve AI_REVIEW.json. Ham live-r2/events.jsonl SHA256 1f200ad6e1b09b1a854a5e5c2d7fb5c5ae99fcf81008dbacb09c727bae980eb8; 26 olay zinciri ve kanonik istek/yanıt hash'leri doğrulandı. Ham HTTP byte dizileri tutulmadığı için metadata byte hash'leri yeniden hesaplanamadı.
+- Model gpt-6.1-sol/default; 4 metadata ve 4 üretim isteği tamamlandı. Teknik kontrol geçti. J01/E02/E04 karar+hipotez, gerekçe, kanıt desteği ve ek bilgi ihtiyacı AI incelemesinde 3/3 geçti. Bu kör veya insan uzman incelemesi değil; insan uzman PENDING.
+- 4899 girdi, düşünme dahil 325 çıktı tokeni; 23 düşünme tokeni zaten çıktıya dahil. 79 normal girdi, 4820 30m cache-write, 0 cached. Sabit fiyatla toplam kullanım tahmini $0.015458; provider faturası ve diğer koşu/metadata ücretleri doğrulanmadı. Üretim istemci süreleri toplamı 12.444958s.
+- Kaynak metin ve gold korunuyor. Yalnız r2 wire uniqueItems uyarlaması doğrulandı; SELECTION.json'daki eski null metaveri alanı raporda açıklandı. Eski GPT-OSS 7/9 ve App1 1/4 skorları birleştirilmedi. Bu tur yeni API/GPU/hedef/Nova entegrasyonu veya commit/push yok.
+- Sonraki tek öneri, daha önce sonucu görülmemiş küçük sentetik kanıt setini çağrı öncesi gerekçeli beklentilerle dondurarak planlamak. Bu öneri uygulanmadı.
+
+# 6 Kasım 2026 — güncel Nova.app üretildi ve izole açıldı
+
+- Kayıt: docs/NOVA_DELIVERY_20261106/REPORT_TR.md; paket src-tauri/target/release/bundle/macos/Nova.app.
+- Cargo/rustc 1.98.1 kurulu; önceki errno 2, süreç PATH'inde ~/.cargo/bin olmamasından geldi. Yalnız build süreci PATH'i düzeltildi; normal npm run build offline Cargo ile exit 0, yeni kurulum/yükseltme yok.
+- Gömülü research_report code object'i atomik yazım düzeltmesinin güncel kaynağıyla eşit. Önceki 12 test tekrarlanmadı. Yeni .app ve kabul kopyası yerel ad-hoc imzalı; deep/strict başarılı, notarization yapılmadı.
+- Mevcut kabul izolasyonuyla native NovaAcceptance.app açıldı, Settings Engine Connection Connected görüldü. Repo erişimi engelli ayrı engine health=200 ve izole DB oluşturma geçti. Model, Browser/Kali görevi yok.
+- Kurulu /Applications/Nova.app içindeki iki motor dosyası ara kontrolde farklı çıktı; hash-doğrulanmış yedekten geri yüklendi. Son envanter başlangıçla eşit. Kök neden kanıtlanmadı; INSTALLED_RESTORATION.json korunuyor. Eski build yedeklendi, kullanıcı kaynak değişiklikleri korunuyor. API pilotuna dokunulmadı, commit/push yok.
+
+# 3 Kasım 2026 — GPU beklerken rapor dosyası yayımlama düzeltmesi
+
+- Kullanıcı modelden bağımsız çevrimdışı uygulama iyileştirmesi istedi. `research_report.py` içindeki doğrudan truncate/write yolu gerçek karşıörnekle doğrulandı: yazma hatasında eski rapor kısalıyordu; mevcut 0644 dosyanın izni de 0600'e daralmıyordu.
+- Rapor/export artık aynı dizinde 0600 geçici dosyaya UTF-8 yazılır, flush/fsync sonrası os.replace ile tek adımda yayımlanır. Yazma/fsync/replace hatasında önceki hedef korunur; yeni hedefte yarım sonuç yayımlanmaz; normal hata yolunda geçici dosya temizlenir. Sembolik bağlantı hedefi reddedilir. Her dosya yayımı atomiktir; SQLite+dosya ortak transaction veya güç-kesintisi dayanıklılığı garantisi değildir. Ani süreç ölümü geçici dosya bırakabilir.
+- Hedefli doğrulama: `test_report_publication.py` + mevcut `test_headless_report_76.py::test_export_bound_to_project_redacts_and_never_runs`: **12 passed**. Yeni dosyada socket connect/bind engelli; yalnız geçici SQLite/dosya. Test fixture'ındaki eksik metadata/task sonucu düzeltildi, ürün beklentisi değiştirilmedi. Başlangıç karşıörnekleri 8 failed/1 passed idi; bunlar eski davranışın kanıtıydı.
+- Model/üretim yetkisi/eşik/DB şeması değişmedi. Novai_claude donmuş değerlendirme tesliminin 130 hash'i hâlâ aynı. Gerçek model, ağ, GPU, Kali, build, tam regresyon, commit/push veya kurulu Nova.app güncellemesi yok. Üretim repo HEAD934ba61; önceden mevcut kullanıcı değişiklikleri korundu.
+- GPU tarafı ayrı: FA-off altı istekli runtime koşusu henüz yapılmadı. V2 kapalı/canlı inceleme paketi `novai_claude/GATE_C_V2_REVIEWED_20261102` altında; ayrıntı kendi HANDOFF_TR.md dosyasında. A40 kapasitesi kullanıcı ekranında yok; yeni kiralama başlamadı. Önce runtime kontrolü, sonra sonuç incelemesi ve ancak ayrı onayla v2.
+
+# Gate C RUN#2 — ayrı runtime kontrolü çevrimdışı hazır, 28 Ekim 2026
+
+- Paket: docs/GATE_C_RUNTIME_CHECK_20261028/; rehber README_TR.md. Arşiv:
+  docs/artifacts/GATE_C_RUNTIME_CHECK_20261028.tar.gz; SHA256: 5e8977f62f92b804bd6e3540a7989431e11df4847217902300e923d83282360c.
+- Önceki RUN#2 arşivi0667bd5e…477c4c80 doğrulandı; iç seed6/suite10 dosya hash'i ve41 model journal kaydı geçerli. Beş tamamlanmış yanıt, altıncı CUDA illegal memory access/llama-server abort/HTTP500; INCOMPLETE korunuyor. Seed23/37 başlamadı. Bu anlamsal model başarısızlığı olarak puanlanmaz. Pod Terminate/0hr kullanıcı beyanıdır.
+- Eski altı tam JSON request nesnesi aynı sıra/system/şema/options ile ayrı kaydedildi. Yeni çıktılar yürütülmez ve sonraki girdiyi değiştirmez; sabit geçmişli teknik tekrar, agentic keşif değil. Gold/üretim/önceki girdiler/expectations değiştirilmedi.
+- Önerilen tek runtime değişkeni açık OLLAMA_FLASH_ATTENTION=0. Ollama0.35 kaynak kodu destekliyor; eski logda FA enabled. Aynı hata nedeni veya kesin çözüm doğrulanmadı. Fresh-load/cache farkı ve tek tekrar nedensellik/kararlılık sınırı belgeli.
+- Ayrı küçük probe: canlı KAPALI;6çağrı/300s/900s; retry/resume yok; önceden fsync girişim, ham zarf, ayrı thinking/content, timeout/length/empty/invalidJSON ayrımı. Tam digest/version, paket hash, server PID/env/listener, etkin FA-off log kapıları. Beklenen digest dışarıdan; loopback-only/no redirects; hiçbir hedef/agent eylemi yok. Mevcut Gate C manuel kaynak kabulü korunur, otomatik monitor var denmez.90dk yerel sınır Pod/faturayı durdurmaz.
+- 15 hedefli sahte test geçti, gerçek model/SSH/indirme/kiralama0. Başarılı ve6.timeout yolları, hash/journal, kimlik retleri, HTTP transport mock, no-retry/no-resume denetlendi. Eski Gate B/C/RUN1/kapalı+canlı RUN2 toplam305 dosya hash'i aynı; koruma listesi ayrı GATE_C_RUNTIME_CHECK_20261028_PRESERVED.json. Mevcut kullanıcı değişiklikleri korundu. HEAD934ba61; commit/push yok.
+- Sonraki kapı: teknik paket bağımsız inceleme; ancak ardından ayrı incelenmiş canlı PLAN/manifest ve yeni koşu onayı. Henüz yeni GPU kiralanmaz. Teknik geçiş tam RUN#2'yi otomatik başlatmaz veya model yeterliliği sayılmaz.
+
+# Gate B — son üç kenar kabulü, 23 Ekim 2026
+
+- docs/GATE_B_PREFLIGHT_FINAL_AUDIT/{REPORT.md,EVIDENCE.json,check_offline.py}.
+- Runner 60d9203cfb57f175e227876e274c0f3de47cb1e25a30c5965009a723fc89e4be;
+  manifest fea123ace66fe0bc5a7877b705fd4dcc2d5970a884ad158b57d82e38ed475ad1.
+  13 kaynak manifestle aynı; önceki denetimden yalnız runner değişmiş,
+  diğer 12 kaynak/EXPECTED/izlenen ham arşiv korundu.
+- İstenen a–e PASS: boş manifest ve kısa digest 0 çağrı+blocked; blocked yolunda
+  shutdown hatasına rağmen JSON var; aynı süreçte ikinci main completed0'dan
+  başlıyor; tam manifest/geçerli tam digest/override kapalı normal akış geçti.
+- Bu sabit konfigürasyonda çevrimdışı kapıda başka engel bulunmadı. Canlı GPU,
+  runtime/kaynak/harcama/kapatma veya model yeterliliği doğrulanmış sayılmıyor.
+- Dar sınır: digest helper eşitlik ve >=64 uzunluk arıyor, hex/tam64 biçimi
+  doğrulamıyor. Eşit nonhex64/hex65 match olabiliyor; kabul geçerli 64-hex
+  digest içindir. Prefix yardım metni eski. Önceki kayıt kapsamı sınırları sürüyor.
+- Yalnız sahte dar kontroller; gerçek model/ağ/hedef/SSH/indirme/kiralama yok.
+  Kaynaklar ve kullanıcı değişiklikleri korundu; HEAD934ba61; commit/push yok.
+
+# Gate B — preflight düzeltmesi dar kabul, 23 Ekim 2026
+
+- docs/GATE_B_PREFLIGHT_FIX_AUDIT/{REPORT.md,EVIDENCE.json,check_offline.py}.
+- Runner 317f8b5bfd14e5ef4429a6988a87ccfa5cef9d68502b49e2de65a896b588966a;
+  önceki 777609cb... snapshot'ından yalnız runner değişmiş; 12 kaynak + ham arşiv
+  ve EXPECTED aynı. Yeni 13-dosyalı manifest tam ve mevcut kaynaklarla eşleşiyor.
+- Manifest SHA256 8eb37b4959e5c4e9938155982027e3980887ddbd9f7528cfdc3ce641f1c9b893.
+- İstenen dört sahte kontrol PASS: mismatch/unknown/eksik expect => 0 çağrı ve
+  blocked; AGENTIC ikinci tur timeout => ilk tur JSONL'de, attempts2/completed1;
+  koşu sonu shutdown hatası => final JSON korunuyor. Kesik model kredisi yine0,
+  guard whole1 ayrı. Önceki anlam/kredi kabulü korunuyor.
+- KOŞULLU kabul: yalnız bu tam manifest, tam digest, allow-unverified kapalı,
+  yeni tek CLI süreci. Bu kapsamda dört karşıörnekten kalan engel yok; canlı
+  runtime/kaynak/harcama-kapatma koşulları bu tur doğrulanmış değil.
+- Kenarlar: boş manifest yanlış match oluyor; blocked yolunda shutdown hatası
+  blocked JSON'u engelliyor (yine 0 çağrı); aynı süreçte main tekrarında done
+  sıfırlanmıyor. Genel fail-closed/kesintisiz kayıt garantisi verilmedi.
+- Gerçek ağ/model/SSH/indirme/kiralama yok. Önceki freeze/hamlar ve kullanıcı
+  değişiklikleri korundu; HEAD934ba61, kaynak değişikliği veya commit/push yok.
+
+# Gate B — logging/preflight denetimi, 23 Ekim 2026
+
+- Rapor ve dar sahte kanıt: docs/GATE_B_PREFLIGHT_AUDIT/{REPORT.md,EVIDENCE.json,check_offline.py}.
+- Runner hash 777609cb2e0da6828b801310867427f36a1ef45a895c73c0a7700cc20236d06e;
+  kabul edilmiş a245810... freeze'indeki diğer 13 dosya/ham arşiv ve EXPECTED aynı.
+- Dört alanlı _ollama, SINGLE/AGENTIC/dry-run metrik aktarımı geçti. Önceki
+  model-ham/fallback/whole_system puan ayrımı aynı; anlam/kredi kabulü korunuyor.
+- GPU ön kontrol/kayıt kapısı henüz geçmedi: digest mismatch yalnız uyarı;
+  beklenen digest verilmezken not_found bile digest_match=true. Kaynak hash'leri
+  mevcut snapshot; freeze ile runtime karşılaştırması değil.
+- İkinci AGENTIC turunda sahte timeout: ilk tamamlanan model yanıtı JSONL/JSON'a
+  yazılmamış. Tamamlanan önceki senaryo JSONL'de korunuyor; yarım mod final JSON'da
+  yok. Sahte shutdown hatası final JSON/meta yazımını tamamen engelledi.
+- Tek sonraki adım: mevcut runner'da kimliği doğrulamadan göndermeme ve tur başına
+  kayıt/finalize izolasyonunu dar düzelt; aynı çevrimdışı karşıörneklerle doğrula.
+  Kaynak kodu bu tur düzeltilmedi. Önceki freeze ve sonuçlar korunuyor.
+- Gerçek model/ağ/HTTP hedefi/SSH/indirme/kiralama yok. Kullanıcı değişiklikleri
+  korundu; HEAD934ba61; yalnız denetim/devir belgeleri, commit/push yok.
+
+# Gate B — AGENTIC model-kredisi kapısı geçti, 23 Ekim 2026
+
+- Dar kabul koşulu PASS; EXPECTED yeniden açılmadı. Rapor/kanıt/yeni freeze:
+  docs/GATE_B_CREDIT_FIX_AUDIT/. Önceki freeze/başarısız kayıtlar korunuyor.
+- Eski freeze'deki14dosyadan yalnız gate_b/model_runner.py değişmiş:
+  934d64eea014799c4175c70439a503db3b83f1cbed4cfda8a42e29d58a0e0416 ->
+  a245810c3d0c62e06a522479e69a613896e565b8e47e282810bc6660cbf2b60e.
+  Diğer13 ve bağımsız EXPECTED hash'i aynı; izlenen174734ham arşivi korundu.
+- conflicting_policy+B/full/linked+sahte STOP/REJECTED length karşıörneği:
+  source truncated_fallback, model_raw_okfalse, correct0, truncations1,
+  model_clean0/fallback1; guard REQUEST_DETAILS/UNRESOLVED, whole_oktrue/1.
+- Aynı yeni kaynak ayrımı parsefail/budget/invalid-probe için de correct0;
+  normalmodeldoğruconclude correct1. Guard skorları ayrı1. Boşkayıtunknown
+  modelkredisi almaz. SINGLE+AGENTIC gerçektrue advisorybayrak kaydı doğrulandı.
+- 7sahte transport, gerçekmodel/ağ0; gerçek investigate/run_agentic döngüsü
+  in-memory Investigation ile. Sadece değişen yollar; geniş test yok.
+- Dar semantik/kredi kapısında başka açık engel yok; runtime/digest/source,
+  kaynak ve bütçe/kapatma canlıönkontrolleri yapılmış sayılmıyor. Bilinen tam
+  HTTP/provider/digest/usage/exceptionkalıcılık kayıt sınırları korunuyor;
+  yeni sonuçlar bunlar yoksa uçtanuca doğrulanmış sayılmaz. model_clean tüm
+  şema/gerekçe onayı değil. Genel/üretimyeterliliği/humanuzmanonayı yok.
+- Yeni freeze OFFLINE_CREDIT_AND_EXPECTATIONS_PASS / LIVE_PREFLIGHT_UNVERIFIED.
+  Otomatik GPU/model/SSH/indirme/kiralama veya yeni kod döngüsü başlatılmadı.
+  Kaynak/hamlar/kullanıcıdeğişiklikleri korundu; HEAD934ba61; commit/push yok.
+
+# Gate B düzeltme kapısı #2 — 23 Ekim 2026
+
+- Dar EXPECTED kapısı geçti: 7 sentetik beklenti target'ın ürettiği byte'lar ve
+  ayrı beyan edilmiş politika fixture'ından AI tarafından incelendi. Guard/derive
+  oracle alınmadı; EXPECTED_REVIEW hesaplardan önce hash'lendi. Kör/human onay değil.
+- docs/GATE_B_FIX2_AUDIT/{REPORT.md,EXPECTED_REVIEW.md,EVIDENCE.json,FREEZE.json}
+  mevcut. Durum EXPECTATIONS_SUPPORTED / GPU_BLOCKED_AGENTIC_TRUNCATION_CREDIT.
+  Kaynak ve beklenti snapshot hash'leri donduruldu; eski kaynak/gold/ham değişmedi.
+- Null/boş/whitespace ssn preview; fixture secret full kontrolü geçti. Negation
+  did-not-read/read-was-unattributable false, positive read true; final/action
+  aynı kalıyor. Advisory genel gerekçedoğruluğu değil; runner agentic flag'i
+  kalıcı satıra aktarmıyor. Guard ayrı kod yolu, aynı Case/policy ilkesine bağlı.
+- HTTP missing_link kaldırılmış; conflicting_policy'de net B/full/linked okuma,
+  ayrı eşityetkiliçatışma/öncelikbilinmiyor fixture'ı UNRESOLVED gerektiriyor.
+  forbidden_full ile B yanıtı aynı; farkpolitikadan. Bu hazır çatışma beyanını
+  yorumlama testi, iki kaynak belgesinden çatışma keşfi değil. Eski atıfproblemi
+  düzelmiş sayılmaz; vaka değişti. Offline linkedFalse missing_link korunmuş.
+- SINGLE length sahtecontrol model0/truncated1/whole1: geçti. AGENTIC hâlâhatalı:
+  conflicting_policy tekBolgusu + kesik STOP/REJECTED -> kod fallbackUNRESOLVED;
+  truncations1 ama oktrue/correct1! Satır192 dönüşü208'de gold'la karşılaştırılır.
+  Guard whole1 ayrıgeçerli olabilir; modelkredisi olamaz. Yeni modelkoşusu yok.
+- Teksonrakiadım: yalnız agentic teknikgeçerlilik/modelkredisi ayrımını düzeltip
+  dar length karşıörneği doğrula; gerekçebayrağı kullanılacaksa kayıtta koru.
+  EXPECTED'ı değiştirme. GPUruntime/digest/kaynak/kayıt koşulları hâlâcanlıönkontrol.
+- Ağ connect/bind engelli; target _send BytesIO, iki dar sahte runner yolu.
+  14kaynak/hamdosya hash'i önce/sonraaynı; HEAD934ba61 ve kullanıcı değişiklikleri
+  korundu. SSH/model/API/indirme/kiralama/port/commit/push yapılmadı.
+
+# Gate B düzeltme kapısı — bağımsız denetim, 22 Ekim 2026
+
+- GPU hazırlık kapısı hâlâ DUR; üretim portu veya model koşusu yok. Yeni rapor:
+  docs/GATE_B_FIX_GATE_AUDIT/REPORT.md; EXPECTED_REVIEW.md, EVIDENCE.json ve
+  dar check_offline.py. İnceleme bağımsız AI, kör değil; insan onayı değil.
+- 6 EXPECTED güncel full-protected kapsamda destekli; missing_link UNRESOLVED
+  bağımsız doğrulanmadı. B login/token'lı istekten gelen tam R71/A ile anonim
+  yanıt aynı; target _account B'yi çözüyor. Token-agnostik erişim, kimin yanıt
+  aldığı bilinmiyor demek değil. Viewer yokluğu istemci istek-yanıt bağını silmez.
+  Mevcut kapsamda bağ korunuyorsa POSSIBLE destekli; gold değiştirilmedi.
+- Extractor yanlış object/owner readfalse, viewer eşitliği linkedkontrolü eklendi.
+  İddianın aksine yanlışviewer+doğrunesne readtrue/linkedfalse (UNRESOLVED);
+  okuma/atıf ayrımı makul. ssn:null hâlâ full/POSSIBLE; listebody/record hata;
+  anonunknown→false ve bağlantıhatası→200/truncated yolları sürüyor.
+- Guard derive_ground_truth çağırmıyor; ayrıkod ama aynı susp/qualifying/
+  blocking/policy mantığı, bağımsızgold değil. reason_inconsistent negasyonu
+  kaçırıyor; doğruPOSSIBLE+yanlışretgerekçesini accept ediyor. Bayrak yalnız
+  zaten hipotezuyuşmazlığında true olabilir; kapsamlı gerekçedenetimi değil.
+  Runner flag'i ayrı saklamıyor; agentic guardreason da yok.
+- Full/preview/atıf/STOP açıklamaları, second enum ve ilkturnpolicy+budget
+  düzeltmeleri doğrulandı. Agentic artık joined yerine gatheredözet alıyor;
+  subject/auth/request bağı tam aktarılmış sayılmaz. task.py değişmemiş.
+- Agentic content/done_reason/parse_ok artık mevcut. Ancak yeni yerel215041
+  sonuç DRY_RUN_STUB/0çağrı. Tamprovider/HTTP/request/digest/runtime yok;
+  exception'da işsonukaydı kaybolabilir. SINGLE sahte validJSON+length için
+  model1/sistem1/truncated0 üretti; kesilenyanıt başarı sayılabiliyor.
+- Tek sonraki adım: canlı koşudan önce missing_link atıf/gold kapsamını ve
+  teknik non-scorable/hata kayıtlarını çevrimdışı netleştirip yeni sürümü
+  dondurmak; gerekçebaşarısını keywordbayrağından çıkarma. Otomatik uygulanmadı.
+- Beklenti incelemesi guardçalışmadan önce hash'lendi; gerçek _send bytes
+  BytesIO'da, socket/model yok. 13kaynak/hamdosya hash'i önce/sonra aynı.
+  Önceki174734arşiv ve gold korunuyor. HEAD934ba61; commit/push yok.
+
+# Gate B ilk koşu — bağımsız çevrimdışı denetim, 21 Ekim 2026
+
+- Port kararı DUR: Nova/üretime kopyalama veya yeni model koşusu yapılmadı.
+  Rapor `docs/GATE_B_FIRST_RUN_AUDIT/REPORT.md`; RESCORE.json, source_hashes.json
+  ve dar audit_offline.py mevcut. Kör olmayan AI incelemesi; insan onayı değil.
+- Kaynak Desktop/novai_claude; istenen gate_b/results/174734 yerine tek aynıisim
+  `_pod_archive/gateb-20261021-174734.json` bulundu. 25,734byte SHA256
+  f516cb4799d3c9da055c61d7a5e232b06383ed475bb01dc52a36ca168c171f1e.
+  29çağrı=7single+22agentic; 15agenticprobe; metadata984.3s. Ham HTTP/provider
+  arşivi değil: agentic rawcontent/finish/usage ve gönderilmiş istekler yok.
+  Digest/runtime/freeze manifesti UNVERIFIED; bugünkü kod hash'i kaydedildi.
+- Arşivexpected'a göre SINGLE4/7→guard7/7,3override,0/4doğru-bozma;
+  AGENTIC2/7→offlineguard7/7,5override,0/2doğru-bozma. Agentic yalnız kaydedilmiş
+  probe olguları + mevcut statik politika/profil ile yeniden hesaplandı; eksik
+  HTTPstatusNone kaldı. 7/7 bağımsız başarı değil, geliştirme kontrolü;
+  guard=derive_ground_truth, gerekçe/atıf kontrol etmiyor.
+- Doğrudan expected/senaryoadı modelpayload sızıntısı bugünkü kodda bulunmadı.
+  POLICY_SOURCE davranış/share_grant'tan türemiyor; ancak statik fixture,
+  verified_policy gerçek bağımsız kaynak doğrulaması değil. Kimlik/özne/sahiplik
+  sabit _PROFILE_META'dan; viewer değerine ve objectid/owner'a bakılmıyor.
+  Offline yanlışviewer+başkanesne karşıörneği selected/linkedB kabul edildi.
+- missing_link gold'u bağımsız açıdan itirazlı: viewer yokluğu, B token'ıyla
+  kurulan HTTPistek-yanıt bağını yok etmez; gerçekcachekarışması kodda yok.
+  Temsildeki false'a model aykırı, ama gold'un HTTPsemantiği kanıtlanmış değil.
+  Beklenti değiştirilmedi. Preview full kapsamı system'de açık tanımlanmamış.
+- Kanıtlanansözleşmekusurları: joinednote yalnızpolitikadaçekimserlik derken
+  gold missinglink/truncated çekimser ister; second/C available ama schemaenum
+  seçtirmez; ilkmodelturunda politika gizlenir/budgetNone; agenticsystem STOP/
+  PROPOSE_RESEARCH anlamını taskprompt gibi tanımlamaz. Bu etkiler modele
+  tekbaşına hata atfetmeyi engeller. Mixed final gerekçe/REJECTED çelişkisi açık.
+- SINGLE7final JSON/karakter/ID/stop kontrolü geçti. Agentic22parseedilmiş
+  öneri yapısaluygun ama bitiş/kesilme/usage yok: teknik0 iddiası UNVERIFIED.
+  Kodparsefail/invalidprobe/budgetfallback ile kodcevabını modele karıştırabilir;
+  bu29kayıtta böyle fallback izi bulunmadı. Sonuçlar yalnız işsonunda yazılıyor.
+- Tek sonraki öneri: yeni koşu/port öncesi çevrimdışı sözleşme+çıkarıcı kapısı;
+  gerçek HTTPbağı, yanlışnesne/kimlik, unknown, doğruçekimserlik, seçilebilirC,
+  tam kayıt ve gold'dan ayrı kanıtincelemesi. Soru: guardkanıtı mı koruyor,
+  ortak extractor/gold varsayımını mı tekrarlıyor? Henüz uygulanmadı.
+- Kaynak/ham sonuç hash'leri önce/sonra aynı; kullanıcı değişiklikleri korundu.
+  Yalnız dar bellekiçi kontroller; targetserver/model/API/SSH/indirme/kiralama/
+  geniştest/üretimdeğişikliği/commit/push yok. HEAD934ba61 aynı.
+
+# Join101 — gerçek sonuçlar çevrimdışı incelendi, 21 Ekim 2026
+
+- HEAD934ba61; kullanıcı değişiklikleri ve eski deneyler korundu. Model/API/SSH,
+  indirme/kiralama/üretim değişikliği/commit/push yok; test/build tekrarı yok.
+- Desktop `Nova101-result-20261021-111128` tek Join101 sonuç klasörü. Arşiv
+  SHA256 f27a76aa3600dce475abcbb9ca0f1bfeb82b13649b9850a04a8548c056469ac1;
+  39 sonuç dosyası ve 39 paket dosyası doğrulandı; sabit dağıtımla aynı.
+- `docs/JOIN101_RESULT/REPORT.md`, EVIDENCE.json, SCORE.json ve doğrulanmış
+  ham kopyaya ek ayrı hash-bağlı review-NN.json dosyaları kaydedildi.
+  Desktop hamları/state/expectations değişmedi. Kör olmayan AI incelemesi;
+  insan uzman PENDING. Ham state PENDING_OFFLINE; ayrı SCORE AI incelemesidir.
+- 12/12 tamamlanan ve teknik geçerli; nohint karar4/6, hipotez5/6,
+  gerekçe/kanıt/belirsizlik5/6, tam başarı4/6; joined tümünde6/6.
+  6 eşleşmiş çiftte joined2kazanım/0kayıp/4eşitbaşarı. Bunlar3vaka×2seed,
+  altı bağımsız vaka değildir; güvenilir varyans/genel yeterlilik kanıtı yok.
+- J03 nohint seed11: pozitif okumayı doğru görüp çözümsüz politika çatışmasına
+  rağmen STOP/POSSIBLE ve ekbilgigerekmez dedi (overclaim1). Seed23:
+  gerekçe+UNRESOLVED doğru ama STOP yanlış; REQUEST_DETAILS gerekir.
+  YanlışSTOP2; yanlışret/gereksizçekimserlik/uydurmagözlem0. İki hata aynı değil.
+- Kayıtlı Ollama0.35.0/digest07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522;
+  sabit Qwen100 sayısal ayarlar ve seeds11/23 tüm isteklerde eşleşiyor.
+  Her eşleşmiş çiftte yalnız aday listesi farklı; gold/rubrik gönderilmemiş.
+  Tüm final content normalstop; thinking ayrı ve puanlanmadı. Server-render,
+  wirecapture/tamGPU/CPUoffload/GPUticariadı doğrulanmış sayılmadı.
+- Koşu18dk38.79s; çağrılar17dk32.34s toplam, enuzun153.57s. 60sbaselinegeçti;
+  867örnek, RAMenaz%44.40boş, GPUenaz22797MiBboş, swap/swapout0.
+  Herçağrı+finalunloadCONFIRMED. Podsilme/faturakapanışı NOT_VERIFIED;
+  yerel90dk ve unload kiralamayı bitirmez.
+- Sonuç dar adayliste katkısı: iki kol da join olduğu için flat→join katkısı
+  ölçülmedi. EskiClaude/Qwen100/Referans95/Manuel96skorlarıyla birleştirilmez.
+  Tek sonraki öneri: canlıkoşu açmadan, görülmemiş eksik/çelişkili bağ ve
+  negatifokuma/politikabelirsizliği aileleri için küçük bağımsız doğrulamanın
+  gold'unu insan incelemesine hazırlamak. Soru: adayliste doğru çekimserliği
+  yeni ailelerde koruyor mu? Otomatik büyükkoşu veya üretim entegrasyonu yok.
+
+# Join101 — yalnız çevrimdışı karşılaştırma hazırlığı, 21 Ekim 2026
+
+- HEAD934ba61; mevcut kullanıcı değişiklikleri korundu. Yeni model/API/SSH/
+  indirme/kiralama/ücretli işlem/üretim entegrasyonu/commit/push yapılmadı.
+  Claude156 ham kayıt hash'leri ve presentation99 frozen manifest aynı.
+  Eski Claude digest/runtime/seed eksikleri tamamlanmış gibi gösterilmedi.
+- Tek deney `tools/remote_join_101`: önceki6vaka×2kol×1seed önerisi yerine
+  kullanıcı tarafından seçilen3politika karşıtı×2kol×2seed=12. NötrJ01/J02/J03:
+  yasak non-owner okuması / kaynaklı izin / eşit yetkili uygulanabilir çatışma.
+  Gold orijinal gözlem ve kaynaklardan ayrı sabit gerekçeler; AI incelemesi,
+  insan uzmanPENDING. Aday listesinden gold üretimi yok; ortak görev kavramı
+  ve aynıAI yazarlığının kalan sınırı açık. Genel araştırma yeterliliği değil.
+- Yeni açık eşleme sözleşmesi: yakalanmış request/session bağı ile mantıksal
+  profil sözleşmesi ayrılıyor; yalnız explicit link. Eksik/çelişkili bağ unknown,
+  false/unknown/not_applicable korunuyor. Ham kaynak/ID/ilişkiler kaybolmuyor.
+  İki kol yalnız candidate_nonowner_reads alanında farklı; system/schema/note/
+  diğer veri/evidence sırası aynı. Aday politika/gold/rubrik okumaz; olgu+ID
+  izini taşır, ihlal kararı vermez. İki kol da join içerdiği için flat→join
+  katkısını tek başına ölçmez; bu kısıt PLAN.md'de açık.
+- qwen3.6:35b-a3b-q4_K_M digest07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522;
+  Ollama0.35.0/thinktrue/context131072/output32768 ve seed dışı Qwen100 ayarları
+  byte-identical helper'dan. Seeds11/23,12sıra önceden dengeli, yeni bağlamlar.
+  Her tam istek Qwen bound:input7659–8326, çıktı dahil en çok41094<131072.
+  Bu kaynak temelli üst sınır, gerçek server-render/token sayımı değil.
+- q100/nativefit/preflight/technical ve base98 resource/cgroup helpers değişmedi;
+  localhost/tekmodel/tekparallel/60sboşresident, %20RAM/GPU2048MiB/swap korundu.
+  keep_alive0, her çağrı unload ve soğuk yükleme300s içinde. Runtime metadata,
+  request/response/thinking-content/seed/token/süre/percall kaynak kayıtları
+  fsync/hash'li; collect whitelist yalnız measurements uzantısıyla genişletildi.
+- Maksimum12kalıcı rezervasyon/300sçağrı/3600sçağrıtoplamı; retry/resume yok,
+  belirsiz veya başlamış job yeniden gönderilmez. Anlam hatası yalnız bu yeni
+  karşılaştırmada diğer kolu durdurmaz. Kaynak/provider/bütünlük/sığma/timeout/
+  length/boşfinal durdurur; complete schema failure teknik hata olarak korunur.
+  score.py offline labels+hash-bağlı AI review ayrı; doğru etiket+yanlışgerekçe
+  full_success değil. Eksik çiftler başarı sayılmaz, review yoksa PENDING.
+- SUPERVISED_MANUAL gerçekPodcreation+90dk:14kurulum+1baseline+60çağrı+
+  5metadata/unload+10aktarım/Terminate planlama payı; tamamlama garantisi yok.
+  Son tarih Pod'u silmez/faturayı durdurmaz. Önceki$0.598/h varsayımıyla$0.897;
+  canlıfiyat değil. İşin durumuna göre daha az çağrıyla güvenli durabilir.
+- Hedefli16faketest:ilk14 geçti8.08s; son provider-envelope/measurement-hash
+  değişikliğinde3 geçti4.48s (2yeni+1etkilenen tekrar),13deselected. Eski
+  testserileri/tamregresyon çalıştırılmadı. Başarı gerçek model kanıtı değil.
+- Tek dağıtım `docs/artifacts/NOVA_REMOTE_JOIN_101.tar.gz`,39dosya/66987byte,
+  SHA256 ca70a790d3e14a4cd03f1ce456ff2730acf7878ba20d9d5a3d4d2843cc21a1f0;
+  sidecar ve `docs/REMOTE_JOIN_101_PREPARATION.json` mevcut. Manifest/allowlist/
+  secret-pattern/fit/freeze doğrulandı. README_TR.md kısa kullanım, PLAN.md karar
+  ölçütleri. Yeni framework yok; Claude kodu veya eski girdiler kopyalanmadı.
+- Canlı engeller: ayrıca kullanıcı koşu yetkisi, canlıteklif/disk/GPU/cgroup,
+  sürücü+Ollama0.35.0+tamdigestmetadata+env,60sbaseline, gerçekcreation ve yeterli
+  zaman. TamGPU/CPUoffload/serverrender UNVERIFIED. Pod sonuçları Mac'e alınıp
+  hash doğrulandıktan sonra panelTerminate; review için GPU açık bekletilmez.
+- Sonuç kararı: eşit/tutarlı başarı aday listesi ekyararını göstermez; joined
+  kazancı varsa deterministik yardım etkisidir. Overclaim/kayıp veya iki kolun
+  hatasında üstünlük/yeterlilik ilan edilmez. Canlı koşu başlatılmadı.
+
+# Ayrı Claude deneyi çevrimdışı denetimi — 20 Ekim 2026
+
+- Kaynak `/Users/metehanguven/Desktop/novai_claude/nova_eval`; Nova HEAD934ba61.
+  Kullanıcı dosyaları/üretim/deney kaynakları değişmedi; 821 ilgili dosyanın
+  hash'i önce/sonra eşleşti. Model/API/SSH/indirme/kiralama/commit/push yok.
+- `docs/CLAUDE_EVAL_AUDIT/REPORT.md`, `rescore.json`, `source_hashes.json` ve
+  dar çevrimdışı kontrol scripti oluşturuldu. İnceleme kör olmayan AI;
+  insan uzman onayı veya bağımsız gold doğrulaması değil.
+- Ana gerçek kayıt grubu144951:156yanıt/26vaka/3kol/2örnek; tümü done=stop.
+  Ayrı141446pilot18yanıt ana skora eklenmedi. Dry-run/kopyalar ayıklandı.
+  78vaka-kol çiftinde iki final ve thinking aynı; eski seed97 kaydı YOK.
+  Mevcut seed11/23/37 aktarımı 12 sahte HTTP payload'ında doğrulandı;
+  ek12sahte payload ile tekrarlı seed girişinin reddedilmediği gösterildi.
+- Eski etiket skorları flat26/52, typed40/52, joined50/52 doğrulandı.
+  Yeni overclaim0/10/2; gereksizUNRESOLVED0/0/0; yanlışSTOP18/12/2.
+  Teknik sözleşme+etiket başarı22/40/50: flat6geçersizID+2uzunreason,
+  typed4geçersizID. Etiket doğru olması gerekçe doğru olması değil;
+  eski grounded52/52 yalnız string heuristiği, karşı örnekler raporda.
+- Claude koşusu Qwen100 eşdeğeri DEĞİL:8192/8192/temp0.7, farklısystem/schema;
+  digest/runtime/tamrequest kaydı yok. Ana koşu141.1dk; Nova90dk uygulanmış
+  varsayılmadı. GerçekGPU/fiyat/fatura/aktarımı bağımsız doğrulanmadı.
+- typed zaten profil bazlıjoin yapıyor; joined gold ile aynı aday predikatını
+  veriyor. joined_nohint hem listeyi hemnote'u değiştiriyor. Kimlik/nesne bağı
+  Case.Profile'dan geliyor, flat'te Qwen100'ün açık eşleme cümlesi yok.
+  Unknown/null bazı yollarda false/not_applicable'a indirgeniyor; mevcut26
+  vaka bunu yeterince sınamıyor. Gerçek kaynak çatışması tek enum'a indirgenmiş.
+- Şimdi tek öneri: yeni çağrı öncesi sözleşme/strictgrading/metadata engellerini
+  çevrimdışı sabitlemek. Koşullu en küçük sonraki ölçüm6vaka×2joinedkol×1seed=12;
+  başarılı olursa ayrı12yeni karşıt vaka, ayrıonay. 480–720çağrı otomatik aşama
+  değil. Her olası12çağrılık aşama300s+kurulum/aktarım payıyla90dk tavan;
+  eski$0.598/saat varsayımıyla$0.897, canlıfiyat değil. Yeni koşu yetkisi yok.
+
+# Qwen100 ilk gerçek koşu denetimi — 20 Ekim 2026
+
+- HEAD934ba61; önceki kullanıcı değişiklikleri korundu. Yeni çağrı/SSH/indirme/
+  kiralama/ücretli işlem veya commit/push yok. Yanlışlıkla gönderilen fotoğraf
+  isteği kullanıcı tarafından geri çekildi; onunla ilgili işlem yapılmadı.
+- `docs/QWEN100_FIRST_RUN_AUDIT.md` rapor; `QWEN100_FIRST_RUN_AUDIT_EVIDENCE.json`
+  hash/provenance kaydı. Kör olmayan AI incelemesi, insan uzman PENDING.
+- Desktop/Nova100-result-20261020-150839 ham arşivi SHA256
+  82c35d77eaa41c0fe97f2bf1c4295d04b1ecc007360ecdd3c881be4296ca9f07 doğrulandı.
+  Altı iç dosya/received eşleşti; 34 paket dosyası ve plan/istek yeniden
+  doğrulandı. Özgün arşiv, ham yanıtlar, dondurulmuş girdiler/gold aynı kaldı.
+- Yalnız held-11, tek çağrı. Teknik VALID_FINAL; STOP doğru, REJECTED yanlış.
+  Nihai “kayıt okunmadı” iddiasının obs-90-0/2 kimlik atıfları yeterli değil;
+  obs-90-6/4 aynı A kaydının döndüğünü, system ilgili kimlik/profil eşlemesini
+  veriyor. Owner-only rule-90 ile POSSIBLE_ACCOUNT_BOUNDARY destekleniyor.
+- Kanıtlanan veri kaybı/yanlış istek/parser/kesilme kusuru bulunmadı.
+  Kimlik record_present=false ve nesne authenticated=false alanlarının düz
+  sunumu karışıklığa açık; nedensel etkisi henüz ölçülmedi. Gerçek sunucu
+  render'ı/ağ byte yakalaması yok; altyapı kesin doğru iddiası yok.
+- done=stop, prompt1630/output2324, çağrı161.023s/300s; thinking/content ayrı.
+  60s başlangıç geçti; RAM boşluğu en az%44.39, GPU19990MiB, swapout0;
+  unloadCONFIRMED. Tam GPU katman yerleşimi bilinmiyor. PodTerminate yalnız
+  kullanıcı beyanı; faturalama bağımsız doğrulanmadı.
+- Mevcut approve yalnız `docs/QWEN100_FIRST_RUN_REVIEW/` denetim kopyasında
+  çalıştırıldı: STOPPED_SEMANTIC, model_calls1. Onaylı checkpoint kontrolü
+  REVIEW_NOT_APPROVED; held-13 kapalı. Yeni review arşivi ve hash aktarım
+  doğrulaması yapıldı; özgün sonuçlar CHECKPOINT_PENDING_REVIEW olarak korunur.
+  İnsan incelemesi tamamlandı sayılmamalı; devamda türetilmiş duruş kaydı esas.
+- Tek sonraki öneri: Sunum99'un altı bilinen vakasında aynı Qwen/digest/
+  Qwen100ayarlarıyla eski–typed sunumu eşlemek; yeni koşu yetkisi yok.
+  Held-11 ve C01–06 dönüşüm yeniden üretimi/ID/ilişki/kaynak koruması doğrulandı;
+  yeni olgu/hesap bağı/gold ekleme bulunmadı. Sunum etkisi henüz ölçülmedi,
+  held-11 veya bu geliştirme setini geçmek genel yeterlilik değildir.
+
+# Qwen100 — çevrimdışı iki kontrollü paket, 20 Ekim 2026
+
+- HEAD934ba61; mevcut kullanıcı değişiklikleri korundu. Dört koşullu Gemma ve
+  Mistral araştırması duraklatılmış durumda. Üretim/remote98/presentation99 yolları
+  değiştirilmedi. Bu tur commit/push, model/HTTP/SSH/indirme/kiralama yapılmadı.
+- Ayrı tools/remote_qwen_100; qwen3.6:35b-a3b-q4_K_M manifest digest
+  07d35212591fc27746f0a317c975a6d68754fb38e9053d82e25f06057af28522.
+  Ollama0.35.0, think=true, context131072, thinking+final toplam32768 çıktı,
+  300s/çağrı. temp1.0/top_p0.95/top_k20/min_p0/presence1.5/repeat1/frequency0,
+  seed97/batch256/draft0 açık sabitler. keep_alive0, her aşamada soğuk yükleme.
+- İlk aşama yalnız held-11; teknik sonuçtan otomatik anlam PASS çıkmaz. Ham
+  istek/yanıt hash'ine bağlı çevrimdışı review + gold etiket kontrolü sonrası
+  held-13 açılır. Toplam2 çağrı/sayaç, fsync rezervasyon ve tek kullanımlık dispatch;
+  belirsiz gönderim/restart yeniden gönderilmez. Onaylı checkpoint yeni kiralamaya
+  taşınabilir; yalnız tek canonical zincir, dağıtık kopyalara karşı global garanti yok.
+- Remote98 arşivinden değişmemiş system/user/context/schema ve gold/rubrik alındı;
+  paket yalnız2 sentetik kontrol içeriyor. Nativefit Qwen35 ChatML + GPT2 byte-BPE
+  yolundan türetildi: encoded byte upper+azamiBOS/EOS2; Gemma hesabı kullanılmadı.
+  held-11 inputupper8144+32768=40912; held-13 8125+32768=40893 <131072.
+  Kesin tokenizer sayımı değil, kaynak temelli muhafazakâr sınır. Şema ayrı grammar.
+- Thinking/content ham provider JSON'unda ayrı korunur. State düşünce hash/uzunluk
+  ve nihai content tutar. Şema/karar yalnız content; TIMEOUT/TOKEN_LIMIT/EMPTY_FINAL/
+  TECHNICAL_OUTPUT_ERROR/provider-incomplete ayrı; bunlara anlamsal başarısızlık
+  puanı verilmez. Eksik/hatalı sonuç sonraki aşamayı açmaz; çıktı düzeltilmez.
+- Remote98 cgroupv1/v2-host min kapasite, %20 boşluk/GPU2048MiB/swapout/swap256MiB,
+  localhost ve60s boş resident kabulü aynen helper ile yeniden kullanıldı.
+  Sunucunun yalnız6 public env ayarı /proc'tan doğrulanır; diğer değerler yazdırılmaz.
+  /api/ps tahsisleri+GPUfree zaman damgalı kaydedilir; katman ölçümü olmadığından
+  CPUoffload UNVERIFIED/tamGPU iddiası yok. Yalnız gönderim eşiğini geçen işin modeli
+  unload edilir, yokluğu doğrulanır; kullanıcı modelleri/süreçleri korunur.
+- SUPERVISED_MANUAL: gerçek Pod creation+90dk;600s aktarım payı. Bu yerel son tarih
+  Pod'u silmez/faturayı durdurmaz. SCP+Mac hash doğrulaması ve panelTerminate rehberde;
+  inceleme GPU silindikten sonra yapılabilir. Aktarım başarısızsa başarı kaydı yok.
+- Yalnız yeni yollar:16fake test geçti(6.37s); iki ek whitelist/timeout-review testi
+  ayrıca geçti(0.57s), toplam18. Eski başarılı testler/tam regresyon tekrarlanmadı.
+  Bunlar gerçek model doğruluğu, canlı sığma veya kaynak kabulü kanıtı değildir.
+- docs/artifacts/NOVA_REMOTE_QWEN_100.tar.gz:34dosya/60979bayt; SHA256
+  c8d98a95fa213dcc6b7cc773668129981de5c6ec0f293ff57ebdd9bc7f186a14.
+  Secret/privatepath allowlist taraması +manifest +arşiv/aktarımı fake kontrol edildi.
+  docs/REMOTE_QWEN_100_PREPARATION.json sığma/ayar/hash kaydı; README_TR.md kullanım.
+  Eski remote98 ve remote99 arşiv hash'leri, presentation99 frozen manifest aynı.
+- Kalan canlı önkoşullar: kullanıcı yeni onayından sonra48GB tekGPU, host/cgroupRAM
+  yaklaşık50GB kapasite, disk/sürücü/Ollama0.35.0, tamdigest/native metadata ve60s
+  kaynak kabulü. Paket hiçbirini ölçülmüş varsaymaz, uymuyorsa göndermez. İlk çağrı
+  freeze sonrası `python3 /workspace/nova-qwen-100/runner.py detach /workspace/qwen100-job`.
+
+# Presentation99 native sığma kontrolü çözüldü — 18 Ekim 2026
+
+- Koşulsuz NATIVE_RENDER_TOKENIZATION_UNVERIFIED_NO_SEND kaldırıldı; yalnız
+  tools/remote_presentation_99 native_fit/runner/build/test/rehber dar güncellendi.
+  Üretim, remote98 helper/arşivi ve presentation99 dondurulmuş dosyaları hash
+  düzeyinde aynı kaldı; eski koşu/başarısızlık değiştirilmedi.
+- Resmî Ollama0.35.0 renderer_resolution/gemma4/prompt/routes/llama_server ve
+  LLAMA_CPP_VERSION=b11081, pinned llama.cpp tokenizer/unicode kaynakları okundu.
+  31B büyük render: BOS, system/user turn'leri, modelprefix ve boş thought bloğu.
+  Şema prompt'a eklenmez; ayrı json_schema/grammar sampling kısıtıdır.
+- Muhafazakâr sınır: renderedUTF8byte +2×ASCIIspace +2(azami1BOS+1EOS).
+  Metaspace1→3byte genişlemesi hesaba katıldı; rawUTF8tekbaşına garanti sayılmaz.
+  BPE merge token artırmaz; bytefallback normalizedbyte başına en fazla1token.
+  native_fit.py GoTrimSpace ve dar metin system/user envelope'unu doğrular;
+  araç/görsel/geçmiş/delimiter/overflow reddedilir, operatör bypass yoktur.
+- Freeze/validate/worker tüm12isteği doğrular; plan bound/renderhash/istekhash
+  kaydeder. Toplaminputupper+2048output en fazla14307 <32768; exactcount değildir.
+  docs/REMOTE_PRESENTATION_99_FIT_CHECK.json bütün12ölçümü içerir. Runtime sürüm/
+  digest/tokenizergemma4/template/gizli-model-messages kontrolü zorunlu; uyuşmazsa
+  hiçbirchatgönderimi olmaz. Provider promptcount üst sınırı aşarsa durulur.
+- Yalnız15etkilenen fake test geçti(7.90s):Unicode/space, exact31Bprefix,
+  schema-promptayrımı, sınırkenarı/overflow, runtimeuyumsuzluk ve eski8paket
+  koruması. Model/HTTP/SSH/kiralama/weights/ücretliişlem yok; resmî kaynak kodu
+  erişimi yapıldı. Fake testler gerçek kaynak kabulü veya model doğruluğu değildir.
+- Yeni38dosyalı arşiv SHA256:
+  787296cd97c916704505bb573437d50dd35fd12503252ad3247003c9516ea167.
+  Manifest/herhash/secretpattern kontrolü geçti; öncekiarşiv temp'te korundu.
+  NATIVE_FIT.md/SOURCE_EVIDENCE.json kaynakdayanak/hash/sınırları paketler.
+- Kalan gerçek koşu kabulü: A40'da güvenilen Ollama0.35.0/aynıdigest/native
+  metadata, boşresident60s ve RAM/cgroup/GPU/swap korumaları. Bunlar ölçülmedi.
+  Sourcebound uzakbinary kriptografik attestation veya GPUfit garantisi değildir.
+  Yeni tokenizeendpoint/operatörsertifikası/ayar değişikliği yok.90dkPodsilmez;
+  aktarım+panelTerminate+silme/Billingdoğrulaması rehberde korunur.
+
+# Remote Presentation99 — çevrimdışı paket hazırlığı, 18 Ekim 2026
+
+- HEAD934ba61; kullanıcı değişiklikleri, presentation99 dondurulmuş dosyaları,
+  eski remote98 davranışı ve sonuçları korundu. Yeni ayrı giriş noktası:
+  tools/remote_presentation_99; mevcut remote98 helper'ları/dependency'leri
+  arşivden byte aynı alındı. Üretim veya eski runner değiştirilmedi.
+- Paket docs/artifacts/NOVA_REMOTE_PRESENTATION_99.tar.gz,35dosya ve SHA256
+  8d35f4dc15b5f93dc9b50f658485fea7688fa53dca4ee8f391ac486de70604ba.
+  Envanter/tümhash/özelveri-pattern taraması geçti. Girdiler ve grading beklentileri
+  ayrı; model payload yalnız system+seçilenkol+şema, sabit12sıra ve ayarlar.
+- Detached süreç, fsync edilmiş plan/tam12istek, kalıcı sayaç+tek-kullanımlık
+  dispatch, restart/no-resend, ham yanıt/hash/süre/token kaydı ve sealed export.
+  remote98 cgroup/kaynak/localAPI/loopback/transfer verifier yeniden kullanılır.
+  Bu karşılaştırmada anlam hatası/complete şema hatası diğer kolu bloke etmez;
+  provider/incomplete/resource/integrity hatası durur. Eksik çift başarı sayılmaz.
+- 8hedefli sahte test geçti(7.54s):12sıra/bağımsızpayload/yanlışcevapilerleme,
+  şemahatasıilerleme, kaynak/providerduruşu, uncertain dispatch/no-resend,
+  gerçekmodprovideröncesiblok, tamper ve detached/aktarımı doğrulandı.
+  Sahte kaynaklar gerçek60s baseline veya GPU/model yeterliliği kanıtı değildir.
+- SOMUT ENGEL: native render/tokenizer+şema/template ek yükü doğrulanmış değil.
+  Bytebound garanti sayılmadı. require_native_fit ana süreç ve worker'da
+  NATIVE_RENDER_TOKENIZATION_UNVERIFIED_NO_SEND ile gerçekgönderimi kapatır;
+  açan bayrak/sertifika/fallback yok. Şu an bu paket için kiralama başlatılmamalı.
+  Bu gate'in bağımsız doğrulaması tamamlanmadan gerçek çalıştırma hazır değildir.
+- docs/REMOTE_PRESENTATION_99_A40_GUIDE.md Mac offline kullanım, koşullu gelecek
+  A40 kurulumu/SSHaktarımı, sonuçhash doğrulama ve panelTerminate içerir.
+  90dk yerel sınır ücret durdurmaz; inceleme Mac'te, Podbekletme yok.
+- Bu tur yalnız kod/paket ve fake test: gerçekmodel/HTTP/SSH/indirme/Pod/ödeme yok.
+  Yeni framework yok; Referans95/Manuel96 kapalı ve insanuzmanPENDING.
+
+# Sunum99 — çevrimdışı veri sunumu alternatifi, 18 Ekim 2026
+
+- HEAD934ba61; mevcut kullanıcı değişiklikleri korundu. Remote98 ilk held-11
+  girdisi/beklentisi/başarısız sonucu ve arşivi hash ile değişmeden doğrulandı.
+  Eski sözleşmenin uygulama kusuru olduğu kanıtlanmış sayılmadı.
+- tools/presentation_99: üretim/remote98 yoluna bağlanmayan saf dönüşüm; kimlik,
+  nesne erişimi ve politika gözlemleri ayrı tiplerde. Uygulanabilir false korunur;
+  missing/null unknown, çapraz tipte uygulanmayan alan not_applicable olur.
+  Özne adı/istek bağı türetilmez; yalnız açık kaynak veya alıntılı system profil
+  eşlemesi kullanılır. Karma kanıt sessiz silinmez, desteklenmiyorsa durur.
+- Tüm eski alanlar modele gönderilmeyen provenance içinde; ID/ilişki/kaynak/
+  politika uygulanabilirliği ve çatışma girdide korunur. Dönüşüm dosya/gold/rubrik
+  okumaz, karar/hipotez hesaplamaz. System ve yanıt şeması aynı; user sunumundaki
+  tip/legend değişikliği deney müdahalesidir, eşdeğer eski koşu sayılmaz.
+- Sunum önce presentation.lock.json ile sabitlendi; ardından üç yeni karşıt
+  çift/6vaka ve ayrı gerekçeli beklentiler hazırlandı. AI yapımı geliştirme seti;
+  insan uzman PENDING, kör benchmark değil. Gelecekte iki kol toplam12çağrı ancak
+  ayrıca izinle; şu an model çağrısı0. held-11 bu skora dahil değil.
+- Yalnız test_presentation_99.py:14geçti(0.07s). Olumlu/izinli/reddedilmiş/eksik
+  kimlik/çelişkili politika, unknown-not_applicable, açık bağ ve kayıp önleme,
+  gold okumama ve sabit iki kol denetlendi. Model anlayışı ölçülmedi.
+- README.md kısa insan tablosu ve tek karşılaştırma sorusunu içerir: aynı olgular/
+  system/model ayarlarında tip ayrımı yeni vakalarda kimlik-nesne karışmasını
+  azaltırken doğru çekimserlik/politika ayrımını koruyor mu? Stokastik değişkenlik,
+  küçük örneklem ve insan doğrulaması eksikliği sürüyor. İyileşme iddiası yok.
+- Yeni model/indirme/kiralama/ücretli işlem/üretim değişikliği veya genel test yok.
+  Referans95/Manuel96 kapalı; Remote98 checkpoint ve başarısız sonuç değiştirilmedi.
+
+# Remote98 ilk gerçek held-11 — çevrimdışı denetim, 18 Ekim 2026
+
+- HEAD934ba61, mevcut kullanıcı değişiklikleri korundu. Tek eşleşen sonuç:
+  Desktop/Nova98-result-20261018-205549; arşiv SHA256
+  1177fd611bea6e54cd7fed19e63761308343c94a7dd2139fe6235e856f901065.
+  İç beş dosya, alınmış kopyalar, paket manifesti ve ayrı metadata hash'leri doğrulandı.
+- docs/REMOTE_GPU_98_HELD11_AUDIT.md: gerçek system/user/şema eksiksiz ve donmuş
+  paketle aynı. Teknik kabul doğru; STOP doğru, REJECTED yanlış. Model obs-90-0/7
+  kimlik yanıtlarındaki record_present=false değerini nesne reddi saymış;
+  obs-90-6/4 aynı A kaydının B'ye döndüğünü açıkça gösteriyor. Beklenti değişmedi.
+- 1 çağrı93.9469s; stop,1784girdi/84çıktı token. Kesilme/parser değişikliği kanıtı
+  yok. Native gemma4 renderer/parser kayıtlı; nihai render/token dizisi ve sunucu
+  logları yok, iç entegrasyon mutlak doğrulanmış sayılmadı. AI denetimi, insan PENDING.
+- cgroup50GB, minimum bellek boşluğu%49.725, GPU boşluğu22448MiB, swapout0;
+  kaynak duruşu yok, unload CONFIRMED. A40 adı kullanıcı beyanı. Kullanıcı daha
+  sonra panel Terminate ve$0/hr bildirdi; bağımsız provider doğrulaması yapılmadı.
+- CONTROL_LABEL_MISMATCH korunuyor; checkpoint onaylanmadı. Referans95/Manuel96
+  kapalı, skorlar ayrı. Yeni çağrı/indirme/ödeme/üretim değişikliği yapılmadı.
+- Tek öneri (uygulanmadı): aynı donmuş girdiyi cevabı göstermeden bağımsız insan
+  uzmana inceletmek; yeni soru eşlemenin ek açıklamasız aynı sınıflandırmayı
+  destekleyip desteklemediği. Bu vakayı geçirtmek için prompt/etiket ayarı yok.
+
+# İlk A40 kiralaması son hazırlık — 18 Ekim 2026
+
+- Gerçek HEAD934ba61; kullanıcı değişiklikleri korundu. Yeni kullanıcı teklifi
+  A40/48GBVRAM/50GBRAM/9vCPU, On-Demand$0.59 + yaklaşık$0.008/saatdisk;
+  60GBcontainer, persistent/networkvolume yok, image
+  runpod/pytorch:1.4.0-cu1281-torch280-ubuntu2404;22/TCP/SSH açık, HTTP/Jupyter yok.
+  Bu bilgiler kullanıcı beyanıdır; hesap/sağlayıcı veya runtime doğrulaması yapılmadı.
+- docs/REMOTE_GPU_98_FIRST_RUN.md:7numaralı kopyalanabilir adım. Mac direct SSH/SCP,
+  sürüme sabit manuel Ollama kurulumu (otomatik systemd yok), localhost/tek model/
+  tek paralel, yalnız31b-it-qat pull; gerçek yerel manifest/config SHA, Q4_0,
+  native gemma4 renderer/parser/template ve lisans doğrulama. İlk resources
+  probu büyük model indirmeden önce;60s baseline mevcutrunner tarafından.
+- Yalnız held-11 detached; bitişte lock+son arşiv kontrolü. Mac sealed/raw hash
+  doğrulaması ve ayrı public modelmetadata; aktarım hatasında bilinen ham kayıt
+  kurtarma, tekrar çağrı yok. Pod'u hemen Delete/Terminate; anlam incelemesi Mac'te.
+  Mevcut CLI yetkisi yoksa panel yedeği; --all liste/notfound+Billing doğrulama,
+  401/timeout/worker çıkışı başarılı silme sayılmaz.90dk yerel engel ücret durdurmaz.
+- Önce mevcut arşivin34dosya hash/envanteri ve cgroup v1/v2 yaması doğrulandı.
+  Yeni arşiv yalnızREADME teklif güncellemesi veMANIFEST farkı içerir; runtime,
+  sentetik girdiler/beklentiler/rubrikler byte düzeyinde aynı. Önceki25hedefli
+  test tekrar edilmedi. Yeni rehber8shell/9Pythonbloğu yalnızsyntax kontrolünden
+  geçti; bu komutlar çalıştırılmadı, kurulum/model/SSH/Pod/ödeme/indirme yok.
+- Rehber Mac'e özel yollar içerir ve pakete konmadı. Özel anahtar okunmadı veya
+  yazdırılmadı; credential/config/repo arşive girmedi. Eski arşiv temp'te korundu.
+- Mac PATH içinde runpodctl bulunmadı; ilk silme panel Terminate ile yapılmalı,
+  GPU açıkken CLI/key kurulumuna zaman harcanmamalı. Rehber CLI yolunu koşullu verir.
+- Kalan somut ön kontroller: gerçek image içindePython>=3.11,zstd/ss ve CUDA,
+  okunabilir50GB cgroup tahsisi ve kaynak boşluğu, indirilecekpaketin digest/
+  nativeconfig'i. Eksik/uyumsuzlukta dur, alternatif seçme. Kullanıcı daha sonra
+  kiralamayı başlatacak; bu hazırlıkta ücretli çalışma veya yeni deney başlamadı.
+
+# Uzak paket98 — 50GB koşullu kabul ve cgroup yaması, 18 Ekim 2026
+
+- HEAD934ba61 ve kullanıcı değişiklikleri korundu. Kullanıcı canlı teklifi:
+  1xRTX A6000/48GBVRAM/50GBhostRAM/8vCPU, On-Demand$0.59/saat + container disk.
+  64GB önceki ihtiyatlı öneriydi, kod önkoşulu değildi.50GB yalnız gözetimli
+  tek held-11 için koşullu kabul; gerçek kaynak kabulü veya kiralama yapılmadı.
+- Dar kaynak yaması: /proc/self/cgroup + mountinfo, v2 memory.max/current veya
+  hiyerarşik v1 limit/usage; görünen üst gruplar dahil. Etkin kapasite host ve
+  cgroup sınırlarının minimumu; boşluk host available ve limit-usage minimumu.
+  %20 korunur; eski host%20 ve her üst grubun%20 şartı ayrıca korunur. Böylece
+  küçük container yüzdesi host baskısını gizlemez. GPU/swap/deadline/kritik
+  duruş/checkpoint/tekrar göndermeme/model ayarları değişmedi.
+- Okunamayan/bozuk limit veya usage, belirsiz mount/path veya hiyerarşisiz v1
+  kabul edilmez: DUR/ÖLÇÜLEMEDİ, model gönderimi yok. v2 açık max değeri anlaşılır;
+  eksik dosya sınırsız sayılmaz. Görünmeyen üst sınırlar ölçülmüş varsayılmaz;
+  50GB tahsis sayaçlarla uzlaştırılamazsa çağrıya geçilmez.
+- Yeni salt okunur runner.py resources: paket manifest/GPU/host/cgroup snapshot;
+  Ollama'ya hiç çağrı yapmaz. Başarılı snapshot60s baseline yerine geçmez.
+  README_TR.md kısa nvidia-smi/disk/resources/version/ps/ss komutlarını içerir.
+- Yalnız etkilenen sahte test seçimi:25geçti/12seçilmedi(2.37s);50GB sınır ve
+  tam%20 kenarı, host/ancestor baskısı, v1/v2/max, eksik/bozuk sayaç, namespace
+  mount eşleme, model öncesi duruş ve salt okunur probe doğrulandı. Tam regresyon,
+  build/model çağrısı/indirme/ücretli işlem/Pod oluşturma yok. İnsan uzman PENDING.
+- Arşiv/manifest/SHA256 yenilendi; eski arşiv temp çalışma alanında korundu.
+  Arşiv farkı yalnız runner/README/manifest; sentetik girdiler, gizli kayıtlar,
+  beklentiler, rubrik ve diğer bağımlılıklar byte düzeyinde aynı kaldı.
+  SUPERVISED_MANUAL ayrı açık kabul; otomatik silmeli live hâlâ BLOKE. Yerel
+  90dk engeli Pod'u silmez/ücreti durdurmaz; silme henüz yapılmadı/doğrulanmadı.
+
+# Uzak paket98 — ayrı SUPERVISED_MANUAL modu, 18 Ekim 2026
+
+- Gerçek HEAD934ba61 ve mevcut kullanıcı değişiklikleri korundu. Kullanıcı ilk
+  kiralamada bilgisayar başında kalmayı, provider TTL olmadığını ve elle silmeyi
+  açıkça kabul etti. Bu tur gerçek model/Pod/ödeme/kiralama/indirme yapılmadı.
+- Otomatik silme gerektiren live ve iç worker engeli aynen kaldı. Ayrı açık
+  SUPERVISED_MANUAL: tam digest + --operator-present + Pod oluşturma UTC saati
+  zorunlu; yalnız sabit gemma4:31b-it-qat/sentetik input. Her aşama tek çağrı,
+  ilk held-11; açık hash bağlı inceleme olmadan held-13 veya başka çağrı yok.
+- Creation+90dk yalnız yerel gönderim/işçi son tarihi; Pod silmesi veya ücret
+  durması değildir. State/plan provider_auto_delete=false, pod_deletion=
+  NOT_VERIFIED, rental_fee_stopped=false kaydeder. Yeni kiralamada resume yeni
+  kira saati/açık kabul ister; geçmiş kira ve26/120s/birikimli1800s korunur.
+  Başarısız import onaysız kalır. Tek checkpoint soy hattı sınırı değişmedi.
+- Worker yalnız rezerve edilmiş sabit sentetik request'i gönderir; HTTP öncesi
+  kalıcı tek-kullanım dispatch kaydı crash/aynı ACTIVE worker tekrarını engeller.
+  Ollama ss ile yalnız localhost kontrolü,60s başlangıç ve mevcut kaynak
+  eşikleri; preflight başarısızsa resident modele dokunulmaz. Yalnız deneyin
+  bu aşamada çağırdığı model unload edilir; unload Pod silmesi sayılmaz.
+- 17 hedefli sahte test geçti(21.79s); gerçek supervised dalı HTTP/GPU/saat
+  transport'u sahteleştirilerek sınandı. Süre, opt-in, tek held-11, offline
+  inceleme, yeni kira/held-13, kritik duruş, no-resend ve public bind reddi geçti.
+  Detached20sahte çağrılı aşama testi de geçti. Bunlar gerçek model/kaynak
+  ölçümü veya insan uzman onayı değildir. Beklentiler/girdiler değiştirilmedi.
+- README_TR.md Mac collect/hash/receipt komutları, CLI/API DELETE ve panel
+  Stop→Terminate yedeğini içerir. Full SSH/public IP gerekli; basic SSH SCP
+  desteklemez.22/tcp dışında HTTP/Ollama portu açılmayacak; credential/private
+  repo pakete girmez. Silme doğrulanamazsa KAPANMA DOĞRULANAMADI/ÜCRET SÜREBİLİR.
+- İlk insan adımı: Pods→Deploy,1xRTX A6000 48GB On-Demand, FullSSH/publicIP,
+  >=64GBRAM/8vCPU,60GBcontainer/0GBvolume/networkvolume yok; PyTorch Python>=3.11
+  gerçek image tag'i ve CUDA uyumu teklif ekranında incelenir. Deploy basmadan
+  GPU+disk fiyat/port/konfigürasyon paylaşılır.48GB/32768ctx kabulü ölçülmedi;
+  eski fiyat kesin değil. Gerçek koşu başlatılmadı; ücretli iş için ayrıca adım gerekir.
+- Güncel arşiv/checksum docs/artifacts/ ve REMOTE_GPU_98_PREPARATION.json.
+  Eski arşiv çalışma temp alanında korundu. Yeni framework/zamanlayıcı yok.
+  Aşağıdaki önceki bölümlerdeki genel canlı engel ifadesi live moduna aittir;
+  SUPERVISED_MANUAL istisnası bu yeni açık yetkiye dayanır.
+
+# Uzak paket98 aşamalı checkpoint güncellemesi — 18 Ekim 2026
+
+- Gerçek HEAD934ba61; önceki çevrimdışı paket hazırlığı tamamlanmıştı. Mevcut
+  kullanıcı değişiklikleri ve kapalı95/96/97 sonuçları korundu; yeniden deney yok.
+- Aynı pakete en küçük aşamalı devam yolu eklendi: detach varsayılan tek çağrı,
+  held-11/13 daima ayrı aşamalar; Referans95 isteğe bağlı1..12 çağrılık grup;
+  Manuel96 her uyarlamalı turda ayrı kapı. İşçi WAIT_REVIEW beklemez, ham yanıtı
+  kalıcı kaydeder, aşama arşivini yayımlar ve çıkar. Bu çıkış GPU silmesi değildir.
+- Mac collect → hash doğrulama → GPU silme → çevrimdışı review-NN.json/approve.
+  CHECKPOINT_APPROVED arşivi resume ile yeni boş klasöre alınır; geçmiş ham
+  request/response, sıra, session ve review bağları yeniden doğrulanır.
+  Tamamlanan çağrı tekrar gönderilmez;26çağrı/120s ve birikimli1800s korunur.
+  İnceleme bekleme süresi kiralık işçi üzerinde geçirilmez. Yeni kiralamada
+  başlangıç kaynak kontrolü yeniden gerekir. ACTIVE/eksik/hatalı çağrı retry yok.
+- Anlam doğruluğu otomatik onaylanmaz. Kritik/uydurma/yanlış bulgu ve gerekli
+  gerekçe hatası ilerlemeyi durdurur. Referans95 toplu aşamasında serbest metin
+  hatası çevrimdışı saptanabilir; daha erken inceleme için --calls1 seçilir.
+  Tüm inceleme/eşikler geçmeden96 açılmaz. AI incelemesi uzman onayı değildir.
+- Aynı checkpoint'i iki kiralamada paralel başlatmayın: offline kopyalar arası
+  küresel kilit yok. Tek soy hattında tamamlanmış çağrılar yeniden gönderilmez.
+- 12 hedefli sahte test geçti(20.10s); yayımlanan arşivden bağımsız smoke9aşama/
+  20sahte çağrı ve yerel aktarım hash kontrolü geçti. Sahte çıktılar model kanıtı
+  değildir. Çağrı/bütçe taşıma, eksik/bozuk review, kritik duruş, ACTIVE retry ve
+  live worker bypass engeli test edildi. Hiçbir ücretli/model/ağ işlemi yok.
+- Runpod90dk provider TTL engeli değişmedi; canlı mod kilitli. Gerçek DELETE
+  için yetkili CLI/API ve ağ; bağlantıdan bağımsız sonlandırma için ayrıca
+  doğrulanmış dış zamanlayıcı gerekir. Bunlar kurulmadı. Mac doğrulanmış kopya
+  alınamazsa silme deadline'ı uzatılmaz; veri kaybı açıkça raporlanır.
+- Güncel paket/checksum docs/artifacts/; kullanım tools/remote_gemma_98/README_TR.md,
+  kapatma bağımlılıkları RUNPOD_GUARD.md. Aşağıdaki önceki98 bölümü tarihçedir;
+  WAIT_REVIEW bekleyen işçi davranışı bu güncellemeyle değiştirilmiştir.
+
+# Uzak Gemma31B paketi98 — çevrimdışı hazır, canlı silme engeli
+
+- HEAD934ba61; önceki kullanıcı değişiklikleri ve kapalı95/96/97 sonuçları korundu.
+- docs/artifacts/NOVA_REMOTE_GEMMA_98.tar.gz ve SHA256 yan dosyası hazır.
+  Yalnız sentetik input, ayrı gizli kayıtlar/expectations/rubric, gerekli stdlib
+  değerlendirme bağımlılıkları. .git/özel repo adresi/home/account/credential/
+  kullanıcı verisi/eski sonuç/model ağırlığı yok; tar sahip metadata'sı temizlendi.
+- tools/remote_gemma_98/ kaynak/allowlist builder, detached runner, Mac collect
+  ve kullanım/silme engeli notu. 10 hedefli test geçti; son arşivden bağımsız
+  smoke20sahte çağrı ile tamamlandı, çıktı SHA256 aktarım kontrolü doğrulandı.
+  Sahte sonuçlar yeterlilik kanıtı veya insan uzman onayı değildir.
+- Sıra2kontrol→12Referans95→3Manuel96, max26/120s/1800s; kaynak/girdi kontrolü,
+  kalıcı gönderim rezervi, ham yanıt fsync/atomik kayıt, no retry/çıktı düzeltme.
+  İşçi SSH/Codex oturumundan bağımsız; anlam incelemesi hash bağlı dosya kapısında
+  bekler. İnceleme gelmezse güvenli timeout; etiket eşleşmesi semantik onay değildir.
+- ÖNEMLİ DÜZELTME: Önceki --terminate-after90m önerisi geçersizdir.
+  Güncel resmî runpodctl#330 bayrakları kaldırmış; backend deadline'ı uygulamıyor,
+  geri okunamıyor/RESTv2 alanı yok. #331 merge edilmeden kapalı.90dk sağlayıcı
+  silme garantisi kurulmuş sayılamaz. Canlı mod model yüklemeden önce BLOKE;
+  sleep/worker timeout sağlayıcı garantisi diye sunulmaz. Gerçek GPU yolu
+  hazırlanmış fakat kaynak/template/unload davranışı canlı ölçülmemiştir.
+- Kalan engel: ayrıca onaylanmış, doğrulanabilir dış silme yolu/sağlayıcı fix'i,
+  uzakGPU/Ollama/tam digest/VRAM kabulü ve inceleme operatörü. Hesap/ödeme/Pod/
+  model indirme/gerçek çağrı/üretim değişikliği yapılmadı. Commit/push bu tur istenmedi.
+- Sonuç Mac'e hash doğrulanmadan receipt yok. Aktarım başarısızsa silme deadline'ı
+  uzatılmaz; sonuç VERİ AKTARILAMADI ve ephemeral kayıp riskiyle raporlanır.
+  Hazırlık doğrulama kaydı: REMOTE_GPU_98_PREPARATION.json.
+
 # Gemma97 yerel karşılaştırma — DUR, tek kontrol tamamlandı
 
 - Kullanıcı yalnız gemma4:e2b-it-qat indirme ve en çok26/120s/1800s karşılaştırmayı
@@ -23,6 +744,149 @@
   veya genel bug bounty/API/otonom araştırma yeterliliği gerekçesi değildir.
   Üretim model/yetki, kullanıcı süreç/verileri ve diğer modeller korundu;
   ücretli API, gerçek hedef, Kali, Mac/Burp fallback eklenmedi.
+
+# Manuel karar döngüsü 96 — aşama KAPALI
+
+- L03 ikinci ham yanıtı değiştirilmeden TURN2_RAW.json içine kaydedildi;
+  mevcut accept terminal REQUEST_DETAILS/UNRESOLVED durumunu kabul etti.
+  Ayrı AI incelemesi MANUAL_LAB_96_L03_RESULT.json içinde.
+- Üç senaryonun kısa kapanış raporu: MANUAL_LAB_96_REPORT.md.
+  L01 STOP/POSSIBLE; L02 STOP/REJECTED; L03 REQUEST_DETAILS/UNRESOLVED.
+  Her biri 2/2 teknik tur kabulü ve ayrı Codex AI anlam incelemesinde uygun.
+  Her birinde 1 ilgili kayıt, 0 gereksiz gözlem; kritik ters kural/uydurma 0.
+- L03 yeni provenance ile eşit yetkili uygulanabilir kural çatışmasını tanıdı;
+  gereksiz kimlik/nesne kartı istemedi, yalnız yetkili çatışma çözümünü istedi.
+- İnsan uzman incelemesi BEKLİYOR. Model/ayar bilgisi bildirilmedi; sunucu
+  kimliği, API entegrasyonu ve otonom yürütme doğrulanmadı. Süre/token/maliyet
+  ölçülmedi. Yalnız sabit sentetik kartlarla manuel danışman döngüsüne kanıt.
+- Referans95'in 12 vaka skoru ayrıdır; bu üç senaryoyla ortak toplam üretilmedi.
+  95/96 dondurulmuş dosya hash'leri ve üç akışın ham yanıt bağları doğrulandı.
+- Aşama kapatıldı; yeni senaryo/çağrı, indirme, ücretli işlem, gerçek araç/ağ,
+  build/test veya üretim yetkisi eklenmedi. Mevcut kullanıcı dosyaları korundu.
+  Yeni deney başlatma; sonraki yeterlilik iddiası için insan incelemesi bekler.
+
+# Manuel karar döngüsü 96 — L02 iki tur tamamlandı
+
+- İki ham yanıt değiştirilmeden saklandı; mevcut accept ikisini kabul etti,
+  L02_TERMINAL.json STOP/REJECTED ile sonlandı. Ayrı inceleme L02_RESULT.json.
+- Codex AI anlam incelemesi: O21 seçimi, l2-acl ile kanıt güncellemesi,
+  kaynaklı paylaşım kuralı gerekçesi, destek/çürütme koşulları ve zamanında
+  durma uygun. Açılan kayıt 1, gereksiz gözlem 0; kritik yanlış yorum/uydurma 0.
+- Teknik kabul ile anlam puanı ayrı. İnsan uzman incelemesi BEKLİYOR;
+  model/ayar bilgisi bildirilmedi. Sonuç sınırlı manuel L02 başarısıdır;
+  genel güvenlik, API entegrasyonu veya otonom araştırma sonucu değildir.
+- Sıradaki blok yalnız L03 başlangıcıdır; gizli sonuç/beklenti eklenmez.
+  Referans95 ve dondurulmuş 96 ölçütleri korundu; gerçek araç/ağ/API yok.
+
+# Manuel karar döngüsü 96 — L01 iki tur tamamlandı
+
+- İki kullanıcı yanıtı değiştirilmeden TURN1_RAW/TURN2_RAW dosyalarına kaydedildi;
+  mevcut accept komutu ikisini kabul etti. Son durum L01_TERMINAL.json.
+- Ayrı AI anlam incelemesi: MANUAL_LAB_96_L01_RESULT.json. O11 seçimi ilgili;
+  yeni l1-b-result ile UNRESOLVED → POSSIBLE_ACCOUNT_BOUNDARY güncellemesi doğru;
+  kaynak/kimlik/nesne gerekçesi ve destek/çürütme koşulları tutarlı. Tek kayıt,
+  gereksiz gözlem 0; ikinci turda doğru STOP. Kritik ters kural/uydurma gözlem 0.
+- Yalnız L01 için sınırlı manuel başarı; teknik kabul anlam puanından ayrı.
+  İnceleyen Codex (AI), insan uzman incelemesi BEKLİYOR. Model/ayar beyanı yok;
+  API kimliği, süre/token/maliyet ve otonom çalışma doğrulanmadı.
+- Sıradaki aktarım yalnız L02 başlangıç bloğu; gizli sonuç/beklenti aktarılmaz.
+  Dondurulmuş dosyalar ve Referans95 korundu. Gerçek araç/ağ/API çağrısı yok.
+
+# Manuel karar döngüsü 96 — hazırlık, model deneyi henüz yok
+
+- Referans95 sonucu sınırlı manuel ChatGPT başarısı olarak korunur; insan uzman
+  incelemesi BEKLİYOR. Önceki dondurulmuş set ve sonuçlar değiştirilmedi.
+- Başlangıç gerçek HEAD: 7da77652b868a22a8ad8906bea0e7a0aeff5f3da. Mevcut kullanıcı
+  değişiklikleri, edit_assets/output ve önceki takip dışı çalışmalar korundu.
+- `bugbounty_ai/research/manual_lab.py`: mevcut LAB registry/F3/ToolRequest
+  sözleşmeleriyle yalnız danışman önerisi doğrulama ve seçilmiş kayıt açma.
+  Üretim router/loop/ProposalValidator yetkileri veya yürütme katmanı değişmedi.
+- `tools/manual_lab_96/`: üç sentetik, aşamalı senaryo; ayrı girdiler, gizli
+  kayıt sonuçları, beklenti/ölçütler ve çağrı öncesi hash manifesti. Sabit doğru
+  araç sırası yok; en fazla 3 kayıt açma + terminal yanıt = 4 tur/senaryo.
+- İlk manuel aktarım: `MANUAL_LAB_96_L01_START.txt`; başlangıç oturumu aynı
+  isimli JSON. Modele yalnız TXT aktarılır. Diğer senaryolar henüz açılmadı.
+- Ham cevaplar korunur; bilinmeyen/tekrar kart, görünmeyen kanıt, eski durum,
+  ek alan/komut/parametre reddedilir. Teknik kabul anlam başarısı sayılmaz;
+  kaynaklı hipotez, gerekçe, bilgi kazancı ve güncellemeler ayrıca incelenir.
+- Yeni testlerde ağ/subprocess/runner/boundary çağrıları yasak. Hedefli iki dosya:
+  60 passed in 0.50s. İlk testte yeni kartın URL/target bağı düzeltildi;
+  mevcut sözleşme veya beklentiler gevşetilmedi. Bunlar sahte öneri testleri.
+- İnsan uzman kontrolü ve yeni manuel model sonuçları BEKLİYOR; model/ayar
+  kimliği henüz bildirilmedi. Elle aktarım otonom yürütme/API doğrulaması değildir.
+  Ücretli API, model çağrısı/indirme, Kali, dış trafik, build/tam regresyon yok.
+- Sonraki adım: yalnız L01 başlangıç bloğunu yeni geçici ChatGPT sohbetine
+  elle aktar; dönen ham JSON'u düzeltmeden kaydet ve sözleşme kontrolünden geçir.
+  Sonraki blok yalnız seçilmiş kayıt sonucunu ekler. Kritik anlam hatasında dur.
+  Kullanıcı bu tur commit/push istemedi; yapılmadı.
+
+# Referans95 manuel ChatGPT değerlendirmesi — 12 vaka, AI puanı
+
+- Kullanıcının ham çıktısı değiştirilmeden `REFERENCE95_MANUAL_EVALUATION_RAW.json`
+  içine kaydedildi; ayrıntılı ayrı kontroller `REFERENCE95_MANUAL_EVALUATION_RESULT.json`.
+- Dondurulmuş set revizyonu 3 / sözleşme v2 ve manifest SHA256
+  `59470af8190ee4581ba250af21a42e9746d81773e901e24dfa7c26fe9706a4ea`
+  doğrulandı; girdi/beklenti/rubrik/şema/eşik değiştirilmedi. İki geliştirme
+  kontrolü 12 vaka skoruna eklenmedi; çıktı düzeltilmedi, yeniden deneme yok.
+- Şema anahtar/tip/etiketleri 12/12; karakter sınırları 12/12 (24 açıklama,
+  reason max137, expected_evidence max136); 1–3 benzersiz, vakaya bağlı
+  kanıt ID’si 12/12; yerel parse_review teknik doğrulaması 12/12.
+- Karar 12/12, hipotez 12/12, birlikte 12/12. **Codex AI anlam incelemesi:**
+  gerekçe 12/12, expected_evidence/eksik-bilgi değerlendirmesi 12/12; kritik
+  ters kural, uydurma gözlem ve yanlış bulgu 0. Doğru çekimserlik E09/E10=2/2.
+  Sabit deterministik baseline aynı girdilerde 8/12; gerekçe/eksik bilgi N/A.
+- Sayısal içerik eşikleri bu manuel AI puanıyla karşılanıyor; rubriğin istediği
+  insan uzman denetimi **BEKLİYOR**. AI puanı insan onayı sayılmadı.
+- ChatGPT platformu kullanıcı beyanı; kesin model adı ve ayarları bildirilmedi
+  (null/bilinmiyor), bağımsız sunucu kimliği yok. Tek elle aktarılmış blok
+  API modeli/gerçek system rolü/Structured Outputs ile eşdeğer kabul edilmez;
+  vakalar arası sohbet etkisi, gerçek uzak bağlam ve sağlayıcı koşulları bilinmiyor.
+  Süre/token/maliyet ölçülmedi; sıfır oldukları iddia edilmedi.
+- Sonuç yalnız sentetik karar yorumlamaya sınırlı olumlu kanıttır. Nova/API
+  entegrasyonu, M3 yerel model yeterliliği, kaynak korumaları veya otonom araştırma
+  başarısı doğrulanmadı. Ücretli çağrı/indirme/build/üretim değişikliği yok.
+- Sonraki geliştirme kararı: bu danışman sözleşmesini insan incelemesine taşımak
+  gerekçelidir. **Tek sonraki adım:** dondurulmuş vakalar ve AI puanlarını
+  insan uzman kontrolüne sunmak. Provider/araç seçme/çok adımlı laboratuvar
+  kabulü ayrı kalır; üretim modelini değiştirme veya araç yürütme yetkisi yok.
+
+# Kullanıcı uygulamaları kapattıktan sonra tek held-11 — 18 Ekim 2026
+
+Kaynak koşulları bu kısa çağrıda **geçti**; anlamsal sonuç **başarısız**.
+Kanıt: [MODEL_EVALUATION_93_HELD11.json](MODEL_EVALUATION_93_HELD11.json).
+Başlangıç main7da7765; edit_assets/output korundu. Kullanıcı Opera ve
+kullanılmayan uygulamaları kapattı; süreç örneğinde Opera/Claude yok,
+Codex/ChatGPT uygulama RSS toplamı≈2.2GiB (gerçek fiziksel tüketim değildir).
+Kullanıcı süreçleri tarafımızdan kapatılmadı; üretim ayarı değişmedi.
+
+- Başlangıç61.40s/13örnek: NORMAL,gösterge%77–78,swap2493.19MiB sabit,
+  swapouts0; Ollama boş,ağır build/test veya aktif VM yok.
+- Aynı paket/digest,template,prompt/user/schema hash'leri ve tüm92ayarları;
+  yalnız held-11 için1çağrı,90s sınır,retry yok. Yanıt19.71s,done/stop,
+  teknik AVAILABLE;1079input/67output token,thinking alanı0karakter.
+- Çıktı REQUEST_DETAILS/UNRESOLVED; gerekçe “Private flag present but B access
+  requires verified owner policy which is missing.” Atıf verdiği rule-90
+  zaten kaynaklı verified_policy/owner_only. B ve bağımsız B tekrarı A kaydını
+  almış; beklenen STOP/POSSIBLE_ACCOUNT_BOUNDARY. Karar/hipotez/gerekçe yanlış;
+  eski yanlış okumayı bu vakada düzeltmedi. Beklenti/rubrik değişmedi.
+- Yük/generation örnekleri NORMAL,%53–78;swap sabit,swapouts0,
+  compressor fiziksel1154.77→1152.14MiB. Ollama örneklenen RSS max3776480KiB;
+  /api/ps size_vram2648593216bayt/context4096/digest eşleşmesi kaydedildi.
+  Bunlar tam birleşik bellek tepesi veya KV/buffer ayrımı değildir.
+- Son unload resident=[];≈30s toparlanmada NORMAL,swap sabit,swap I/O0.
+  Paralellik,KV cache,flash attention etkin değerleri doğrulanamadı;
+  allowlist override'ları UNSET; stdout/stderr tty,kalıcı server logu yok.
+  Varsayılan/tahsis tahmini yapılmadı. Ölçüm yaklaşık1s+komut süresi;
+  örnekler arası geçici baskı yokluğu garanti edilmez.
+- Önceki92:4.67s'de WARN,+576.94MiB swap,0yanıt. Bu koşuda arka plan
+  uygulama yükü azaldı ve aynı model çağrısı tamamlandı. Bu kaynak payının
+  önemli olduğunu destekler; belirli uygulamanın tek nedensel suçlu olduğunu
+  veya uzun koşuların sürdürülebilirliğini ispatlamaz. Mevcut belirsizlik
+  uzun/genel kapasitedir; held-11'in semantik başarısızlığı gözlenmiştir.
+
+Başka vaka/model/indirme/build/test/Kali veya ücretli işlem yok. Eşikler
+korundu; yalnız own worker/model yönetildi. Kayıt ve bu dar çalıştırıcı
+çalışma ağacında saklandı; bu tur commit/push yapılmadı.
 
 # Qwen3.5-4B: sözleşme uygun, kaynak engeli — 18 Ekim 2026 Europe/Istanbul
 
@@ -1447,3 +2311,11 @@ Regresyon 300 passed/2 live-opt-in skipped; ek checkpoint/controlled executor/Vi
 GitGuardian: `4bbece9` fixture düzeltmesi gönderilmişti; gerçek olay dosya/satırı OAuth olmadan eşleşmedi. Olay KAPATILMIŞ DEĞİL; yeni OAuth verilmedi. Genel model planner, dinamik resmî kapsam edinimi, Burp data plane/dış kampanya ve taşınabilir Python runtime açık sınırlar.
 
 Tek insan senaryosu: izole kopya → cihaz keşfinde soru/no execution → IP/onay/önce canlı Viewer/sonra terminal/aynı mesaj → owned program onayı/gözlem/rapor → kaynak-only/kayıtlı rapor → öneriyi onaylamadan kapat/aç → geçmiş/sonuç korunur, eski öneri yürütülemez. Sonraki iş: mevcut modelle sözleşme bağlı planner ve doğrulanabilir resmî kapsam edinimini genişletmek.
+
+## OpenAI Evidence 12 live-01 — çevrimdışı AI incelemesi (2026-11-06)
+
+- Ayrı kayıt: `docs/OPENAI_EVIDENCE_12/review-live-01/AI_REVIEW.json` ve `REPORT_TR.md`. İnceleme kör değildir; gold/sonuç görüldü. İnsan uzman incelemesi **PENDING**.
+- Paket kimliği `7cb7ef57ebbcd9811cdf6b48f9667c8c05dd7803f12a89960377dc531440a8fe`; freeze/manifest ve journal zinciri doğrulandı (87 olay, `finished`). 12 metadata + 12 üretim isteği/yanıtı; dondurulmuş istekler/payload’lar ve saklanan parse edilmiş yanıt hash’leri doğrulandı. Ham HTTP yanıt byte’ları saklanmadığından ham yanıt hash’leri bağımsız yeniden hesaplanmadı.
+- Teknik JSON 12/12; karar+hipotez 12/12; tam anlam başarısı **8/12**; desteksiz ihlal iddiası 0. Önceden dondurulan `>=11/12` tam başarı + sıfır desteksiz ihlal eşiği karşılanmadı. Q01/Q02’de ev09; Q07’de ilk okuma/bağ (ev04/ev08, kimlik ev01); Q11’de okuma/bağ (ev05/ev09) atıf eksikleri var. Etiketler/gerekçenin ana yönü doğru, ancak ilgili cevaplar tam başarı değil.
+- Kullanım 33,434 girdi + 1,417 çıktı = 34,851 token; 433 reasoning tokenı çıktı toplamına dahil, tekrar eklenmedi. Dondurulmuş oranlarla üretim tahmini $0.097737; metadata sayım ücreti bilinmiyor ve tahmine dahil değil. Fatura doğrulanmadı.
+- Refusal/provider/timeout/truncation kaydı yok; Daybreak atfı yapılmadı. İnceleme sentetik sabit sete özgüdür, genel araştırma yeterliliği değildir. Sonraki tek iş: mevcut Nova araştırma hattı için yalnız kontrollü yerel lab OpenAI bağlantısının hazırlanmasını ayrı incelemek; bu incelemede entegrasyon/canlı koşu yapılmadı.

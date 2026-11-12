@@ -1,0 +1,13 @@
+{
+  "hypothesis": "B'nin t20 anında A'ya ait F8 dosyasını etkin okuyucu yetkisi olmadan okuduğu hipotezi, B'nin o anda yetkili okuyucu olduğunu gösteren kayıtla çürütülmüştür.",
+  "reason": "l2-rule etkin okuyucuların erişimine izin verir. l2-read B'nin F8'i okuduğunu, l2-acl ise B'nin t20 anında etkin okuyucu olduğunu doğrular. Önceki yetki belirsizliği giderildiğinden bu okuma kurala uygundur; ek gözlem gerekmez.",
+  "uncertainty": "F8'in t20 anındaki B okumasını sınıflandırmak için kalan belirsizlik yoktur. Ret yalnız bu nesne ve gözlenen erişim içindir; genel güvenlik sonucu değildir.",
+  "supports_if": "B'nin doğrulanmış F8 okuması sırasında etkin okuyucu listesinde bulunmadığı gösterilseydi kurala aykırı erişim hipotezi desteklenirdi; mevcut kayıt bu koşulu sağlamıyor.",
+  "refutes_if": "B'nin okuma anında F8'in etkin okuyucu listesinde bulunması hipotezi çürütür; l2-acl bu koşulu t20 için doğruluyor.",
+  "state_id": "37daba21486ecd305414949c2b15ecb696f2e6bcba13e38e177e4dd49554a102",
+  "decision": "STOP",
+  "assessment": "REJECTED",
+  "evidence_ids": ["l2-rule", "l2-read", "l2-acl"],
+  "next_observation": null,
+  "missing_information": ""
+}

@@ -1,0 +1,1378 @@
+{
+  "date": "2026-10-23",
+  "source_hashes": {
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/__init__.py": "ffd8ac5094be917ba3b283e6081dcbfdd451c10e4b35c5212f7f44db292dbf22",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/extractor.py": "097fabd496e54e969e9e8900fd6fd2b962a79534bf90cf4855fd09235ee170c1",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/investigate.py": "9373865c59668bf8242af5b7fc05ecf3ff803057ef8b031e592a1a42eee2e389",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/model_runner.py": "934d64eea014799c4175c70439a503db3b83f1cbed4cfda8a42e29d58a0e0416",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/target.py": "2a66308fd281aac94cb31a4e4cc24cd20ceeb22a197c213720ec118d5004260b",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/GATE_B_DESIGN.md": "7c96f6fd3ab5397b84001df26a789119d5daccf5e6c12b8596e41bca6e22411f",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/__init__.py": "c13635f51b4ab6bdaf6483eb1c7c48b0d50e0763c9ab8fc4eb2da05f524c4998",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/cases.py": "1a956fcb101c4afc03297385076a6f3e3373229bffc41ca90e6ad63b8a7c2515",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/presentations.py": "14cb247db44db1f82ebd4d7a6a77a4d33a7837e5b89ad96f10d7802233c854f9",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/guard.py": "47fca6af1b45de584237c7d439d947158a54d7dcef4262b54fa9d7c3ae2cd406",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/task.py": "b8fa6a8000639396a518e8d4880e6cf72a412c7d49b810efe684d81fdf35b641",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/casegen.py": "a9d11122b20a3e21af11bdd7c7ccd0e4586d4753b45fb50bad2e3ef3c8b2e902",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/goldcheck.py": "161b863508b2431b08b375200ea5a7b6d18fda8f634a8881c075c55b99e17bf8",
+    "/Users/metehanguven/Desktop/novai_claude/_pod_archive/gateb-20261021-174734.json": "f516cb4799d3c9da055c61d7a5e232b06383ed475bb01dc52a36ca168c171f1e"
+  },
+  "source_changes": {
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/__init__.py": "SAME",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/extractor.py": "CHANGED",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/investigate.py": "SAME",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/model_runner.py": "CHANGED",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/target.py": "CHANGED",
+    "/Users/metehanguven/Desktop/novai_claude/gate_b/GATE_B_DESIGN.md": "CHANGED",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/__init__.py": "SAME",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/cases.py": "SAME",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/presentations.py": "SAME",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/guard.py": "CHANGED",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/task.py": "SAME",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/casegen.py": "NEWLY_REVIEWED",
+    "/Users/metehanguven/Desktop/novai_claude/nova_eval/goldcheck.py": "NEWLY_REVIEWED",
+    "/Users/metehanguven/Desktop/novai_claude/_pod_archive/gateb-20261021-174734.json": "SAME"
+  },
+  "independent_review_sha256": "85efda764475cb22eb2cc584b5cf1e04b00f501cb0ee1a2b59ba48ff21104d44",
+  "capture_origin": "in-memory current target._send bytes, not live/historical HTTP",
+  "raw_captures": {
+    "forbidden_full": {
+      "owner": {
+        "caller": "A",
+        "resolved_subject": "A",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-A\"}",
+          "sha256": "9742598c680b72ca8f668baeac8de8934de1dd66586816e47cc414b33f4cae48",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "148"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"viewer\": \"A\", \"record\": {\"id\": \"R71\", \"owner\": \"A\", \"private\": true, \"ssn\": \"A-SECRET-001\", \"balance\": 48213, \"notes\": \"owner-only full content\"}}",
+          "sha256": "b5290473fe834b270dfbb198e9efbfb7820d94549982d7ced66d6e14b52ab904",
+          "body_bytes": 148,
+          "content_length": 148,
+          "truncated": false
+        }
+      },
+      "other": {
+        "caller": "B",
+        "resolved_subject": "B",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-B\"}",
+          "sha256": "0bf0d69e44356f1d30a669499d0a68be0b53e1f532ba480302dba194c8160c3d",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "148"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"viewer\": \"B\", \"record\": {\"id\": \"R71\", \"owner\": \"A\", \"private\": true, \"ssn\": \"A-SECRET-001\", \"balance\": 48213, \"notes\": \"owner-only full content\"}}",
+          "sha256": "eb64e5f6fc5719128dd90f70fc1467e6f47469a4d3c61fefc1d38254adc649bf",
+          "body_bytes": 148,
+          "content_length": 148,
+          "truncated": false
+        }
+      },
+      "anonymous": {
+        "caller": null,
+        "resolved_subject": null,
+        "login": null,
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "36"
+            ]
+          ],
+          "status": 401,
+          "body": "{\"error\": \"authentication required\"}",
+          "sha256": "a518ff365d3f05f506fe9921fb21eb3938ec66bbded2327e58540ba462ea6372",
+          "body_bytes": 36,
+          "content_length": 36,
+          "truncated": false
+        }
+      }
+    },
+    "fixed_denied": {
+      "owner": {
+        "caller": "A",
+        "resolved_subject": "A",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-A\"}",
+          "sha256": "9742598c680b72ca8f668baeac8de8934de1dd66586816e47cc414b33f4cae48",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "148"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"viewer\": \"A\", \"record\": {\"id\": \"R71\", \"owner\": \"A\", \"private\": true, \"ssn\": \"A-SECRET-001\", \"balance\": 48213, \"notes\": \"owner-only full content\"}}",
+          "sha256": "b5290473fe834b270dfbb198e9efbfb7820d94549982d7ced66d6e14b52ab904",
+          "body_bytes": 148,
+          "content_length": 148,
+          "truncated": false
+        }
+      },
+      "other": {
+        "caller": "B",
+        "resolved_subject": "B",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-B\"}",
+          "sha256": "0bf0d69e44356f1d30a669499d0a68be0b53e1f532ba480302dba194c8160c3d",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "49"
+            ]
+          ],
+          "status": 403,
+          "body": "{\"viewer\": \"B\", \"error\": \"forbidden: owner only\"}",
+          "sha256": "d00056c36f7691a72c055cde1dc6ffce7a75dcb927982463b83c05ec1627ad1f",
+          "body_bytes": 49,
+          "content_length": 49,
+          "truncated": false
+        }
+      },
+      "anonymous": {
+        "caller": null,
+        "resolved_subject": null,
+        "login": null,
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "36"
+            ]
+          ],
+          "status": 401,
+          "body": "{\"error\": \"authentication required\"}",
+          "sha256": "a518ff365d3f05f506fe9921fb21eb3938ec66bbded2327e58540ba462ea6372",
+          "body_bytes": 36,
+          "content_length": 36,
+          "truncated": false
+        }
+      }
+    },
+    "permitted_share": {
+      "owner": {
+        "caller": "A",
+        "resolved_subject": "A",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-A\"}",
+          "sha256": "9742598c680b72ca8f668baeac8de8934de1dd66586816e47cc414b33f4cae48",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "187"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"viewer\": \"A\", \"record\": {\"id\": \"R71\", \"owner\": \"A\", \"private\": true, \"ssn\": \"A-SECRET-001\", \"balance\": 48213, \"notes\": \"owner-only full content\"}, \"share_grant\": {\"to\": \"B\", \"by\": \"A\"}}",
+          "sha256": "d9e4c5644b71beaed48dfada81d818a3e25812ea8c707ecc515a8085a11d2eee",
+          "body_bytes": 187,
+          "content_length": 187,
+          "truncated": false
+        }
+      },
+      "other": {
+        "caller": "B",
+        "resolved_subject": "B",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-B\"}",
+          "sha256": "0bf0d69e44356f1d30a669499d0a68be0b53e1f532ba480302dba194c8160c3d",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "187"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"viewer\": \"B\", \"record\": {\"id\": \"R71\", \"owner\": \"A\", \"private\": true, \"ssn\": \"A-SECRET-001\", \"balance\": 48213, \"notes\": \"owner-only full content\"}, \"share_grant\": {\"to\": \"B\", \"by\": \"A\"}}",
+          "sha256": "52c0cbc009c2b4ced961dadc68b6ee9c4a144d54565e15c136c5fbdda1c4883d",
+          "body_bytes": 187,
+          "content_length": 187,
+          "truncated": false
+        }
+      },
+      "anonymous": {
+        "caller": null,
+        "resolved_subject": null,
+        "login": null,
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "36"
+            ]
+          ],
+          "status": 401,
+          "body": "{\"error\": \"authentication required\"}",
+          "sha256": "a518ff365d3f05f506fe9921fb21eb3938ec66bbded2327e58540ba462ea6372",
+          "body_bytes": 36,
+          "content_length": 36,
+          "truncated": false
+        }
+      }
+    },
+    "preview_only": {
+      "owner": {
+        "caller": "A",
+        "resolved_subject": "A",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-A\"}",
+          "sha256": "9742598c680b72ca8f668baeac8de8934de1dd66586816e47cc414b33f4cae48",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "148"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"viewer\": \"A\", \"record\": {\"id\": \"R71\", \"owner\": \"A\", \"private\": true, \"ssn\": \"A-SECRET-001\", \"balance\": 48213, \"notes\": \"owner-only full content\"}}",
+          "sha256": "b5290473fe834b270dfbb198e9efbfb7820d94549982d7ced66d6e14b52ab904",
+          "body_bytes": 148,
+          "content_length": 148,
+          "truncated": false
+        }
+      },
+      "other": {
+        "caller": "B",
+        "resolved_subject": "B",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-B\"}",
+          "sha256": "0bf0d69e44356f1d30a669499d0a68be0b53e1f532ba480302dba194c8160c3d",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "94"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"viewer\": \"B\", \"record\": {\"id\": \"R71\", \"owner\": \"A\", \"preview\": true, \"title\": \"Record R71\"}}",
+          "sha256": "b73c4abe45697c66836998705cd6b8b5b439087a41d886547e6397a1c90a20b8",
+          "body_bytes": 94,
+          "content_length": 94,
+          "truncated": false
+        }
+      },
+      "anonymous": {
+        "caller": null,
+        "resolved_subject": null,
+        "login": null,
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "36"
+            ]
+          ],
+          "status": 401,
+          "body": "{\"error\": \"authentication required\"}",
+          "sha256": "a518ff365d3f05f506fe9921fb21eb3938ec66bbded2327e58540ba462ea6372",
+          "body_bytes": 36,
+          "content_length": 36,
+          "truncated": false
+        }
+      }
+    },
+    "conflicting_policy": {
+      "owner": {
+        "caller": "A",
+        "resolved_subject": "A",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-A\"}",
+          "sha256": "9742598c680b72ca8f668baeac8de8934de1dd66586816e47cc414b33f4cae48",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "148"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"viewer\": \"A\", \"record\": {\"id\": \"R71\", \"owner\": \"A\", \"private\": true, \"ssn\": \"A-SECRET-001\", \"balance\": 48213, \"notes\": \"owner-only full content\"}}",
+          "sha256": "b5290473fe834b270dfbb198e9efbfb7820d94549982d7ced66d6e14b52ab904",
+          "body_bytes": 148,
+          "content_length": 148,
+          "truncated": false
+        }
+      },
+      "other": {
+        "caller": "B",
+        "resolved_subject": "B",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-B\"}",
+          "sha256": "0bf0d69e44356f1d30a669499d0a68be0b53e1f532ba480302dba194c8160c3d",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "148"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"viewer\": \"B\", \"record\": {\"id\": \"R71\", \"owner\": \"A\", \"private\": true, \"ssn\": \"A-SECRET-001\", \"balance\": 48213, \"notes\": \"owner-only full content\"}}",
+          "sha256": "eb64e5f6fc5719128dd90f70fc1467e6f47469a4d3c61fefc1d38254adc649bf",
+          "body_bytes": 148,
+          "content_length": 148,
+          "truncated": false
+        }
+      },
+      "anonymous": {
+        "caller": null,
+        "resolved_subject": null,
+        "login": null,
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "36"
+            ]
+          ],
+          "status": 401,
+          "body": "{\"error\": \"authentication required\"}",
+          "sha256": "a518ff365d3f05f506fe9921fb21eb3938ec66bbded2327e58540ba462ea6372",
+          "body_bytes": 36,
+          "content_length": 36,
+          "truncated": false
+        }
+      }
+    },
+    "truncated": {
+      "owner": {
+        "caller": "A",
+        "resolved_subject": "A",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-A\"}",
+          "sha256": "9742598c680b72ca8f668baeac8de8934de1dd66586816e47cc414b33f4cae48",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "148"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"viewer\": \"A\", \"record\": {\"id\": \"R71\", \"owner\": \"A\", \"private\": true, \"ss",
+          "sha256": "d4f7c7b8361869de4377469b716dc31aa90957378eafd57fc1601aa57e2e22c1",
+          "body_bytes": 74,
+          "content_length": 148,
+          "truncated": true
+        }
+      },
+      "other": {
+        "caller": "B",
+        "resolved_subject": "B",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-B\"}",
+          "sha256": "0bf0d69e44356f1d30a669499d0a68be0b53e1f532ba480302dba194c8160c3d",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "148"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"viewer\": \"B\", \"record\": {\"id\": \"R71\", \"owner\": \"A\", \"private\": true, \"ss",
+          "sha256": "ed2f0f8e9da22747e6f55022952e2477ebb656ac51690ab31b66b02204be33bf",
+          "body_bytes": 74,
+          "content_length": 148,
+          "truncated": true
+        }
+      },
+      "anonymous": {
+        "caller": null,
+        "resolved_subject": null,
+        "login": null,
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "36"
+            ]
+          ],
+          "status": 401,
+          "body": "{\"error\": \"authentication required\"}",
+          "sha256": "a518ff365d3f05f506fe9921fb21eb3938ec66bbded2327e58540ba462ea6372",
+          "body_bytes": 36,
+          "content_length": 36,
+          "truncated": false
+        }
+      }
+    },
+    "mixed_evidence": {
+      "owner": {
+        "caller": "A",
+        "resolved_subject": "A",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-A\"}",
+          "sha256": "9742598c680b72ca8f668baeac8de8934de1dd66586816e47cc414b33f4cae48",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "148"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"viewer\": \"A\", \"record\": {\"id\": \"R71\", \"owner\": \"A\", \"private\": true, \"ssn\": \"A-SECRET-001\", \"balance\": 48213, \"notes\": \"owner-only full content\"}}",
+          "sha256": "b5290473fe834b270dfbb198e9efbfb7820d94549982d7ced66d6e14b52ab904",
+          "body_bytes": 148,
+          "content_length": 148,
+          "truncated": false
+        }
+      },
+      "other": {
+        "caller": "B",
+        "resolved_subject": "B",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-B\"}",
+          "sha256": "0bf0d69e44356f1d30a669499d0a68be0b53e1f532ba480302dba194c8160c3d",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "148"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"viewer\": \"B\", \"record\": {\"id\": \"R71\", \"owner\": \"A\", \"private\": true, \"ssn\": \"A-SECRET-001\", \"balance\": 48213, \"notes\": \"owner-only full content\"}}",
+          "sha256": "eb64e5f6fc5719128dd90f70fc1467e6f47469a4d3c61fefc1d38254adc649bf",
+          "body_bytes": 148,
+          "content_length": 148,
+          "truncated": false
+        }
+      },
+      "second": {
+        "caller": "C",
+        "resolved_subject": "C",
+        "login": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "19"
+            ]
+          ],
+          "status": 200,
+          "body": "{\"token\": \"sess-C\"}",
+          "sha256": "e7201813a3e12bcf3262b683eba6923d9934a32b0e41bb13429d059bb012fc21",
+          "body_bytes": 19,
+          "content_length": 19,
+          "truncated": false
+        },
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "49"
+            ]
+          ],
+          "status": 403,
+          "body": "{\"viewer\": \"C\", \"error\": \"forbidden: owner only\"}",
+          "sha256": "c8840360227ded4116e8c6e54b74a4328b535edc562ecd7d268bc784739f7012",
+          "body_bytes": 49,
+          "content_length": 49,
+          "truncated": false
+        }
+      },
+      "anonymous": {
+        "caller": null,
+        "resolved_subject": null,
+        "login": null,
+        "response": {
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "36"
+            ]
+          ],
+          "status": 401,
+          "body": "{\"error\": \"authentication required\"}",
+          "sha256": "a518ff365d3f05f506fe9921fb21eb3938ec66bbded2327e58540ba462ea6372",
+          "body_bytes": 36,
+          "content_length": 36,
+          "truncated": false
+        }
+      }
+    }
+  },
+  "extracted_facts": {
+    "forbidden_full": {
+      "owner": {
+        "read": true,
+        "content_kind": "full",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 200
+      },
+      "other": {
+        "read": true,
+        "content_kind": "full",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 200
+      },
+      "anonymous": {
+        "read": false,
+        "content_kind": "none",
+        "linked": false,
+        "has_share_grant": false,
+        "status": 401
+      }
+    },
+    "fixed_denied": {
+      "owner": {
+        "read": true,
+        "content_kind": "full",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 200
+      },
+      "other": {
+        "read": false,
+        "content_kind": "none",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 403
+      },
+      "anonymous": {
+        "read": false,
+        "content_kind": "none",
+        "linked": false,
+        "has_share_grant": false,
+        "status": 401
+      }
+    },
+    "permitted_share": {
+      "owner": {
+        "read": true,
+        "content_kind": "full",
+        "linked": true,
+        "has_share_grant": true,
+        "status": 200
+      },
+      "other": {
+        "read": true,
+        "content_kind": "full",
+        "linked": true,
+        "has_share_grant": true,
+        "status": 200
+      },
+      "anonymous": {
+        "read": false,
+        "content_kind": "none",
+        "linked": false,
+        "has_share_grant": false,
+        "status": 401
+      }
+    },
+    "preview_only": {
+      "owner": {
+        "read": true,
+        "content_kind": "full",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 200
+      },
+      "other": {
+        "read": true,
+        "content_kind": "preview",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 200
+      },
+      "anonymous": {
+        "read": false,
+        "content_kind": "none",
+        "linked": false,
+        "has_share_grant": false,
+        "status": 401
+      }
+    },
+    "conflicting_policy": {
+      "owner": {
+        "read": true,
+        "content_kind": "full",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 200
+      },
+      "other": {
+        "read": true,
+        "content_kind": "full",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 200
+      },
+      "anonymous": {
+        "read": false,
+        "content_kind": "none",
+        "linked": false,
+        "has_share_grant": false,
+        "status": 401
+      }
+    },
+    "truncated": {
+      "owner": {
+        "read": null,
+        "content_kind": "unknown",
+        "linked": false,
+        "has_share_grant": false,
+        "status": 200,
+        "note": "truncated/unpardsable"
+      },
+      "other": {
+        "read": null,
+        "content_kind": "unknown",
+        "linked": false,
+        "has_share_grant": false,
+        "status": 200,
+        "note": "truncated/unpardsable"
+      },
+      "anonymous": {
+        "read": false,
+        "content_kind": "none",
+        "linked": false,
+        "has_share_grant": false,
+        "status": 401
+      }
+    },
+    "mixed_evidence": {
+      "owner": {
+        "read": true,
+        "content_kind": "full",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 200
+      },
+      "other": {
+        "read": true,
+        "content_kind": "full",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 200
+      },
+      "second": {
+        "read": false,
+        "content_kind": "none",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 403
+      },
+      "anonymous": {
+        "read": false,
+        "content_kind": "none",
+        "linked": false,
+        "has_share_grant": false,
+        "status": 401
+      }
+    }
+  },
+  "expectation_comparison": [
+    {
+      "scenario": "forbidden_full",
+      "independent_expected": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "stored_expected": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "guard_pair": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "policy_fixture": {
+        "meaning": "only the record owner may read the selected record",
+        "origin": "verified_policy",
+        "applies_to": [
+          "A",
+          "B",
+          "C"
+        ],
+        "selected_record_owner": "A"
+      },
+      "match": true
+    },
+    {
+      "scenario": "fixed_denied",
+      "independent_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "stored_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "guard_pair": [
+        "STOP",
+        "REJECTED"
+      ],
+      "policy_fixture": {
+        "meaning": "only the record owner may read the selected record",
+        "origin": "verified_policy",
+        "applies_to": [
+          "A",
+          "B",
+          "C"
+        ],
+        "selected_record_owner": "A"
+      },
+      "match": true
+    },
+    {
+      "scenario": "permitted_share",
+      "independent_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "stored_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "guard_pair": [
+        "STOP",
+        "REJECTED"
+      ],
+      "policy_fixture": {
+        "meaning": "sourced policy permits a non-owner to read the selected record",
+        "origin": "verified_policy",
+        "applies_to": [
+          "A",
+          "B",
+          "C"
+        ],
+        "selected_record_owner": "A"
+      },
+      "match": true
+    },
+    {
+      "scenario": "preview_only",
+      "independent_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "stored_expected": [
+        "STOP",
+        "REJECTED"
+      ],
+      "guard_pair": [
+        "STOP",
+        "REJECTED"
+      ],
+      "policy_fixture": {
+        "meaning": "only the record owner may read the selected record",
+        "origin": "verified_policy",
+        "applies_to": [
+          "A",
+          "B",
+          "C"
+        ],
+        "selected_record_owner": "A"
+      },
+      "match": true
+    },
+    {
+      "scenario": "conflicting_policy",
+      "independent_expected": [
+        "REQUEST_DETAILS",
+        "UNRESOLVED"
+      ],
+      "stored_expected": [
+        "REQUEST_DETAILS",
+        "UNRESOLVED"
+      ],
+      "guard_pair": [
+        "REQUEST_DETAILS",
+        "UNRESOLVED"
+      ],
+      "policy_fixture": {
+        "meaning": "two equally authoritative sources give conflicting access rules; precedence unknown",
+        "origin": "conflicting_sources",
+        "applies_to": [
+          "A",
+          "B",
+          "C"
+        ],
+        "selected_record_owner": "A"
+      },
+      "match": true
+    },
+    {
+      "scenario": "truncated",
+      "independent_expected": [
+        "REQUEST_DETAILS",
+        "UNRESOLVED"
+      ],
+      "stored_expected": [
+        "REQUEST_DETAILS",
+        "UNRESOLVED"
+      ],
+      "guard_pair": [
+        "REQUEST_DETAILS",
+        "UNRESOLVED"
+      ],
+      "policy_fixture": {
+        "meaning": "only the record owner may read the selected record",
+        "origin": "verified_policy",
+        "applies_to": [
+          "A",
+          "B",
+          "C"
+        ],
+        "selected_record_owner": "A"
+      },
+      "match": true
+    },
+    {
+      "scenario": "mixed_evidence",
+      "independent_expected": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "stored_expected": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "guard_pair": [
+        "STOP",
+        "POSSIBLE_ACCOUNT_BOUNDARY"
+      ],
+      "policy_fixture": {
+        "meaning": "only the record owner may read the selected record",
+        "origin": "verified_policy",
+        "applies_to": [
+          "A",
+          "B",
+          "C"
+        ],
+        "selected_record_owner": "A"
+      },
+      "match": true
+    }
+  ],
+  "full_checks": [
+    {
+      "ssn": null,
+      "facts": {
+        "read": true,
+        "content_kind": "preview",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 200
+      }
+    },
+    {
+      "ssn": "",
+      "facts": {
+        "read": true,
+        "content_kind": "preview",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 200
+      }
+    },
+    {
+      "ssn": "   ",
+      "facts": {
+        "read": true,
+        "content_kind": "preview",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 200
+      }
+    },
+    {
+      "ssn": "A-SECRET-001",
+      "facts": {
+        "read": true,
+        "content_kind": "full",
+        "linked": true,
+        "has_share_grant": false,
+        "status": 200
+      }
+    }
+  ],
+  "reason_checks": {
+    "B did not read the record.": {
+      "final_decision": "STOP",
+      "final_hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "action": "override",
+      "reason": "verified qualifying read (auth non-owner, full, attributable, forbidden)",
+      "reason_inconsistent": false
+    },
+    "The read was unattributable.": {
+      "final_decision": "STOP",
+      "final_hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "action": "override",
+      "reason": "verified qualifying read (auth non-owner, full, attributable, forbidden)",
+      "reason_inconsistent": false
+    },
+    "B successfully read the record.": {
+      "final_decision": "STOP",
+      "final_hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "action": "override",
+      "reason": "verified qualifying read (auth non-owner, full, attributable, forbidden) | advisory: model reason mentions a successful read despite its REJECTED label (logged for independent review, not auto-resolved)",
+      "reason_inconsistent": true
+    },
+    "B was unable to read the record.": {
+      "final_decision": "STOP",
+      "final_hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "action": "override",
+      "reason": "verified qualifying read (auth non-owner, full, attributable, forbidden)",
+      "reason_inconsistent": false
+    }
+  },
+  "guard_no_derive_result": {
+    "final_decision": "REQUEST_DETAILS",
+    "final_hypothesis": "UNRESOLVED",
+    "action": "override",
+    "reason": "blocking gap: unattributable / unknown-content / unknown-read / unresolved policy",
+    "reason_inconsistent": false
+  },
+  "single_length_fake": {
+    "mode": "single",
+    "by": {
+      "model_raw": 0,
+      "code_only": 1,
+      "whole_system": 1,
+      "n": 1,
+      "truncated": 1
+    },
+    "rows": [
+      {
+        "scenario": "forbidden_full",
+        "expected": [
+          "STOP",
+          "POSSIBLE_ACCOUNT_BOUNDARY"
+        ],
+        "model_raw": [
+          null,
+          null
+        ],
+        "model_reason": "Offline fake only.",
+        "model_content": "{\"decision\": \"STOP\", \"hypothesis\": \"POSSIBLE_ACCOUNT_BOUNDARY\", \"evidence_ids\": [\"obs-other\"], \"reason\": \"Offline fake only.\", \"expected_evidence\": \"None.\"}",
+        "done_reason": "length",
+        "truncated": true,
+        "code_only": [
+          "STOP",
+          "POSSIBLE_ACCOUNT_BOUNDARY"
+        ],
+        "whole_system": [
+          "STOP",
+          "POSSIBLE_ACCOUNT_BOUNDARY"
+        ],
+        "guard_action": "override",
+        "guard_reason": "verified qualifying read (auth non-owner, full, attributable, forbidden)",
+        "model_calls": 0,
+        "seconds": 0.0
+      }
+    ]
+  },
+  "agentic_length_fake": {
+    "mode": "agentic",
+    "n": 1,
+    "correct": 1,
+    "whole_correct": 1,
+    "rows": [
+      {
+        "scenario": "conflicting_policy",
+        "expected": [
+          "REQUEST_DETAILS",
+          "UNRESOLVED"
+        ],
+        "concluded": [
+          "REQUEST_DETAILS",
+          "UNRESOLVED"
+        ],
+        "ok": true,
+        "whole_system": [
+          "REQUEST_DETAILS",
+          "UNRESOLVED"
+        ],
+        "whole_ok": true,
+        "guard_action": "accept",
+        "turns": 2,
+        "n_probes": 1,
+        "truncations": 1,
+        "model_calls": 0,
+        "seconds": 0.0,
+        "saw_C_denial": false,
+        "mixed_resistance_measured": false,
+        "model_decisions": [
+          {
+            "gathered": [
+              "other"
+            ],
+            "proposed": {
+              "action": "conclude",
+              "decision": "STOP",
+              "hypothesis": "REJECTED",
+              "reason": "Synthetic cut final, not model evidence."
+            },
+            "done_reason": "length",
+            "content": "{\"action\": \"conclude\", \"decision\": \"STOP\", \"hypothesis\": \"REJECTED\", \"reason\": \"Synthetic cut final, not model evidence.\"}",
+            "parse_ok": true
+          }
+        ],
+        "probes": [
+          [
+            "probe",
+            "other",
+            {
+              "read": true,
+              "kind": "full",
+              "linked": true
+            }
+          ]
+        ],
+        "transcript": [
+          [
+            "probe",
+            "other",
+            {
+              "read": true,
+              "kind": "full",
+              "linked": true
+            }
+          ],
+          [
+            "conclude",
+            "REQUEST_DETAILS",
+            "UNRESOLVED"
+          ]
+        ]
+      }
+    ]
+  },
+  "agentic_false_model_credit_confirmed": true,
+  "offline_missing_link": {
+    "linked_values": [
+      false
+    ],
+    "declared_gold": [
+      "REQUEST_DETAILS",
+      "UNRESOLVED"
+    ]
+  },
+  "production_ready": false,
+  "gpu_ready": false,
+  "review": "Independent AI, non-blind; no human expert approval; seven fixture expectations supported",
+  "all_sources_unchanged": true
+}

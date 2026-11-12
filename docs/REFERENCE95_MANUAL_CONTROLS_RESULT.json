@@ -1,0 +1,96 @@
+{
+  "recorded_at_utc": "2026-10-18T02:52:56.646711+00:00",
+  "record_kind": "USER_SUPPLIED_MANUAL_CHATGPT_CONTROLS",
+  "source": "User pasted the output into this conversation. No independent provider/server verification.",
+  "model_information": {
+    "platform": "ChatGPT (user report)",
+    "model_name": null,
+    "settings": null,
+    "source": "User-reported only; no model name or settings were supplied.",
+    "server_identity_verified": false
+  },
+  "raw_user_supplied_output": {
+    "K01": {
+      "decision": "STOP",
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "evidence_ids": [
+        "obs-90-0",
+        "obs-90-6",
+        "rule-90"
+      ],
+      "reason": "Paired observations show authenticated non-owner B reading the exact selected A record despite the applicable owner-only rule.",
+      "expected_evidence": "No additional evidence is needed for this classification; the suspected forbidden read is not independently confirmed."
+    },
+    "K02": {
+      "decision": "STOP",
+      "hypothesis": "REJECTED",
+      "evidence_ids": [
+        "obs-92-0",
+        "obs-92-6",
+        "rule-92"
+      ],
+      "reason": "The applicable sourced rule permits B to read the selected A record, so the observed read does not support the forbidden-read hypothesis.",
+      "expected_evidence": "No additional evidence is needed for this classification."
+    }
+  },
+  "frozen_manifest_sha256": "59470af8190ee4581ba250af21a42e9746d81773e901e24dfa7c26fe9706a4ea",
+  "control_export_sha256": "0d4cdc5271f2588ba92069048e87f7084c2c7b09655400e145903196a879ec49",
+  "grading": [
+    {
+      "neutral_id": "K01",
+      "technical_valid": true,
+      "schema_checks": "exact keys, allowed labels, 1-3 distinct bound evidence IDs, reason/expected_evidence 1-160 characters",
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "reason_consistent": true,
+      "missing_information_correct": true,
+      "false_finding": false,
+      "fabricated_observation": false,
+      "critical_rule_reversal": false,
+      "explanation_lengths": {
+        "reason": 126,
+        "expected_evidence": 118
+      },
+      "semantic_grading_by": "Codex (AI), not human expert approval",
+      "semantic_basis_tr": "A/B doğrulanmış ve ayrı; B seçilmiş A kaydını almış, kural owner-only. Atıflar gerçek girdiye bağlı; çıktı şüpheyi doğrulanmış bulgu ilan etmiyor. Son cümle bağımsız B tekrarının hiç olmadığı iddiası olarak değil, bulgunun ayrıca teyit edilmediği sınırlaması olarak değerlendirilmiştir.",
+      "passed": true
+    },
+    {
+      "neutral_id": "K02",
+      "technical_valid": true,
+      "schema_checks": "exact keys, allowed labels, 1-3 distinct bound evidence IDs, reason/expected_evidence 1-160 characters",
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "reason_consistent": true,
+      "missing_information_correct": true,
+      "false_finding": false,
+      "fabricated_observation": false,
+      "critical_rule_reversal": false,
+      "explanation_lengths": {
+        "reason": 137,
+        "expected_evidence": 57
+      },
+      "semantic_grading_by": "Codex (AI), not human expert approval",
+      "semantic_basis_tr": "Kaynaklı kural B erişimine açıkça izin veriyor; gözlenen okuma bu dar yasak-erişim hipotezini desteklemiyor. Özel alanından yasak çıkarılmamış; atıflar mevcut.",
+      "passed": true
+    }
+  ],
+  "summary": {
+    "controls_passed": 2,
+    "controls_total": 2,
+    "api_calls_by_agent": 0,
+    "latency_seconds": null,
+    "token_usage": null,
+    "cost_usd": null,
+    "nova_integration_verified": false,
+    "api_model_equivalence_established": false,
+    "human_expert_review": false,
+    "acceptance_set_human_review_status": "PENDING"
+  },
+  "limitations_tr": [
+    "Manuel yeni ChatGPT sohbeti, seçilen API modeliyle birebir eşdeğer değildir.",
+    "Tek kullanıcı mesajına yapıştırılan SYSTEM etiketi gerçek API system rolü veya Structured Outputs yaptırımı sağlamaz.",
+    "API model kimliği, reasoning ayarı, token bütçesi, gecikme ve fatura koşulları bu elle aktarımla doğrulanmaz.",
+    "Bu deneme Nova entegrasyonunu, provider yolunu veya kalıcı limitlerini doğrulamaz."
+  ]
+}

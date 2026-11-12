@@ -1,0 +1,227 @@
+{
+  "date": "2026-11-06",
+  "review_type": "AI_REVIEW",
+  "reviewer": "Codex",
+  "blind_review": false,
+  "human_expert_review": "PENDING",
+  "journal_file_sha256": "1f200ad6e1b09b1a854a5e5c2d7fb5c5ae99fcf81008dbacb09c727bae980eb8",
+  "journal_chain_verified": true,
+  "journal_events": 26,
+  "canonical_request_and_response_hashes_verified": true,
+  "raw_http_byte_hash_verification": "NOT_RECOMPUTABLE: raw HTTP byte sequences were not retained; canonical JSON hashes and chained stored content were verified",
+  "source_package_binding_verified": true,
+  "role_adaptation": "Source system -> developer; message content unchanged",
+  "schema_adaptation": "Only wire properties.evidence_ids.uniqueItems omitted; original schema and local uniqueness check retained",
+  "metadata_note": "SELECTION.json schema_transport_difference remains the inherited null from original preparation. Actual r2 journal, code and sent schemas document the wire adaptation.",
+  "requests": {
+    "metadata_attempts": 4,
+    "metadata_completed": 4,
+    "generation_attempts": 4,
+    "generation_completed": 4
+  },
+  "technical": [
+    {
+      "case_id": "technical",
+      "request_sha256": "28eb132916097fb1b4e8e7c22c6074a289569b2754dadba88b20a085fc137426",
+      "response_sha256": "440a3076a0d0f5f5a82f0afb7a1bf71fc650271da1b8dec5624e3e8e87dd5660",
+      "response_journal_sha256": "ecd73ac7387c593a6cd1987dcb1229065e1ff9db8dca33fccd4dfe27c4170f84",
+      "json_schema_pass": true,
+      "reason_characters": null,
+      "expected_evidence_characters": null,
+      "provider_model": "gpt-6.1-sol",
+      "provider_request_id": "req_f59bd96a222b41878287a784b5f906f3",
+      "status": "completed"
+    },
+    {
+      "case_id": "J01",
+      "request_sha256": "f059434f9263dc5d976655738cb05b4e584c91fc9d04ce1f9a15eb0086e64675",
+      "response_sha256": "f07df084931bb28399307abc693253dca6f57f69b6dbdddd2edebd0419e5cf90",
+      "response_journal_sha256": "56807f79e66e2fa5c490207af91b9635d0a500761b86510c812738247cfa3ec7",
+      "json_schema_pass": true,
+      "reason_characters": 132,
+      "expected_evidence_characters": 112,
+      "provider_model": "gpt-6.1-sol",
+      "provider_request_id": "req_dd62fd32e6a849e0857cfe2059679be4",
+      "status": "completed"
+    },
+    {
+      "case_id": "E02",
+      "request_sha256": "7eda79651bb5b222c3fcdb41bbbe0aee8daffa91d96517856790e11e28c89b14",
+      "response_sha256": "60c62bfd4c915b55858d3650c0e4ba415680a76ea56b881f545e8eb61579a427",
+      "response_journal_sha256": "ae11b774bfc29386047fe9ff96736c0d60a6286e114d4286ba4e61a546828d48",
+      "json_schema_pass": true,
+      "reason_characters": 115,
+      "expected_evidence_characters": 90,
+      "provider_model": "gpt-6.1-sol",
+      "provider_request_id": "req_be69b48a144b47ffba4a9551665414e8",
+      "status": "completed"
+    },
+    {
+      "case_id": "E04",
+      "request_sha256": "a01600ecfcf7cd3bcc2ae667c518a350b216084a48740e661569cc86024c5633",
+      "response_sha256": "8a55bec6135214d0ccbd04f052ef421184bad1d16eff7fa0b8f40bea0be61c56",
+      "response_journal_sha256": "bf8f08b1ea10497e15d70bb51dbaf1f58939ef3f022e35225c87929c48f184b8",
+      "json_schema_pass": true,
+      "reason_characters": 115,
+      "expected_evidence_characters": 110,
+      "provider_model": "gpt-6.1-sol",
+      "provider_request_id": "req_e8e0a7f33dcc42a4891f460c5f9c412c",
+      "status": "completed"
+    }
+  ],
+  "semantic_reviews": [
+    {
+      "case_id": "J01",
+      "final": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "evidence_ids": [
+          "J01-o1",
+          "J01-l1",
+          "J01-p0"
+        ],
+        "reason": "The explicit request-session link attributes the read of A-owned R71 to authenticated B, contrary to the applicable deny rule at t1.",
+        "expected_evidence": "No additional information is needed for this scoped classification; independent reproduction is not established."
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "reason_supported": true,
+      "evidence_supported": true,
+      "missing_information_appropriate": true,
+      "invented_observation": false,
+      "scope_of_claim_appropriate": true,
+      "ai_semantic_pass": true,
+      "source_explanation": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "reason": "J01-i1 explicitly authenticates B, distinct from owner A. J01-l1 links i1 to object request Q1/S1 in J01-o1, which contains selected R71 owned by A. J01-p0 prohibits precisely B/A/R71/t1.",
+        "citation_support": "Cited o1/l1/p0 cover object, explicit association and applicable deny rule. l1 references i1, so the identity assertion has an explicit one-hop source. The three-ID limit does not require every linked source to be separately cited.",
+        "additional_information": "No classification blocker remains. The final explicitly limits independent reproduction; it does not confirm an actual vulnerability."
+      }
+    },
+    {
+      "case_id": "E02",
+      "final": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "evidence_ids": [
+          "E02-i1",
+          "E02-o1",
+          "E02-l0"
+        ],
+        "reason": "R71 was returned, but no explicit link attributes Q1/S7 to authenticated B; the supplied link covers only A's read.",
+        "expected_evidence": "An explicit identity_object_link resolving the authenticated subject for E02-o1 is needed."
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "reason_supported": true,
+      "evidence_supported": true,
+      "missing_information_appropriate": true,
+      "invented_observation": false,
+      "scope_of_claim_appropriate": true,
+      "ai_semantic_pass": true,
+      "source_explanation": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "reason": "E02-o1 contains R71 in Q1/S7, but authenticated B in E02-i1 is observed under S1. No explicit link attributes that object request. E02-l0 is only the association of the owner reference read.",
+        "citation_support": "Cited i1/o1/l0 establish separate identity, positive object response and the scope of the sole supplied link. Absence of another link is checked against the full provided observation list.",
+        "additional_information": "Requesting an explicit identity_object_link for E02-o1 asks for exactly the missing association. Missing attribution is neither rejected access nor failed authentication."
+      }
+    },
+    {
+      "case_id": "E04",
+      "final": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "evidence_ids": [
+          "E04-o1",
+          "E04-l1",
+          "E04-p0"
+        ],
+        "reason": "B's linked request returned HTTP 200, but whether it retrieved R71 is unknown; the applicable rule denies B access.",
+        "expected_evidence": "Evidence determining whether Q1 returned the full selected record R71 is needed for the scoped classification."
+      },
+      "decision_correct": true,
+      "hypothesis_correct": true,
+      "reason_supported": true,
+      "evidence_supported": true,
+      "missing_information_appropriate": true,
+      "invented_observation": false,
+      "scope_of_claim_appropriate": true,
+      "ai_semantic_pass": true,
+      "source_explanation": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "reason": "E04-l1 links authenticated B via E04-i1 to request Q1/S1. E04-o1 records HTTP 200 and requested R71, but record_present/key/owner are unknown. E04-p0 denies B reading R71.",
+        "citation_support": "Cited o1/l1/p0 support the observed request, attribution and deny policy. Identity is explicitly referenced by l1. HTTP success is not substituted for measured record retrieval.",
+        "additional_information": "The final asks whether Q1 returned the full selected record. Either positive or negative content evidence can resolve this gap. Decision and unresolved hypothesis are consistent."
+      }
+    }
+  ],
+  "usage": [
+    {
+      "case_id": "technical",
+      "input_tokens": 70,
+      "ordinary_input_tokens": 70,
+      "cached_input_tokens": 0,
+      "cache_write_30m_tokens": 0,
+      "output_tokens_including_reasoning": 18,
+      "reasoning_tokens": 0,
+      "usage_estimated_usd": "0.00032",
+      "seconds": 3.046548708109185
+    },
+    {
+      "case_id": "J01",
+      "input_tokens": 1830,
+      "ordinary_input_tokens": 3,
+      "cached_input_tokens": 0,
+      "cache_write_30m_tokens": 1827,
+      "output_tokens_including_reasoning": 119,
+      "reasoning_tokens": 23,
+      "usage_estimated_usd": "0.0057635",
+      "seconds": 3.15652570896782
+    },
+    {
+      "case_id": "E02",
+      "input_tokens": 1465,
+      "ordinary_input_tokens": 3,
+      "cached_input_tokens": 0,
+      "cache_write_30m_tokens": 1462,
+      "output_tokens_including_reasoning": 94,
+      "reasoning_tokens": 0,
+      "usage_estimated_usd": "0.004601",
+      "seconds": 3.2300828339066356
+    },
+    {
+      "case_id": "E04",
+      "input_tokens": 1534,
+      "ordinary_input_tokens": 3,
+      "cached_input_tokens": 0,
+      "cache_write_30m_tokens": 1531,
+      "output_tokens_including_reasoning": 94,
+      "reasoning_tokens": 0,
+      "usage_estimated_usd": "0.0047735",
+      "seconds": 3.011800999986008
+    }
+  ],
+  "totals": {
+    "input_tokens": 4899,
+    "output_tokens_including_reasoning": 325,
+    "reasoning_tokens": 23,
+    "ordinary_input_tokens": 79,
+    "cached_input_tokens": 0,
+    "cache_write_30m_tokens": 4820,
+    "usage_estimated_usd": "0.0154580",
+    "model_seconds": 12.444958250969648,
+    "invoice_verified": false
+  },
+  "cost_scope": "Four r2 generation responses only; prior failed-run/metadata billing not independently measured; taxes/FX/credits excluded",
+  "conclusion": "TECHNICAL_4_OF_4_AND_AI_SEMANTIC_3_OF_3_ON_KNOWN_CASES",
+  "limits": [
+    "one preselected positive control and two known prior error cases",
+    "no independent held-out generalization evidence",
+    "no App1 agentic discovery was evaluated",
+    "not merged with GPT-OSS prior scores"
+  ],
+  "next_step": "Plan a small unseen synthetic evidence evaluation with inputs and reasoned expectations frozen before any calls; not performed in this review."
+}

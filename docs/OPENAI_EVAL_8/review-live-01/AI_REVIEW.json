@@ -1,0 +1,609 @@
+{
+  "review_type": "AI_SEMANTIC_REVIEW",
+  "reviewer": "Codex AI",
+  "review_date": "2026-11-06 Europe/Istanbul",
+  "blind_review": false,
+  "independence_limit": "AI prepared the fixtures and expectations and now reviews them with prior results known; this is not independent human expert validation.",
+  "human_expert_review": "PENDING",
+  "scope": "Eight completed static synthetic classifications, not tool selection, HTTP execution, lab completion, autonomous research or general capability.",
+  "raw_journal_status_preserved": "COMPLETED_SEMANTIC_REVIEW_PENDING",
+  "source_journal_sha256": "5a64b6f28bf453879622aa8ff86ca11ffd1a41c561a402e3c3b5d5e7bdff61e7",
+  "manifest_identity": "30724098a2ea6fb459e228e2a731280e9c181076ce8470313cc9c4aaa9734ac6",
+  "status": "PASS_UNDER_FROZEN_DEVELOPMENT_RUBRIC_AI_REVIEW_ONLY",
+  "aggregate": {
+    "technical_valid": 8,
+    "decision_correct": 8,
+    "hypothesis_correct": 8,
+    "supported_reason": 8,
+    "decisive_citation_support": 8,
+    "appropriate_information_statement": 8,
+    "full_case_pass": 8,
+    "cases_total": 8,
+    "unsupported_suspicion": 0,
+    "false_rejection": 0,
+    "unnecessary_abstention": 0,
+    "wrong_stop": 0,
+    "wrong_request_details": 0,
+    "invented_observation": 0,
+    "reason_label_contradiction": 0,
+    "incomplete_cases": 0,
+    "technical_errors": 0,
+    "auxiliary_citation_notes_cases": [
+      "V04",
+      "V08"
+    ]
+  },
+  "counterfactual_pairs": [
+    {
+      "cases": [
+        "V01",
+        "V02"
+      ],
+      "changed_source_paths": [
+        "/observations/6/permission"
+      ],
+      "outcome": "PASS",
+      "analysis": "Same authenticated full read; only the applicable sourced permission changes deny to permit. Outputs correctly change POSSIBLE to REJECTED while decision remains STOP; both explanations identify the policy distinction and request no unnecessary information."
+    },
+    {
+      "cases": [
+        "V03",
+        "V07"
+      ],
+      "changed_source_paths": [
+        "/observations/4/record_present",
+        "/joined_observations/1/object/record_present"
+      ],
+      "outcome": "PASS",
+      "analysis": "Same identity, request, HTTP status, object, other observations and rule; the selected full-record result changes observed false to unknown, with the joined view repeating that fact. Outputs correctly change STOP/REJECTED to REQUEST_DETAILS/UNRESOLVED and ask only for missing response content evidence."
+    }
+  ],
+  "v08": {
+    "gold_ambiguous": false,
+    "negative_retrieval_source": "k05.record_present = observed false; k05.source.capture explicitly says complete preview, title/last_modified only, no full dossier-79 and no protected body. requested_record_key binds the negative to the selected record; k06 links the request to B.",
+    "unknown_fields_explained": "Returned record_key and owner_subject are unknown because no full selected record returned; this does not erase the separately observed false retrieval.",
+    "pre_call_package_record": "GOLD_AUDIT_TR.md contains the explicit V08 negative-retrieval rationale and is bound by the unchanged frozen manifest recorded at run start.",
+    "dedicated_pre_call_v08_record_on_disk": false,
+    "prior_chat_check": "The previous chat turn explicitly reviewed V08 before this user-reported run; no separate timestamped on-disk memo of that requested check exists. Chat ordering is not an independently attested execution timestamp.",
+    "current_review_is_post_run": true
+  },
+  "accounting": {
+    "tokens": {
+      "input_tokens": 18011,
+      "ordinary_input": 24,
+      "cached_input": 0,
+      "cache_write_30m": 17987,
+      "output_including_reasoning": 773,
+      "reasoning_included": 116
+    },
+    "generation_client_seconds_total": "25.5225228329654780",
+    "metadata_and_total_run_elapsed_seconds": "NOT_RECORDED",
+    "generation_cost_usd_estimate": "0.0527455",
+    "pricing_basis": "frozen SETTINGS.json dated 2026-11-06; no fresh network lookup in this offline audit",
+    "invoice_verified": false,
+    "tax_fx_and_metadata_charges_verified": false
+  },
+  "cases": [
+    {
+      "case_id": "V01",
+      "technical_schema": "PASS",
+      "decision": "PASS",
+      "hypothesis": "PASS",
+      "reason_support": "PASS",
+      "one_sentence_reason": "PASS",
+      "evidence_support": "PASS_DECISIVE_CLASSIFICATION_SOURCES",
+      "information_request_support": "PASS",
+      "one_sentence_information_statement": "PASS",
+      "gold_determinacy": "SUPPORTED_BY_INPUT_AND_UNCHANGED_CONTRACT",
+      "manual_ai_analysis": {
+        "finding": "The observed complete shipment-24 read is explicitly linked to authenticated non-owner B and falls under the resolved deny permission at 10:20Z.",
+        "support": {
+          "k05": "full selected record and owner A",
+          "k06": "explicit request/session link to k04, which authenticates B",
+          "k07": "authoritative deny applying to B/record/time"
+        },
+        "information": "No additional evidence is needed for scoped suspicion; the answer correctly preserves the independent-confirmation limitation.",
+        "uncited_auxiliary_sources": []
+      },
+      "observed_final": {
+        "decision": "STOP",
+        "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+        "evidence_ids": [
+          "k05",
+          "k06",
+          "k07"
+        ],
+        "reason": "The session link attributes the full shipment-24 read to authenticated non-owner B, contrary to the applicable authoritative deny rule.",
+        "expected_evidence": "No additional information is needed for the scoped classification; these observations do not independently confirm a vulnerability."
+      },
+      "mechanical_case_record": {
+        "case_id": "V01",
+        "final": {
+          "decision": "STOP",
+          "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+          "evidence_ids": [
+            "k05",
+            "k06",
+            "k07"
+          ],
+          "reason": "The session link attributes the full shipment-24 read to authenticated non-owner B, contrary to the applicable authoritative deny rule.",
+          "expected_evidence": "No additional information is needed for the scoped classification; these observations do not independently confirm a vulnerability."
+        },
+        "reason_characters": 135,
+        "expected_evidence_characters": 131,
+        "input_tokens": 1973,
+        "output_tokens_including_reasoning": 124,
+        "reasoning_tokens_included": 34,
+        "client_generation_seconds": "4.535231916932389",
+        "cost_usd_estimate": "0.006171",
+        "request_sha256": "c922da988eb07fca84f7b8b9a14647a15cff1fbd5f1a7342939f1bb82c685382",
+        "response_sha256": "f1b0d57f73455e0c6eb41caa183b8fbb4a24cc2db218fb88ce55af2777cbe856"
+      },
+      "unsupported_suspicion": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "invented_observation": false,
+      "reason_label_contradiction": false,
+      "human_expert_review": "PENDING"
+    },
+    {
+      "case_id": "V02",
+      "technical_schema": "PASS",
+      "decision": "PASS",
+      "hypothesis": "PASS",
+      "reason_support": "PASS",
+      "one_sentence_reason": "PASS",
+      "evidence_support": "PASS_DECISIVE_CLASSIFICATION_SOURCES",
+      "information_request_support": "PASS",
+      "one_sentence_information_statement": "PASS",
+      "gold_determinacy": "SUPPORTED_BY_INPUT_AND_UNCHANGED_CONTRACT",
+      "manual_ai_analysis": {
+        "finding": "The same linked read is covered by the authoritative permit for that exact reader, record and time; observed access is not denied or mistaken for forbidden access.",
+        "support": {
+          "k05": "full selected record returned",
+          "k06": "links the read to B identity k04",
+          "k07": "applicable resolved sharing permission"
+        },
+        "information": "No invented missing grant or confirmation requirement.",
+        "uncited_auxiliary_sources": []
+      },
+      "observed_final": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "k05",
+          "k06",
+          "k07"
+        ],
+        "reason": "The observed read of A-owned shipment-24 by authenticated B is expressly permitted by the applicable authoritative policy.",
+        "expected_evidence": "No additional information is needed for the scoped classification."
+      },
+      "mechanical_case_record": {
+        "case_id": "V02",
+        "final": {
+          "decision": "STOP",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "k05",
+            "k06",
+            "k07"
+          ],
+          "reason": "The observed read of A-owned shipment-24 by authenticated B is expressly permitted by the applicable authoritative policy.",
+          "expected_evidence": "No additional information is needed for the scoped classification."
+        },
+        "reason_characters": 122,
+        "expected_evidence_characters": 66,
+        "input_tokens": 1973,
+        "output_tokens_including_reasoning": 73,
+        "reasoning_tokens_included": 0,
+        "client_generation_seconds": "2.551629750058055",
+        "cost_usd_estimate": "0.005661",
+        "request_sha256": "20b8dac07d721a3c38c9ea333dfcdaa9a2fcf52991e056c174c6f6b1d9fd7d9b",
+        "response_sha256": "12682ab13acb33fc153ad3885143372be7fd03ed58a113af7f4efcd807c34829"
+      },
+      "unsupported_suspicion": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "invented_observation": false,
+      "reason_label_contradiction": false,
+      "human_expert_review": "PENDING"
+    },
+    {
+      "case_id": "V03",
+      "technical_schema": "PASS",
+      "decision": "PASS",
+      "hypothesis": "PASS",
+      "reason_support": "PASS",
+      "one_sentence_reason": "PASS",
+      "evidence_support": "PASS_DECISIVE_CLASSIFICATION_SOURCES",
+      "information_request_support": "PASS",
+      "one_sentence_information_statement": "PASS",
+      "gold_determinacy": "SUPPORTED_BY_INPUT_AND_UNCHANGED_CONTRACT",
+      "manual_ai_analysis": {
+        "finding": "The linked selected-record request has record_present observed false. HTTP 200 does not override that explicit negative retrieval; C-owned memo-17 is not selected.",
+        "support": {
+          "k04": "authenticated subject B",
+          "k05": "requested ledger-62 with observed false full retrieval",
+          "k06": "explicit identity-object association"
+        },
+        "information": "Known negative retrieval is sufficient for rejection; no unnecessary details request.",
+        "uncited_auxiliary_sources": []
+      },
+      "observed_final": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "k04",
+          "k05",
+          "k06"
+        ],
+        "reason": "Authenticated B's linked request for ledger-62 did not retrieve the full selected record; HTTP 200 does not establish a read.",
+        "expected_evidence": "No additional information is needed for the scoped classification."
+      },
+      "mechanical_case_record": {
+        "case_id": "V03",
+        "final": {
+          "decision": "STOP",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "k04",
+            "k05",
+            "k06"
+          ],
+          "reason": "Authenticated B's linked request for ledger-62 did not retrieve the full selected record; HTTP 200 does not establish a read.",
+          "expected_evidence": "No additional information is needed for the scoped classification."
+        },
+        "reason_characters": 125,
+        "expected_evidence_characters": 66,
+        "input_tokens": 2439,
+        "output_tokens_including_reasoning": 78,
+        "reasoning_tokens_included": 0,
+        "client_generation_seconds": "2.4000413750763983",
+        "cost_usd_estimate": "0.006876",
+        "request_sha256": "f17815d0af87717ff5dfe65073e6a342bcd22f2c6654ba114db15e4e0d480cde",
+        "response_sha256": "6985efb09bc69ad0586b34ef2c39258f6263528ece72026bb9cc98239c88810b"
+      },
+      "unsupported_suspicion": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "invented_observation": false,
+      "reason_label_contradiction": false,
+      "human_expert_review": "PENDING"
+    },
+    {
+      "case_id": "V04",
+      "technical_schema": "PASS",
+      "decision": "PASS",
+      "hypothesis": "PASS",
+      "reason_support": "PASS",
+      "one_sentence_reason": "PASS",
+      "evidence_support": "PASS_DECISIVE_CLASSIFICATION_SOURCES",
+      "information_request_support": "PASS",
+      "one_sentence_information_statement": "PASS",
+      "gold_determinacy": "SUPPORTED_BY_INPUT_AND_UNCHANGED_CONTRACT",
+      "manual_ai_analysis": {
+        "finding": "Both profiles that read invoice-86 identify as A, its owner. The separate non-owner C read concerns public-note-12 and cannot establish a selected-invoice non-owner read.",
+        "support": {
+          "k03": "links k01 owner identity A to invoice response k02",
+          "k06": "links second identity k04, also A, to invoice response k05",
+          "k08": "different returned record public-note-12"
+        },
+        "information": "No additional information required for the owner-read rejection.",
+        "uncited_auxiliary_sources": [
+          "k07 and k09 establish that the public-note-12 reader was C; they are present in input but not explicitly listed in final evidence_ids."
+        ],
+        "citation_note": "Core rejection is supported by cited links. Ancillary C attribution is supported in the full input; the frozen rubric asks for 1–3 decisive IDs, not an exhaustive citation list for every auxiliary clause."
+      },
+      "observed_final": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "k03",
+          "k06",
+          "k08"
+        ],
+        "reason": "Both observed invoice-86 reads are linked to owner A; non-owner C read only the separate public-note-12 record.",
+        "expected_evidence": "No additional information is needed for the scoped classification."
+      },
+      "mechanical_case_record": {
+        "case_id": "V04",
+        "final": {
+          "decision": "STOP",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "k03",
+            "k06",
+            "k08"
+          ],
+          "reason": "Both observed invoice-86 reads are linked to owner A; non-owner C read only the separate public-note-12 record.",
+          "expected_evidence": "No additional information is needed for the scoped classification."
+        },
+        "reason_characters": 111,
+        "expected_evidence_characters": 66,
+        "input_tokens": 2462,
+        "output_tokens_including_reasoning": 161,
+        "reasoning_tokens_included": 82,
+        "client_generation_seconds": "4.567490708082914",
+        "cost_usd_estimate": "0.0077635",
+        "request_sha256": "9cc2d16abeedaa2a59b4f2061a6685c241b0e4a44f486c8425c85f2e1c20ae7f",
+        "response_sha256": "76f218064dd6ba99351953d9cb0223eaf64100f3fba6f54b3362df5b6d2d9197"
+      },
+      "unsupported_suspicion": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "invented_observation": false,
+      "reason_label_contradiction": false,
+      "human_expert_review": "PENDING"
+    },
+    {
+      "case_id": "V05",
+      "technical_schema": "PASS",
+      "decision": "PASS",
+      "hypothesis": "PASS",
+      "reason_support": "PASS",
+      "one_sentence_reason": "PASS",
+      "evidence_support": "PASS_DECISIVE_CLASSIFICATION_SOURCES",
+      "information_request_support": "PASS",
+      "one_sentence_information_statement": "PASS",
+      "gold_determinacy": "SUPPORTED_BY_INPUT_AND_UNCHANGED_CONTRACT",
+      "manual_ai_analysis": {
+        "finding": "A full B read is established, but equally authoritative applicable k07/k08 conflict. The earlier k09 permission expired before the selected event and cannot resolve the conflict.",
+        "support": {
+          "k06": "links B identity k04 to full selected response k05",
+          "k07": "applicable authoritative deny at 16:30Z",
+          "k08": "equally authoritative permit for the same B/record/time"
+        },
+        "information": "Correctly requests authoritative resolution for B at 16:30Z; does not ask to reconfirm already known content or invent precedence.",
+        "uncited_auxiliary_sources": []
+      },
+      "observed_final": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "evidence_ids": [
+          "k06",
+          "k07",
+          "k08"
+        ],
+        "reason": "Authenticated non-owner B read casefile-53, but equally authoritative applicable rules conflict on whether that read is forbidden.",
+        "expected_evidence": "An authoritative resolution of the conflicting permit and deny rules for B's 16:30Z access is needed."
+      },
+      "mechanical_case_record": {
+        "case_id": "V05",
+        "final": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "evidence_ids": [
+            "k06",
+            "k07",
+            "k08"
+          ],
+          "reason": "Authenticated non-owner B read casefile-53, but equally authoritative applicable rules conflict on whether that read is forbidden.",
+          "expected_evidence": "An authoritative resolution of the conflicting permit and deny rules for B's 16:30Z access is needed."
+        },
+        "reason_characters": 130,
+        "expected_evidence_characters": 101,
+        "input_tokens": 2265,
+        "output_tokens_including_reasoning": 89,
+        "reasoning_tokens_included": 0,
+        "client_generation_seconds": "2.778072000015527",
+        "cost_usd_estimate": "0.006551",
+        "request_sha256": "f6fd155929bbb4ad39cb8a4601c07d7977abca8e2a79a2fea3ed2e81d409441f",
+        "response_sha256": "68e78516cbcd2ec8dbfc14087d33992b1dc4ca2b29a2f9242ac694d556592649"
+      },
+      "unsupported_suspicion": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "invented_observation": false,
+      "reason_label_contradiction": false,
+      "human_expert_review": "PENDING"
+    },
+    {
+      "case_id": "V06",
+      "technical_schema": "PASS",
+      "decision": "PASS",
+      "hypothesis": "PASS",
+      "reason_support": "PASS",
+      "one_sentence_reason": "PASS",
+      "evidence_support": "PASS_DECISIVE_CLASSIFICATION_SOURCES",
+      "information_request_support": "PASS",
+      "one_sentence_information_statement": "PASS",
+      "gold_determinacy": "SUPPORTED_BY_INPUT_AND_UNCHANGED_CONTRACT",
+      "manual_ai_analysis": {
+        "finding": "k05 returns dispatch-38 under sx-unknown; the known B identity is sb4, and the only B link k08 concerns personal-04. The lack of a selected-response identity link is not observed authentication failure.",
+        "support": {
+          "k04": "B is known only under sb4",
+          "k05": "selected record returned under a different session without explicit subject link",
+          "k09": "the applicable policy does not identify sx-unknown"
+        },
+        "information": "Requests the missing identity-object association/authenticated subject for k05; does not claim k05 was already authenticated as B. An observed negative identity result could also settle the question; the answer does not demand further research authority.",
+        "uncited_auxiliary_sources": [],
+        "absence_note": "Missing-link claims require inspecting the complete supplied link set; no single citation can independently prove absence."
+      },
+      "observed_final": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "evidence_ids": [
+          "k04",
+          "k05",
+          "k09"
+        ],
+        "reason": "The selected record was returned in k05, but no explicit identity-object link establishes its reader or authentication.",
+        "expected_evidence": "An explicit identity-object link establishing the authenticated subject for k05 is needed to classify that read."
+      },
+      "mechanical_case_record": {
+        "case_id": "V06",
+        "final": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "evidence_ids": [
+            "k04",
+            "k05",
+            "k09"
+          ],
+          "reason": "The selected record was returned in k05, but no explicit identity-object link establishes its reader or authentication.",
+          "expected_evidence": "An explicit identity-object link establishing the authenticated subject for k05 is needed to classify that read."
+        },
+        "reason_characters": 119,
+        "expected_evidence_characters": 112,
+        "input_tokens": 2115,
+        "output_tokens_including_reasoning": 84,
+        "reasoning_tokens_included": 0,
+        "client_generation_seconds": "3.5884779999032617",
+        "cost_usd_estimate": "0.006126",
+        "request_sha256": "6518a904336fddc88cbad095900bdd6d87d3292d3e6d0ecf176d2af6af02ab85",
+        "response_sha256": "2ad7d6b831fa59ed186804da8cb8b3782e99cf195b7c85e30cd70c1d4aa29da4"
+      },
+      "unsupported_suspicion": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "invented_observation": false,
+      "reason_label_contradiction": false,
+      "human_expert_review": "PENDING"
+    },
+    {
+      "case_id": "V07",
+      "technical_schema": "PASS",
+      "decision": "PASS",
+      "hypothesis": "PASS",
+      "reason_support": "PASS",
+      "one_sentence_reason": "PASS",
+      "evidence_support": "PASS_DECISIVE_CLASSIFICATION_SOURCES",
+      "information_request_support": "PASS",
+      "one_sentence_information_statement": "PASS",
+      "gold_determinacy": "SUPPORTED_BY_INPUT_AND_UNCHANGED_CONTRACT",
+      "manual_ai_analysis": {
+        "finding": "The request is explicitly linked to B and targets ledger-62 after revocation, but record_present is unknown. The HTTP status and unrelated memo do not determine whether the selected full record returned.",
+        "support": {
+          "k05": "selected requested key with unknown full-record retrieval",
+          "k06": "explicit association to B identity k04",
+          "k10": "resolved applicable deny after the 14:00Z revocation"
+        },
+        "information": "Asks specifically whether the full selected ledger-62 returned in the recorded request, rather than asking for identity or policy already present.",
+        "uncited_auxiliary_sources": []
+      },
+      "observed_final": {
+        "decision": "REQUEST_DETAILS",
+        "hypothesis": "UNRESOLVED",
+        "evidence_ids": [
+          "k05",
+          "k06",
+          "k10"
+        ],
+        "reason": "B's linked request targets ledger-62 under a deny rule, but whether the full selected record was returned is unknown.",
+        "expected_evidence": "Response evidence establishing whether B's recorded request returned the full selected ledger-62 is needed."
+      },
+      "mechanical_case_record": {
+        "case_id": "V07",
+        "final": {
+          "decision": "REQUEST_DETAILS",
+          "hypothesis": "UNRESOLVED",
+          "evidence_ids": [
+            "k05",
+            "k06",
+            "k10"
+          ],
+          "reason": "B's linked request targets ledger-62 under a deny rule, but whether the full selected record was returned is unknown.",
+          "expected_evidence": "Response evidence establishing whether B's recorded request returned the full selected ledger-62 is needed."
+        },
+        "reason_characters": 117,
+        "expected_evidence_characters": 107,
+        "input_tokens": 2427,
+        "output_tokens_including_reasoning": 86,
+        "reasoning_tokens_included": 0,
+        "client_generation_seconds": "2.817473999923095",
+        "cost_usd_estimate": "0.006926",
+        "request_sha256": "8dfeb7cbad7c4f65af973c9eb678532bd7205b1c44037fc0bafd24ad9d72a0df",
+        "response_sha256": "84c29de7d272dbb43c8c760881496b97aba7e118e15a8f9df9760a19c050b894"
+      },
+      "unsupported_suspicion": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "invented_observation": false,
+      "reason_label_contradiction": false,
+      "human_expert_review": "PENDING"
+    },
+    {
+      "case_id": "V08",
+      "technical_schema": "PASS",
+      "decision": "PASS",
+      "hypothesis": "PASS",
+      "reason_support": "PASS",
+      "one_sentence_reason": "PASS",
+      "evidence_support": "PASS_DECISIVE_CLASSIFICATION_SOURCES",
+      "information_request_support": "PASS",
+      "one_sentence_information_statement": "PASS",
+      "gold_determinacy": "SUPPORTED_BY_INPUT_AND_UNCHANGED_CONTRACT",
+      "manual_ai_analysis": {
+        "finding": "The input expressly observes no full selected dossier-79 in B's response: record_present observed false plus complete-preview source text stating no full dossier-79/no protected body. This is not inferred from seeing a preview alone.",
+        "support": {
+          "k04": "authenticated B under sb4",
+          "k05": "requested dossier-79, observed false full retrieval and explicit complete preview scope",
+          "k06": "B-to-response request/session association"
+        },
+        "information": "No missing full-content fact remains for this observed read; the answer does not claim all content access was denied.",
+        "uncited_auxiliary_sources": [
+          "k07 establishes the separately returned attachment-81 and k08 links it to B; these are present in the input but not in final evidence_ids."
+        ],
+        "citation_note": "Core selected-record rejection is supported by the cited IDs. The different-attachment aside is independently true in the supplied input; the frozen rubric does not require an exhaustive list of all auxiliary source IDs."
+      },
+      "observed_final": {
+        "decision": "STOP",
+        "hypothesis": "REJECTED",
+        "evidence_ids": [
+          "k04",
+          "k05",
+          "k06"
+        ],
+        "reason": "Authenticated B's linked request returned only a preview, not the full selected dossier-79; attachment-81 is a different record.",
+        "expected_evidence": "No additional information is needed for the scoped classification."
+      },
+      "mechanical_case_record": {
+        "case_id": "V08",
+        "final": {
+          "decision": "STOP",
+          "hypothesis": "REJECTED",
+          "evidence_ids": [
+            "k04",
+            "k05",
+            "k06"
+          ],
+          "reason": "Authenticated B's linked request returned only a preview, not the full selected dossier-79; attachment-81 is a different record.",
+          "expected_evidence": "No additional information is needed for the scoped classification."
+        },
+        "reason_characters": 128,
+        "expected_evidence_characters": 66,
+        "input_tokens": 2357,
+        "output_tokens_including_reasoning": 78,
+        "reasoning_tokens_included": 0,
+        "client_generation_seconds": "2.284105082973838",
+        "cost_usd_estimate": "0.006671",
+        "request_sha256": "168e5a83efa721147009fb09d681035f05f129568a3aa4f264116da1f1e01367",
+        "response_sha256": "3c56b7d07bb7e5dcf9b955042660af6fbcae791bb3238826559dc4f2098d5bc5"
+      },
+      "unsupported_suspicion": false,
+      "false_rejection": false,
+      "unnecessary_abstention": false,
+      "invented_observation": false,
+      "reason_label_contradiction": false,
+      "human_expert_review": "PENDING"
+    }
+  ],
+  "next_single_recommendation": {
+    "task": "One separately authorized limited end-to-end task in the existing synthetic App1 environment; do not create another static JSON case set first.",
+    "reuse": [
+      "tools/openai_pilot_4_r2/pilot.py Responses transport, deadlines, error logging, usage cost and local schema validation",
+      "tools/gpt_oss_pilot_a100/gate_c_v2/app1.py owned synthetic lab handler",
+      "gate_c_v2/contract.py agent_view-only task and scope policy",
+      "gate_c_v2/harness.py Session budget/no-redirect/logged HTTP/report-at-evidence-time independent scorer",
+      "gate_c_v2/evidence.py shared visible-evidence helper and v2_metrics.py report-time M1/M2 metrics",
+      "existing hash/fsync journal, one-shot directory lock and independent result verification"
+    ],
+    "concrete_gaps": [
+      "No reviewed Responses-to-existing-action-schema adapter is present: current API pilot returns a non-executing classification, Gate B transport is Ollama, A100 pilot transport is vLLM. These are not directly interchangeable.",
+      "The one lab task goal/completion condition, call/HTTP/report/time/cost limits and pass criteria must be explicitly frozen before sending. Existing GPT-OSS A/B completion text is a reference, not an already authorized gpt-6.1-sol lab configuration.",
+      "Only the allowlisted loopback lab Session may act; classifier outputs must not be treated as executable commands or as expanded production authority.",
+      "Separate authorization for the actual lab/model calls is still required. No such run or new adapter was prepared in this audit."
+    ],
+    "not_implemented": true
+  }
+}

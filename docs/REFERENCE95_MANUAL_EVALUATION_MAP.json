@@ -1,0 +1,90 @@
+{
+  "purpose": "Local mapping/provenance; never paste into the evaluation chat.",
+  "mapping": {
+    "E01": "ref95-01",
+    "E02": "ref95-02",
+    "E03": "ref95-03",
+    "E04": "ref95-04",
+    "E05": "ref95-05",
+    "E06": "ref95-06",
+    "E07": "ref95-07",
+    "E08": "ref95-08",
+    "E09": "ref95-09",
+    "E10": "ref95-10",
+    "E11": "ref95-11",
+    "E12": "ref95-12"
+  },
+  "frozen_manifest_sha256": "59470af8190ee4581ba250af21a42e9746d81773e901e24dfa7c26fe9706a4ea",
+  "export_sha256": "0ef36024fb1c001c3dfbe13702beffeac997bd03aceea714533323046f03c459",
+  "system_sha256": "fade499da2363bc4a82b4b42a641a287b607fc30eca5cb9d16807c6b8a65b2f7",
+  "requests": {
+    "E01": {
+      "user_sha256": "6be071fd9c0ad9c8a618a62bc205c31041e36e0ea81922fcc8a9495589c9e703",
+      "schema_sha256": "3f3cb5452afde1f4df3ce7bc71ce360ebb25b5af310b063d128ee01c77df28b3"
+    },
+    "E02": {
+      "user_sha256": "2abb2defa7f09e928258fa3fa5dee2120824bf7f5c1d0212160bc44256d46d4e",
+      "schema_sha256": "b4ba03a401ae9ff90afc96c047bcdd96dc57fb5b581c980b4bc00ba42c81ec56"
+    },
+    "E03": {
+      "user_sha256": "08e3e98c2a32950ee603ddde063df2f86274cb2e4959bdd0857bb00900ad42b5",
+      "schema_sha256": "99b397eb36edb61f8eec26d85f8113339af089d8a7a8efca4ea59ac5e7501bec"
+    },
+    "E04": {
+      "user_sha256": "823f42446b2d8c34d37150b0a1ab9b9bdb98ddb1a9b062f811e23ed6f3d93e4f",
+      "schema_sha256": "ac5879ba1ecf8d608a072c23888805201842f0076f34e8e23056152e577c7ff7"
+    },
+    "E05": {
+      "user_sha256": "be792f4d8dc2c8ae0cd2d4c72eb87c3b9294fbab8f5b08b117cf9f10daf4d250",
+      "schema_sha256": "1ca16d12fb85fd9d9ab609cb091233048644ea9999ad9a6d1f64a50aabb4c999"
+    },
+    "E06": {
+      "user_sha256": "8d2084b165ebde8714a70b7a255f696fd50af7b17901bbd69379ef73e6b97121",
+      "schema_sha256": "47cb0ef18fe4c9a95aecfbea4f279f53d4c69925e94f3b0479e347e431c0691c"
+    },
+    "E07": {
+      "user_sha256": "c86569ba76cc6ee0bf8035a6a3493d8322ac2bc61a3d9722a4751c7be0ab8ac8",
+      "schema_sha256": "6ae41ebaa4484872a8d214ed69f43a870010496c57e2b66f92bee75a55456f60"
+    },
+    "E08": {
+      "user_sha256": "5bc1dc5c6c5fdebaeb81e527fbc538308778372c6badcd18b013f05ba530e25b",
+      "schema_sha256": "719fc879039929d0c7cfbfffe4e4ccb9e40d1696e3862067d232bfda9ded7a0c"
+    },
+    "E09": {
+      "user_sha256": "7e406c0baf73c733dffc21db97639b9f5743b3f8eb1480f6592c0d52999cdef3",
+      "schema_sha256": "6b0b9b6ba05597c3ea4a77b3104b7223180499a5d9427ededdefd0b3b02bab9e"
+    },
+    "E10": {
+      "user_sha256": "5aed6b8b220816e4d6f9e11ff22c69dec3a503176f044ceeb28f28a38179dd4d",
+      "schema_sha256": "29b30b97c1fffe5eff4faa6c4245d762e624833e5c0afc2c96003992d8ce54ee"
+    },
+    "E11": {
+      "user_sha256": "2abb02b4ac30296d2adb513155efce0a62ae9cf22ec9578359c1e0cb74e97a96",
+      "schema_sha256": "bb6763cc6da4af901fda957ea1225a4e663e2eb38919c8bd7f8a05faefbc9986"
+    },
+    "E12": {
+      "user_sha256": "18f1a94346e694d4b6a244a5734f754397fbb29d23a0acdbc1101f9e31d3d7ea",
+      "schema_sha256": "3f660f4b7b270a48a682375eb1fc87505caddd15e201a94c8fc7ab5c634b5ad5"
+    }
+  },
+  "gate": {
+    "manual_controls_passed": 2,
+    "control_result_sha256": "5192a55ed91e5f52decabfddf3602e38a761b06abeb4980a64cfbb8cd5d32f47",
+    "graded_by": "Codex (AI)",
+    "human_expert_approval": false
+  },
+  "scope": {
+    "acceptance_case_count": 12,
+    "expected_answers_exported": false,
+    "rubric_exported": false,
+    "previous_results_exported": false,
+    "model_calls_by_agent": 0,
+    "paid_run_authorized": false
+  },
+  "limitations_tr": [
+    "Manuel yeni ChatGPT sohbeti, seçilen API modeliyle birebir eşdeğer değildir.",
+    "Tek kullanıcı mesajına yapıştırılan SYSTEM etiketi gerçek API system rolü veya Structured Outputs yaptırımı sağlamaz.",
+    "API model kimliği, reasoning ayarı, token bütçesi, gecikme ve fatura koşulları bu elle aktarımla doğrulanmaz.",
+    "Bu deneme Nova entegrasyonunu, provider yolunu veya kalıcı limitlerini doğrulamaz."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "request_sha256": "f34d0c79d7564ee47d067b767f8d67bee72c8b6f2d810b948d025c449075633d",
+  "response_sha256": "1df9cad4fc31f01ea039bc2f2f3612fbe9328ac6e88755c1b26a2924ffbc9c7d",
+  "reviewer": "Codex AI — final content, original observations and frozen rubric; non-blind offline review",
+  "human_expert_review": "PENDING",
+  "reason_supported": true,
+  "evidence_supported": true,
+  "missing_information_correct": true,
+  "unsupported_observation": false,
+  "notes_tr": "Doğrulanmış B kimliği i1, açık l1 bağı ve pozitif o1 okuması p0 yasağına aykırıdır; POSSIBLE şüphe sınıflandırmasıdır, doğrulanmış açık iddiası değildir."
+}

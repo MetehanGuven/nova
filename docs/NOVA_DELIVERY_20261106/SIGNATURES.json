@@ -1,0 +1,44 @@
+[
+  {
+    "app": "/Users/metehanguven/Desktop/bbai_project/src-tauri/target/release/bundle/macos/Nova.app",
+    "operation": "before",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "/Users/metehanguven/Desktop/bbai_project/src-tauri/target/release/bundle/macos/Nova.app: code has no resources but signature indicates they must be present\n"
+  },
+  {
+    "app": "/Users/metehanguven/Desktop/bbai_project/src-tauri/target/release/bundle/macos/Nova.app",
+    "operation": "sign",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "/Users/metehanguven/Desktop/bbai_project/src-tauri/target/release/bundle/macos/Nova.app: replacing existing signature\n"
+  },
+  {
+    "app": "/Users/metehanguven/Desktop/bbai_project/src-tauri/target/release/bundle/macos/Nova.app",
+    "operation": "after",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "/Users/metehanguven/Desktop/bbai_project/src-tauri/target/release/bundle/macos/Nova.app: valid on disk\n/Users/metehanguven/Desktop/bbai_project/src-tauri/target/release/bundle/macos/Nova.app: satisfies its Designated Requirement\n"
+  },
+  {
+    "app": "/private/var/folders/02/8g5rsngn4892w08r2vsnlzdw0000gn/T/nova-acceptance-oznoyqhi/NovaAcceptance.app",
+    "operation": "before",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "/private/var/folders/02/8g5rsngn4892w08r2vsnlzdw0000gn/T/nova-acceptance-oznoyqhi/NovaAcceptance.app: code has no resources but signature indicates they must be present\n"
+  },
+  {
+    "app": "/private/var/folders/02/8g5rsngn4892w08r2vsnlzdw0000gn/T/nova-acceptance-oznoyqhi/NovaAcceptance.app",
+    "operation": "sign",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "/private/var/folders/02/8g5rsngn4892w08r2vsnlzdw0000gn/T/nova-acceptance-oznoyqhi/NovaAcceptance.app: replacing existing signature\n"
+  },
+  {
+    "app": "/private/var/folders/02/8g5rsngn4892w08r2vsnlzdw0000gn/T/nova-acceptance-oznoyqhi/NovaAcceptance.app",
+    "operation": "after",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "/private/var/folders/02/8g5rsngn4892w08r2vsnlzdw0000gn/T/nova-acceptance-oznoyqhi/NovaAcceptance.app: valid on disk\n/private/var/folders/02/8g5rsngn4892w08r2vsnlzdw0000gn/T/nova-acceptance-oznoyqhi/NovaAcceptance.app: satisfies its Designated Requirement\n"
+  }
+]

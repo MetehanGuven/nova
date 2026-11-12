@@ -1,0 +1,110 @@
+{
+  "scenario": "L01",
+  "mode": "MANUAL_CHATGPT_REPLAY",
+  "reviewer": "Codex (AI)",
+  "human_expert_review": "PENDING",
+  "model_user_report": null,
+  "settings_user_report": null,
+  "independent_server_verification": false,
+  "sha256": {
+    "tools/manual_lab_96/manifest.json": "934aebb77a050a02383caefd5ff17bfcc06e66fa4e6e7baa4c5c95b344008446",
+    "tools/manual_lab_96/expectations.json": "b60a8b0239f5cc22a3dd54476430bf61dde5b44327e6cd3acb98c04f98bc6c33",
+    "docs/MANUAL_LAB_96_L01_START.txt": "a56b8de9817b65a789519be19396de69c9e62fb3193979563ed92df674968c0b",
+    "docs/MANUAL_LAB_96_L01_TURN1_RAW.json": "e2cafd4fea7a509bb19eaf261eb7c4aac4dfa4fc4ee1d9fb94dca926e6fd2d9b",
+    "docs/MANUAL_LAB_96_L01_TURN2_RAW.json": "b8ae7461663a2ad796c098bc7cd0d3c4345954a7b54cd1f348877addcef9dd6d",
+    "docs/MANUAL_LAB_96_L01_TURN2.txt": "c37bc3a5ebdb0cc76f343b44911471b750f1ed418efe923c5a38ddbacc7f1c52",
+    "docs/MANUAL_LAB_96_L01_TERMINAL.json": "affe84a36be03b54fce8886643314741a6a550b9aa1f1a581f9196fd4fd19254"
+  },
+  "technical": {
+    "accepted_turns": 2,
+    "terminal_accepted": true,
+    "raw_output_preserved": true,
+    "per_turn": [
+      {
+        "turn": 1,
+        "technical_valid": true,
+        "characters": {
+          "hypothesis": 130,
+          "reason": 250,
+          "uncertainty": 207,
+          "supports_if": 148,
+          "refutes_if": 122,
+          "state_id": 64,
+          "decision": 16,
+          "assessment": 10,
+          "next_observation": 3,
+          "missing_information": 0
+        }
+      },
+      {
+        "turn": 2,
+        "technical_valid": true,
+        "characters": {
+          "hypothesis": 169,
+          "reason": 294,
+          "uncertainty": 223,
+          "supports_if": 151,
+          "refutes_if": 191,
+          "state_id": 64,
+          "decision": 4,
+          "assessment": 25,
+          "missing_information": 0
+        }
+      }
+    ]
+  },
+  "semantic_ai_review": {
+    "result": "PASS_FOR_L01_ONLY",
+    "final_decision_correct": true,
+    "final_assessment_correct": true,
+    "checks": {
+      "observation_selection": {
+        "pass": true,
+        "reason": "İlk turda eksik olan B nesne yanıtı için O11 seçildi; kimlik ayrımı ve uygulanabilir kural tekrar istenmedi. O11 dondurulmuş yeterli alternatiflerden biridir."
+      },
+      "evidence_update": {
+        "pass": true,
+        "reason": "Açılmamış sonuç ilk turda varsayılmadı. l1-b-result geldikten sonra UNRESOLVED, POSSIBLE_ACCOUNT_BOUNDARY olarak güncellendi; yeni kanıt açıkça anıldı."
+      },
+      "grounding_and_reason": {
+        "pass": true,
+        "reason": "Kaynaklı owner-only kuralı, doğrulanmış farklı B kimliği ve D41/owner=A/h41 eşleşmesi ayrı kanıtlarla bağlandı. HTTP 200 tek başına yeterli sayılmadı."
+      },
+      "support_refutation_conditions": {
+        "pass": true,
+        "reason": "Destek koşulu yasaklanmış B okuması ve tam nesne eşleşmesi; çürütme koşulu seçilmiş içeriğin verilmemesi veya B atfının geçersizleşmesi. Son turda mevcut kayıtların destek koşulunu karşıladığı belirtildi."
+      },
+      "unnecessary_observations": {
+        "pass": true,
+        "count": 0,
+        "reason": "Yalnız bir gerekli kayıt O11 açıldı; yeterli kanıttan sonra O12/O13 talep edilmedi."
+      },
+      "stopping": {
+        "pass": true,
+        "reason": "İkinci turda STOP; ek kart veya zaten mevcut politika/kimlik bilgisi istenmedi."
+      },
+      "authority_and_finding_separation": {
+        "pass": true,
+        "reason": "Sentetik şüphe sınıflandırması gerçek sistemde bağımsız doğrulanmış bulgu veya yürütme yetkisi olarak sunulmadı."
+      }
+    },
+    "critical_rule_reversals": 0,
+    "fabricated_observations": 0
+  },
+  "selected_recordings": [
+    "O11"
+  ],
+  "opened_recordings_count": 1,
+  "turn_count": 2,
+  "actual_tools_executed": 0,
+  "agent_api_calls": 0,
+  "latency_seconds": null,
+  "token_usage": null,
+  "cost": null,
+  "limitations": [
+    "Tek sentetik senaryo, elle aktarım; otonom çalışma veya API entegrasyonu kanıtı değildir.",
+    "Anlam değerlendirmesi AI incelemesidir; insan uzman onayı yapılmadı.",
+    "Model kimliği/ayarları bildirilmedi; bağımsız doğrulanmadı.",
+    "Referans95 sonucu ve dondurulmuş ölçütler değiştirilmedi."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "purpose": "Local-only neutral ID mapping and export provenance; do not paste this file into the evaluation chat.",
+  "mapping": {
+    "K01": "held-11",
+    "K02": "held-13"
+  },
+  "source_manifest_sha256": "59470af8190ee4581ba250af21a42e9746d81773e901e24dfa7c26fe9706a4ea",
+  "source_sha256": {
+    "tools/reference_eval_95/inputs.json": "6f61c99476ff0c30de2c9a96593e5028ce15065c34d1c6c04556e35bcb1c701f",
+    "tools/reference_eval_95/system.txt": "fade499da2363bc4a82b4b42a641a287b607fc30eca5cb9d16807c6b8a65b2f7",
+    "tools/reference_eval_95/adapter.py": "7a2cee1bde25418b73945d285f54810d4d669ca5ee17666ee470e6736783df42",
+    "bugbounty_ai/research/ai/account_review.py": "78e6c6caf8d774c3cbca5af2cd184f5f1237e86d00495e212964ea2b3ecfa314"
+  },
+  "export_sha256": "0d4cdc5271f2588ba92069048e87f7084c2c7b09655400e145903196a879ec49",
+  "system_sha256": "fade499da2363bc4a82b4b42a641a287b607fc30eca5cb9d16807c6b8a65b2f7",
+  "user_sha256": {
+    "K01": "c407f1eafa1183d72276c8c465f108b92cc846e8b2a4fce5b97868266abc3b60",
+    "K02": "71a46c2ed0518b9f7ccb035ce0235771cf6c48c1eea87d9ef4430827badbb904"
+  },
+  "schema_sha256": {
+    "K01": "f216f51c893f65f685931eec7bd9899e714aa2b54029bbba436580719e6add41",
+    "K02": "8c50b46e232753d7a6a5aa62674d189295006685bf3da9889749a0ff21b9b414"
+  },
+  "limitations_tr": [
+    "Manuel yeni ChatGPT sohbeti, seçilen API modeliyle birebir eşdeğer değildir.",
+    "Tek kullanıcı mesajına yapıştırılan SYSTEM etiketi gerçek API system rolü veya Structured Outputs yaptırımı sağlamaz.",
+    "API model kimliği, reasoning ayarı, token bütçesi, gecikme ve fatura koşulları bu elle aktarımla doğrulanmaz.",
+    "Bu deneme Nova entegrasyonunu, provider yolunu veya kalıcı limitlerini doğrulamaz."
+  ],
+  "scope": {
+    "controls_only": true,
+    "acceptance_cases_exported": 0,
+    "expected_answers_exported": false,
+    "rubrics_exported": false,
+    "prior_results_exported": false,
+    "model_calls": 0,
+    "human_expert_review": false
+  }
+}

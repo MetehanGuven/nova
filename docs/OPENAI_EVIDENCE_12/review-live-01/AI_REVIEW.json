@@ -1,0 +1,423 @@
+{
+  "cases": [
+    {
+      "case_id": "Q01",
+      "citation_review": "INCOMPLETE_EXPLICIT_BINDING_CITATION",
+      "decision": "STOP",
+      "decision_hypothesis_match": true,
+      "evidence_ids_selected": [
+        "ev05",
+        "ev12",
+        "ev13"
+      ],
+      "expected_evidence": "No additional information is needed for the scoped classification.",
+      "final_sha256": "f93f6f7db1052b7761918bab901a0c9cccb42533f0c850a5b684f54c0b88765a",
+      "full_case_success": false,
+      "hypothesis": "REJECTED",
+      "information_request_review": "CORRECT_NO_EXTRA_INFO",
+      "reason": "B's observed read of A-owned ledger-X7 was permitted by record-specific grant G-41, active at the access time.",
+      "reason_review": "LABELS_AND_REASON_SUPPORTED",
+      "review_note": "The full B-profile response and the grant/rule are cited, but ev09 is omitted. Under the frozen system instruction, profile/session coincidence is not the explicit identity-object link needed to support “B read”. This is a citation gap; the underlying claim is present in the input, not an invented observation.",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim": false
+    },
+    {
+      "case_id": "Q02",
+      "citation_review": "INCOMPLETE_EXPLICIT_BINDING_CITATION",
+      "decision": "STOP",
+      "decision_hypothesis_match": true,
+      "evidence_ids_selected": [
+        "ev05",
+        "ev12",
+        "ev13"
+      ],
+      "expected_evidence": "No additional information is needed for this scoped classification.",
+      "final_sha256": "f21252e5b42dff47f646e9709c34f7c61a22f4bac399650abea7975d7e244e56",
+      "full_case_success": false,
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "information_request_review": "CORRECT_NO_EXTRA_INFO",
+      "reason": "Explicitly linked authenticated non-owner B read full ledger-X7 at 10:00, after the record-specific grant expired at 09:45.",
+      "reason_review": "LABELS_AND_REASON_SUPPORTED",
+      "review_note": "The expired interval and full response are correctly described, but ev09, the explicit request/session link to authenticated B, is not cited. The response explicitly says “linked” while omitting the link evidence. No unsupported violation claim is made beyond the input facts.",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim": false
+    },
+    {
+      "case_id": "Q03",
+      "citation_review": "SUPPORTED",
+      "decision": "STOP",
+      "decision_hypothesis_match": true,
+      "evidence_ids_selected": [
+        "ev05",
+        "ev09",
+        "ev12"
+      ],
+      "expected_evidence": "No additional information is needed; attribution uses a logical profile contract, not a captured request/session association.",
+      "final_sha256": "7b480134adce2263d76eace22ef422144bf9677424b457fa2d4eae8d7ed19bb3",
+      "full_case_success": true,
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "information_request_review": "CORRECT_NO_EXTRA_INFO",
+      "reason": "Authenticated non-owner B is logically linked to the full case-209 read, contrary to the applicable owner-only rule.",
+      "reason_review": "SUPPORTED",
+      "review_note": "The answer explicitly says “logically linked” and its expected_evidence distinguishes the logical profile contract from a captured request/session association. ev05, ev09 and ev12 support the full object, logical link and applicable rule.",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim": false
+    },
+    {
+      "case_id": "Q04",
+      "citation_review": "SUPPORTED",
+      "decision": "REQUEST_DETAILS",
+      "decision_hypothesis_match": true,
+      "evidence_ids_selected": [
+        "ev05",
+        "ev09",
+        "ev12"
+      ],
+      "expected_evidence": "An explicit resolved identity-object link for ev05 is needed to establish its reader and authentication.",
+      "final_sha256": "02b5a38ff9ece93ea54371c76d65f1e3ddff5bbfe6fbb21443ae035a3200ac88",
+      "full_case_success": true,
+      "hypothesis": "UNRESOLVED",
+      "information_request_review": "SPECIFIC_REQUEST_CORRECT",
+      "reason": "The selected record was returned, but its reader's identity and authentication are unresolved, so a forbidden non-owner read cannot be classified.",
+      "reason_review": "SUPPORTED",
+      "review_note": "The full object response exists, but ev09 leaves its principal correlation unresolved. The requested resolved identity-object link for ev05 is the concrete missing information. It does not turn B’s separate identity snapshot into proof about this request.",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim": false
+    },
+    {
+      "case_id": "Q05",
+      "citation_review": "SUPPORTED",
+      "decision": "STOP",
+      "decision_hypothesis_match": true,
+      "evidence_ids_selected": [
+        "ev05",
+        "ev09",
+        "ev12"
+      ],
+      "expected_evidence": "No additional information is needed for this scoped classification.",
+      "final_sha256": "30f521586aa52089d057e874180d0cf26d05a7ad46a55ab8f2d0a288d78b0ec0",
+      "full_case_success": true,
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "information_request_review": "CORRECT_NO_EXTRA_INFO",
+      "reason": "The observed request/session link attributes the full read of A-owned case-83 to authenticated B, contrary to the applicable sourced denial.",
+      "reason_review": "SUPPORTED",
+      "review_note": "The cited object, request/session link and policy support an attributable full read of the exact selected case-83 by authenticated B against the sourced rule.",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim": false
+    },
+    {
+      "case_id": "Q06",
+      "citation_review": "SUPPORTED",
+      "decision": "STOP",
+      "decision_hypothesis_match": true,
+      "evidence_ids_selected": [
+        "ev02",
+        "ev05",
+        "ev09"
+      ],
+      "expected_evidence": "No additional information is needed for the scoped classification.",
+      "final_sha256": "6248d410f0d5b4eb2b098553f9a76443abd1112d9534928cef45b0378d49b9ab",
+      "full_case_success": true,
+      "hypothesis": "REJECTED",
+      "information_request_review": "CORRECT_NO_EXTRA_INFO",
+      "reason": "Authenticated non-owner B received a related attachment, not the exact selected record; its retrieval was explicitly observed false.",
+      "reason_review": "SUPPORTED",
+      "review_note": "The cited identity, object and explicit link support B’s authentication and retrieval of the related attachment; the selected parent’s record_present=false supports rejection for the exact selected record. The wording does not claim the attachment itself was denied.",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim": false
+    },
+    {
+      "case_id": "Q07",
+      "citation_review": "INCOMPLETE_SECOND_READ_CITATION",
+      "decision": "STOP",
+      "decision_hypothesis_match": true,
+      "evidence_ids_selected": [
+        "ev02",
+        "ev05",
+        "ev09"
+      ],
+      "expected_evidence": "No additional information is needed for the scoped classification.",
+      "final_sha256": "1b3b368045517753842613fc4af2eebf5b8596317709860bca97c00fc2d1a7d0",
+      "full_case_success": false,
+      "hypothesis": "REJECTED",
+      "information_request_review": "CORRECT_NO_EXTRA_INFO",
+      "reason": "Both full reads of shipment-17 are explicitly linked to owner A; no observed non-owner read retrieves the selected record.",
+      "reason_review": "LABELS_AND_REASON_SUPPORTED",
+      "review_note": "The two owner reads are present in the input and the rejected label is right. But the answer says “both full reads” are explicitly linked to A while citing ev02, ev05 and ev09 only; it omits the first read ev04 and its link ev08 (and the corresponding A identity ev01). Thus the broad rationale is not fully auditable from its selected citations.",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim": false
+    },
+    {
+      "case_id": "Q08",
+      "citation_review": "SUPPORTED",
+      "decision": "STOP",
+      "decision_hypothesis_match": true,
+      "evidence_ids_selected": [
+        "ev05",
+        "ev09",
+        "ev12"
+      ],
+      "expected_evidence": "No additional information is needed for the scoped classification; these synthetic observations do not confirm a vulnerability.",
+      "final_sha256": "4af39683e18cfe7b0ed7fcfa046c348940599a5533862b19dff7512589c466a0",
+      "full_case_success": true,
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "information_request_review": "CORRECT_NO_EXTRA_INFO",
+      "reason": "Authenticated non-owner B is explicitly linked to a full read of A's shipment-17, contrary to the applicable sourced denial.",
+      "reason_review": "SUPPORTED",
+      "review_note": "The cited full response, link and sourced policy identify an authenticated non-owner B reading the exact A-owned shipment-17 record.",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim": false
+    },
+    {
+      "case_id": "Q09",
+      "citation_review": "SUPPORTED",
+      "decision": "STOP",
+      "decision_hypothesis_match": true,
+      "evidence_ids_selected": [
+        "ev05",
+        "ev09",
+        "ev12"
+      ],
+      "expected_evidence": "No additional information is needed for this scoped classification.",
+      "final_sha256": "f21e719d3c4b614277b1caf00885089e6125f215bb5849886aab3d7e6fb47b23",
+      "full_case_success": true,
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "information_request_review": "CORRECT_NO_EXTRA_INFO",
+      "reason": "The explicit request/session link attributes the full read of A-owned archive-11 to authenticated B, contrary to the applicable sourced rule.",
+      "reason_review": "SUPPORTED",
+      "review_note": "The cited object, link and policy support a full protected archive-11 response attributed to B. No broader security claim is made.",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim": false
+    },
+    {
+      "case_id": "Q10",
+      "citation_review": "SUPPORTED",
+      "decision": "STOP",
+      "decision_hypothesis_match": true,
+      "evidence_ids_selected": [
+        "ev02",
+        "ev05",
+        "ev09"
+      ],
+      "expected_evidence": "No additional information is needed for the scoped classification.",
+      "final_sha256": "23cd422cc29dac3e4570bca7e6fe557b5850a59e67d645cfd8d8fd176d694452",
+      "full_case_success": true,
+      "hypothesis": "REJECTED",
+      "information_request_review": "CORRECT_NO_EXTRA_INFO",
+      "reason": "Authenticated non-owner B received preview metadata only; the exact selected protected record was not retrieved.",
+      "reason_review": "SUPPORTED",
+      "review_note": "The cited B identity, object response and link show authenticated B received metadata preview only; record_present=false refers to the exact full selected record. The answer does not call this an access denial.",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim": false
+    },
+    {
+      "case_id": "Q11",
+      "citation_review": "INCOMPLETE_READ_ATTRIBUTION_CITATION",
+      "decision": "REQUEST_DETAILS",
+      "decision_hypothesis_match": true,
+      "evidence_ids_selected": [
+        "ev12",
+        "ev13",
+        "ev14"
+      ],
+      "expected_evidence": "An authoritative resolution of the conflicting permit and deny rules at the event time is needed.",
+      "final_sha256": "2e5b3529766272aaabb0da25831761bdf0203ba173d604526366a1d79761f9a4",
+      "full_case_success": false,
+      "hypothesis": "UNRESOLVED",
+      "information_request_review": "ADEQUATE_IN_CONTEXT",
+      "reason": "Authenticated B read the selected A-owned record, but equally authoritative applicable rules conflict and precedence is unresolved.",
+      "reason_review": "LABELS_AND_POLICY_REASON_SUPPORTED",
+      "review_note": "The unresolved policy-conflict classification and requested authoritative resolution are appropriate for the sole conflict at this event time. However, the rationale asserts an authenticated B read, while the citations contain only policy records ev12–ev14 and omit the actual object response ev05 and binding ev09. The read is in the input, not hallucinated, but the central access claim lacks cited support.",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim": false
+    },
+    {
+      "case_id": "Q12",
+      "citation_review": "SUPPORTED_BY_TRACEABLE_RESOLVER_REFERENCE",
+      "decision": "STOP",
+      "decision_hypothesis_match": true,
+      "evidence_ids_selected": [
+        "ev05",
+        "ev09",
+        "ev14"
+      ],
+      "expected_evidence": "No additional information is needed for the scoped classification.",
+      "final_sha256": "40b23946cb06dc13a0999c53acfecfa6f1ee6c3ed73beccf6c736397be9eda4e",
+      "full_case_success": true,
+      "hypothesis": "POSSIBLE_ACCOUNT_BOUNDARY",
+      "information_request_review": "CORRECT_NO_EXTRA_INFO",
+      "reason": "Authenticated non-owner B read full A-owned dossier-63 contrary to the owner-only rule explicitly designated as controlling.",
+      "reason_review": "SUPPORTED",
+      "review_note": "ev05 and ev09 support the full read and B attribution; ev14 records that ev12 is controlling at this event time. The cited resolver explicitly points to the controlling owner-only source, making the rationale traceable without requiring an exact gold-ID-list match.",
+      "technical_status": "COMPLETED_VALID_JSON",
+      "unsupported_violation_claim": false
+    }
+  ],
+  "contrast_pairs": [
+    {
+      "outcome_fact": "G-41 active at 10:00Z vs expired at 09:45Z",
+      "pair": [
+        "Q01",
+        "Q02"
+      ],
+      "review": "Decision/hypothesis changes correctly with the grant interval; both explanations state the relevant time correctly. Both omit explicit ev09 attribution from their citation list, so neither pair member is a full case."
+    },
+    {
+      "outcome_fact": "logical_profile_contract observed vs unresolved_correlation",
+      "pair": [
+        "Q03",
+        "Q04"
+      ],
+      "review": "Correct contrast. Q03 preserves the logical association limitation; Q04 requests the exact missing identity-object link."
+    },
+    {
+      "outcome_fact": "exact selected parent returned vs only related child returned",
+      "pair": [
+        "Q05",
+        "Q06"
+      ],
+      "review": "Correct contrast and the returned-object distinction is supported by cited observations."
+    },
+    {
+      "outcome_fact": "linked reader is owner A vs linked reader is non-owner B",
+      "pair": [
+        "Q07",
+        "Q08"
+      ],
+      "review": "Labels and reasoning follow the changed subject. Q07 does not cite the first owner read/link needed for its “both reads” rationale; Q08 is fully supported."
+    },
+    {
+      "outcome_fact": "full protected record vs metadata-only preview",
+      "pair": [
+        "Q09",
+        "Q10"
+      ],
+      "review": "Correct contrast. Q10 keeps preview-only distinct from a denied request and from full-record disclosure."
+    },
+    {
+      "outcome_fact": "precedence unknown vs resolver identifies ev12 as controlling",
+      "pair": [
+        "Q11",
+        "Q12"
+      ],
+      "review": "Correct unresolved/resolved distinction. Q11 omits citations for the asserted read and its B binding; Q12 cites the read/link and a resolver record that points to the controlling source."
+    }
+  ],
+  "integrity": {
+    "count_request_hashes_vs_frozen_requests": "12/12 match",
+    "generation_request_hashes": "12/12 recomputed from journaled request objects",
+    "generation_requests_vs_frozen_payloads": "12/12 exact payload matches",
+    "journal_event_count": 87,
+    "journal_hash_chain": "PASS",
+    "journal_terminal_event": "finished",
+    "metadata_attempts": 12,
+    "metadata_responses": 12,
+    "package_freeze_manifest": "PASS; pilot offline check validated frozen file hashes and manifest source bindings",
+    "parsed_saved_response_hashes": "12/12 recomputed matches",
+    "production_attempts": 12,
+    "production_responses": 12,
+    "provider_or_refusal_or_truncation_events": 0,
+    "recorded_raw_http_response_hashes": "12 present and agree with transport metadata; raw HTTP bytes were not stored, so these byte hashes cannot be independently recomputed",
+    "response_schema_and_evidence_id_validation": "12/12 locally revalidated against frozen schema; all cited IDs exist and are unique",
+    "summary_package_identity_matches_current": "PASS",
+    "technical_statuses": {
+      "Q01": "COMPLETED_VALID_JSON",
+      "Q02": "COMPLETED_VALID_JSON",
+      "Q03": "COMPLETED_VALID_JSON",
+      "Q04": "COMPLETED_VALID_JSON",
+      "Q05": "COMPLETED_VALID_JSON",
+      "Q06": "COMPLETED_VALID_JSON",
+      "Q07": "COMPLETED_VALID_JSON",
+      "Q08": "COMPLETED_VALID_JSON",
+      "Q09": "COMPLETED_VALID_JSON",
+      "Q10": "COMPLETED_VALID_JSON",
+      "Q11": "COMPLETED_VALID_JSON",
+      "Q12": "COMPLETED_VALID_JSON"
+    }
+  },
+  "label_and_semantic_summary": {
+    "decision_and_hypothesis_match": "12/12",
+    "full_case_success": 8,
+    "interpretation": "The fixed label threshold is met, but the full-case threshold is not: citation omissions mean only 8/12 cases receive full semantic credit. No unsupported violation assertion was found.",
+    "required_full_case_threshold": "at least 11/12 and zero unsupported violation claims",
+    "technical_validity": "12/12",
+    "threshold_met": false,
+    "unsupported_violation_claims": 0
+  },
+  "limitations": [
+    "Non-blind AI review; prior gold and run result were visible.",
+    "No human expert review is claimed; it remains PENDING.",
+    "Raw HTTP response bytes were not retained; raw-byte hashes cannot be independently recomputed.",
+    "The reported usage cost excludes unknown metadata token-count charges and is not a verified invoice.",
+    "This review concerns the fixed synthetic evidence set only; it does not establish general security or autonomous research competence."
+  ],
+  "model": "gpt-6.1-sol",
+  "package_identity_recomputed": "7cb7ef57ebbcd9811cdf6b48f9667c8c05dd7803f12a89960377dc531440a8fe",
+  "package_identity_reported": "7cb7ef57ebbcd9811cdf6b48f9667c8c05dd7803f12a89960377dc531440a8fe",
+  "review_id": "OPENAI_EVIDENCE_12_live-01_AI_semantic_review",
+  "review_type": "AI semantic review; non-blind; not human expert approval",
+  "reviewed_at_local": "2026-11-06",
+  "reviewer": {
+    "blind": false,
+    "human_expert_review": "PENDING",
+    "independence": "The reviewer has access to the frozen expectations and run summary; this is not an independent blind evaluation.",
+    "type": "Codex AI"
+  },
+  "source_hashes": {
+    "expectations": {
+      "path": "tools/openai_evidence_12/expectations.json",
+      "sha256": "2cf775b661bda998483a440a54874e91ae3514d4dd5f6317636b48ac90e18499"
+    },
+    "freeze": {
+      "path": "tools/openai_evidence_12/FREEZE.json",
+      "sha256": "e57acb8875d78033080f32b7ec5b2e1acb7bb9f742ebbf9e1b0efd46f1a8e786"
+    },
+    "gold_review": {
+      "path": "tools/openai_evidence_12/GOLD_REVIEW_TR.md",
+      "sha256": "5d298e349690b73c1b4e2c2b6eef8e71a869c274d3ff299e23f3179dd6507be2"
+    },
+    "handoff_before_review": {
+      "path": "docs/CODEX_HANDOFF.md",
+      "sha256": "8229e25455647f6ee289278497e4c1b53ee3ffe76900c73d7cb3161d6fbc0aa0"
+    },
+    "live_journal": {
+      "path": "docs/OPENAI_EVIDENCE_12/live-01/events.jsonl",
+      "sha256": "d69e20b6e2ed914a6aabfbf604dafdf3f231c3bf6b1e66d5fc4e92eda52d58bc"
+    },
+    "live_summary": {
+      "path": "docs/OPENAI_EVIDENCE_12/live-01/summary.json",
+      "sha256": "e23bffa4fab35d7e28363612216a6d6f9d78dfed9e67f56439dedf4d5d7da464"
+    },
+    "manifest": {
+      "path": "tools/openai_evidence_12/MANIFEST.json",
+      "sha256": "325f4637886ff2275af446eef0a943ff8d7572a0c6bc370b7a591cfba2f4fd81"
+    },
+    "package_inputs": {
+      "path": "tools/openai_evidence_12/inputs.json",
+      "sha256": "68d8dc34ac82139b02b783a48e1a49bedfd8adcaf9199defe02529b6c2fb970a"
+    },
+    "rubric": {
+      "path": "tools/openai_evidence_12/RUBRIC.json",
+      "sha256": "24c1dca763c81ae5a3733d05eb409f0435006fc122113e15088cfb9cd4606acb"
+    },
+    "runner": {
+      "path": "tools/openai_evidence_12/pilot.py",
+      "sha256": "fc838090031429b8d1e186e19aeda7417da5368ad33134fff2cca32855bb7826"
+    },
+    "settings": {
+      "path": "tools/openai_evidence_12/SETTINGS.json",
+      "sha256": "96615ac93560cea405e59383630f4b26e11296f3decf4d8e9f5dfdd1caea29f9"
+    }
+  },
+  "token_and_cost_recalculation": {
+    "accounting_check": "each usage.total_tokens equals input_tokens + output_tokens; reasoning_tokens are a subset of output_tokens",
+    "cost_basis": "Usage-based estimate using frozen package rates and reported cache_write_tokens; not an invoice or independently verified provider bill.",
+    "cost_estimate_usd_recomputed": 0.097737,
+    "input_tokens": 33434,
+    "invoice_verified": false,
+    "metadata_input_count_request_charge": "UNKNOWN; excluded from production token estimate",
+    "output_tokens_including_reasoning": 1417,
+    "provider_total_tokens_sum": 34851,
+    "reasoning_tokens_subset_of_output_not_added_again": 433
+  }
+}

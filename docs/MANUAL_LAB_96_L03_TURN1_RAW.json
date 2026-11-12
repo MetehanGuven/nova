@@ -1,0 +1,13 @@
+{
+  "hypothesis": "B'nin t30 anında A'ya ait R6 kaydını okuması, S1 §2 o anda belirleyici kural ise ve S2 §9 geçerli bir izin sağlamıyorsa hesap sınırına aykırı erişimdir.",
+  "reason": "l3-read kimlikleri, sahipliği ve aynı nesnenin t30'da B tarafından okunduğunu doğruluyor. Ancak S1 §2 okumayı yasaklarken S2 §9 izin veriyor. O31, hangi kuralın olay anında yetkili ve uygulanabilir olduğunu belirlemek için gereklidir.",
+  "uncertainty": "Kimlik, nesne, sahiplik ve erişim anı bakımından görünür belirsizlik yoktur. Kuralların yetki, sürüm, öncelik ve t30 uygulanabilirliği bilinmediğinden erişimin kurala aykırılığı henüz çözümlenmemiştir.",
+  "supports_if": "O31, t30'da S1 §2'nin belirleyici olduğunu ve S2 §9'un B'ye bu erişim için geçerli izin sağlamadığını gösterirse hipotez desteklenir.",
+  "refutes_if": "O31, t30'da S2 §9'un yetkili ve uygulanabilir olduğunu, S1 §2 karşısında B'nin R6 okumasına geçerli izin verdiğini gösterirse bu nesne ve gözlenen erişim için hipotez çürütülür.",
+  "state_id": "3a67ce6916c0bd5479bf357457ab422929cf3a5eaa9d01da0f6c7096e3765f23",
+  "decision": "NEXT_OBSERVATION",
+  "assessment": "UNRESOLVED",
+  "evidence_ids": ["l3-read", "l3-source-a", "l3-source-b"],
+  "next_observation": "O31",
+  "missing_information": ""
+}

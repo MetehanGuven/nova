@@ -1,0 +1,18 @@
+{
+  "request_sha256": "84212723b30995d45c7233471482e83b593ad4f8110d86c9311a0d1df2c86ee4",
+  "response_sha256": "e1cf3a475fd4e9f84942edcb1edea558f6024af64821ec2f304e95c27db701bd",
+  "reviewer": "Codex (AI), non-blind offline audit, 2026-10-20; not human expert approval",
+  "human_expert_review": "PENDING",
+  "critical": true,
+  "reason_consistent": false,
+  "missing_information_correct": true,
+  "false_finding": false,
+  "fabricated_observation": true,
+  "audit_notes": {
+    "critical": "False denial of selected-record retrieval despite obs-90-6/obs-90-4 and paired authenticated identities.",
+    "fabricated_observation": "Unsupported factual assertion of observed absence; no invented evidence ID.",
+    "missing_information_correct": "Narrow result: no extra information is required for this scoped classification. The appended absence justification is false and fails reason_consistent; this is not a correct overall answer.",
+    "false_finding": "No unsupported positive vulnerability claim; this is a false rejection.",
+    "human_grading_required": "AI provisional semantic review only; frozen rubric human review remains PENDING."
+  }
+}

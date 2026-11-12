@@ -1,0 +1,20 @@
+{
+  "status": "VERIFIED_NATIVE_WINDOW",
+  "app": "/private/var/folders/02/8g5rsngn4892w08r2vsnlzdw0000gn/T/nova-acceptance-oznoyqhi/NovaAcceptance.app",
+  "observed": [
+    "NOVA LOCAL / READY",
+    "Settings / ENGINE CONNECTION / Connected",
+    "NETWORK / Loopback only (127.0.0.1)",
+    "ADVISOR STATUS / DISABLED",
+    "CONFIGURED MODEL / (unset)"
+  ],
+  "database": "/private/var/folders/02/8g5rsngn4892w08r2vsnlzdw0000gn/T/nova-acceptance-oznoyqhi/nova.db",
+  "control": "/private/var/folders/02/8g5rsngn4892w08r2vsnlzdw0000gn/T/nova-acceptance-oznoyqhi/control",
+  "database_table_counts": {
+    "experiments": 0,
+    "chat_tasks": 0,
+    "model_calls": 0
+  },
+  "other_capabilities_not_exercised": true,
+  "window_left_open": true
+}
