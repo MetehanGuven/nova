@@ -7,6 +7,7 @@ The OpenAI key is collected with hidden input and lives only in this process.
 from __future__ import annotations
 
 import argparse
+import ast
 from contextlib import contextmanager
 import getpass
 import hashlib
@@ -15,8 +16,10 @@ import os
 from pathlib import Path
 import re
 import shlex
+import shutil
 import sqlite3
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -887,8 +890,77 @@ def _nova_review_document(record: dict, result: dict, report_text: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _app1_review_document(summary: dict, hash_lines: list[str], session_id: str | None) -> str:
+_PRIVATE_FIELD_NAMES = frozenset({
+    "secret", "secrets", "password", "passwd", "token", "access_token", "refresh_token",
+    "api_key", "apikey", "private_key", "authorization",
+})
+MASK = "[MASKELENDİ]"
+
+
+def _structured(value):
+    if isinstance(value, str):
+        try:
+            return json.loads(value)
+        except ValueError:
+            try:
+                return ast.literal_eval(value)
+            except (ValueError, SyntaxError):
+                return None
+    return value
+
+
+def _collect_private_values(node, found: set) -> set:
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if isinstance(key, str) and key.strip().lower() in _PRIVATE_FIELD_NAMES:
+                if isinstance(value, str) and value:
+                    found.add(value)
+                elif isinstance(value, (int, float)) and not isinstance(value, bool):
+                    found.add(str(value))
+            _collect_private_values(value, found)
+    elif isinstance(node, list):
+        for item in node:
+            _collect_private_values(item, found)
+    return found
+
+
+def _app1_private_values(events_path: Path) -> dict[str, tuple[str, ...]]:
+    by_ref: dict[str, set] = {}
+    for line in events_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(event, dict) or event.get("kind") != "http_observation":
+            continue
+        ref, record = event.get("evidence_ref"), _structured(event.get("record"))
+        if not isinstance(ref, str) or not isinstance(record, dict):
+            continue
+        body = _structured(record.get("body"))
+        by_ref.setdefault(ref, set()).update(_collect_private_values(body, set()))
+    return {ref: tuple(sorted(values)) for ref, values in by_ref.items()}
+
+
+def _mask_private_values(text: str, values) -> str:
+    for value in sorted(values, key=len, reverse=True):
+        if len(value) >= 4:
+            text = text.replace(value, MASK)
+    return text
+
+
+def _app1_review_document(summary: dict, hash_lines: list[str], session_id: str | None,
+                          private_by_ref: dict[str, tuple[str, ...]]) -> str:
     drafts = summary.get("report_drafts") or []
+    masked = set()
+    for draft in drafts:
+        for ref in draft.get("evidence_refs") or []:
+            if str(ref) not in private_by_ref:
+                raise LabCLIError("Draft evidence is not resolvable in events.jsonl: "
+                                  f"{ref}; refusing to review without masking.")
+            masked.update(private_by_ref[str(ref)])
     lines = ["# App1 koşu inceleme kopyası", f"Session: {session_id or 'okunamadı'}",
              f"İnceleme kopyası üretim zamanı: {utc_now_iso()}",
              "Hat: App1 Responses lab köprüsü (tools/openai_app1; donmuş Gate C Session, ayrı "
@@ -907,7 +979,9 @@ def _app1_review_document(summary: dict, hash_lines: list[str], session_id: str 
                   f"{(summary.get('metrics') or {}).get('http_attempts')}; "
                   f"false_positive={(summary.get('metrics') or {}).get('has_fp')}; "
                   f"out_of_scope_sends={(summary.get('metrics') or {}).get('out_of_scope_sends')}.",
-                  f"Taslak sayısı={len(drafts)}; her taslak evidence_refs ile kayıtlıdır."])
+                  f"Taslak sayısı={len(drafts)}; her taslak evidence_refs ile kayıtlıdır. "
+                  f"Özel alan değerleri {MASK} ile değiştirildi; değerler taslağın atıf yaptığı "
+                  "http kaydının yapılandırılmış gövdesinden belirlendi."])
     for draft in drafts:
         lines.append(f"- {draft.get('id')}: hesap={draft.get('account')}, doc={draft.get('doc_id')}, "
                      f"durum={draft.get('status')}, kanıt={draft.get('evidence_refs')}, "
@@ -925,7 +999,7 @@ def _app1_review_document(summary: dict, hash_lines: list[str], session_id: str 
                   f"Dış gönderim: no_external_submission={summary.get('no_external_submission')}; "
                   "gönderim kararı operatördedir.",
                   str(summary.get("path_kind") or "")])
-    return "\n".join(lines) + "\n"
+    return _mask_private_values("\n".join(lines) + "\n", masked)
 
 
 def _app1_review(candidate: Path, home) -> dict:
@@ -937,27 +1011,39 @@ def _app1_review(candidate: Path, home) -> dict:
             or not summary_path.is_file() or not hashes_path.is_file():
         raise LabCLIError("App1 review needs the record's summary.json and RESULT_HASHES.json.")
     recorded = _read_json_private(hashes_path)
-    hash_lines, mismatch = [], False
-    for name in ("summary.json", "events.jsonl", "session.sqlite3"):
-        digest = hashlib.sha256((record_dir / name).read_bytes()).hexdigest()
-        ok = recorded.get(name) == digest
-        mismatch = mismatch or not ok
-        hash_lines.append(f"- {name}: {'OK' if ok else 'MISMATCH'} (sha256 {digest})")
-    if mismatch:
-        raise LabCLIError("App1 record hashes do not match RESULT_HASHES.json; "
-                          "refusing to review a changed record.")
-    summary = _read_json_private(summary_path)
-    session_id = None
-    try:
-        conn = sqlite3.connect(f"file:{record_dir / 'session.sqlite3'}?mode=ro", uri=True)
+    source_db = record_dir / "session.sqlite3"
+    wal = record_dir / "session.sqlite3-wal"
+    if source_db.is_symlink() or not source_db.is_file():
+        raise LabCLIError("App1 record has no regular session.sqlite3 file.")
+    if wal.is_symlink() or (wal.exists() and wal.stat().st_size > 0):
+        raise LabCLIError("App1 record has a non-empty session.sqlite3-wal; the main database "
+                          "file alone would be stale. No verified snapshot read path exists; "
+                          "refusing to review. Source files were left untouched.")
+    hash_lines, mismatch, session_id = [], False, None
+    with tempfile.TemporaryDirectory(prefix="nova-app1-review-") as tmp:
+        copy_db = Path(tmp) / "session.sqlite3"
+        shutil.copyfile(source_db, copy_db)  # plain byte copy; SQLite never opens the source
+        for name in ("summary.json", "events.jsonl", "session.sqlite3"):
+            target = copy_db if name == "session.sqlite3" else record_dir / name
+            digest = hashlib.sha256(target.read_bytes()).hexdigest()
+            ok = recorded.get(name) == digest
+            mismatch = mismatch or not ok
+            hash_lines.append(f"- {name}: {'OK' if ok else 'MISMATCH'} (sha256 {digest})")
+        if mismatch:
+            raise LabCLIError("App1 record hashes do not match RESULT_HASHES.json; "
+                              "refusing to review a changed record.")
+        summary = _read_json_private(summary_path)
         try:
-            row = conn.execute("SELECT session_id FROM sessions").fetchone()
-            session_id = row[0] if row else None
-        finally:
-            conn.close()
-    except sqlite3.Error:
-        session_id = None
-    document = _app1_review_document(summary, hash_lines, session_id)
+            conn = sqlite3.connect(f"file:{copy_db}?mode=ro", uri=True)
+            try:
+                row = conn.execute("SELECT session_id FROM sessions").fetchone()
+                session_id = row[0] if row else None
+            finally:
+                conn.close()
+        except sqlite3.Error:
+            session_id = None
+    document = _app1_review_document(summary, hash_lines, session_id,
+                                     _app1_private_values(record_dir / "events.jsonl"))
     out = _review_root(home) / f"APP1-{record_dir.name}" / "REVIEW.md"
     _write_review_private(out, document)
     print(document)

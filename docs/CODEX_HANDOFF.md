@@ -2319,3 +2319,17 @@ Tek insan senaryosu: izole kopya → cihaz keşfinde soru/no execution → IP/on
 - Teknik JSON 12/12; karar+hipotez 12/12; tam anlam başarısı **8/12**; desteksiz ihlal iddiası 0. Önceden dondurulan `>=11/12` tam başarı + sıfır desteksiz ihlal eşiği karşılanmadı. Q01/Q02’de ev09; Q07’de ilk okuma/bağ (ev04/ev08, kimlik ev01); Q11’de okuma/bağ (ev05/ev09) atıf eksikleri var. Etiketler/gerekçenin ana yönü doğru, ancak ilgili cevaplar tam başarı değil.
 - Kullanım 33,434 girdi + 1,417 çıktı = 34,851 token; 433 reasoning tokenı çıktı toplamına dahil, tekrar eklenmedi. Dondurulmuş oranlarla üretim tahmini $0.097737; metadata sayım ücreti bilinmiyor ve tahmine dahil değil. Fatura doğrulanmadı.
 - Refusal/provider/timeout/truncation kaydı yok; Daybreak atfı yapılmadı. İnceleme sentetik sabit sete özgüdür, genel araştırma yeterliliği değildir. Sonraki tek iş: mevcut Nova araştırma hattı için yalnız kontrollü yerel lab OpenAI bağlantısının hazırlanmasını ayrı incelemek; bu incelemede entegrasyon/canlı koşu yapılmadı.
+
+## Teslim kaydı — 2026-11-12 (run-choice ve App1 review kabulü)
+
+Bu turda kod değişikliği, test tekrarı, API çağrısı, commit veya push yapılmadı. Yerel çalışma ağacındaki `bugbounty_ai/app/openai_lab_cli.py` ve `bugbounty_ai/tests/test_openai_lab_review.py` değişiklikleri korunuyor. `FREEZE.v2` tarihsel 11 Kasım koşusuna aittir; değiştirilmedi.
+
+### 1. Ana Nova hattı — `run-choice` gerçek model koşusu
+
+- **Gösterilen:** `run-20261111-181704-cd88dd5b` (`s-a8cce2473c62`) mevcut `TaskService → ResearchWorker → ResearchLoop → ProposalValidator → scheduler → ExperimentRunner` hattında tamamlandı; 2 gerçek model çağrısı, 2 loopback hedef GET, kabul edilip kendi deneyi ve `execution_lineage` kaydıyla yürütülen 1 öneri, 0 bulgu. Oturum durduruldu. Tahmini maliyet $0,017135; bu istemci rezervi/tahminidir, fatura değildir.
+- **Doğrulanmayan:** Önceki incelemede `EXPECTATIONS.json` ile madde bazında karşılaştırma yapıldığı ve Faz 1: 2/2, Faz 2: 3/3, Faz 3: 4/4 olduğu bildirildi. İkinci istek gövdesi saklanmadığı için geri bildirim ölçütü dolaylı doğrulandı. Karşılaştırma bu teslim turunda tekrarlanmadı; insan uzman incelemesi bekliyor. Koşu, review alt komutu eklenmeden önceki CLI ile yapıldı; `FREEZE.v2` bu nedenle bugünkü `openai_lab_cli.py` ile 9/10 eşleşiyor (10/10 değil). Model davranışının genellenebilirliği ve sağlayıcı faturası doğrulanmadı.
+
+### 2. App1 — ayrı, çevrimdışı rapor inceleme kabulü
+
+- **Gösterilen:** Salt okunur `review` alt komutu kayıtlı App1 raporunu terminale basıp dört inceleme bölümü ekliyor ve ayrı `REVIEW.md` yazıyor; kaynak arşive SQLite sidecar yazmıyor (DB geçici kopyadan, `RESULT_HASHES.json` ile doğrulanarak okunuyor). Bildirilen son kabul 2/2 test geçti: özel değer terminal ve `REVIEW.md`'de maskeleniyor, kanıt atfı (`http:1`) korunuyor, kaynak dizin değişmiyor; dolu kaynak WAL'da komut rapor basmadan açık hatayla reddediyor.
+- **Doğrulanmayan:** Bu turda testler tekrar çalıştırılmadı; sonuç bildirilen kabuldür. App1 sonucu Nova ana hattının sonucu değildir; ayrı köprü ve ayrı oturum veritabanı kullanır. Bağımsız doğrulama ve insan uzman incelemesi yok. Review değişikliği için v3 freeze oluşturulmadı; açık karar sürüyor.
