@@ -75,12 +75,13 @@ def compute_integrity_hash(basis: dict) -> str:
     return hashlib.sha256(_canonical(basis).encode("utf-8")).hexdigest()
 
 
-# Outcome vocabulary defined by the executor contract (research/executor.py:
-# SimulatedResult.outcome). These are ALLOW-lists, not deny-lists: an outcome
+# Recognized observation outcomes. These are ALLOW-lists, not deny-lists: an outcome
 # outside both sets is an unrecognised/ambiguous state and fails closed rather
 # than being promoted to MEDIUM/HIGH (CLAUDE.md 36, 47.3).
 DIFFERENTIAL_OUTCOMES = frozenset({"access_differs"})
-NON_DIFFERENTIAL_OUTCOMES = frozenset({"no_difference", "unknown"})
+# A denial records a response; by itself it shows no access difference.
+NON_DIFFERENTIAL_OUTCOMES = frozenset({"no_difference", "unknown", "access_denied"})
+NON_SECURITY_HTTP_OUTCOMES = frozenset({"response_received"})
 
 
 def evaluate_quality(observation: Observation) -> tuple[EvidenceQuality, list[str]]:
@@ -91,7 +92,8 @@ def evaluate_quality(observation: Observation) -> tuple[EvidenceQuality, list[st
 
     - missing core linkage (no target/result/action) -> INVALID
     - outcome outside the executor's known vocabulary -> INVALID (fail closed)
-    - known non-differential outcome (no_difference/unknown) -> LOW
+    - HTTP response without comparative access evidence -> LOW
+    - known non-differential outcome (no_difference/unknown/access_denied) -> LOW
     - differential outcome, no hypothesis link -> MEDIUM
     - differential outcome, linked to a hypothesis -> HIGH
     """
@@ -102,7 +104,7 @@ def evaluate_quality(observation: Observation) -> tuple[EvidenceQuality, list[st
 
     if observation.outcome in DIFFERENTIAL_OUTCOMES:
         has_differential = True
-    elif observation.outcome in NON_DIFFERENTIAL_OUTCOMES:
+    elif observation.outcome in NON_DIFFERENTIAL_OUTCOMES | NON_SECURITY_HTTP_OUTCOMES:
         has_differential = False
     else:
         # Unknown vocabulary: never inferred as differential.

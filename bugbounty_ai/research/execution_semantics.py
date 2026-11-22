@@ -50,8 +50,10 @@ NO_OBSERVATION_OUTCOME = "no_observation"
 # grades exactly these). Anything else is not a security observation.
 SECURITY_OBSERVATION_OUTCOMES = frozenset({
     "access_differs",     # differential
+    "access_denied",      # recorded denial, graded LOW by Evidence
     "no_difference",      # non-differential
     "unknown",            # inconclusive, but still an observation of the target
+    "response_received",  # HTTP success only; not an access differential
 })
 
 

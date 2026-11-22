@@ -357,11 +357,12 @@ def test_model_confidence_does_not_affect_quality(tmp_path):
 
 # ---- 14/15/16. LOW / MEDIUM / HIGH quality --------------------------------------
 
-def test_low_quality_no_differential_outcome(tmp_path):
-    obs = _obs("s1", "e1", hypothesis_id="h1", outcome="no_difference")
+@pytest.mark.parametrize("outcome", ["no_difference", "access_denied", "response_received"])
+def test_low_quality_no_differential_outcome(outcome):
+    obs = _obs("s1", "e1", hypothesis_id="h1", outcome=outcome)
     quality, reasons = evaluate_quality(obs)
     assert quality is EvidenceQuality.LOW
-    assert "no_differential_outcome" in reasons
+    assert reasons == ["no_differential_outcome"]
 
 
 def test_medium_quality_differential_without_hypothesis(tmp_path):
@@ -528,7 +529,7 @@ def test_unrecognized_outcome_fails_closed(bad_outcome):
     obs = _obs("s1", "e1", hypothesis_id="h1", outcome=bad_outcome)
     quality, reasons = evaluate_quality(obs)
     assert quality is EvidenceQuality.INVALID
-    assert quality not in (EvidenceQuality.HIGH, EvidenceQuality.MEDIUM)
+    assert reasons == ["unrecognized_outcome"]
 
 
 def test_known_outcomes_keep_their_existing_quality():

@@ -1,10 +1,10 @@
 # Nova — insan onaylı güvenlik araştırma uygulaması
 
-Nova, macOS üzerinde Tauri/Rust ve TypeScript arayüzü ile Python araştırma motorunu birleştirir. Amaç; program belgelerini kaynaklarıyla incelemek, izinli kapsamda plan sunmak, desteklenen araçlarla kontrollü gözlem yapmak ve kanıta bağlı rapor hazırlamaktır.
+Nova, macOS üzerinde Tauri/Rust ve TypeScript arayüzü ile Python araştırma motorunu birleştirir. Ürün hedefi, yetkilendirilmiş kapsamda gözlemlerine göre planını değiştiren, bulgularını doğrulayan ve kanıta bağlı rapor hazırlayan otonom bir güvenlik araştırma aracıdır.
 
 **Mevcut ürün, sınırlı ve insan onaylı akışları olan bir geliştirme projesidir.** Genel otonom bug bounty araştırmacısı değildir. Kullanıcının verdiği URL, model önerisi veya başarılı HTTP yanıtı tek başına araştırma yetkisi ya da doğrulanmış bulgu oluşturmaz.
 
-> Bu README, 5 Kasım 2026 tarihinde mevcut kaynaklar ve [devir kaydı](docs/CODEX_HANDOFF.md) karşılaştırılarak hazırlanmıştır. Bu dokümantasyon çalışmasında uygulama, test veya model çalıştırılmadı. Aşağıdaki kabul bilgileri tarihli geçmiş kayıtlardır; bugün yeniden doğrulanmış sonuçlar değildir.
+> Bu README tarihli kabul kayıtlarını da içerir. Belirli bir kurulu paketin veya checkout’un hangi özellikleri taşıdığı ilgili [devir kaydı](docs/CODEX_HANDOFF.md) ve kaynak sürümüyle birlikte değerlendirilir.
 
 ## Mevcut özellikler
 
@@ -80,6 +80,8 @@ Geçici kabul fixture'ları kalıcı demo servisi değildir. Formdaki bir hedef 
 | IP/Viewer ve Burp gönderimi | Devir notunda önceki gerçek Kali ve paketli akış kabul kayıtları var; yürütme yolları kaynakta mevcut. | Bugünkü bağlantı/paket/Viewer sağlığı yeniden doğrulanmadı; tam GUI otomasyonu veya bütün Burp yetenekleri değil. |
 | Program belgesi edinimi | İki gerçek HackerOne programında anonim politika/kapsam edinimi ve kaynak izi kaydedilmiş. | 17 maddenin alıntıda bulunması genel anlam doğruluğu değildir: sonraki semantik inceleme 3 dar yorum, 11 inceleme/desteklenmeyen koşul, 3 eksik anlam ayırıyor. |
 | Güvenli rapor dosyası yazımı | 3 Kasım kaynak düzeltmesi ve hedefli çevrimdışı test kaydı: özel geçici dosya, flush/fsync ve os.replace; hatada eski dosyanın korunması, symlink reddi. | Her dosya için atomik yayım; SQLite+dosya ortak transaction veya güç kesintisine karşı tam garanti değil. Bu düzeltmenin kurulu pakete alındığı doğrulanmadı. |
+| Gerçek modelle karar döngüsü | Sahipli sentetik loopback fixture’da gözlem, öneri, doğrulama, yürütme ve yeni gözleme bağlı yeniden değerlendirme kaydedildi. İki anonim GET ve iki üretimle sınırlıydı. | Fixture entegrasyonu. Bağımsız açık keşfi veya gerçek bug bounty geliri henüz kanıtlanmadı. |
+| Kör private-record teşhisi | V1 ve V2’de her vaka setinin iki kararı oracle ile eşleşti. V1 otomatik kabulü 1/2, V2 kabulü 0/2. [Vaka ve protokol sınırları](docs/PRIVATE_RECORD_BLIND_EVALUATION_TR.md). | Vaka setleri ve protokoller ayrı. Fixture’a özel makine doğrulaması ve modelin kayıtlı kanıtı yorumlaması ayrı ölçümler. |
 
 ## Deneysel özellikler ve bilinen eksikler
 
@@ -87,9 +89,11 @@ Geçici kabul fixture'ları kalıcı demo servisi değildir. Formdaki bir hedef 
 
 Üretimde LocalAIBrain/Ollama bağlantısı bulunur. NOVA_OLLAMA_MODEL seçilmediğinde danışman varsayılan olarak kapalıdır; model adı ayarlamak çalışan veya yeterli model kanıtı değildir. Hesap danışmanı **ADVISORY_ONLY** durumundadır; kendi başına kapsam/onay veremez, araç çalıştıramaz veya CONFIRMED üretemez.
 
+Kör değerlendirme kayıtlı, maskelenmiş yanıtları okur. Paket hazırlama, yanıtı sabitleme ve puanlama çevrimdışı çalışır. İsteğe bağlı OpenAI değerlendirmesi açık onay ister. Anahtar varsa süreç ortamındaki `OPENAI_API_KEY` kullanılır, yoksa gizli terminal girişi istenir. Anahtarı sohbet, komut argümanı, dosya veya log üzerinden paylaşmayın. Token sınırları üretim bütçesini kısıtlar. Sağlayıcı faturası ve sayım ücretleri ayrı değerlendirilir. [Tekrar üretim](docs/PRIVATE_RECORD_BLIND_EVALUATION_TR.md)
+
 16 Ekim'deki tamamlanmış düzeltme-sonrası 3B teşhis koşusu dört geçerli yanıt üretmiş, karar+hipotez ve gerekçe değerlendirmesinde başarısız kalmıştır. Önceki bellek nedeniyle kesilmiş koşularla karıştırılmamalıdır. 7B'nin aynı dönemdeki kaynak engelli koşusu tamamlanmış karar başarısı veya başarısızlığı değildir. Sonraki yerel/uzak model, manuel referans, Gate B/C ve GPU paketleri **ayrı değerlendirme çalışmalarıdır**; üretim sohbetine teslim edilmiş otonom araştırma yeteneği değildir. Son Gate C teknik tekrarının hazırlanması veya çevrimdışı kontrollerin geçmesi, gerçek runtime kabulü sayılmaz.
 
-Üretim motorunda loop/model önerisi altyapısının bulunması; gözlemlere göre güvenilir, uzun süreli ve kesintiden sürdürülebilen otonom araştırmanın kanıtlandığı anlamına gelmez. Genel araç seçimi ve genellenebilir doğrulama açıktır.
+Uzun süreli araştırma, kesintiden güvenli devam, genel araç seçimi ve genellenebilir doğrulama henüz doğrulanmadı. Sıradaki kilometre taşı, operatörün seçtiği kapsam içi bir iddiayı ayrı deney ve kanıtlarla bağımsız doğrulayıp izlenebilir bir bulgu raporuna bağlamak.
 
 ### Açık sınırlar
 
@@ -118,10 +122,10 @@ Geliştirici test bağımlılığı bugbounty_ai/requirements-dev.txt içindedir
 
 ~~~sh
 .venv/bin/python -m pip install -r bugbounty_ai/requirements-dev.txt
-.venv/bin/python -m pytest bugbounty_ai/tests/test_report_publication.py -q
+.venv/bin/python -m pytest -q bugbounty_ai/tests/test_claim_evidence_v2_offline.py bugbounty_ai/tests/test_private_record_blind_eval_offline.py
 ~~~
 
-Bu komutlar bu README çalışmasında yürütülmedi. Canlı testlerin opt-in ve altyapı koşulları dosyalarına özgüdür; gerçek kabul yalnız izole DB/control ve sahip olunan hedeflerde yapılmalıdır. Kullanıcı verileri, emergency kayıtları veya mevcut Burp süreçleri test temizliğine dahil edilmez.
+Bu hedefli testler kör değerlendirme ve kanıt rollerini sınar. Canlı testlerin opt-in ve altyapı koşulları dosyalarına özgüdür. Gerçek kabul, izole DB/control ve sahip olunan hedeflerle sınırlıdır. Kullanıcı verileri, emergency kayıtları veya mevcut Burp süreçleri test temizliğine dahil edilmez.
 
 ## Kaynak haritası ve belge önceliği
 

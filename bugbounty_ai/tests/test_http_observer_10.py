@@ -370,7 +370,7 @@ def _setup_runner(conn, machine, rs, sid, transport):
 
 
 @pytest.mark.parametrize("status,outcome", [
-    (200, "access_differs"), (204, "access_differs"),
+    (200, "response_received"), (204, "response_received"),
     (401, "no_difference"), (403, "no_difference"),
     (301, "unknown"), (404, "unknown"), (500, "unknown"),
 ])
@@ -413,11 +413,14 @@ def test_full_chain_public_resource_supported(tmp_path):
     assert transport.calls == 1                       # exactly one real GET
     it = report.iterations[0]
     assert it.observation_id and it.evidence_id
-    assert it.critic_edge == "SUPPORTS"
-    assert it.hypothesis_status == HypothesisStatus.SUPPORTED.value
+    assert it.critic_edge is None
+    assert it.hypothesis_status == HypothesisStatus.PROPOSED.value
 
     observation = rs.observations().all()[0]
-    assert observation.outcome == "access_differs"
+    assert observation.outcome == "response_received"
+    assert it.evidence_id
+    evidence = rs.evidence().get(it.evidence_id)
+    assert evidence.quality.value == "LOW"
     assert "status=200" in observation.detail
     # the tool that ran was really http_observer
     selected = [e for e in rs.audit.events(sid) if e.action == "tool.selected"]

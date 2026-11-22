@@ -14,19 +14,18 @@ The URL is ONLY the experiment's own `target_ref` -- the value the scope gate
 already approved upstream. Nothing here decides scope, follows a redirect out of
 scope, sends a credential, or accepts a URL, method or header from a caller.
 
-Outcome mapping (deterministic, documented, existing vocabulary only)
+Outcome mapping (deterministic, documented)
 --------------------------------------------------------------------
-`observe.response` serves anonymous-accessibility hypotheses. The real HTTP
-status is mapped into the outcomes the critic already understands:
+`observe.response` records an anonymous HTTP response. HTTP success alone
+does not compare identities or prove an authorization difference.
 
-* 2xx  -> "access_differs"  an anonymous client received the resource, an access
-                            anomaly relative to a protected baseline (critic: SUPPORTS);
+* 2xx  -> "response_received" a successful HTTP response was received;
 * 401/403 -> "no_difference" access was correctly denied (critic: CONTRADICTS);
 * anything else (3xx not followed, 404, 5xx) -> "unknown" (inconclusive).
 
-A supporting result is NOT a confirmed vulnerability -- the critic only moves
-research state and never reaches a Finding. Transport failure raises, so the
-runner records the run as FAILED with no observation; nothing is invented.
+Only an independently established comparison may produce "access_differs".
+Transport failure raises, so the runner records the run as FAILED with no
+observation; nothing is invented.
 """
 from __future__ import annotations
 
@@ -155,7 +154,7 @@ class HttpObserverExecutor(ExperimentExecutor):
     @staticmethod
     def _outcome_for(status: int) -> str:
         if _SUPPORT_MIN <= status <= _SUPPORT_MAX:
-            return "access_differs"          # anonymous read succeeded (SUPPORTS)
+            return "response_received"       # success is not an authorization comparison
         if status in _DENIED_STATUSES:
             return "no_difference"           # access denied (CONTRADICTS)
         return "unknown"                     # inconclusive
