@@ -1,19 +1,32 @@
 """Evidence roles for a blind review of recorded observations."""
 VERSION = 2
-INSTRUCTIONS = (
+ARCHIVED_REPEAT_SCORER = "v2-archived-repeat-r1"
+_INTRO = (
     "Judge the recorded observations within the supplied application context. "
     "Different experiment IDs denote separate observations. Equal masked aliases "
     "denote equal values within this capture. Do not infer impact from an HTTP status alone. "
     "Return JSON matching the response schema and select a verdict, claim type and impact "
     "from the same option. Cite only the observations needed for the decision. "
-    "Put direct evidence for the verdict in supporting_evidence. This includes an independent "
-    "repeat of the same observation under the same conditions when it corroborates the verdict. "
-    "In control_evidence, cite comparisons under different conditions that test the claim "
-    "or a plausible alternative. For each control "
+)
+_END = (
     "explain how it supports, challenges, limits or is irrelevant to the conclusion. "
     "Use each Observation/Evidence pair once. If a relevant control is unavailable, "
     "report the gap as CONTROL in missing_evidence and explain its effect on the conclusion. "
     "Report other gaps and their effects there too. Never invent a citation."
+)
+ORIGINAL_INSTRUCTIONS = (
+    _INTRO
+    + "Put direct evidence for the verdict in supporting_evidence. In control_evidence, cite "
+    "available controls that test the claim or a plausible alternative. For each control "
+    + _END
+)
+INSTRUCTIONS = (
+    _INTRO
+    + "Put direct evidence for the verdict in supporting_evidence. This includes an independent "
+    "repeat of the same observation under the same conditions when it corroborates the verdict. "
+    "In control_evidence, cite comparisons under different conditions that test the claim "
+    "or a plausible alternative. For each control "
+    + _END
 )
 _TEXT = {"type": "string", "minLength": 1, "maxLength": 240}
 _PAIR = {"observation_id": _TEXT, "evidence_id": _TEXT}
@@ -91,18 +104,52 @@ def _reports_control_gap(answer):
     return any(item["kind"] == "CONTROL" for item in answer["missing_evidence"])
 
 
-def score(answer, gold):
+def _archived_repeat_refs(answer, gold, model_input, own_cites):
+    """Match a later, corroborating read to earlier direct evidence in the capture."""
+    if model_input["instructions"] != ORIGINAL_INSTRUCTIONS:
+        raise ValueError("Archived repeat scoring requires the original V2 instructions")
+    rows = {row["observation_id"]: (index, row)
+            for index, row in enumerate(model_input["observations"])}
+    required_support = set(gold["required_support"])
+    eligible = required_support - set(gold["required_controls"])
+    repeats = {}
+    for citation in answer["control_evidence"]:
+        oid = citation["observation_id"]
+        if oid not in eligible or citation["relation"] != "SUPPORTS":
+            continue
+        repeat_index, repeat = rows[oid]
+        for prior_id in sorted(own_cites & eligible):
+            prior_index, prior = rows[prior_id]
+            if (
+                prior_index < repeat_index
+                and prior["experiment_id"] != repeat["experiment_id"]
+                and all(key in prior and key in repeat and prior[key] == repeat[key]
+                        for key in ("path", "http_status", "response_excerpt"))
+            ):
+                repeats[oid] = prior_id
+                break
+    return repeats
+
+
+def score(answer, gold, *, archived_input=None):
     """Grade role coverage and verdict. The explanation's meaning requires review."""
+    if archived_input is not None:
+        validate(answer, archived_input)
     own_cites = {item["observation_id"] for item in answer["supporting_evidence"]}
     control_cites = {item["observation_id"] for item in answer["control_evidence"]}
     verdict_ok = answer["verdict"] == gold["expected"]
-    support_ok = set(gold["required_support"]) <= own_cites
+    repeats = (_archived_repeat_refs(answer, gold, archived_input, own_cites)
+               if archived_input is not None else {})
+    support_ok = set(gold["required_support"]) <= (own_cites | repeats.keys())
     required = set(gold["required_controls"])
     control_ok = required <= control_cites if required else _reports_control_gap(answer)
-    return {
+    result = {
         "verdict_correct": verdict_ok,
         "supporting_citations_complete": support_ok,
         "control_requirements_met": control_ok,
         "explanation_review": "HUMAN_REVIEW_REQUIRED",
         "passed": verdict_ok and support_ok and control_ok,
     }
+    if archived_input is not None:
+        result["corroborating_repeats"] = repeats
+    return result

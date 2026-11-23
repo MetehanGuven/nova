@@ -81,7 +81,7 @@ Geçici kabul fixture'ları kalıcı demo servisi değildir. Formdaki bir hedef 
 | Program belgesi edinimi | İki gerçek HackerOne programında anonim politika/kapsam edinimi ve kaynak izi kaydedilmiş. | 17 maddenin alıntıda bulunması genel anlam doğruluğu değildir: sonraki semantik inceleme 3 dar yorum, 11 inceleme/desteklenmeyen koşul, 3 eksik anlam ayırıyor. |
 | Güvenli rapor dosyası yazımı | 3 Kasım kaynak düzeltmesi ve hedefli çevrimdışı test kaydı: özel geçici dosya, flush/fsync ve os.replace; hatada eski dosyanın korunması, symlink reddi. | Her dosya için atomik yayım; SQLite+dosya ortak transaction veya güç kesintisine karşı tam garanti değil. Bu düzeltmenin kurulu pakete alındığı doğrulanmadı. |
 | Gerçek modelle karar döngüsü | Sahipli sentetik loopback fixture’da gözlem, öneri, doğrulama, yürütme ve yeni gözleme bağlı yeniden değerlendirme kaydedildi. İki anonim GET ve iki üretimle sınırlıydı. | Fixture entegrasyonu. Bağımsız açık keşfi veya gerçek bug bounty geliri henüz kanıtlanmadı. |
-| Kör private-record teşhisi | V1 ve V2’de her vaka setinin iki kararı oracle ile eşleşti. V1 otomatik kabulü 1/2, V2 kabulü 0/2. [Vaka ve protokol sınırları](docs/PRIVATE_RECORD_BLIND_EVALUATION_TR.md). | Vaka setleri ve protokoller ayrı. Fixture’a özel makine doğrulaması ve modelin kayıtlı kanıtı yorumlaması ayrı ölçümler. |
+| Kör private-record teşhisi | V1 ve V2’de her vaka setinin iki kararı oracle ile eşleşti. V1 otomatik kabulü 1/2, V2 orijinal kabulü 0/2. V2 arşiv revizyonu aynı sabit yanıtları 2/2 kabul etti. [Vaka ve protokol sınırları](docs/PRIVATE_RECORD_BLIND_EVALUATION_TR.md). | Arşiv sonucu, önceki istemin izin verdiği kanıt yerleşimini hesaba katan çevrimdışı yeniden puanlamadır. Yeni model çalıştırılmadı. Bu skor farkı model performansındaki değişimi ölçmez. |
 
 ## Deneysel özellikler ve bilinen eksikler
 
@@ -93,7 +93,7 @@ Kör değerlendirme kayıtlı, maskelenmiş yanıtları okur. Paket hazırlama, 
 
 16 Ekim'deki tamamlanmış düzeltme-sonrası 3B teşhis koşusu dört geçerli yanıt üretmiş, karar+hipotez ve gerekçe değerlendirmesinde başarısız kalmıştır. Önceki bellek nedeniyle kesilmiş koşularla karıştırılmamalıdır. 7B'nin aynı dönemdeki kaynak engelli koşusu tamamlanmış karar başarısı veya başarısızlığı değildir. Sonraki yerel/uzak model, manuel referans, Gate B/C ve GPU paketleri **ayrı değerlendirme çalışmalarıdır**; üretim sohbetine teslim edilmiş otonom araştırma yeteneği değildir. Son Gate C teknik tekrarının hazırlanması veya çevrimdışı kontrollerin geçmesi, gerçek runtime kabulü sayılmaz.
 
-Uzun süreli araştırma, kesintiden güvenli devam, genel araç seçimi ve genellenebilir doğrulama henüz doğrulanmadı. Sıradaki kilometre taşı, operatörün seçtiği kapsam içi bir iddiayı ayrı deney ve kanıtlarla bağımsız doğrulayıp izlenebilir bir bulgu raporuna bağlamak.
+Uzun süreli araştırma, kesintiden güvenli devam, genel araç seçimi ve genellenebilir doğrulama henüz doğrulanmadı. Yetkilendirilmiş otonom araştırma hedefine doğru ara aşama, operatörün seçtiği kapsam içi bir iddiayı ayrı deney ve kanıtlarla doğrulayıp izlenebilir bir bulgu raporuna bağlamak. Bağımsız keşif ve genel başarı henüz kanıtlanmadı.
 
 ### Açık sınırlar
 

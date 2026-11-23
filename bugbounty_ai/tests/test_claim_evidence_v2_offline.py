@@ -228,3 +228,92 @@ def test_portable_launcher_rejects_changed_snapshot(packet):
     with pytest.raises(launcher.EvaluationStop, match="source_snapshot_changed"):
         launcher.run(root, output, "synthetic-placeholder", transport, sources=sources)
     assert not output.exists()
+
+
+@pytest.fixture
+def archived_repeat():
+    # Generic roles without relying on any particular fixture URL or verdict.
+    def observation(name, path, status, excerpt):
+        return {"observation_id": name, "evidence_id": f"e-{name}", "experiment_id": f"x-{name}",
+                "path": path, "http_status": status, "response_excerpt": excerpt}
+
+    first = observation("first", "/sample", 200, "Observed response")
+    comparison = observation("comparison", "/reference", 200, "Comparison response")
+    repeat = observation("repeat", "/sample", 200, "Observed response")
+    option = {"verdict": "CLAIM_PRESENT", "claim_type": "SAMPLE", "observed_impact": "EXAMPLE"}
+    model_input = {"instructions": v2.ORIGINAL_INSTRUCTIONS, "verdict_options": [option],
+                   "observations": [first, comparison, repeat]}
+    answer = {**option, "supporting_evidence": [_reference(first)], "control_evidence": [
+        {**_reference(comparison), "relation": "LIMITS", "explanation": "A separate comparison."},
+        {**_reference(repeat), "relation": "SUPPORTS", "explanation": "The later read corroborates the first."},
+    ], "missing_evidence": [], "alternative_explanations": []}
+    gold = {"expected": option["verdict"], "required_support": ["first", "repeat"],
+            "required_controls": ["comparison"]}
+    return model_input, answer, gold
+
+
+def test_archived_repeat_revision_reconciles_only_original_prompt(archived_repeat):
+    model_input, answer, gold = archived_repeat
+    assert not v2.score(answer, gold)["passed"]
+    revised = v2.score(answer, gold, archived_input=model_input)
+    assert revised["passed"]
+    assert revised["corroborating_repeats"] == {"repeat": "first"}
+    assert revised["explanation_review"] == "HUMAN_REVIEW_REQUIRED"
+
+    model_input["instructions"] = v2.INSTRUCTIONS
+    with pytest.raises(ValueError, match="original V2 instructions"):
+        v2.score(answer, gold, archived_input=model_input)
+    assert not v2.score(answer, gold)["passed"]
+
+
+@pytest.mark.parametrize("failure", [
+    "missing-repeat", "missing-comparison", "missing-direct", "different-body",
+    "different-status", "different-experiment-required", "out-of-order", "non-supporting",
+])
+def test_archived_repeat_revision_preserves_required_roles(archived_repeat, failure):
+    model_input, answer, gold = archived_repeat
+    rows = model_input["observations"]
+    if failure == "missing-repeat":
+        answer["control_evidence"].pop()
+    elif failure == "missing-comparison":
+        answer["control_evidence"].pop(0)
+    elif failure == "missing-direct":
+        answer["supporting_evidence"] = []
+    elif failure == "different-body":
+        rows[-1]["response_excerpt"] = "A different response"
+    elif failure == "different-status":
+        rows[-1]["http_status"] = 403
+    elif failure == "different-experiment-required":
+        rows[-1]["experiment_id"] = rows[0]["experiment_id"]
+    elif failure == "out-of-order":
+        rows.reverse()
+    else:
+        answer["control_evidence"][-1]["relation"] = "IRRELEVANT"
+    assert not v2.score(answer, gold, archived_input=model_input)["passed"]
+
+
+@pytest.mark.parametrize("failure", ["invented", "foreign-case", "mismatched"])
+def test_archived_repeat_revision_rejects_invalid_pairs(archived_repeat, failure):
+    model_input, answer, gold = archived_repeat
+    repeat = answer["control_evidence"][-1]
+    if failure == "invented":
+        repeat["observation_id"] = "made-up-observation"
+    elif failure == "foreign-case":
+        repeat.update(observation_id="other-observation", evidence_id="other-evidence")
+    else:
+        repeat["evidence_id"] = "e-comparison"
+    with pytest.raises(ValueError, match="Foreign, mismatched, invented or repeated citation"):
+        v2.score(answer, gold, archived_input=model_input)
+
+
+def test_archived_score_requires_original_input_hash(packet):
+    root, _, frozen = packet
+    _grade(packet)
+    inputs = root / "inputs"
+    path = sorted(inputs.glob("*.json"))[0]
+    case = evaluation._read(path)
+    case["instructions"] = v2.ORIGINAL_INSTRUCTIONS
+    path.unlink()
+    evaluation._write(path, case)
+    with pytest.raises(ValueError, match="Archived input does not match frozen submission"):
+        evaluation.score(frozen, root / "oracle.json", archived_inputs=inputs)

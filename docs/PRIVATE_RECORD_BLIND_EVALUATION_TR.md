@@ -8,7 +8,9 @@ O koşunun talimatı Observation/Evidence çiftlerini birlikte istemişti. Yanı
 
 ## Sürüm 2 kanıt sözleşmesi
 
-23 Kasım 2026 tarihinde incelenen ayrı V2 vaka setinde `gpt-6.1-sol` kararları oracle ile **2/2** eşleşti. Otomatik kabul **0/2** oldu. İki yanıtta da gerekli açık kontrol doğru atıflandı. Model aynı koşullardaki bağımsız tekrarı kontrol olarak sınıflandırdığı için scorer onu gerekli destek atfı olarak saymadı. Sabitlenen V2 yanıt kümesinin SHA-256 değeri `6ad767b1082f7a01bee4a6b4c9b8ad7752860781d32bb2748ffc666f799315e3`. Her iki tarihsel skor kendi girdisi ve ölçütleriyle geçerlidir. Farklı vaka setleri ve istemler doğrudan bir performans karşılaştırması sağlamaz.
+23 Kasım 2026 tarihinde incelenen ayrı V2 vaka setinde `gpt-6.1-sol` kararları oracle ile **2/2** eşleşti. Orijinal otomatik kabul **0/2** olarak korunuyor. İki yanıtta da gerekli açık kontrol doğru atıflandı. Model aynı koşullardaki bağımsız tekrarı kontrol olarak sınıflandırdığı için scorer onu gerekli destek atfı olarak saymadı. Sabitlenen V2 yanıt kümesinin SHA-256 değeri `6ad767b1082f7a01bee4a6b4c9b8ad7752860781d32bb2748ffc666f799315e3`.
+
+Arşiv scorer revizyonu `v2-archived-repeat-r1`, aynı sabit yanıtları **2/2** kabul etti. Revizyon, orijinal V2 istemini ve sabitlenmiş girdi hash’lerini doğrular. Önceki destek gözlemiyle yol, durum ve yanıt özeti eşleşen ayrı bir deneydeki tekrar, `SUPPORTS` ilişkisiyle atıflandığında sayılır. İlk destek gözlemi, ayrı kontrol ve geçerli aynı vaka Observation/Evidence çiftleri hâlâ gereklidir. Otomatik kabul, açıklama içeriğinin insan incelemesini tamamlamaz. Yeniden puanlama çevrimdışı yapıldı. Yeni model koşusu yok ve skor farkı model performansındaki değişimi ölçmez.
 
 Yeni hazırlanan paketlerde sürüm 2 varsayılan. İstem ve [yanıt şeması](../bugbounty_ai/tools/claim_evidence_v2.py) aynı üç kanıt alanını tanımlıyor.
 
@@ -16,7 +18,7 @@ Yeni hazırlanan paketlerde sürüm 2 varsayılan. İstem ve [yanıt şeması](.
 - `control_evidence` iddiayı sınamak için seçilen gözlemleri, her kontrolün kararla ilişkisini ve açıklamasını içerir.
 - `missing_evidence` eksik kanıtı ve sonuca etkisini belirtir. Gerekli bir kontrol mevcut değilse `CONTROL` türünde boşluk belirtilir.
 
-Güncel istem scorer ile aynı ayrımı açıkça belirtir. Aynı koşuldaki bağımsız tekrar sonucu doğruluyorsa destek kanıtı olarak atıflanır. Farklı koşuldaki bir karşılaştırma iddiayı veya alternatif bir açıklamayı sınadığında kontrol olarak atıflanır. Scorer ve tarihsel çıktılar korunmuştur. Bu açıklama yalnız yeni hazırlanan girdilere girer.
+Güncel istem scorer ile aynı ayrımı açıkça belirtir. Aynı koşuldaki bağımsız tekrar sonucu doğruluyorsa destek kanıtı olarak atıflanır. Farklı koşuldaki bir karşılaştırma iddiayı veya alternatif bir açıklamayı sınadığında kontrol olarak atıflanır. Yeni paketler varsayılan scorer ile puanlanır ve arşiv istisnası bu girdileri reddeder.
 
 Otomatik değerlendirme aynı vakadaki Observation/Evidence çiftlerini, doğru kanıt rolünü ve gerekli atıfların kapsamını ölçer. Açıklamaların ve alternatif yorumların içeriği insan incelemesine tabidir. Vaka başına gerekli atıflar ve beklenen karar operatör oracle dosyasında kalır. `freeze` yanıtları sabitler ve `score` aynı protokol sürümündeki oracle ile karşılaştırır.
 
@@ -34,6 +36,13 @@ Model incelemesine yalnız `inputs` içindeki tekil vaka, değerlendirme talimat
 ```sh
 .venv/bin/python -m bugbounty_ai.tools.private_record_blind_eval freeze "$PACKET/inputs" "$ANSWERS_DIR" "$PACKET/frozen.json"
 .venv/bin/python -m bugbounty_ai.tools.private_record_blind_eval score "$PACKET/frozen.json" "$PACKET/oracle.json"
+```
+
+Orijinal V2 istemiyle hazırlanmış arşivi yeniden puanlamak için sabitlenmiş yanıtları ve oracle’ı kullanın. Yeni hedef dosyası önceden mevcutsa komut yazmayı reddeder.
+
+```sh
+.venv/bin/python -m bugbounty_ai.tools.private_record_blind_eval score "$FROZEN" "$ORACLE" \
+  --archived-inputs "$ARCHIVED_INPUTS" --output "scratch/score.v2-archived-repeat-r1.json"
 ```
 
 [Tek kullanımlık sağlayıcı düzeneği](../bugbounty_ai/tools/private_record_blind_run.py), operatörün ayrıca yetkilendirdiği ücretli ve pasif değerlendirme içindir. Düzeneğin girişinde aynı paket ve iki kaynak snapshot gerekir. `--allow-openai` ile etkinleşir ve `gpt-6.1-sol` için en fazla iki üretime ve iki ayrı token sayımına izin verir. Anahtar ortamdan veya gizli terminal girişinden alınır. Oracle ancak iki geçerli yanıt sabitlendikten sonra açılır. Hedefe istek çıkmaz. Güncel fatura bilgisi sağlayıcı hesabından doğrulanır.

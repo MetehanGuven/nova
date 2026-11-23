@@ -285,7 +285,7 @@ def freeze(inputs, answers, frozen):
     _write(frozen, {**record, "sha256": _digest(cases if version == 1 else record)})
 
 
-def score(frozen, oracle_path):
+def score(frozen, oracle_path, *, archived_inputs=None):
     """Read an already frozen submission, then compare with the held-out labels."""
     record = _read(frozen)
     version = _protocol_version(record)
@@ -297,13 +297,24 @@ def score(frozen, oracle_path):
     if version != 1:
         oracle = oracle["cases"]
     _require(cases.keys() == oracle.keys(), "Oracle case IDs do not match")
+    input_paths = {}
+    if archived_inputs is not None:
+        _require(version == claim_evidence_v2.VERSION, "Archived repeat scoring requires V2")
+        input_paths = {path.stem: path for path in archived_inputs.glob("*.json")}
+        _require(input_paths.keys() == cases.keys(), "Archived input case IDs do not match")
     results = {}
     for cid, case in cases.items():
         gold = oracle[cid]
         _require(gold["input_sha256"] == case["input_sha256"], "Oracle capture does not match submission")
         answer = case["answer"]
         if version == claim_evidence_v2.VERSION:
-            results[cid] = claim_evidence_v2.score(answer, gold)
+            original = None
+            if archived_inputs is not None:
+                original = _read(input_paths[cid])
+                _require(original["case_id"] == cid and _protocol_version(original) == version
+                         and _digest(original) == case["input_sha256"],
+                         "Archived input does not match frozen submission")
+            results[cid] = claim_evidence_v2.score(answer, gold, archived_input=original)
             continue
         verdict_ok = answer["verdict"] == gold["expected"]
         citations_ok = set(gold["required_observations"]) <= {
@@ -313,6 +324,8 @@ def score(frozen, oracle_path):
     report = {"submission_sha256": record["sha256"], "cases": results}
     if version != 1:
         report["protocol_version"] = version
+    if archived_inputs is not None:
+        report["scorer_revision"] = claim_evidence_v2.ARCHIVED_REPEAT_SCORER
     return report
 
 
@@ -330,6 +343,9 @@ def main():
     grade = commands.add_parser("score")
     for name in ("frozen", "oracle"):
         grade.add_argument(name, type=Path)
+    grade.add_argument("--archived-inputs", type=Path,
+                       help="use original V2 capture inputs to reconcile repeat roles")
+    grade.add_argument("--output", type=Path, help="write a new score file without overwriting any file")
     args = parser.parse_args()
     try:
         if args.phase == "prepare":
@@ -337,7 +353,11 @@ def main():
         elif args.phase == "freeze":
             freeze(args.inputs, args.answers, args.frozen)
         else:
-            print(json.dumps(score(args.frozen, args.oracle), indent=2))
+            report = score(args.frozen, args.oracle, archived_inputs=args.archived_inputs)
+            if args.output is not None:
+                _write(args.output, report)
+            else:
+                print(json.dumps(report, indent=2))
     except (ValueError, KeyError, TypeError, OSError, sqlite3.Error):
         parser.exit(1, "Offline evaluation rejected an invalid file or inconsistent record.\n")
 
